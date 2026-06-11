@@ -1,164 +1,197 @@
+/**
+ * Game — model một tựa game (đang phát triển hoặc đã phát hành).
+ *
+ * Global: `Game` (constructor) + static `Game.load`.
+ *
+ * CẢNH BÁO FORMAT SAVE: save()/load() dùng nhiều key VIẾT TẮT khác tên
+ * property runtime — KHÔNG đổi: currentSales↔currentSalesCash,
+ * totalSales↔totalSalesCash, amountSold↔unitsSold, salesLog↔salesCashLog,
+ * nextSR↔nextSalesRank, nFC↔nextfansChange, nS↔nextSalesCash, so↔soldOut.
+ *
+ * Phụ thuộc chính: GameManager (GUID, company), GameState, GameGenre, Topics,
+ * Platforms, Missions, Sales, SalesEvents, Media, các *Serializer.
+ */
 "use strict";
-var Game = function(a) {
+var Game = function(company) {
   this.id = GameManager.getGUID();
   this.topic = this.genre = this.title = void 0;
   this.platforms = [];
   this.engine = void 0;
   this.state = GameState.notStarted;
-  this.gameSize = "small";
-  this.targetAudience = "everyone";
-  this.missionLog = [];
-  this.salesCashLog = [];
+  this.gameSize = "small"; // small/medium/large/AAA
+  this.targetAudience = "everyone"; // everyone/young/mature
+  this.missionLog = []; // các mission đã làm trong các pha dev
+  this.salesCashLog = []; // doanh thu từng tuần sau phát hành
   this.featureLog = null;
-  this.score = 0;
+  this.score = 0; // điểm review trung bình (0..10)
   this.reviews = [];
   this.topSalesRank = this.currentSalesRank = this.initialSalesRank = this.fansChanged = this.fansChangeTarget = this.releaseWeek = this.amountSold = this.totalSalesCash = this.currentSalesCash = this.designPoints = this.freeBugCount =
     this.bugs = this.technologyPoints = this.hypePoints = this.costs = 0;
   this.researchFactor = 1;
   this.revenue = 0;
-  this.flags = {};
+  this.flags = {}; // túi cờ tự do (mmo, topScore, salesAnomaly…) — cũng là format save
   this.soldOut = !1;
-  a.conferenceHype && (this.hypePoints = a.conferenceHype, a.conferenceHype = Math.floor(a.conferenceHype / 3))
+  // Game mới "ăn" hype tích trữ từ hội chợ G3: nhận toàn bộ làm hypePoints,
+  // phần hype còn lại của company giảm còn 1/3.
+  company.conferenceHype && (this.hypePoints = company.conferenceHype, company.conferenceHype = Math.floor(company.conferenceHype / 3))
 };
 (function() {
-  var a = Game.prototype;
-  a.isOnSale = function() { return 0 < this.nextSalesCash };
-  a._saveMissionLog = function() { return this.missionLog.map(function(a) { return a.id }) };
-  a._loadMissionLog = function(a) { var c = Missions.getAllMissions();
-    this.missionLog = a.map(function(a) { return c.first(function(b) { return b.id === a }) }) };
-  a.getSalesAnomaly = function() {
+  var proto = Game.prototype;
+  proto.isOnSale = function() { return 0 < this.nextSalesCash };
+  proto._saveMissionLog = function() { return this.missionLog.map(function(mission) { return mission.id }) };
+  proto._loadMissionLog = function(missionIds) { var allMissions = Missions.getAllMissions();
+    this.missionLog = missionIds.map(function(id) { return allMissions.first(function(mission) { return mission.id === id }) }) };
+  // Gọi mỗi tuần bán hàng: trả về sự kiện doanh số "bất thường" nếu có
+  // (kỷ lục bán chạy, game được interview hype, top score, cú bùng nổ sớm cho
+  // game điểm 10). Side-effect: có thể sinh story "lệch đối tượng khán giả".
+  // flags.salesAnomaly đếm số sự kiện đã bắn để giới hạn theo điểm số.
+  proto.getSalesAnomaly = function() {
     this.flags.salesAnomaly || (this.flags.salesAnomaly = 0);
-    var a = SalesEvents.getSaleRecord(GameManager.company, this);
-    if (a) return this.flags.salesAnomaly++, a;
+    var event = SalesEvents.getSaleRecord(GameManager.company, this);
+    if (event) return this.flags.salesAnomaly++, event;
+    // Sự kiện "game được hype nhờ interview" — chỉ bắn 1 lần, từ tuần bán thứ 2.
     if (this.flags.interviewHyped &&
       2 <= this.salesCashLog.length && !this.flags.interviewHyped.done) return this.flags.interviewHyped.done = !0, SalesEvents.getHypedGameEvent(GameManager.company, this);
+    // Cảnh báo lệch khán giả: platform hợp targetAudience < 0.8 → sinh story (không return).
     GameManager.company.canSetTargetAudience() && !this.flags.audienceMismatchShown && 3 <= this.salesCashLog.length && 0.8 > Platforms.getAudienceWeighting(this.platforms, this.targetAudience) && (this.flags.audienceMismatchShown = !0, Media.generateAudienceMismatchStory(GameManager.company, this));
     if (!(3 >= this.salesCashLog.length)) {
-      if (this.flags.topScore && (a = SalesEvents.getTopScoreSalesEvent(GameManager.company,
-          this))) return a;
-      if (!(7 >= this.salesCashLog.length || this.flags.salesAnomaly > (10 <= this.score ? 3 : 8 <= this.score ? 2 : 1) || 10 != this.score || this.flags.earlySalesEvent) && (a = SalesEvents.getEarlySalesEvents(GameManager.company, this))) return this.flags.salesAnomaly++, this.flags.earlySalesEvent = !0, a
+      if (this.flags.topScore && (event = SalesEvents.getTopScoreSalesEvent(GameManager.company,
+          this))) return event;
+      // Bùng nổ doanh số sớm: chỉ cho game điểm đúng 10, sau tuần 7, chưa vượt
+      // hạn mức anomaly theo điểm (10→3 lần, 8-9→2, còn lại→1), và chưa từng bắn.
+      if (!(7 >= this.salesCashLog.length || this.flags.salesAnomaly > (10 <= this.score ? 3 : 8 <= this.score ? 2 : 1) || 10 != this.score || this.flags.earlySalesEvent) && (event = SalesEvents.getEarlySalesEvents(GameManager.company, this))) return this.flags.salesAnomaly++, this.flags.earlySalesEvent = !0, event
     }
   };
-  a.getGenreDisplayName = function() { return this.secondGenre ? this.genre.name + "-" + this.secondGenre.name : this.genre.name };
-  a.save = function() {
-    var a = {};
-    a.title = this.title;
-    a.id = this.id;
-    this.genre && (a.genre = this.genre.id);
+  proto.getGenreDisplayName = function() { return this.secondGenre ? this.genre.name + "-" + this.secondGenre.name : this.genre.name };
+  // Serialize thành object thuần (format save) — LƯU Ý các key viết tắt (xem header).
+  proto.save = function() {
+    var data = {};
+    data.title = this.title;
+    data.id = this.id;
+    this.genre && (data.genre = this.genre.id);
     this.secondGenre &&
-      (a.secondGenre = this.secondGenre.id);
-    this.topic && (a.topic = this.topic.id);
-    this.platforms && (a.platforms = this.platforms.map(function(a) { return { id: a.id } }));
-    a.gameSize = this.gameSize;
-    a.targetAudience = this.targetAudience;
-    a.sequelTo = this.sequelTo;
-    a.hypePoints = this.hypePoints;
-    a.technologyPoints = this.technologyPoints;
-    a.bugs = this.bugs;
-    a.freeBugCount = this.freeBugCount;
-    a.designPoints = this.designPoints;
-    a.costs = this.costs;
-    a.score = this.score;
-    a.reviews = this.reviews;
-    a.currentSales = this.currentSalesCash;
-    a.totalSales =
+      (data.secondGenre = this.secondGenre.id);
+    this.topic && (data.topic = this.topic.id);
+    this.platforms && (data.platforms = this.platforms.map(function(platform) { return { id: platform.id } }));
+    data.gameSize = this.gameSize;
+    data.targetAudience = this.targetAudience;
+    data.sequelTo = this.sequelTo;
+    data.hypePoints = this.hypePoints;
+    data.technologyPoints = this.technologyPoints;
+    data.bugs = this.bugs;
+    data.freeBugCount = this.freeBugCount;
+    data.designPoints = this.designPoints;
+    data.costs = this.costs;
+    data.score = this.score;
+    data.reviews = this.reviews;
+    data.currentSales = this.currentSalesCash;
+    data.totalSales =
       this.totalSalesCash;
-    a.amountSold = this.unitsSold;
-    a.salesLog = this.salesCashLog;
-    a.maintenanceLog = this.maintenanceLog;
-    a.nextMaintenance = this.nextMaintenance;
-    a.missionLog = this._saveMissionLog();
-    a.currentSalesRank = this.currentSalesRank;
-    a.fansChangeTarget = this.fansChangeTarget;
-    a.fansChanged = this.fansChanged;
-    a.initialSalesRank = this.initialSalesRank;
-    a.releaseWeek = this.releaseWeek;
-    a.state = this.state;
-    a.topSalesRank = this.topSalesRank;
-    a.packReleaseWeek = this.packReleaseWeek;
-    a.researchFactor = this.researchFactor;
-    this.featureLog && (a.featureLog = this.featureLog.map(function(a) { return CompanyFeatureSerializer.save(a) }));
-    this.engine && (a.engine_id = this.engine.id);
-    this.features && (a.features = this.features.map(function(a) { return { id: a.id } }));
-    this.reviewMessageDisplayed && (a.reviewMessageDisplayed = this.reviewMessageDisplayed);
-    a.flags = this.flags;
-    a.nextSR = this.nextSalesRank;
-    a.nFC = this.nextfansChange;
-    a.nS = this.nextSalesCash;
-    a.so = this.soldOut;
-    a.revenue = this.revenue;
-    this.confAmount && (a.confAmount = this.confAmount);
-    return a
+    data.amountSold = this.unitsSold;
+    data.salesLog = this.salesCashLog;
+    data.maintenanceLog = this.maintenanceLog;
+    data.nextMaintenance = this.nextMaintenance;
+    data.missionLog = this._saveMissionLog();
+    data.currentSalesRank = this.currentSalesRank;
+    data.fansChangeTarget = this.fansChangeTarget;
+    data.fansChanged = this.fansChanged;
+    data.initialSalesRank = this.initialSalesRank;
+    data.releaseWeek = this.releaseWeek;
+    data.state = this.state;
+    data.topSalesRank = this.topSalesRank;
+    data.packReleaseWeek = this.packReleaseWeek;
+    data.researchFactor = this.researchFactor;
+    this.featureLog && (data.featureLog = this.featureLog.map(function(item) { return CompanyFeatureSerializer.save(item) }));
+    this.engine && (data.engine_id = this.engine.id);
+    this.features && (data.features = this.features.map(function(feature) { return { id: feature.id } }));
+    this.reviewMessageDisplayed && (data.reviewMessageDisplayed = this.reviewMessageDisplayed);
+    data.flags = this.flags;
+    data.nextSR = this.nextSalesRank;
+    data.nFC = this.nextfansChange;
+    data.nS = this.nextSalesCash;
+    data.so = this.soldOut;
+    data.revenue = this.revenue;
+    this.confAmount && (data.confAmount = this.confAmount);
+    return data
   };
-  Game.load = function(a, c) {
-    if (a) {
-      var f = new Game(c);
-      f.title = a.title;
-      f.id = a.id;
-      f.id || (f.id = GameManager.getGUID());
-      void 0 != a.genre && (f.genre = GameGenre.getAll().first(function(d) { return d.id === a.genre }));
-      void 0 != a.secondGenre && (f.secondGenre = GameGenre.getAll().first(function(d) { return d.id === a.secondGenre }));
-      void 0 != a.topic && (f.topic = Topics.topics.first(function(d) { return d.id === a.topic }));
-      void 0 != a.platforms && (f.platforms = a.platforms.map(function(a) {
-        var b = Platforms.allPlatforms.first(function(b) {
-          return b.id ===
-            a.id
+  // Dựng lại Game từ object save; company dùng để tra engine/platform đã licence.
+  // Trả về undefined nếu data rỗng (vd save không có currentGame).
+  Game.load = function(data, company) {
+    if (data) {
+      var game = new Game(company);
+      game.title = data.title;
+      game.id = data.id;
+      game.id || (game.id = GameManager.getGUID());
+      void 0 != data.genre && (game.genre = GameGenre.getAll().first(function(genre) { return genre.id === data.genre }));
+      void 0 != data.secondGenre && (game.secondGenre = GameGenre.getAll().first(function(genre) { return genre.id === data.secondGenre }));
+      void 0 != data.topic && (game.topic = Topics.topics.first(function(topic) { return topic.id === data.topic }));
+      // Platform tra theo id: ưu tiên catalog chung, không có thì tìm trong console tự làm của company.
+      void 0 != data.platforms && (game.platforms = data.platforms.map(function(saved) {
+        var platform = Platforms.allPlatforms.first(function(item) {
+          return item.id ===
+            saved.id
         });
-        b || (b = c.licencedPlatforms.first(function(b) { return b.id === a.id }));
-        return b
+        platform || (platform = company.licencedPlatforms.first(function(item) { return item.id === saved.id }));
+        return platform
       }));
-      f.gameSize = a.gameSize;
-      f.targetAudience = a.targetAudience;
-      f.sequelTo = a.sequelTo;
-      f.hypePoints = a.hypePoints;
-      f.technologyPoints = a.technologyPoints;
-      f.bugs = a.bugs;
-      f.freeBugCount = a.freeBugCount;
-      f.designPoints = a.designPoints;
-      f.score = a.score;
-      f.reviews = a.reviews;
-      f.costs = a.costs;
-      f.currentSalesCash = a.currentSales;
-      f.totalSalesCash = a.totalSales;
-      f.unitsSold = a.amountSold;
-      void 0 != a.salesLog && (f.salesCashLog = a.salesLog);
-      void 0 != a.maintenanceLog &&
-        (f.maintenanceLog = a.maintenanceLog);
-      a.nextMaintenance && (f.nextMaintenance = a.nextMaintenance);
-      a.packReleaseWeek && (f.packReleaseWeek = a.packReleaseWeek);
-      f._loadMissionLog(a.missionLog);
-      f.currentSalesRank = a.currentSalesRank;
-      f.fansChangeTarget = a.fansChangeTarget;
-      f.fansChanged = a.fansChanged;
-      f.initialSalesRank = a.initialSalesRank;
-      f.releaseWeek = a.releaseWeek;
-      f.state = a.state;
-      f.topSalesRank = a.topSalesRank;
-      f.unitPrice = a.unitPrice ? a.unitPrice : Sales.getUnitPrice(f);
-      f.researchFactor = a.researchFactor;
-      f.featureLog =
+      game.gameSize = data.gameSize;
+      game.targetAudience = data.targetAudience;
+      game.sequelTo = data.sequelTo;
+      game.hypePoints = data.hypePoints;
+      game.technologyPoints = data.technologyPoints;
+      game.bugs = data.bugs;
+      game.freeBugCount = data.freeBugCount;
+      game.designPoints = data.designPoints;
+      game.score = data.score;
+      game.reviews = data.reviews;
+      game.costs = data.costs;
+      game.currentSalesCash = data.currentSales;
+      game.totalSalesCash = data.totalSales;
+      game.unitsSold = data.amountSold;
+      void 0 != data.salesLog && (game.salesCashLog = data.salesLog);
+      void 0 != data.maintenanceLog &&
+        (game.maintenanceLog = data.maintenanceLog);
+      data.nextMaintenance && (game.nextMaintenance = data.nextMaintenance);
+      data.packReleaseWeek && (game.packReleaseWeek = data.packReleaseWeek);
+      game._loadMissionLog(data.missionLog);
+      game.currentSalesRank = data.currentSalesRank;
+      game.fansChangeTarget = data.fansChangeTarget;
+      game.fansChanged = data.fansChanged;
+      game.initialSalesRank = data.initialSalesRank;
+      game.releaseWeek = data.releaseWeek;
+      game.state = data.state;
+      game.topSalesRank = data.topSalesRank;
+      game.unitPrice = data.unitPrice ? data.unitPrice : Sales.getUnitPrice(game);
+      game.researchFactor = data.researchFactor;
+      game.featureLog =
         null;
-      a.featureLog && (f.featureLog = a.featureLog.map(function(a) { return CompanyFeatureSerializer.load(a) }).filter(function(a) { return a }));
-      a.engine_id && (f.engine = c.engines.first(function(d) { return d.id === a.engine_id }));
-      a.features && (f.features = a.features.map(function(a) { return FeatureSerializer.load(a) }).filter(function(a) { return a }));
-      a.reviewMessageDisplayed && (f.reviewMessageDisplayed = a.reviewMessageDisplayed);
-      f.flags = a.flags;
-      f.flags || (f.flags = {});
-      f.nextSalesRank = a.nextSR;
-      f.nextfansChange = a.nFC;
-      f.nextSalesCash =
-        a.nS;
-      a.so ? f.soldOut = a.so : f.currentSalesCash >= f.totalSalesCash && 0 != f.currentSalesCash && (f.soldOut = !0);
-      f.revenue = a.revenue ? a.revenue : Math.floor(f.unitsSold * f.unitPrice);
-      a.confAmount && (f.confAmount = a.confAmount);
-      return f
+      data.featureLog && (game.featureLog = data.featureLog.map(function(item) { return CompanyFeatureSerializer.load(item) }).filter(function(item) { return item }));
+      data.engine_id && (game.engine = company.engines.first(function(engine) { return engine.id === data.engine_id }));
+      data.features && (game.features = data.features.map(function(item) { return FeatureSerializer.load(item) }).filter(function(item) { return item }));
+      data.reviewMessageDisplayed && (game.reviewMessageDisplayed = data.reviewMessageDisplayed);
+      game.flags = data.flags;
+      game.flags || (game.flags = {});
+      game.nextSalesRank = data.nextSR;
+      game.nextfansChange = data.nFC;
+      game.nextSalesCash =
+        data.nS;
+      // Save cũ không có cờ "so": suy ra soldOut khi doanh thu hiện tại đã chạm tổng.
+      data.so ? game.soldOut = data.so : game.currentSalesCash >= game.totalSalesCash && 0 != game.currentSalesCash && (game.soldOut = !0);
+      game.revenue = data.revenue ? data.revenue : Math.floor(game.unitsSold * game.unitPrice);
+      data.confAmount && (game.confAmount = data.confAmount);
+      return game
     }
   };
-  a.getRatioWorked = function(a) { a = a.id; return this.flags.devTime && this.flags.staffContribution.hasOwnProperty(a) ? this.flags.staffContribution[a] / this.flags.devTime : 0 };
-  a.isStaffResponsibilityEnabled = function() { return "small" != this.gameSize };
-  a.canDoPostMortem = function() {
-    var a = this.id;
+  // Tỉ lệ đóng góp của 1 nhân viên vào game (theo flags.staffContribution/devTime).
+  // QUIRK gốc: tham số staffMember bị tái sử dụng làm id ngay dòng đầu.
+  proto.getRatioWorked = function(staffMember) { staffMember = staffMember.id; return this.flags.devTime && this.flags.staffContribution.hasOwnProperty(staffMember) ? this.flags.staffContribution[staffMember] / this.flags.devTime : 0 };
+  // Game small không chia trách nhiệm từng hạng mục cho nhân viên.
+  proto.isStaffResponsibilityEnabled = function() { return "small" != this.gameSize };
+  // Được làm post-mortem khi: chưa làm, đã phát hành, phát hành trong vòng ~2 năm,
+  // và chưa có nhân viên nào đang làm post-mortem cho chính game này.
+  proto.canDoPostMortem = function() {
+    var gameId = this.id;
     return !this.flags.postMortemCompleted &&
-      this.releaseWeek < GameManager.company.currentWeek && GameManager.company.getDate(this.releaseWeek).year > GameManager.company.getCurrentDate().year - 2 && !GameManager.company.staff.some(function(c) { return c.flags.postMortemGameId == a })
+      this.releaseWeek < GameManager.company.currentWeek && GameManager.company.getDate(this.releaseWeek).year > GameManager.company.getCurrentDate().year - 2 && !GameManager.company.staff.some(function(staffMember) { return staffMember.flags.postMortemGameId == gameId })
   }
 })();

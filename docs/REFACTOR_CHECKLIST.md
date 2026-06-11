@@ -74,12 +74,12 @@
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | domain/models/booth.js | 9 | ✅ | |
-| domain/models/company.js | 260 | ⬜ | Cẩn thận: property = format save |
-| domain/models/game.js | 164 | ⬜ | Cẩn thận: property = format save |
+| domain/models/company.js | 260 | ✅ | Property = format save — giữ nguyên. Quirk: getRandom với company mới làm randomCalled = NaN (không tua lại được phiên đầu); load() dựng game TRƯỚC khi khôi phục conferenceHype (tránh Game constructor "ăn" hype); save() đọc levelOverlay từ global VisualsManager; tên public sai chính tả calculateCurrentNofitications — GIỮ |
+| domain/models/game.js | 164 | ✅ | Property = format save, nhiều key VIẾT TẮT: currentSales↔currentSalesCash, amountSold↔unitsSold, salesLog↔salesCashLog, nextSR/nFC/nS/so. Quirk: getRatioWorked tái sử dụng tham số staffMember làm id; save cũ không có "so" thì suy soldOut từ doanh thu |
 | domain/models/game-state.js | 2 | ✅ | |
 | domain/models/game-genre.js | 33 | ✅ | npm test 4/4 pass sau refactor |
 | domain/models/genre.js | 5 | ✅ | |
-| domain/models/character.js | 425 | ⬜ | LỚN |
+| domain/models/character.js | 425 | ✅ | Máy trạng thái nhân vật + tick mỗi frame. BUG GỐC GIỮ: _doContractWork kiểm tra `this.isWorking` KHÔNG có () — luôn truthy (các _do* khác gọi hàm hẳn hoi). Quirk: _doTraining đốt 1 lần getRandom; trần T/D so `<=` còn R/S so `<`; training/company bị tái sử dụng làm trần stat/roll may mắn; tick dùng thanh ghi tmpC (cờ hồi efficiency -> overlay -> boost); _doWork tái sử dụng elapsed/tmpL/tmpG/tmpN; _calcFeature tmpA = GameManager -> tổng R; console.log debug còn sót; id 0 không bao giờ cần nghỉ phép (nextVacation chỉ gán khi thuê) |
 | domain/models/notification.js | 117 | ✅ | Key "achivement" (typo) là format save — giữ |
 
 ## domain/simulation/ (14 file)
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 92 · ➖ 4 · ⬜ 31 _(cập nhật: đợt 8 — cặp simulation lớn: general.js (tick tuần + công thức điểm D/T/R) và media.js (544 dòng tin tức theo lịch/trigger). Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
+**Tổng: 127 file** — ✅ 95 · ➖ 4 · ⬜ 28 _(cập nhật: đợt 9 — trọn bộ domain/models/ lớn: company.js, game.js, character.js (format save — chỉ đổi biến cục bộ, giữ nguyên mọi property/key viết tắt). Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
 
 ## Công cụ verify (Layer 3)
 
