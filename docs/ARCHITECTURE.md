@@ -76,16 +76,31 @@ See auto-generated [`MODULE_INDEX.md`](./MODULE_INDEX.md).
 
 See `INTERNAL_FLAGS.md` (populate during Phase 1).
 
+## Source layout
+
+Disk location of a module never affects the build — concat order lives only in
+`build/parts.json`. Layout rules (structure-v2, see `tools/migrate-structure-v2.mjs`):
+
+- File name = the global it defines (`game-manager.js` → `GameManager`).
+- Folder = conceptual layer: `boot/` → `core/` → `domain/` (models / simulation / content)
+  → `presentation/` (`ui/{shell,develop,company,feedback,widgets}`, `visuals/sprite-sheets/`)
+  → `persistence/serializers/` → `platform/` → `framework/`.
+- Restructuring is verified by SHA256 of `compressed/codeNw.js` (must stay byte-identical).
+
 ## Decompile status
 
 | Phase | Status |
 |-------|--------|
 | 0 — Setup & build | **Done** |
 | 1 — Inventory | **Done** |
-| 2 — Boot / platform | **Done** (`01`–`16`) |
-| 3 — Models & gameplay | **In progress** (remainder → Booth, Company, Topics…) |
-| 3 — Gameplay | Pending |
-| 4 — Persistence | Pending |
-| 5 — UI | Pending |
-| 6 — Visuals | Pending |
-| 7 — FeatureRegistry | Pending |
+| 2 — Boot / platform | **Done** |
+| 3 — Models & gameplay | **Done** |
+| 4 — Persistence | **Done** |
+| 5 — UI | **Done** (split into 38 modules) |
+| 6 — Visuals | **Done** |
+| 7 — FeatureRegistry | **Done** (extracted; not yet wired into `proceedOneWeek`) |
+| Layer 1 — semantic paths | **Done** (`build/parts.json`) |
+| Layer 1.5 — structure-v2 | **Done** (ui sub-groups, serializers/, sprite-sheets/, misnamed files fixed) |
+| Layer 2 — test harness | In progress (1 test file) |
+| Layer 3 — variable renames | Pending |
+| Layer 4 — FeatureRegistry wiring + JSDoc | Pending |

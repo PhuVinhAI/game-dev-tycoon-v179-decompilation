@@ -50,18 +50,26 @@ gdt-core/
 │   ├── _monolith/
 │   │   ├── codeNw.source.js   # frozen vanilla snapshot
 │   │   └── beautified.js      # generated
-│   ├── boot/                  # copyright, game-flags, polyfills
-│   ├── core/                  # game-manager, data-store, …
+│   ├── bootstrap.js           # reserved future esbuild entry (USE_SPLIT_MODULES)
+│   ├── boot/                  # copyright, game-flags, polyfills, splash-startup
+│   ├── core/                  # game-manager, state-machine, sound, i18n, logger…
 │   ├── platform/              # steam, greenworks, windows
+│   ├── framework/             # feature-registry (mod extension point)
 │   ├── domain/
-│   │   ├── models/            # company, game, character…
-│   │   ├── simulation/        # general, sales, media…
+│   │   ├── models/            # company, game, character, notification…
+│   │   ├── simulation/        # general, sales, media, level-calculator…
 │   │   └── content/           # platforms, topics, research/, decisions/
 │   ├── presentation/
-│   │   ├── ui/                # 35 UI modules
-│   │   └── visuals/
-│   ├── persistence/
-│   └── framework/
+│   │   ├── ui/                # init, modals +
+│   │   │   ├── shell/         # main-menu, new-game-load-save, cloud-save…
+│   │   │   ├── develop/       # game-definition, features, pickers, release…
+│   │   │   ├── company/       # staff, contracts, marketing, conference…
+│   │   │   ├── feedback/      # reviews, status-bar, notifications, panels…
+│   │   │   └── widgets/       # custom-alert, flipping-counter, context-menu…
+│   │   └── visuals/           # visuals-manager, canvas-manager, overlays +
+│   │       └── sprite-sheets/ # animation sprite-sheet data (lowres/hires)
+│   └── persistence/           # data-store, save-game-data, migrator, converter +
+│       └── serializers/       # topics, platforms, engine, feature…
 │   build/parts.json           # concat order (single source of truth)
 ├── docs/
 ├── tools/
@@ -76,4 +84,8 @@ gdt-core/
 3. Run `CHECKLIST.md`
 4. Commit (optional)
 
-When split modules are wired, set `USE_SPLIT_MODULES = true` in `99-bootstrap.js`.
+When split modules are wired, set `USE_SPLIT_MODULES = true` in `src/bootstrap.js`.
+
+File placement rule: file name = global it defines (`game-manager.js` → `GameManager`);
+folder = layer it belongs to. Moving a file never changes the build — order lives in
+`build/parts.json` only (verify with the output hash: it must stay byte-identical).

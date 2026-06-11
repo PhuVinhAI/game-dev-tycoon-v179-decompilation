@@ -1,8 +1,14 @@
 /**
  * Layer 1: rename/move src files to semantic paths. Writes build/parts.json.
  * Usage: node tools/migrate-rename-files.mjs
+ *
+ * HISTORICAL — already executed; superseded by tools/migrate-structure-v2.mjs.
+ * Re-running would overwrite build/parts.json with stale (pre-v2) paths.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
+
+console.error('[abort] Layer 1 migration already applied — see tools/migrate-structure-v2.mjs.');
+process.exit(1);
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 

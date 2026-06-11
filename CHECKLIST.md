@@ -55,4 +55,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | split-ui-parts | | 38-ui → 35 IIFE files + FeatureRegistry |
 | 2026-06-11 | split-phase7 | OK | character, general, missions, research, decisions, animations |
 | 2026-06-11 | layer1-rename | | semantic paths + build/parts.json |
+| 2026-06-11 | structure-v2 | OK | 53 files re-homed (ui/shell|develop|company|feedback|widgets, serializers/, sprite-sheets/); output hash byte-identical (92A95F51…); npm test pass |
 | | | | |

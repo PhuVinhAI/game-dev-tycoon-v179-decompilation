@@ -14,39 +14,59 @@
 
 ---
 
-## Cấu trúc đích (target tree)
+## Cấu trúc đích (target tree) — đã áp dụng (structure-v2)
 
 ```
 src/
+  bootstrap.js             # Entry esbuild tương lai (USE_SPLIT_MODULES)
   boot/                    # Chạy trước mọi thứ
     copyright.js
     game-flags.js
     polyfills.js
-  core/                    # Engine vòng đời game
+    splash-startup.js      # EULA + splash + NW.js window init
+  core/                    # Engine vòng đời game (13 file, phẳng)
     state-machine.js
     game-manager.js
-    data-store.js
     localization.js
     logger.js
+    sound.js
     …
   domain/
-    models/                # company.js, game.js, character.js
-    simulation/            # general.js, sales.js, reviews.js, missions.js
-    content/               # platforms.js, topics.js
-      research/
-        items.js
-        big-projects.js
+    models/                # company, game, character, notification…
+    simulation/            # general, sales, reviews, level-calculator…
+    content/               # platforms.js, topics.js, training.js
+      research/            # items.js, big-projects.js, console.js
       decisions/           # core.js, milestones.js, …
-    presentation/
-      ui/                  # init.js, main-menu.js, …
-      visuals/
-  persistence/             # serializers, migrator, save-game-data.js
+  presentation/
+    ui/                    # init.js, modals.js (plumbing chung)
+      shell/               # main-menu, mod-mismatch-dialog, new-game-load-save,
+                           # cloud-save, workshop, update-notifications, trial…
+      develop/             # game-definition, features, pickers, create-engine,
+                           # develop-console, release-game, generic-project
+      company/             # staff, contracts, marketing, research-training,
+                           # conference, maintenance, boost-ui
+      feedback/            # reviews, sales-cards, game-history, status-bar,
+                           # notifications, achievements/high-score panels
+      widgets/             # custom-alert, flipping-counter, jquery-typewrite,
+                           # context-menu
+    visuals/               # visuals-manager, canvas-manager, overlays, HUD
+      sprite-sheets/       # animation-sprite-sheets (+ lowres/hires data)
+  persistence/             # data-store, save-game-data, migrator, converter
+    serializers/           # topics, platforms, engine, engine-parts, feature,
+                           # company-feature, spawned-points
   platform/                # steam.js, greenworks.js, windows-integration.js
   framework/               # feature-registry.js
   _monolith/               # Reference only — không sửa
 ```
 
-`build/parts.json` — thứ tự concat (thay cho số prefix).
+`build/parts.json` — thứ tự concat (thay cho số prefix). Vị trí file trên đĩa
+**không** ảnh hưởng build; đổi chỗ file chỉ cần map lại path trong `parts.json`
+(xem `tools/migrate-structure-v2.mjs`) rồi so hash output để xác nhận byte-identical.
+
+Quy ước đặt tên: tên file = global mà file định nghĩa
+(`level-calculator.js` → `LevelCalculator`). Các tên sai nội dung đã sửa ở v2:
+`post-mortem.js` → `shell/newsletter-signup.js`, `newsletter.js` → `shell/main-menu-banner.js`,
+`main-menu-banner.js` → `shell/mod-mismatch-dialog.js`, `panels.js` → `feedback/high-score-panel.js`.
 
 ---
 
