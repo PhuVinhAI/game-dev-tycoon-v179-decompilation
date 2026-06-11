@@ -82,7 +82,8 @@ See `INTERNAL_FLAGS.md` (populate during Phase 1).
 |-------|--------|
 | 0 — Setup & build | **Done** |
 | 1 — Inventory | **Done** |
-| 2 — Boot modules | **In progress** (`01`–`10` split; remainder → ResourceKeys+) |
+| 2 — Boot / platform | **Done** (`01`–`16`) |
+| 3 — Models & gameplay | **In progress** (remainder → Booth, Company, Topics…) |
 | 3 — Gameplay | Pending |
 | 4 — Persistence | Pending |
 | 5 — UI | Pending |

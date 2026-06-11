@@ -45,5 +45,6 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | vanilla-1.7.9 | | baseline |
 | 2026-06-11 | split-phase2 | OK | 01-game-flags + 02-polyfills |
 | 2026-06-11 | split-phase2b | OK | + 03-logger + 04-platform-shim + dev-mod deploy |
-| 2026-06-11 | split-phase2c | | + 05–10 (GameManager, Steam, DataStore…) |
+| 2026-06-11 | split-phase2c | OK | + 05–10 (GameManager, Steam, DataStore…) |
+| 2026-06-11 | split-phase3a | | + 11–16 (ResourceKeys, Splash, Sound, Canvas…) |
 | | | | |

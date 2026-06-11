@@ -28,6 +28,12 @@ const SPLIT_PARTS = [
   'src/core/08-steam.js',
   'src/core/09-data-store.js',
   'src/core/10-language-mgr.js',
+  'src/core/11-resource-keys.js',
+  'src/core/12-custom-alert.js',
+  'src/core/13-splash-startup.js',
+  'src/core/14-sound.js',
+  'src/core/15-canvas-manager.js',
+  'src/core/16-resource-manager.js',
   'src/_monolith/remainder.js',
 ];
 
