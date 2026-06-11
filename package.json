@@ -10,7 +10,9 @@
     "beautify": "node tools/beautify.mjs",
     "index": "node tools/extract-module-index.mjs",
     "validate-assets": "node tools/validate-assets.mjs",
-    "setup": "npm run beautify && npm run index"
+    "extract-remainder": "node tools/extract-remainder.mjs",
+    "setup": "npm run beautify && npm run index",
+    "split:init": "npm run extract-remainder"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

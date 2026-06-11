@@ -13,6 +13,23 @@ npm run build      # → ../compressed/codeNw.js
 
 Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
 
+### Split build (Phase 2+)
+
+When `src/_monolith/remainder.js` exists, `npm run build` concatenates:
+
+```
+00-header.js → 01-game-flags.js → 02-polyfills.js → remainder.js
+```
+
+First-time setup after pulling splits:
+
+```bash
+npm run extract-remainder
+npm run build
+```
+
+Fallback: `npm run build -- --passthrough` copies vanilla monolith.
+
 ## Scripts
 
 | Command | Description |

@@ -1,11 +1,12 @@
 /**
  * Build pipeline — outputs ../compressed/codeNw.js
  *
- * Phase 0: passthrough bundle from monolith source.
- * Later phases: entry via src/99-bootstrap.js with split modules.
+ * Modes:
+ *   split (default when remainder.js exists) — concat core modules + remainder
+ *   passthrough — copy codeNw.source.js verbatim
  */
 import * as esbuild from 'esbuild';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -13,38 +14,43 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const outFile = join(root, 'compressed', 'codeNw.js');
 const monolithSource = join(__dirname, 'src', '_monolith', 'codeNw.source.js');
-const bootstrapEntry = join(__dirname, 'src', '99-bootstrap.js');
+
+const SPLIT_PARTS = [
+  'src/core/00-header.js',
+  'src/core/01-game-flags.js',
+  'src/core/02-polyfills.js',
+  'src/_monolith/remainder.js',
+];
 
 const args = new Set(process.argv.slice(2));
-const isDev = args.has('--dev') || (!args.has('--prod') && process.env.NODE_ENV !== 'production');
+const forcePassthrough = args.has('--passthrough');
 const isProd = args.has('--prod');
 
-const banner = `/*
- * GDT Core build — Game Dev Tycoon v1.7.9 fork
- * Built: ${new Date().toISOString()}
- * Mode: ${isProd ? 'production' : 'development'}
- */\n`;
-
-async function buildFromBootstrap() {
-  mkdirSync(dirname(outFile), { recursive: true });
-
-  const result = await esbuild.build({
-    entryPoints: [bootstrapEntry],
-    bundle: true,
-    outfile: outFile,
-    format: 'iife',
-    platform: 'browser',
-    target: ['chrome58'],
-    minify: isProd,
-    sourcemap: isDev ? 'external' : false,
-    banner: { js: banner },
-    logLevel: 'info',
-  });
-
-  return result;
+function splitBuildAvailable() {
+  return SPLIT_PARTS.every((p) => existsSync(join(__dirname, p)));
 }
 
-/** Phase 0 fallback: copy monolith verbatim (byte-identical to source). */
+function buildConcat() {
+  mkdirSync(dirname(outFile), { recursive: true });
+  const chunks = SPLIT_PARTS.map((p) => readFileSync(join(__dirname, p), 'utf8'));
+  const combined = chunks.join('\n');
+  writeFileSync(outFile, combined, 'utf8');
+  console.log('[split concat]');
+  SPLIT_PARTS.forEach((p) => console.log(`  + ${p}`));
+  console.log(`         → ${outFile} (${combined.length} bytes)`);
+  return combined;
+}
+
+async function minifyOutput(source) {
+  const result = await esbuild.transform(source, {
+    minify: true,
+    target: 'chrome58',
+    legalComments: 'inline',
+  });
+  writeFileSync(outFile, result.code, 'utf8');
+  console.log(`[minify] → ${outFile} (${result.code.length} bytes)`);
+}
+
 function passthroughCopy() {
   mkdirSync(dirname(outFile), { recursive: true });
   const source = readFileSync(monolithSource, 'utf8');
@@ -54,14 +60,16 @@ function passthroughCopy() {
 }
 
 async function main() {
-  const useBootstrap = /USE_SPLIT_MODULES\s*=\s*true/.test(
-    readFileSync(bootstrapEntry, 'utf8')
-  );
-
-  if (useBootstrap) {
-    await buildFromBootstrap();
-    console.log(`[esbuild] ${isProd ? 'minified' : 'dev + sourcemap'} → ${outFile}`);
+  if (!forcePassthrough && splitBuildAvailable()) {
+    const combined = buildConcat();
+    if (isProd) {
+      await minifyOutput(combined);
+    }
   } else {
+    if (!forcePassthrough && !splitBuildAvailable()) {
+      console.warn('[warn] Split parts missing — falling back to passthrough.');
+      console.warn('       Run: node tools/extract-remainder.mjs');
+    }
     passthroughCopy();
   }
 }
