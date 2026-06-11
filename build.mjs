@@ -22,6 +22,12 @@ const SPLIT_PARTS = [
   'src/core/02-polyfills.js',
   'src/core/03-logger.js',
   'src/core/04-platform-shim.js',
+  'src/core/05-error-reporting.js',
+  'src/core/06-localization.js',
+  'src/core/07-game-manager.js',
+  'src/core/08-steam.js',
+  'src/core/09-data-store.js',
+  'src/core/10-language-mgr.js',
   'src/_monolith/remainder.js',
 ];
 

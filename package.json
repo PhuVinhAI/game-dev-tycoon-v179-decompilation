@@ -12,6 +12,7 @@
     "index": "node tools/extract-module-index.mjs",
     "validate-assets": "node tools/validate-assets.mjs",
     "extract-remainder": "node tools/extract-remainder.mjs",
+    "extract-lines": "node tools/extract-lines.mjs",
     "setup": "npm run beautify && npm run index",
     "split:init": "npm run extract-remainder"
   },
