@@ -14,6 +14,7 @@
     "extract-remainder": "node tools/extract-remainder.mjs",
     "extract-lines": "node tools/extract-lines.mjs",
     "rebuild-remainder": "node tools/rebuild-remainder.mjs",
+    "split-ui": "node tools/extract-lines.mjs ui/38-ui.js 6956 12052 && node tools/split-ui-iife.mjs",
     "setup": "npm run beautify && npm run index",
     "split:init": "npm run extract-remainder"
   },

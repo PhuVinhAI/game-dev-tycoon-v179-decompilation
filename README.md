@@ -51,7 +51,8 @@ gdt-core/
 │   ├── core/                  # boot, platform, analytics
 │   ├── models/                # Company, Game, Genre…
 │   ├── gameplay/              # Sales, Research, UI-adjacent logic
-│   ├── ui/                    # UI (38-ui.js, ~275 KB)
+│   ├── ui/                    # UI split into ~35 IIFE files (38-ui-01 … 38-ui-35)
+│   ├── framework/             # FeatureRegistry extension point
 │   ├── visuals/               # VisualsManager, animations
 │   └── persistence/           # serializers, migrator
 ├── docs/

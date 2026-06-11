@@ -52,4 +52,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | split-phase3d | | + 32–37 (DecisionNotif, Contracts, Knowledge, Settings…) |
 | 2026-06-11 | split-phase4 | | + 38–46 (UI, VisualsManager, Research, Training…) |
 | 2026-06-11 | split-complete | | + 47–73 (animations, serializers, Greenworks); remainder empty |
+| 2026-06-11 | split-ui-parts | | 38-ui → 35 IIFE files + FeatureRegistry |
 | | | | |

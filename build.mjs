@@ -16,6 +16,11 @@ const root = resolve(__dirname, '..');
 const outFile = join(root, 'compressed', 'codeNw.js');
 const monolithSource = join(__dirname, 'src', '_monolith', 'codeNw.source.js');
 
+const uiPartsPath = join(__dirname, 'tools', 'ui-split-parts.json');
+const UI_PARTS = existsSync(uiPartsPath)
+  ? JSON.parse(readFileSync(uiPartsPath, 'utf8'))
+  : ['src/ui/38-ui.js'];
+
 const SPLIT_PARTS = [
   'src/core/00-header.js',
   'src/core/01-game-flags.js',
@@ -55,7 +60,7 @@ const SPLIT_PARTS = [
   'src/gameplay/35-knowledge.js',
   'src/gameplay/36-company-names.js',
   'src/gameplay/37-settings-gameplay.js',
-  'src/ui/38-ui.js',
+  ...UI_PARTS,
   'src/gameplay/39-media-trigger-notifications.js',
   'src/visuals/40-point-colors.js',
   'src/visuals/41-visuals-manager.js',
@@ -91,6 +96,7 @@ const SPLIT_PARTS = [
   'src/core/71-analytics.js',
   'src/core/72-update-checker.js',
   'src/core/73-greenworks.js',
+  'src/framework/74-feature-registry.js',
   'src/_monolith/remainder.js',
 ];
 
