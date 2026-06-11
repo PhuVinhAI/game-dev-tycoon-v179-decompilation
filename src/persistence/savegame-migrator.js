@@ -1,112 +1,153 @@
+/**
+ * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v8) từng bước:
+ *   v1→2: vá save bản preview (merge company mặc định, đổi mission "finishing"
+ *          thành "BugFixing", reset bug game đang dev, cảnh báo người chơi).
+ *   v2→3: hoàn tiền console project bị kẹt do bug; dọn notification
+ *          Training/Research treo; chuyển notification airCon thành cờ flags.
+ *   v3→4: flags.gameLengthModifier = 1 (giữ nhịp cũ cho save cũ).
+ *   v4→5: bỏ notification "{SupportGreenheartGames}" (bản ngoài Win8).
+ *   v5→6: đổi platform "mBox Next"→"mBox One"; game.platform (đơn) →
+ *          game.platforms (mảng); tặng research mới; topic "Startups"→"Business".
+ *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
+ *   v7→8: chỉ ghi lịch sử nâng cấp.
+ * Mỗi bước đều ghi upgradeHistory (from/to, app-version, ngày).
+ *
+ * Global: `SavegameMigrator`.
+ * BUG GỐC GIỮ NGUYÊN: nhánh airCon trong v2→3 gọi `isNan(...)` (sai chính tả
+ * isNaN) — nếu save v2 có notification airCon1/2Callback sẽ ném ReferenceError
+ * (monolith y hệt, đã xác minh).
+ */
 var SavegameMigrator = {};
 (function() {
-  function a(a, b, c, d) { d = (a /= d) * a;
-    a *= d; return b + c * (-0.5 * a * d + 3 * d * d + -3.5 * a + 2 * d) }
+  // Đường cong nội suy đa thức (kiểu Penner: time/begin/change/duration).
+  // QUIRK gốc: tham số time bị tái sử dụng (chuẩn hoá rồi luỹ thừa), duration
+  // bị tái sử dụng làm luỹ thừa bậc 2.
+  function easePolynomial(time, begin, change, duration) { duration = (time /= duration) * time;
+    time *= duration; return begin + change * (-0.5 * time * duration + 3 * duration * duration + -3.5 * time + 2 * duration) }
 
-  function b(a, b, c, d) { a = a(d, 0, 1, 1); return b + (c - b) * a } SavegameMigrator.migrate = function(a) {
-    if (GameManager.VERSION == a.version) return a;
-    if (1 == a.version) {
-      var b = new Company(a.company.name);
-      b.currentLevel = 1;
-      a.company = $.extend(!0, b, a.company);
-      for (b = 0; b < a.company.gameLog.length; b++)
-        for (var q = a.company.gameLog[b], p = 0; p < q.missionLog.length; p++) "finishing" === q.missionLog[p] && (q.missionLog[p] = "BugFixing");
-      b = a.company.staff[0];
-      b.id = 0;
-      b.name = PlatformShim.getUserName();
-      a.company.currentGame && (a.company.currentGame.bugs = 0);
-      $.extend(a.uiSettings, UI.createDefaultUISettings());
-      a.currentHwProject || (a.currentHwProject = []);
-      a.currentRnDProject || (a.currentRnDProject = []);
-      a.currentResearches || (a.currentResearches = [], a.currentResearch && (a.currentResearch.staffId = a.company.staff[0].id, a.currentResearches.push(a.currentResearch), a.currentResearch = null));
-      isNaN(a.company.cash) && (a.company.cash = 0);
-      a.company.activeNotifications.insertAt(0, { header: "Warning", text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game." });
-      c(a, 1, 2);
-      a.version = 2
+  // Nội suy min..max theo đường cong easeFn tại t (0..1).
+  // QUIRK gốc: tham số easeFn bị tái sử dụng làm giá trị đã ease.
+  function interpolate(easeFn, min, max, t) { easeFn = easeFn(t, 0, 1, 1); return min + (max - min) * easeFn } SavegameMigrator.migrate = function(data) {
+    if (GameManager.VERSION == data.version) return data;
+    // Thanh ghi: tmpB = company mặc định -> chỉ số vòng lặp -> staff[0] -> danh
+    // sách notification -> game/platform đang xét; tmpQ = game -> danh sách story -> gameLog.
+    if (1 == data.version) {
+      var tmpB = new Company(data.company.name);
+      tmpB.currentLevel = 1;
+      data.company = $.extend(!0, tmpB, data.company); // đổ field thiếu từ company mặc định vào save
+      for (tmpB = 0; tmpB < data.company.gameLog.length; tmpB++)
+        for (var tmpQ = data.company.gameLog[tmpB], i = 0; i < tmpQ.missionLog.length; i++) "finishing" === tmpQ.missionLog[i] && (tmpQ.missionLog[i] = "BugFixing");
+      tmpB = data.company.staff[0];
+      tmpB.id = 0;
+      tmpB.name = PlatformShim.getUserName();
+      data.company.currentGame && (data.company.currentGame.bugs = 0);
+      $.extend(data.uiSettings, UI.createDefaultUISettings());
+      data.currentHwProject || (data.currentHwProject = []);
+      data.currentRnDProject || (data.currentRnDProject = []);
+      // currentResearch (số ít, format cũ) -> currentResearches (mảng), gán cho người chơi.
+      data.currentResearches || (data.currentResearches = [], data.currentResearch && (data.currentResearch.staffId = data.company.staff[0].id, data.currentResearches.push(data.currentResearch), data.currentResearch = null));
+      isNaN(data.company.cash) && (data.company.cash = 0);
+      data.company.activeNotifications.insertAt(0, { header: "Warning", text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game." });
+      recordUpgrade(data, 1, 2);
+      data.version = 2
     }
-    2 == a.version && (a = f(a));
-    3 == a.version && (a.flags.gameLengthModifier = 1, c(a, 3, 4), a.version = 4);
-    4 == a.version && (!PlatformShim.ISWIN8 && a.company && (b = a.company.activeNotifications) &&
-      0 < b.length && "{SupportGreenheartGames}" === b[0].header && b.splice(0, 1), c(a, 4, 5), a.version = 5);
-    if (5 == a.version) {
-      d(a, "mBox Next", "mBox One");
-      if (b = a.company.scheduledStoriesShown)
-        for (q = 0; q < b.length; q++) "mboxNext" == b[q] && (b[q] = "mboxOne");
-      q = a.company.gameLog;
-      for (b = 0; b < q.length; b++) k(q[b]);
-      q = a.company.trashedGames;
-      for (b = 0; b < q.length; b++) k(q[b]);
-      (b = a.company.currentGame) && k(b);
-      m(a);
-      l(a);
-      a.company.activeNotifications.insertAt(0, { header: "Updated Version", text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game." });
-      c(a, 5, 6);
-      a.version = 6
+    2 == data.version && (data = migrateV2toV3(data));
+    3 == data.version && (data.flags.gameLengthModifier = 1, recordUpgrade(data, 3, 4), data.version = 4);
+    4 == data.version && (!PlatformShim.ISWIN8 && data.company && (tmpB = data.company.activeNotifications) &&
+      0 < tmpB.length && "{SupportGreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
+    if (5 == data.version) {
+      renamePlatform(data, "mBox Next", "mBox One");
+      if (tmpB = data.company.scheduledStoriesShown)
+        for (tmpQ = 0; tmpQ < tmpB.length; tmpQ++) "mboxNext" == tmpB[tmpQ] && (tmpB[tmpQ] = "mboxOne");
+      tmpQ = data.company.gameLog;
+      for (tmpB = 0; tmpB < tmpQ.length; tmpB++) convertGamePlatforms(tmpQ[tmpB]);
+      tmpQ = data.company.trashedGames;
+      for (tmpB = 0; tmpB < tmpQ.length; tmpB++) convertGamePlatforms(tmpQ[tmpB]);
+      (tmpB = data.company.currentGame) && convertGamePlatforms(tmpB);
+      addNewResearchItems(data);
+      renameStartupsTopic(data);
+      data.company.activeNotifications.insertAt(0, { header: "Updated Version", text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game." });
+      recordUpgrade(data, 5, 6);
+      data.version = 6
     }
-    if (6 == a.version) { if (a.company && a.company.licencedPlatforms)
-        for (b = 0; b < a.company.licencedPlatforms.length; b++) q = a.company.licencedPlatforms[b], q.isCustom && (q.genreWeightings = q.ghg7, delete q.ghg7, q.audienceWeightings = q.ghg8, delete q.ghg8);
-      c(a, 6, 7);
-      a.version = 7 } 7 == a.version && (c(a, 7, 8), a.version = 8);
-    if (a.version != GameManager.VERSION) throw "unable to load game - could not upgrade to latest file version";
-    return a
+    if (6 == data.version) { if (data.company && data.company.licencedPlatforms)
+        for (tmpB = 0; tmpB < data.company.licencedPlatforms.length; tmpB++) tmpQ = data.company.licencedPlatforms[tmpB], tmpQ.isCustom && (tmpQ.genreWeightings = tmpQ.ghg7, delete tmpQ.ghg7, tmpQ.audienceWeightings = tmpQ.ghg8, delete tmpQ.ghg8);
+      recordUpgrade(data, 6, 7);
+      data.version = 7 } 7 == data.version && (recordUpgrade(data, 7, 8), data.version = 8);
+    if (data.version != GameManager.VERSION) throw "unable to load game - could not upgrade to latest file version";
+    return data
   };
-  var c = function(a, b, c) {
-      var d = PlatformShim.getVersion();
-      GameFlags.ghg6 && (d +=
+  // Ghi 1 dòng lịch sử nâng cấp vào save (kèm app version + cờ debug).
+  var recordUpgrade = function(data, fromVersion, toVersion) {
+      var appVersion = PlatformShim.getVersion();
+      GameFlags.ghg6 && (appVersion +=
         ";GameFlags.DEBUG");
-      a.upgradeHistory || (a.upgradeHistory = []);
-      a.upgradeHistory.push({ from: b, to: c, "is-win-8-version": PlatformShim.ISWIN8, "app-version": d, date: (new Date).toISOString() })
+      data.upgradeHistory || (data.upgradeHistory = []);
+      data.upgradeHistory.push({ from: fromVersion, to: toVersion, "is-win-8-version": PlatformShim.ISWIN8, "app-version": appVersion, date: (new Date).toISOString() })
     },
-    f = function(d) {
-      if (d.currentHwProject && 0 === d.currentHwProject.pointsCost) {
-        var f;
-        f = 1E7 + d.currentHwProject.features.sum(function(a) { return 100 * Research.getEngineCost(General.getFeature(a)) });
-        var k = b(a, 1, 20, d.currentHwProject.qF),
-          k = Math.floor(k);
-        f += 1E6 * k;
-        d.company.cash += f;
-        d.company.cashLog.push({
-          amount: f,
-          label: d.currentHwProject.name +
+    // v2→3. Thanh ghi: tmpF = tiền hoàn console -> danh sách notification treo
+    // -> notification airCon; tmpK = hệ số chất lượng (đã ease) -> chỉ số vòng lặp.
+    migrateV2toV3 = function(data) {
+      // Console project kẹt (pointsCost = 0 do bug cũ): hoàn tiền = 10M + 100x
+      // chi phí part + 1M x hệ số chất lượng, rồi xoá project.
+      if (data.currentHwProject && 0 === data.currentHwProject.pointsCost) {
+        var tmpF;
+        tmpF = 1E7 + data.currentHwProject.features.sum(function(featureId) { return 100 * Research.getEngineCost(General.getFeature(featureId)) });
+        var tmpK = interpolate(easePolynomial, 1, 20, data.currentHwProject.qF),
+          tmpK = Math.floor(tmpK);
+        tmpF += 1E6 * tmpK;
+        data.company.cash += tmpF;
+        data.company.cashLog.push({
+          amount: tmpF,
+          label: data.currentHwProject.name +
             " refund"
         });
-        d.currentHwProject = void 0;
-        d.company.activeNotifications.insertAt(0, { header: "Warning", text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded." })
+        data.currentHwProject = void 0;
+        data.company.activeNotifications.insertAt(0, { header: "Warning", text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded." })
       }
-      f = d.company.activeNotifications.filter(function(a) { return "{Training}" === a.header || "{Research}" === a.header });
-      for (k = 0; k < f.length; k++) d.company.activeNotifications.remove(f[k]);
-      if (f = d.company.activeNotifications.concat(d.company.notifications).first(function(a) { return "airCon1Callback" === a.sourceId })) d.company.activeNotifications.first(function(a) { return "airCon1Callback" === a.sourceId }) ? d.company.activeNotifications.remove(f) : d.company.notifications.remove(f), isNan(f.weeksUntilFired) && (f.weeksUntilFired = 0), d.company.flags.airCon1 = !0, d.company.flags.airCon1Declined = d.company.currentWeek + f.weeksUntilFired, f = void 0;
-      else if (f = d.company.activeNotifications.concat(d.company.notifications).first(function(a) { return "airCon2Callback" === a.sourceId })) d.company.activeNotifications.first(function(a) { return "airCon2Callback" === a.sourceId }) ? d.company.activeNotifications.remove(f) : d.company.notifications.remove(f), isNan(f.weeksUntilFired) && (f.weeksUntilFired = 0), d.company.flags.airCon2 = !0, d.company.flags.airCon2Declined = d.company.currentWeek + f.weeksUntilFired, f = void 0;
-      c(d, 2, 3);
-      d.version = 3;
-      return d
+      tmpF = data.company.activeNotifications.filter(function(notification) { return "{Training}" === notification.header || "{Research}" === notification.header });
+      for (tmpK = 0; tmpK < tmpF.length; tmpK++) data.company.activeNotifications.remove(tmpF[tmpK]);
+      // Notification airCon đang treo -> chuyển thành cờ flags.airCon1/2 + mốc tuần.
+      // BUG GỐC: isNan không tồn tại (đúng ra là isNaN) — ReferenceError nếu nhánh này chạy.
+      if (tmpF = data.company.activeNotifications.concat(data.company.notifications).first(function(notification) { return "airCon1Callback" === notification.sourceId })) data.company.activeNotifications.first(function(notification) { return "airCon1Callback" === notification.sourceId }) ? data.company.activeNotifications.remove(tmpF) : data.company.notifications.remove(tmpF), isNan(tmpF.weeksUntilFired) && (tmpF.weeksUntilFired = 0), data.company.flags.airCon1 = !0, data.company.flags.airCon1Declined = data.company.currentWeek + tmpF.weeksUntilFired, tmpF = void 0;
+      else if (tmpF = data.company.activeNotifications.concat(data.company.notifications).first(function(notification) { return "airCon2Callback" === notification.sourceId })) data.company.activeNotifications.first(function(notification) { return "airCon2Callback" === notification.sourceId }) ? data.company.activeNotifications.remove(tmpF) : data.company.notifications.remove(tmpF), isNan(tmpF.weeksUntilFired) && (tmpF.weeksUntilFired = 0), data.company.flags.airCon2 = !0, data.company.flags.airCon2Declined = data.company.currentWeek + tmpF.weeksUntilFired, tmpF = void 0;
+      recordUpgrade(data, 2, 3);
+      data.version = 3;
+      return data
     },
-    d = function(a, b, c) {
-      a = a.company;
-      var d = a.flags,
-        f = function(a) { if (a)
-            for (var d = 0; d < a.length; d++) a[d] && (a[d] == b ? a[d] = c : a[d].id == b ? a[d].id = c : a[d].platform == b && (a[d].platform = c)) };
-      d && d.contractspublisher && f(d.contractspublisher.platforms);
-      f(a.licencedPlatforms);
-      f(a.availablePlatforms);
-      f(a.gameLog)
+    // Đổi tên platform trong mọi danh sách (chuỗi trần, {id}, {platform}).
+    // QUIRK gốc: tham số data bị tái sử dụng làm company.
+    renamePlatform = function(data, oldName, newName) {
+      data = data.company;
+      var flags = data.flags,
+        renameIn = function(list) { if (list)
+            for (var i = 0; i < list.length; i++) list[i] && (list[i] == oldName ? list[i] = newName : list[i].id == oldName ? list[i].id = newName : list[i].platform == oldName && (list[i].platform = newName)) };
+      flags && flags.contractspublisher && renameIn(flags.contractspublisher.platforms);
+      renameIn(data.licencedPlatforms);
+      renameIn(data.availablePlatforms);
+      renameIn(data.gameLog)
     },
-    k = function(a) { a.platforms = [];
-      a.platforms.push({ id: a.platform });
-      a.platform = void 0 },
-    m = function(a) {
-      var b = ["Mouse", "Joystick", "Controller", "Steering Wheel"],
-        c = a.company.researchCompleted.count(function(a) { return b.first(function(b) { return a == b }) });
-      1 <= c && a.company.researchCompleted.push(Research.GameTutorials.id);
-      2 <= c && a.company.researchCompleted.push(Research.BetterUI.id);
-      a.company.researchCompleted.push(Research.mono.id)
+    // game.platform (1 platform, format cũ) -> game.platforms ([{id}]).
+    convertGamePlatforms = function(game) { game.platforms = [];
+      game.platforms.push({ id: game.platform });
+      game.platform = void 0 },
+    // Tặng research mới của v6 theo số controller-research đã hoàn thành; ai cũng được mono.
+    addNewResearchItems = function(data) {
+      var controllerNames = ["Mouse", "Joystick", "Controller", "Steering Wheel"],
+        count = data.company.researchCompleted.count(function(item) { return controllerNames.first(function(name) { return item == name }) });
+      1 <= count && data.company.researchCompleted.push(Research.GameTutorials.id);
+      2 <= count && data.company.researchCompleted.push(Research.BetterUI.id);
+      data.company.researchCompleted.push(Research.mono.id)
     },
-    l = function(a) {
-      a.company.gameLog.concat(a.company.trashedGames).forEach(function(a) { "Startups" == a.topic && (a.topic = "Business") });
-      a.company.currentGame && a.company.currentGame.topic && "Startups" == a.company.currentGame.topic && (a.company.currentGame.topic = "Business");
-      var b = a.company.topics.first(function(a) { return "Startups" == a.id });
-      b && (a.company.topics.splice(a.company.topics.indexOf(b), 1), a.company.topics.some(function(a) { return "Business" == a.id }) ? a.company.researchPoints += 10 : a.company.topics.push({ id: "Business" }));
-      a.company.flags.contractspublisher && (b = function(a) { if (a)
-          for (var b = 0; b < a.length; b++) "Startups" == a[b] && (a[b] = "Business") }, b(a.company.flags.contractspublisher.topics), b(a.company.flags.contractspublisher.researchedTopics))
+    // Topic "Startups" bị bỏ ở v6 -> thay bằng "Business" ở mọi nơi (game, topic
+    // đã nghiên cứu, settings hợp đồng publisher); đã có Business thì đền 10 RP.
+    // Thanh ghi: tmpB = topic Startups tìm được -> hàm đổi tên trong mảng chuỗi.
+    renameStartupsTopic = function(data) {
+      data.company.gameLog.concat(data.company.trashedGames).forEach(function(game) { "Startups" == game.topic && (game.topic = "Business") });
+      data.company.currentGame && data.company.currentGame.topic && "Startups" == data.company.currentGame.topic && (data.company.currentGame.topic = "Business");
+      var tmpB = data.company.topics.first(function(topic) { return "Startups" == topic.id });
+      tmpB && (data.company.topics.splice(data.company.topics.indexOf(tmpB), 1), data.company.topics.some(function(topic) { return "Business" == topic.id }) ? data.company.researchPoints += 10 : data.company.topics.push({ id: "Business" }));
+      data.company.flags.contractspublisher && (tmpB = function(list) { if (list)
+          for (var i = 0; i < list.length; i++) "Startups" == list[i] && (list[i] = "Business") }, tmpB(data.company.flags.contractspublisher.topics), tmpB(data.company.flags.contractspublisher.researchedTopics))
     }
 })();

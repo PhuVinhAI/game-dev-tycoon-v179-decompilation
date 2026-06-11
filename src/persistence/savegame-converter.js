@@ -1,147 +1,179 @@
+/**
+ * SavegameConverter — chuyển save qua lại giữa format desktop và format mobile
+ * (bản iOS/Android lưu khác: parts theo id, weightings dạng {weights,isInit},
+ * ngày dạng object {year,month,week}, buttonText là mảng, state/sex là SỐ).
+ *
+ * Global: `SavegameConverter` (toMobileFormat/fromMobileFormat) +
+ * `toMobileProjectContractSettings`, `fromMobileProjectContractSettings`
+ * (IMPLICIT GLOBAL — gán không có `var`, giữ nguyên).
+ *
+ * CẢNH BÁO: mọi tên property (partsIds, sideNotifications, projectContractSettings,
+ * iconUri…) là format save mobile — KHÔNG đổi.
+ */
 var SavegameConverter = {};
 (function() {
-  SavegameConverter.toMobileFormat = function(b) { b.version != GameManager.VERSION && (b = SavegameMigrator.migrate(b)); return a(b) };
-  var a = function(a) {
-    if (a) {
-      var b = a.company;
-      if (b) {
-        var f = b.engines;
-        f && f.forEach(function(a, b, c) { if (b = a.parts) a.partsIds = k(b), delete a.parts });
-        m(b.currentGame);
-        (f = b.gameLog) && f.forEach(function(a, b, c) { m(a) });
-        (f = b.trashedGames) && f.forEach(function(a, b, c) { m(a) });
-        b.engineParts && (b.engineParts = k(b.engineParts));
-        b.knowledge && (l(b.knowledge.combos), l(b.knowledge.missionWeightings),
-          l(b.knowledge.platformKnowledge), l(b.knowledge.topicKnowledge), l(b.knowledge.trainingKnowledge));
-        b.notifications && b.notifications.forEach(function(a, b, c) { d(a) });
-        b.activeNotifications && b.activeNotifications.forEach(function(a, b, c) { d(a) });
-        if (b.sidebarNotifications) {
-          var g = 1E3 * UI.sideBarNotificationLifeTimeInSeconds;
-          b.sideNotifications = {};
-          b.sideNotifications.delayedNotifications = [];
-          b.sideNotifications.spawnedNotifications = [];
-          b.sidebarNotifications.forEach(function(a, c, f) {
-            d(a);
-            c = {};
-            c.notification = a;
-            c.timeGameAtFadeInFinish =
-              a.dismissTime - g;
-            b.sideNotifications.spawnedNotifications.push(c)
+  SavegameConverter.toMobileFormat = function(data) { data.version != GameManager.VERSION && (data = SavegameMigrator.migrate(data)); return toMobile(data) };
+  // Desktop -> mobile. Thanh ghi: tmpF = engines -> gameLog -> trashedGames -> flags -> findStaffData.
+  var toMobile = function(data) {
+    if (data) {
+      var company = data.company;
+      if (company) {
+        var tmpF = company.engines;
+        // QUIRK gốc (lặp lại ở nhiều forEach dưới): tham số index bị tái sử dụng làm biến tạm.
+        tmpF && tmpF.forEach(function(engine, index, list) { if (index = engine.parts) engine.partsIds = toIdList(index), delete engine.parts });
+        convertGameToMobile(company.currentGame);
+        (tmpF = company.gameLog) && tmpF.forEach(function(game, index, list) { convertGameToMobile(game) });
+        (tmpF = company.trashedGames) && tmpF.forEach(function(game, index, list) { convertGameToMobile(game) });
+        company.engineParts && (company.engineParts = toIdList(company.engineParts));
+        company.knowledge && (convertKnowledgeToMobile(company.knowledge.combos), convertKnowledgeToMobile(company.knowledge.missionWeightings),
+          convertKnowledgeToMobile(company.knowledge.platformKnowledge), convertKnowledgeToMobile(company.knowledge.topicKnowledge), convertKnowledgeToMobile(company.knowledge.trainingKnowledge));
+        company.notifications && company.notifications.forEach(function(notification, index, list) { convertNotificationToMobile(notification) });
+        company.activeNotifications && company.activeNotifications.forEach(function(notification, index, list) { convertNotificationToMobile(notification) });
+        // sidebarNotifications (mảng) -> sideNotifications {delayed/spawned} kèm mốc thời gian fade-in.
+        if (company.sidebarNotifications) {
+          var lifetime = 1E3 * UI.sideBarNotificationLifeTimeInSeconds;
+          company.sideNotifications = {};
+          company.sideNotifications.delayedNotifications = [];
+          company.sideNotifications.spawnedNotifications = [];
+          company.sidebarNotifications.forEach(function(notification, index, list) {
+            convertNotificationToMobile(notification);
+            index = {};
+            index.notification = notification;
+            index.timeGameAtFadeInFinish =
+              notification.dismissTime - lifetime;
+            company.sideNotifications.spawnedNotifications.push(index)
           });
-          delete b.sidebarNotifications
+          delete company.sidebarNotifications
         }
-        c(b.licencedPlatforms);
-        c(b.availablePlatforms);
-        a.currentHwProject && "custom console" == a.currentHwProject.Id && (a.currentHwProject.iconUri = "custom" + a.currentHwProject.iconUri[38] + "v" + a.currentHwProject.iconUri[40] + ".png");
-        if (f = b.flags) f.projectContractSettings = {}, toMobileProjectContractSettings(f, "publisher"), toMobileProjectContractSettings(f, "small"), toMobileProjectContractSettings(f, "medium"), toMobileProjectContractSettings(f,
+        convertPlatformsToMobile(company.licencedPlatforms);
+        convertPlatformsToMobile(company.availablePlatforms);
+        // Icon console tự làm: đường dẫn desktop dài -> tên file mobile "custom{N}v{M}.png"
+        // (N/M trích từ vị trí 38/40 của chuỗi đường dẫn desktop).
+        data.currentHwProject && "custom console" == data.currentHwProject.Id && (data.currentHwProject.iconUri = "custom" + data.currentHwProject.iconUri[38] + "v" + data.currentHwProject.iconUri[40] + ".png");
+        if (tmpF = company.flags) tmpF.projectContractSettings = {}, toMobileProjectContractSettings(tmpF, "publisher"), toMobileProjectContractSettings(tmpF, "small"), toMobileProjectContractSettings(tmpF, "medium"), toMobileProjectContractSettings(tmpF,
           "large")
       }
-      a.uiSettings && (f = a.uiSettings.findStaffData) && f.tests && (f.tests = f.tests.first())
+      data.uiSettings && (tmpF = data.uiSettings.findStaffData) && tmpF.tests && (tmpF.tests = tmpF.tests.first())
     }
-    return a
+    return data
   };
-  toMobileProjectContractSettings = function(a, b) { var c = "contracts" + b,
-      d = a[c];
-    d && (a.projectContractSettings[c] = d, delete a[c]) };
-  var b = function(a) { var b = {};
-      a && a.split && (a = a.split("/")) && 3 == a.length && (b.year = a[0], b.month = a[1], b.week = a[2]); return b },
-    c = function(a) {
-      a && a.forEach(function(a, c, d) {
-        a.published && (a.published = b(a.published));
-        a.platformRetireDate && (a.platformRetireDate = b(a.platformRetireDate));
-        a.marketKeyPoints &&
-          f(a.marketKeyPoints);
-        a.isCustom && (a.iconUri = "custom" + a.iconUri[38] + "v" + a.iconUri[40] + ".png");
-        a.genreWeightings && (a.genreWeightings = g(a.genreWeightings));
-        a.audienceWeightings && (a.audienceWeightings = g(a.audienceWeightings))
+  // Gom flags["contracts" + size] vào flags.projectContractSettings (implicit global — giữ tên).
+  toMobileProjectContractSettings = function(flags, sizeKey) { var key = "contracts" + sizeKey,
+      settings = flags[key];
+    settings && (flags.projectContractSettings[key] = settings, delete flags[key]) };
+  // "năm/tháng/tuần" -> {year, month, week}. QUIRK gốc: tham số bị tái sử dụng làm mảng split.
+  var toDateObject = function(dateString) { var result = {};
+      dateString && dateString.split && (dateString = dateString.split("/")) && 3 == dateString.length && (result.year = dateString[0], result.month = dateString[1], result.week = dateString[2]); return result },
+    convertPlatformsToMobile = function(platforms) {
+      platforms && platforms.forEach(function(platform, index, list) {
+        platform.published && (platform.published = toDateObject(platform.published));
+        platform.platformRetireDate && (platform.platformRetireDate = toDateObject(platform.platformRetireDate));
+        platform.marketKeyPoints &&
+          convertMarketKeyPointsToMobile(platform.marketKeyPoints);
+        platform.isCustom && (platform.iconUri = "custom" + platform.iconUri[38] + "v" + platform.iconUri[40] + ".png");
+        platform.genreWeightings && (platform.genreWeightings = toMobileWeightings(platform.genreWeightings));
+        platform.audienceWeightings && (platform.audienceWeightings = toMobileWeightings(platform.audienceWeightings))
       })
     },
-    f = function(a) { a.forEach(function(a, c, d) { a && a.date && (a.date = b(a.date)) }) },
-    d = function(a) { if (a && a.buttonText && "string" === typeof a.buttonText) { var b = a.buttonText;
-        a.buttonText = [];
-        a.buttonText.push(b) } return a },
-    k = function(a) { var b = [];
-      a.forEach(function(a, c, d) { b.push(a.id) }); return b },
-    m = function(a) { a && a.platforms && (a.platforms = k(a.platforms)); return a },
-    l = function(a) { a && a.forEach(function(a, b, c) { a.genreWeightings && (a.genreWeightings = g(a.genreWeightings));
-        a.audienceWeightings && (a.audienceWeightings = g(a.audienceWeightings)) }); return a },
-    g = function(a) { var b = {};
-      a && (b.weights = [], b.isInit = [], a.forEach(function(a, c, d) { b.weights.push(a);
-        b.isInit.push(!0) })); return b };
-  SavegameConverter.fromMobileFormat = function(a) {
-    if (a) {
-      var b = a.company;
-      if (b) {
-        var c = b.engines;
-        c && c.forEach(function(a, b, c) {
-          if (b =
-            a.partsIds) a.parts = A(b), delete a.partsIds
+    convertMarketKeyPointsToMobile = function(points) { points.forEach(function(point, index, list) { point && point.date && (point.date = toDateObject(point.date)) }) },
+    // buttonText chuỗi -> mảng 1 phần tử (mobile luôn dùng mảng nút).
+    convertNotificationToMobile = function(notification) { if (notification && notification.buttonText && "string" === typeof notification.buttonText) { var text = notification.buttonText;
+        notification.buttonText = [];
+        notification.buttonText.push(text) } return notification },
+    toIdList = function(items) { var ids = [];
+      items.forEach(function(item, index, list) { ids.push(item.id) }); return ids },
+    convertGameToMobile = function(game) { game && game.platforms && (game.platforms = toIdList(game.platforms)); return game },
+    convertKnowledgeToMobile = function(entries) { entries && entries.forEach(function(entry, index, list) { entry.genreWeightings && (entry.genreWeightings = toMobileWeightings(entry.genreWeightings));
+        entry.audienceWeightings && (entry.audienceWeightings = toMobileWeightings(entry.audienceWeightings)) }); return entries },
+    // Mảng weighting (có thể lỗ chỗ undefined) -> {weights: [...], isInit: [true...]}.
+    toMobileWeightings = function(weightings) { var result = {};
+      weightings && (result.weights = [], result.isInit = [], weightings.forEach(function(weight, index, list) { result.weights.push(weight);
+        result.isInit.push(!0) })); return result };
+  // Mobile -> desktop (chiều ngược của toMobile, kèm map số -> tên state/sex).
+  // Thanh ghi: tmpC = engines -> gameLog -> trashedGames -> sideNotifications -> staff -> flags -> findStaffData.
+  SavegameConverter.fromMobileFormat = function(data) {
+    if (data) {
+      var company = data.company;
+      if (company) {
+        var tmpC = company.engines;
+        tmpC && tmpC.forEach(function(engine, index, list) {
+          if (index =
+            engine.partsIds) engine.parts = fromIdList(index), delete engine.partsIds
         });
-        z(b.currentGame);
-        (c = b.gameLog) && c.forEach(function(a, b, c) { z(a) });
-        (c = b.trashedGames) && c.forEach(function(a, b, c) { z(a) });
-        b.engineParts && (b.engineParts = A(b.engineParts));
-        b.knowledge && (B(b.knowledge.combos), B(b.knowledge.missionWeightings), B(b.knowledge.platformKnowledge), B(b.knowledge.topicKnowledge), B(b.knowledge.trainingKnowledge));
-        b.notifications && b.notifications.forEach(function(a, b, c) { E(a) });
-        b.activeNotifications && b.activeNotifications.forEach(function(a,
-          b, c) { E(a) });
-        var d = 1E3 * UI.sideBarNotificationLifeTimeInSeconds;
-        b.sidebarNotifications = [];
-        (c = b.sideNotifications) && c.spawnedNotifications && c.spawnedNotifications.forEach(function(a, c, f) { c = E(a.notification);
-          c.isMandatory ? b.activeNotifications.push(c) : (b.sidebarNotifications.push(c), a.notification.dismissTime = a.timeGameAtFadeInFinish + d) });
-        c && c.delayedNotifications && c.delayedNotifications.forEach(function(c, f, g) { b.sidebarNotifications.push(E(c));
-          c.dismissTime = a.gameTime + d });
-        delete b.sideNotifications;
-        (c = b.staff) && c.forEach(function(a, b, c) { u(a.sex) && (a.sex = r[a.sex]);
-          u(a.state) && (a.state = t[a.state]) });
-        b.hwCrew && b.hwCrew.forEach(function(a) { a.visualData && (a.visualData.alpha = 1) });
-        b.rndCrew && b.rndCrew.forEach(function(a) { a.visualData && (a.visualData.alpha = 1) });
-        n(b.licencedPlatforms);
-        n(b.availablePlatforms);
-        a.currentHwProject && "custom console" == a.currentHwProject.Id && (a.currentHwProject.iconUri = q(a.currentHwProject.iconUri));
-        if (c = b.flags) fromMobileProjectContractSettings(c, "publisher"), fromMobileProjectContractSettings(c,
-          "small"), fromMobileProjectContractSettings(c, "medium"), fromMobileProjectContractSettings(c, "large"), c.projectContractSettings && delete c.projectContractSettings
+        convertGameFromMobile(company.currentGame);
+        (tmpC = company.gameLog) && tmpC.forEach(function(game, index, list) { convertGameFromMobile(game) });
+        (tmpC = company.trashedGames) && tmpC.forEach(function(game, index, list) { convertGameFromMobile(game) });
+        company.engineParts && (company.engineParts = fromIdList(company.engineParts));
+        company.knowledge && (convertKnowledgeFromMobile(company.knowledge.combos), convertKnowledgeFromMobile(company.knowledge.missionWeightings), convertKnowledgeFromMobile(company.knowledge.platformKnowledge), convertKnowledgeFromMobile(company.knowledge.topicKnowledge), convertKnowledgeFromMobile(company.knowledge.trainingKnowledge));
+        company.notifications && company.notifications.forEach(function(notification, index, list) { convertNotificationFromMobile(notification) });
+        company.activeNotifications && company.activeNotifications.forEach(function(notification,
+          index, list) { convertNotificationFromMobile(notification) });
+        var lifetime = 1E3 * UI.sideBarNotificationLifeTimeInSeconds;
+        company.sidebarNotifications = [];
+        // QUIRK gốc: tham số index bị tái sử dụng làm notification đã convert;
+        // notification bắt buộc (isMandatory) chuyển sang hàng modal.
+        (tmpC = company.sideNotifications) && tmpC.spawnedNotifications && tmpC.spawnedNotifications.forEach(function(entry, index, list) { index = convertNotificationFromMobile(entry.notification);
+          index.isMandatory ? company.activeNotifications.push(index) : (company.sidebarNotifications.push(index), entry.notification.dismissTime = entry.timeGameAtFadeInFinish + lifetime) });
+        tmpC && tmpC.delayedNotifications && tmpC.delayedNotifications.forEach(function(notification, index, list) { company.sidebarNotifications.push(convertNotificationFromMobile(notification));
+          notification.dismissTime = data.gameTime + lifetime });
+        delete company.sideNotifications;
+        (tmpC = company.staff) && tmpC.forEach(function(staffMember, index, list) { isNumeric(staffMember.sex) && (staffMember.sex = sexNames[staffMember.sex]);
+          isNumeric(staffMember.state) && (staffMember.state = characterStateNames[staffMember.state]) });
+        company.hwCrew && company.hwCrew.forEach(function(worker) { worker.visualData && (worker.visualData.alpha = 1) });
+        company.rndCrew && company.rndCrew.forEach(function(worker) { worker.visualData && (worker.visualData.alpha = 1) });
+        convertPlatformsFromMobile(company.licencedPlatforms);
+        convertPlatformsFromMobile(company.availablePlatforms);
+        data.currentHwProject && "custom console" == data.currentHwProject.Id && (data.currentHwProject.iconUri = toDesktopIconUri(data.currentHwProject.iconUri));
+        if (tmpC = company.flags) fromMobileProjectContractSettings(tmpC, "publisher"), fromMobileProjectContractSettings(tmpC,
+          "small"), fromMobileProjectContractSettings(tmpC, "medium"), fromMobileProjectContractSettings(tmpC, "large"), tmpC.projectContractSettings && delete tmpC.projectContractSettings
       }
-      u(a.state) && (a.state = v[a.state]);
-      if (a.uiSettings && (c = a.uiSettings.findStaffData)) { var f = [];
-        c.tests && f.push(c.tests);
-        c.tests = f }
+      isNumeric(data.state) && (data.state = gameStateNames[data.state]);
+      if (data.uiSettings && (tmpC = data.uiSettings.findStaffData)) { var tests = [];
+        tmpC.tests && tests.push(tmpC.tests);
+        tmpC.tests = tests }
     }
-    return a
+    return data
   };
-  fromMobileProjectContractSettings = function(a, b) { var c = "contracts" + b,
-      d = a.projectContractSettings;
-    d && (d = d[c]) && (a[c] = d) };
-  var n = function(a) {
-      a && a.forEach(function(a, b, c) {
-        a && (a.published && (a.published = s(a.published)),
-          a.platformRetireDate && (a.platformRetireDate = s(a.platformRetireDate)), a.marketKeyPoints && p(a.marketKeyPoints), a.isCustom && (a.iconUri = q(a.iconUri)), a.genreWeightings && (a.genreWeightings = D(a.genreWeightings)), a.audienceWeightings && (a.audienceWeightings = D(a.audienceWeightings)))
+  // Trả flags["contracts" + size] từ projectContractSettings về chỗ cũ (implicit global — giữ tên).
+  // QUIRK gốc: biến settings tái sử dụng (container -> settings của size cụ thể).
+  fromMobileProjectContractSettings = function(flags, sizeKey) { var key = "contracts" + sizeKey,
+      settings = flags.projectContractSettings;
+    settings && (settings = settings[key]) && (flags[key] = settings) };
+  var convertPlatformsFromMobile = function(platforms) {
+      platforms && platforms.forEach(function(platform, index, list) {
+        platform && (platform.published && (platform.published = toDateString(platform.published)),
+          platform.platformRetireDate && (platform.platformRetireDate = toDateString(platform.platformRetireDate)), platform.marketKeyPoints && convertMarketKeyPointsFromMobile(platform.marketKeyPoints), platform.isCustom && (platform.iconUri = toDesktopIconUri(platform.iconUri)), platform.genreWeightings && (platform.genreWeightings = fromMobileWeightings(platform.genreWeightings)), platform.audienceWeightings && (platform.audienceWeightings = fromMobileWeightings(platform.audienceWeightings)))
       })
     },
-    q = function(a) { return "images/platforms/superb/CustomPlatform" + a[6] + "V" + a[8] + ".png" },
-    p = function(a) { a.forEach(function(a, b, c) { a && a.date && (a.date = s(a.date)) }) },
-    s = function(a) { return a.year + "/" + a.month + "/" + a.week },
-    u = function(a) {
+    // "custom{N}v{M}.png" (mobile, vị trí 6/8) -> đường dẫn icon desktop.
+    toDesktopIconUri = function(iconUri) { return "images/platforms/superb/CustomPlatform" + iconUri[6] + "V" + iconUri[8] + ".png" },
+    convertMarketKeyPointsFromMobile = function(points) { points.forEach(function(point, index, list) { point && point.date && (point.date = toDateString(point.date)) }) },
+    toDateString = function(date) { return date.year + "/" + date.month + "/" + date.week },
+    isNumeric = function(value) {
       return null !=
-        a && void 0 != a && !1 == isNaN(a)
+        value && void 0 != value && !1 == isNaN(value)
     },
-    t = { 0: "Idle", 1: "Working", 2: "Researching", 3: "CreateEngine", 4: "WorkOnContract", 5: "Training", 6: "Vacation" },
-    r = { 0: "male", 1: "female" },
-    v = { 0: "GameStarting", 1: "Idle", 2: "CreateGame", 3: "GameDefinition", 4: "PickWorkItems", 5: "ExecuteWorkItems", 6: "ReleaseGame" },
-    A = function(a) { var b = [];
-      a.forEach(function(a, c, d) { c = {};
-        c.id = a;
-        b.push(c) }); return b },
-    z = function(a) { a && a.platforms && (a.platforms = A(a.platforms)); return a },
-    B = function(a) {
-      a && a.forEach(function(a, b, c) {
-        a.genreWeightings && (a.genreWeightings =
-          D(a.genreWeightings));
-        a.audienceWeightings && (a.audienceWeightings = D(a.audienceWeightings))
+    // Map số (format mobile) -> tên hằng (format desktop).
+    characterStateNames = { 0: "Idle", 1: "Working", 2: "Researching", 3: "CreateEngine", 4: "WorkOnContract", 5: "Training", 6: "Vacation" },
+    sexNames = { 0: "male", 1: "female" },
+    gameStateNames = { 0: "GameStarting", 1: "Idle", 2: "CreateGame", 3: "GameDefinition", 4: "PickWorkItems", 5: "ExecuteWorkItems", 6: "ReleaseGame" },
+    // QUIRK gốc: tham số index bị tái sử dụng làm object {id}.
+    fromIdList = function(ids) { var objects = [];
+      ids.forEach(function(id, index, list) { index = {};
+        index.id = id;
+        objects.push(index) }); return objects },
+    convertGameFromMobile = function(game) { game && game.platforms && (game.platforms = fromIdList(game.platforms)); return game },
+    convertKnowledgeFromMobile = function(entries) {
+      entries && entries.forEach(function(entry, index, list) {
+        entry.genreWeightings && (entry.genreWeightings =
+          fromMobileWeightings(entry.genreWeightings));
+        entry.audienceWeightings && (entry.audienceWeightings = fromMobileWeightings(entry.audienceWeightings))
       });
-      return a
+      return entries
     },
-    D = function(a) { var b = [];
-      a && a.weights && a.isInit && a.weights.forEach(function(c, d, f) { a.isInit[d] && b.push(c) }); return b },
-    E = function(a) { a && (a.buttonText && 1 >= a.buttonText.length && (a.buttonText = a.buttonText[0]), a.id || (a.id = GameManager.getGUID())); return a }
+    // {weights, isInit} -> mảng weighting (chỉ lấy phần tử có isInit = true).
+    fromMobileWeightings = function(weightings) { var result = [];
+      weightings && weightings.weights && weightings.isInit && weightings.weights.forEach(function(weight, index, list) { weightings.isInit[index] && result.push(weight) }); return result },
+    // buttonText mảng <=1 phần tử -> chuỗi; bảo đảm notification có id (GUID).
+    convertNotificationFromMobile = function(notification) { notification && (notification.buttonText && 1 >= notification.buttonText.length && (notification.buttonText = notification.buttonText[0]), notification.id || (notification.id = GameManager.getGUID())); return notification }
 })();

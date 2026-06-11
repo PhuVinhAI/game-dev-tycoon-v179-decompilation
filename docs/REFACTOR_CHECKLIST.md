@@ -45,7 +45,7 @@
 | core/error-reporting.js | 7 | ✅ | |
 | core/localization.js | 98 | ✅ | Tên biến đã sạch sẵn — chỉ thêm comment VN |
 | core/state-machine.js | 1 | ✅ | `State` là implicit global — giữ nguyên |
-| core/game-manager.js | 799 | ⬜ | LỚN — làm sau cùng nhóm core |
+| core/game-manager.js | 799 | ✅ | Bộ não điều phối: máy trạng thái dev, save/load, vòng lặp draw/tick, pause/speed, game over. **Bug gốc mới ghi nhận**: updateFeatures so `"Bugfixing"` nhưng id thật là `"BugFixing"` — nhánh chờ điểm bay không bao giờ chạy. Quirk: notifyIdleState được gọi kèm đối số nhưng không nhận; codingContest bỏ tham số staff; steamStore.saveToSlotAsync ghi đè tham số onError làm tên file; alias `b` → `manager`; thanh ghi tmpG/tmpA/tmpB/tmpL/tmpD ở transitionToState/finishEngine/getSaveGames/update/drawLoop |
 | core/language-manager.js | 11 | ✅ | |
 | core/resource-keys.js | 79 | ✅ | Quirk `throw new "..."` — giữ |
 | core/sound.js | 116 | ✅ | `preload` là implicit global — giữ |
@@ -190,10 +190,10 @@
 
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
-| persistence/data-store.js | 258 | ⬜ | Cẩn thận: key storage không đổi |
+| persistence/data-store.js | 258 | ✅ | 4 backend (null/win8/localStorage/steam cloud) — DataStore bị GÁN ĐÈ bằng backend được chọn; key storage giữ nguyên. Quirk: saveCanvasToFile bản web/steam gọi thẳng callback LỖI; steamStore.saveToSlotAsync ghi đè onError làm tên file cloud; getValue có tham số thứ 2 không dùng |
 | persistence/save-game-data.js | 11 | ✅ | |
-| persistence/savegame-migrator.js | 111 | ⬜ | Cẩn thận: logic migrate v1→v8 |
-| persistence/savegame-converter.js | 147 | ⬜ | |
+| persistence/savegame-migrator.js | 111 | ✅ | Migrate v1→v8 từng bước + upgradeHistory. **BUG GỐC GIỮ**: nhánh airCon v2→3 gọi `isNan()` (sai chính tả isNaN) — ReferenceError nếu save v2 có notification airCon (monolith y hệt, đã xác minh ×2). Quirk: hàm ease đa thức tái sử dụng cả 2 tham số; renamePlatform tái sử dụng data làm company |
+| persistence/savegame-converter.js | 147 | ✅ | Đổi format desktop↔mobile (partsIds, weightings {weights,isInit}, ngày object, buttonText mảng, state/sex số). 2 hàm IMPLICIT GLOBAL to/fromMobileProjectContractSettings — giữ tên. Quirk: nhiều forEach tái sử dụng tham số index làm biến tạm; iconUri trích ký tự vị trí 38/40 (desktop) / 6/8 (mobile) |
 | persistence/serializers/topics-serializer.js | 4 | ✅ | |
 | persistence/serializers/engine-parts-serializer.js | 4 | ✅ | |
 | persistence/serializers/engine-serializer.js | 7 | ✅ | |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 95 · ➖ 4 · ⬜ 28 _(cập nhật: đợt 9 — trọn bộ domain/models/ lớn: company.js, game.js, character.js (format save — chỉ đổi biến cục bộ, giữ nguyên mọi property/key viết tắt). Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
+**Tổng: 127 file** — ✅ 99 · ➖ 4 · ⬜ 24 _(cập nhật: đợt 10 — game-manager.js (799 dòng, file lớn nhất) + trọn bộ persistence còn lại: data-store, savegame-migrator, savegame-converter. Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
 
 ## Công cụ verify (Layer 3)
 

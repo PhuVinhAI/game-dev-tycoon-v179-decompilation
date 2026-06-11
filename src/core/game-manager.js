@@ -1,799 +1,947 @@
+/**
+ * GameManager — "bộ não" điều phối toàn game: vòng lặp thời gian (draw loop +
+ * tick listeners), máy trạng thái phát triển game (CreateGame → GameDefinition
+ * → PickWorkItems → ExecuteWorkItems → ReleaseGame → Idle), save/load slot,
+ * research/training/engine/contract, pause/resume, tốc độ game, game over.
+ *
+ * Global: `GameManager` (VERSION 8 = version format save hiện tại).
+ *
+ * CẢNH BÁO FORMAT SAVE: object ghi trong save() (gameTime, timeModifier, state,
+ * currentResearches, missionXP, featureXP…) + header slot là format save game.
+ * Các tên ghg0–ghg7 là tên nội bộ GDT (chống crack/analytics) — KHÔNG đổi.
+ *
+ * Phụ thuộc chính: Company/Game/Character, General (tick tuần), Missions,
+ * Research, Training, DataStore, SavegameMigrator, UI, VisualsManager,
+ * CanvasManager, createjs, GDT (mod API events).
+ */
 var GameManager = { VERSION: 8 };
 (function() {
-  function a(a, g, l) {
+  // Khởi tạo trạng thái runtime từ object save đã parse (sau khi migrate version).
+  // onSuccess/onError: callback cho flow load. QUIRK gốc: tham số data bị gán đè
+  // khi cần migrate (data = SavegameMigrator.migrate(data)).
+  function initializeLoadedGame(data, onSuccess, onError) {
     try {
       $("#splashScreen").remove();
       UpdateNotifications.checkAndShowNotifications();
-      GDT.fire(b, GDT.eventKeys.saves.loading, { data: a });
-      Missions.getAllMissions().forEach(function(a) { a.experience = 0 });
-      Research.getAllItems().forEach(function(a) { a.experience = 0 });
-      a.version != b.VERSION && (a = SavegameMigrator.migrate(a));
-      b.loadInProgress = !0;
-      b.gameTime = a.gameTime;
-      b.playerPause = a.playerPause;
-      b.systemPause = !1;
-      b._timeModifier = a.timeModifier;
-      b._oldTimeModifier = a.oldTimeModifier;
-      b.company =
-        Company.load(a.company);
-      b.company.slot ? $("#mainBackground").fadeIn() : $("#mainBackground").fadeOut();
-      b.state = a.state;
-      b.currentMission = a.currentMission;
-      b.currentResearches = a.currentResearches;
-      b.currentResearches || (b.currentResearches = []);
-      for (var d = 0; d < b.currentResearches.length; d++) { var c = b.currentResearches[d];
-        b.company.staff.filter(function(a) { return a.id === c.staffId }).forEach(function(a) { a.currentResearch = c }) } b.currentEngineDev = a.currentEngineDev;
-      b.currentHwProject = a.currentHwProject;
-      b.currentRnDProject =
-        a.currentRnDProject;
-      b.currentContract = a.currentContract;
-      b.uiSettings = a.uiSettings;
-      b.flags = a.flags;
-      b.flags || (b.flags = {});
-      b.spawnedPoints = a.spawnedPoints;
-      var k = a.missionXP;
-      if (k)
-        for (var f = Missions.getAllMissions(), d = 0; d < k.length; d++) { var n = k[d],
-            m = f.first(function(a) { return a.id === n.id });
-          m && (m.experience = n.xp, m.percentage = n.percentage) }
-      var q = a.featureXP;
-      q && q.forEach(function(a) { FeatureSerializer.load(a) });
-      b.currentFeature = a.currentFeature;
-      b.plannedFeatures = null;
-      a.plannedFeatures && (b.plannedFeatures = a.plannedFeatures.map(function(a) { return CompanyFeatureSerializer.load(a) }));
-      b.gameId = Math.random();
+      GDT.fire(manager, GDT.eventKeys.saves.loading, { data: data });
+      Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
+      Research.getAllItems().forEach(function(item) { item.experience = 0 });
+      data.version != manager.VERSION && (data = SavegameMigrator.migrate(data));
+      manager.loadInProgress = !0;
+      manager.gameTime = data.gameTime;
+      manager.playerPause = data.playerPause;
+      manager.systemPause = !1;
+      manager._timeModifier = data.timeModifier;
+      manager._oldTimeModifier = data.oldTimeModifier;
+      manager.company =
+        Company.load(data.company);
+      manager.company.slot ? $("#mainBackground").fadeIn() : $("#mainBackground").fadeOut();
+      manager.state = data.state;
+      manager.currentMission = data.currentMission;
+      manager.currentResearches = data.currentResearches;
+      manager.currentResearches || (manager.currentResearches = []);
+      // Nối lại research đang dở với đúng nhân viên (research được closure giữ tham chiếu).
+      for (var i = 0; i < manager.currentResearches.length; i++) { var research = manager.currentResearches[i];
+        manager.company.staff.filter(function(staffMember) { return staffMember.id === research.staffId }).forEach(function(staffMember) { staffMember.currentResearch = research }) } manager.currentEngineDev = data.currentEngineDev;
+      manager.currentHwProject = data.currentHwProject;
+      manager.currentRnDProject =
+        data.currentRnDProject;
+      manager.currentContract = data.currentContract;
+      manager.uiSettings = data.uiSettings;
+      manager.flags = data.flags;
+      manager.flags || (manager.flags = {});
+      manager.spawnedPoints = data.spawnedPoints;
+      // Trả XP đã tích luỹ về cho mission definitions (XP nằm ngoài object company).
+      var missionXP = data.missionXP;
+      if (missionXP)
+        for (var allMissions = Missions.getAllMissions(), i = 0; i < missionXP.length; i++) { var xpEntry = missionXP[i],
+            mission = allMissions.first(function(item) { return item.id === xpEntry.id });
+          mission && (mission.experience = xpEntry.xp, mission.percentage = xpEntry.percentage) }
+      var featureXP = data.featureXP;
+      featureXP && featureXP.forEach(function(item) { FeatureSerializer.load(item) });
+      manager.currentFeature = data.currentFeature;
+      manager.plannedFeatures = null;
+      data.plannedFeatures && (manager.plannedFeatures = data.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.load(item) }));
+      manager.gameId = Math.random();
       GameFlags.IS_STEAM && Achievements.checkForAchievmentsNotCompletedOnSteam();
-      GDT.fire(b, GDT.eventKeys.saves.loaded);
-      g && g()
-    } catch (p) { Logger.LogError("Could not initialize loaded game! ", p, "Could not initialize loaded game".localize()), l && l(p) }
+      GDT.fire(manager, GDT.eventKeys.saves.loaded);
+      onSuccess && onSuccess()
+    } catch (error) { Logger.LogError("Could not initialize loaded game! ", error, "Could not initialize loaded game".localize()), onError && onError(error) }
   }
-  var b = GameManager;
-  b.gameId = Math.random();
-  b.company = void 0;
-  b.init = function() { b._initKeyboardShortcuts() };
-  b.ghg3 = function() { return GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp };
-  b.ghg0 = function() { return GameFlags.ghg7 };
-  b.ghg1 = function() {
-    if (!b.ghg0()) return !1;
-    PlatformShim.ISWIN8 ? WinJS.xhr({ url: "http://www.greenheartgames.com/utils/gamedevtycoonappuri" }).done(function(a) { if (a && a.responseText) { a = a.responseText; try { new Windows.Foundation.Uri(a) } catch (b) { Logger.LogInfo("Could not check latest game version", b) } var g = !1;
-        DataStore.getValue("full-game-uri") || (g = !0);
-        DataStore.setValue("full-game-uri", a);
-        g && UpdateNotifications.showFullGameIsAvailable() } }, function(a) {}) : $.get("http://www.greenheartgames.com/utils/gamedevtycoonwinnativeeappuri",
-      function(a) { if (a && a.startsWith("http")) { var b = !1;
-          DataStore.getValue("full-game-uri") || (b = !0);
-          DataStore.setValue("full-game-uri", a);
-          b && UpdateNotifications.showFullGameIsAvailable() } })
+  var manager = GameManager;
+  manager.gameId = Math.random(); // đổi mỗi lần load/new game — chặn callback của ván cũ
+  manager.company = void 0;
+  manager.init = function() { manager._initKeyboardShortcuts() };
+  // ghg* = tên nội bộ GDT (store/trial/anti-crack) — GIỮ NGUYÊN tên.
+  manager.ghg3 = function() { return GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp };
+  manager.ghg0 = function() { return GameFlags.ghg7 };
+  // Bản trial: lấy URI mua bản đầy đủ từ server Greenheart; lần đầu lấy được thì hiện thông báo.
+  manager.ghg1 = function() {
+    if (!manager.ghg0()) return !1;
+    PlatformShim.ISWIN8 ? WinJS.xhr({ url: "http://www.greenheartgames.com/utils/gamedevtycoonappuri" }).done(function(response) { if (response && response.responseText) { response = response.responseText; try { new Windows.Foundation.Uri(response) } catch (error) { Logger.LogInfo("Could not check latest game version", error) } var isFirstStore = !1;
+        DataStore.getValue("full-game-uri") || (isFirstStore = !0);
+        DataStore.setValue("full-game-uri", response);
+        isFirstStore && UpdateNotifications.showFullGameIsAvailable() } }, function(error) {}) : $.get("http://www.greenheartgames.com/utils/gamedevtycoonwinnativeeappuri",
+      function(response) { if (response && response.startsWith("http")) { var isFirstStore = !1;
+          DataStore.getValue("full-game-uri") || (isFirstStore = !0);
+          DataStore.setValue("full-game-uri", response);
+          isFirstStore && UpdateNotifications.showFullGameIsAvailable() } })
   };
-  b.isSupporter = function() { return !b.ghg2() };
-  b.ghg2 = function() {
-    if (!PlatformShim.ISWIN8) return b.ghg0();
+  manager.isSupporter = function() { return !manager.ghg2() };
+  // "Đang là bản trial?" — Win8 dựa vào licenseInformation; lỗi thì coi như trial.
+  manager.ghg2 = function() {
+    if (!PlatformShim.ISWIN8) return manager.ghg0();
     if (!0 === GameFlags.ghg6) return !1;
-    try { if (b.ghg0()) return !0; var a = b.ghg3(); return a && a.licenseInformation.isActive ? a.licenseInformation.isTrial : !0 } catch (g) {
+    try { if (manager.ghg0()) return !0; var storeApp = manager.ghg3(); return storeApp && storeApp.licenseInformation.isActive ? storeApp.licenseInformation.isTrial : !0 } catch (error) {
       return ghg4.ghg5("isTrial error"), Logger.LogInfo("isTrial failed",
-        g), !0
+        error), !0
     }
   };
-  b._initKeyboardShortcuts = function() {
-    window.onkeyup = function(a) {
-      if (!a.srcElement || "INPUT" !== a.srcElement.nodeName) {
-        if (!UI.isModalContentOpen()) switch (a.which) {
+  // Phím tắt: ←/→ cuộn zone; `(192) pause; 1/2/3 tốc độ (cần cheat ghg141 hoặc
+  // debug); 4/5 tốc độ siêu nhanh, R test save/load, S save, L load (chỉ debug ghg6).
+  manager._initKeyboardShortcuts = function() {
+    window.onkeyup = function(event) {
+      if (!event.srcElement || "INPUT" !== event.srcElement.nodeName) {
+        if (!UI.isModalContentOpen()) switch (event.which) {
           case 37:
             VisualsManager.scrollToNextZone(-1); break;
           case 39:
             VisualsManager.scrollToNextZone(1) }
-        var g = GameFlags.ghg6,
-          l = g || GameManager.company && GameManager.company.flags.ghg141;
-        switch (a.which) {
+        var isDebug = GameFlags.ghg6,
+          allowSpeedKeys = isDebug || GameManager.company && GameManager.company.flags.ghg141;
+        switch (event.which) {
           case 192:
-            l && GameManager.togglePause(!0);
+            allowSpeedKeys && GameManager.togglePause(!0);
             break;
           case 49:
-            l && GameManager.setGameSpeed("slow");
+            allowSpeedKeys && GameManager.setGameSpeed("slow");
             break;
           case 50:
-            l && GameManager.setGameSpeed("normal");
+            allowSpeedKeys && GameManager.setGameSpeed("normal");
             break;
           case 51:
-            l && GameManager.setGameSpeed("fast");
+            allowSpeedKeys && GameManager.setGameSpeed("fast");
             break;
           case 52:
-            g && GameManager.setGameSpeed("super-fast");
+            isDebug && GameManager.setGameSpeed("super-fast");
             break;
           case 53:
-            g && GameManager.setGameSpeed("extra-fast");
+            isDebug && GameManager.setGameSpeed("extra-fast");
             break;
           case 82:
-            g && GameManager.testSaveLoad();
+            isDebug && GameManager.testSaveLoad();
             break;
           case 83:
-            g && b.save("auto");
+            isDebug && manager.save("auto");
             break;
           case 76:
-            g && b.reload("auto")
+            isDebug && manager.reload("auto")
         }
       }
     }
   };
-  b.testSaveLoad = function() { b.save("auto");
-    b.reload("auto") };
-  b.reload = function(a, g, l, d) {
-    d || UI.fadeInTransitionOverlay();
+  manager.testSaveLoad = function() { manager.save("auto");
+    manager.reload("auto") };
+  // Load lại slot: đóng dialog, load data, nạp resource đúng level văn phòng,
+  // dựng lại visual (dev bar, research, engine, contract) rồi resume/pause như cũ.
+  // immediate = bỏ transition + không delay 800ms (dùng khi continue từ menu).
+  manager.reload = function(slot, onSuccess, onError, immediate) {
+    immediate || UI.fadeInTransitionOverlay();
     UI.closeAllDialogs();
     UI.currentCloseCallback = null;
-    b.pause(!0, !1);
-    var c = function() {
-      b.load(a, function() {
-        var a = b.company.currentLevel,
-          l = ResourceKeys.getLevelResources.apply(ResourceKeys, [1, 2, 3, 4].except([a]));
+    manager.pause(!0, !1);
+    var doReload = function() {
+      manager.load(slot, function() {
+        var level = manager.company.currentLevel,
+          unusedResources = ResourceKeys.getLevelResources.apply(ResourceKeys, [1, 2, 3, 4].except([level]));
         FlippingCounter.init();
-        GameDev.ResourceManager.removeResources(l);
-        GameDev.ResourceManager.ensureResources(ResourceKeys.getLevelResources(a), function() {
+        GameDev.ResourceManager.removeResources(unusedResources);
+        GameDev.ResourceManager.ensureResources(ResourceKeys.getLevelResources(level), function() {
           SplashScreen.removeSplashScreen() && Sound.playBackgroundMusic();
           VisualsManager.reset();
-          if (b.state === State.ExecuteWorkItems || b.state === State.PickWorkItems || b.state === State.ReleaseGame || 0 < b.spawnedPoints) b.state != State.ReleaseGame && (VisualsManager.gameStatusBar.startDevelopment(),
-            b.updateCurrentHypePoints()), b.currentFeature && ("preparation" === b.currentFeature.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Starting ...".localize()) : "BugFixing" === b.currentFeature.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Finishing ...".localize()) : VisualsManager.gameStatusBar.updateStatusMessage(b.currentFeature.id));
-          if (0 < b.currentResearches.length)
-            for (var a = 0; a < b.company.staff.length; a++) b.company.staff[a].state === CharacterState.Researching && VisualsManager.getCharacterOverlay(b.company.staff[a]).startResearching();
-          b.currentEngineDev && VisualsManager.startCreateEngine();
-          b.currentContract && "gameContract" != b.currentContract.type && VisualsManager.startContract();
-          var l = function() {
-            b.systemPause ? b.pause(!0) : b.resume(!0);
-            b.playerPause ? b.pause(!1) : b.resume(!1);
-            b.state == State.ReleaseGame && b.company && 0 == b.company.notifications.count(function(a) { return "{ReleaseGame}" === a.header }) && b.notifyIdleState();
-            b.state == State.ReleaseGame || b.state == State.PickWorkItems && b.company && b.company.activeNotifications && b.company.activeNotifications.first(function(a) {
+          if (manager.state === State.ExecuteWorkItems || manager.state === State.PickWorkItems || manager.state === State.ReleaseGame || 0 < manager.spawnedPoints) manager.state != State.ReleaseGame && (VisualsManager.gameStatusBar.startDevelopment(),
+            manager.updateCurrentHypePoints()), manager.currentFeature && ("preparation" === manager.currentFeature.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Starting ...".localize()) : "BugFixing" === manager.currentFeature.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Finishing ...".localize()) : VisualsManager.gameStatusBar.updateStatusMessage(manager.currentFeature.id));
+          if (0 < manager.currentResearches.length)
+            for (var i = 0; i < manager.company.staff.length; i++) manager.company.staff[i].state === CharacterState.Researching && VisualsManager.getCharacterOverlay(manager.company.staff[i]).startResearching();
+          manager.currentEngineDev && VisualsManager.startCreateEngine();
+          manager.currentContract && "gameContract" != manager.currentContract.type && VisualsManager.startContract();
+          var finishReload = function() {
+            manager.systemPause ? manager.pause(!0) : manager.resume(!0);
+            manager.playerPause ? manager.pause(!1) : manager.resume(!1);
+            manager.state == State.ReleaseGame && manager.company && 0 == manager.company.notifications.count(function(item) { return "{ReleaseGame}" === item.header }) && manager.notifyIdleState();
+            manager.state == State.ReleaseGame || manager.state == State.PickWorkItems && manager.company && manager.company.activeNotifications && manager.company.activeNotifications.first(function(item) {
               return "{FeatureList}" ===
-                a.header
-            }) ? b.showPendingNotifications() : b.transitionToState(b.state);
-            g && g();
-            b.loadInProgress = !1
+                item.header
+            }) ? manager.showPendingNotifications() : manager.transitionToState(manager.state);
+            onSuccess && onSuccess();
+            manager.loadInProgress = !1
           };
-          UI.isTransitionVisible ? UI.fadeOutTransitionOverlay(function() { l() }) : l()
+          UI.isTransitionVisible ? UI.fadeOutTransitionOverlay(function() { finishReload() }) : finishReload()
         })
-      }, l)
+      }, onError)
     };
-    d ? c() : setTimeout(c, 800)
+    immediate ? doReload() : setTimeout(doReload, 800)
   };
-  b.getGameToContinue = function() { for (var a = GameManager.getSaveGames(), b = null, g = 0; g < a.length; g++) a[g] && (!b || b.saveTime < a[g].saveTime) && (b = a[g]); return b };
-  b.continueGame = function() {
-    var a = GameManager.getGameToContinue();
-    a && UI.fadeInTransitionOverlay(function() {
+  // Save mới nhất (theo saveTime) trong các slot — dùng cho nút Continue.
+  manager.getGameToContinue = function() { for (var saves = GameManager.getSaveGames(), newest = null, i = 0; i < saves.length; i++) saves[i] && (!newest || newest.saveTime < saves[i].saveTime) && (newest = saves[i]); return newest };
+  manager.continueGame = function() {
+    var saveGame = GameManager.getGameToContinue();
+    saveGame && UI.fadeInTransitionOverlay(function() {
       SplashScreen.removeSplashScreen();
-      GameManager.reload(a.slot,
+      GameManager.reload(saveGame.slot,
         function() { Sound.playBackgroundMusic();
           GameManager.resume(!0) },
         function() { GameManager.startNewGame() }, !0)
     })
   };
-  b.startNewGame = function() { GameDev.ResourceManager.removeResources(ResourceKeys.getLevelResources(2, 3, 4));
+  manager.startNewGame = function() { GameDev.ResourceManager.removeResources(ResourceKeys.getLevelResources(2, 3, 4));
     GameDev.ResourceManager.ensureResources(ResourceKeys.getLevelResources(1), function() { SplashScreen.removeSplashScreen();
       Sound.playBackgroundMusic();
-      c() }) };
-  var c = function() {
+      beginNewGame() }) };
+  // Khởi động ván mới sau khi resource level 1 sẵn sàng: setup company + chuỗi
+  // notification chào mừng + tutorial; tên company đặc biệt thì mở achievement.
+  var beginNewGame = function() {
     UI.closeAllDialogs();
     UI.currentCloseCallback = null;
-    b.useKnowledgeAnswered = void 0;
+    manager.useKnowledgeAnswered = void 0;
     $("#mainBackground").fadeOut();
     $("foregroundCanvas").hide();
-    b._setupNewGame();
+    manager._setupNewGame();
     Media.createWelcomeNotifications();
-    b.showPendingNotifications(function() { Tutorial.AppbarAndHelp();
-      b.showPendingNotifications(function() { Tutorial.createdCompany();
-        b.showPendingNotifications(function() { "Greenheart Games" == b.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(b.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
+    manager.showPendingNotifications(function() { Tutorial.AppbarAndHelp();
+      manager.showPendingNotifications(function() { Tutorial.createdCompany();
+        manager.showPendingNotifications(function() { "Greenheart Games" == manager.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(manager.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
   };
-  b._setupNewGame = function() {
-    var a = new Company(b.companyName);
-    a.uid =
-      b.getGUID();
-    a.seed = Math.floor(65535 * Math.random());
-    a._mersenneTwister = new MersenneTwister(a.seed);
-    a.slot = b.slot;
-    a.cash = 7E4;
-    a.topics = General.getTopicOrder(a).slice(0, 4);
-    for (var g = Research.getAllItems(), l = 0; l < g.length; l++) g[l].duration || a.features.push(g[l]);
-    b.currentEngineDev = null;
-    b.currentHwProject = null;
-    b.currentRnDProject = null;
-    b.currentContract = null;
-    b.currentFeature = null;
-    b.currentResearches = [];
-    b.plannedFeatures = null;
-    b.company = a;
-    b.gameTime = 0;
-    b.playerPause = !1;
-    b.systemPause = !1;
-    b._timeModifier = 1;
-    b.uiSettings =
+  // Dựng company mới tinh: seed RNG, 70k tiền, 4 topic đầu, feature miễn phí
+  // (research duration 0), reset trạng thái manager rồi chạy tuần 0.
+  manager._setupNewGame = function() {
+    var company = new Company(manager.companyName);
+    company.uid =
+      manager.getGUID();
+    company.seed = Math.floor(65535 * Math.random());
+    company._mersenneTwister = new MersenneTwister(company.seed);
+    company.slot = manager.slot;
+    company.cash = 7E4;
+    company.topics = General.getTopicOrder(company).slice(0, 4);
+    for (var allResearch = Research.getAllItems(), i = 0; i < allResearch.length; i++) allResearch[i].duration || company.features.push(allResearch[i]);
+    manager.currentEngineDev = null;
+    manager.currentHwProject = null;
+    manager.currentRnDProject = null;
+    manager.currentContract = null;
+    manager.currentFeature = null;
+    manager.currentResearches = [];
+    manager.plannedFeatures = null;
+    manager.company = company;
+    manager.gameTime = 0;
+    manager.playerPause = !1;
+    manager.systemPause = !1;
+    manager._timeModifier = 1;
+    manager.uiSettings =
       UI.createDefaultUISettings();
-    b.flags = { gameLengthModifier: 1.16667 };
-    Missions.getAllMissions().forEach(function(a) { a.experience = 0 });
-    Research.getAllItems().forEach(function(a) { a.experience = 0 });
-    b.spawnedPoints = 0;
-    General.proceedOneWeek(b.company);
-    b.gameId = b.company.getRandom();
+    manager.flags = { gameLengthModifier: 1.16667 }; // ~35 năm chơi (nhân thời lượng chuẩn 30 năm)
+    Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
+    Research.getAllItems().forEach(function(item) { item.experience = 0 });
+    manager.spawnedPoints = 0;
+    General.proceedOneWeek(manager.company);
+    manager.gameId = manager.company.getRandom();
     VisualsManager.reset();
     GameManager.state = State.GameStarting;
-    GDT.fire(b, GDT.eventKeys.saves.newGame)
+    GDT.fire(manager, GDT.eventKeys.saves.newGame)
   };
-  b.decreaseSpawnedPoints = function() { 0 < b.spawnedPoints && b.spawnedPoints-- };
-  b.increaseSpawnedPoints = function() { b.spawnedPoints++ };
-  b.notifyIdleState =
-    function() { switch (b.state) {
+  manager.decreaseSpawnedPoints = function() { 0 < manager.spawnedPoints && manager.spawnedPoints-- };
+  manager.increaseSpawnedPoints = function() { manager.spawnedPoints++ };
+  // Hết việc ở state hiện tại -> tự chuyển state kế trong pipeline dev.
+  // QUIRK gốc: hàm không nhận tham số nhưng có chỗ gọi notifyIdleState(State.PickWorkItems) — đối số bị bỏ qua.
+  manager.notifyIdleState =
+    function() { switch (manager.state) {
         case State.CreateGame:
         case State.GameDefinition:
-          b.transitionToState(State.PickWorkItems); break;
+          manager.transitionToState(State.PickWorkItems); break;
         case State.PickWorkItems:
-          b.transitionToState(State.ExecuteWorkItems); break;
+          manager.transitionToState(State.ExecuteWorkItems); break;
         case State.ExecuteWorkItems:
-          b.transitionToState(State.PickWorkItems); break;
+          manager.transitionToState(State.PickWorkItems); break;
         case State.ReleaseGame:
-          b.transitionToState(State.Idle); break;
+          manager.transitionToState(State.Idle); break;
         case State.Idle:
           break;
         default:
-          throw "unexpected state: " + b.state; } };
-  b.state = void 0;
-  b.isIdle = function() { return b.state === State.Idle };
-  b.transitionToState = function(a) {
+          throw "unexpected state: " + manager.state; } };
+  manager.state = void 0;
+  manager.isIdle = function() { return manager.state === State.Idle };
+  // Máy trạng thái pipeline dev. Trước khi chuyển: nếu còn notification chờ thì
+  // hiện hết rồi mới chuyển (trừ khi đang ReleaseGame). Theo featureLog count:
+  // 0 = mission chuẩn bị; <=9 = 3 stage x 3 mission; <11 = pha sửa bug (sẵn sàng
+  // phát hành); >=11 = dev xong -> ReleaseGame.
+  // tmpG là thanh ghi: chi phí game -> danh sách staff idle -> featureLog count.
+  manager.transitionToState = function(newState) {
     if (GameManager.state !=
-      State.ReleaseGame && (b.company.calculateCurrentNofitications(), 0 < b.company.activeNotifications.length)) { b.showPendingNotifications(function() { b.transitionToState(a) }); return } a === State.CreateGame && (b.state = a, b.flags.sequel ? Tutorial.createSequel() : Tutorial.createGame(), -1 != b.company.researchCompleted.indexOf(Research.TargetAudience) && Tutorial.targetAudience(), b.company.createNewGame(), b.currentContract && b._setContractRequirements(b.company.currentGame), b.state = State.GameDefinition, b.transitionToState(State.GameDefinition));
-    if (a === State.GameDefinition) b.company.activeNotifications.push(new Notification("{GameDefinition}", "", "", 0)), b.showPendingNotifications();
+      State.ReleaseGame && (manager.company.calculateCurrentNofitications(), 0 < manager.company.activeNotifications.length)) { manager.showPendingNotifications(function() { manager.transitionToState(newState) }); return } newState === State.CreateGame && (manager.state = newState, manager.flags.sequel ? Tutorial.createSequel() : Tutorial.createGame(), -1 != manager.company.researchCompleted.indexOf(Research.TargetAudience) && Tutorial.targetAudience(), manager.company.createNewGame(), manager.currentContract && manager._setContractRequirements(manager.company.currentGame), manager.state = State.GameDefinition, manager.transitionToState(State.GameDefinition));
+    if (newState === State.GameDefinition) manager.company.activeNotifications.push(new Notification("{GameDefinition}", "", "", 0)), manager.showPendingNotifications();
     else {
-      if (a === State.PickWorkItems) {
-        if (b.state === State.GameDefinition) { var g = b.company.currentGame.costs;
-          b.company.cash -= g;
-          b.company.cashLog.push({ amount: -g, label: b.company.currentGame.title }); for (var g = b.company.staff.filter(function(a) { return a.state === CharacterState.Idle }), l = 0; l < g.length; l++) g[l].startWorking() } b.state = a;
-        g = b.getDevFeatureLogCount();
-        0 == g ? (VisualsManager.gameStatusBar.updateStatusMessage(""),
-          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), b.executeFeatures([], Missions.PreparationMission)) : 9 >= g ? b.showFeatureList() : 11 > g ? (b.executeFeatures([], Missions.BugFixingMission), b.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (b.company.currentGame.flags.devCompleted = !0, b.transitionToState(State.ReleaseGame))
+      if (newState === State.PickWorkItems) {
+        if (manager.state === State.GameDefinition) { var tmpG = manager.company.currentGame.costs;
+          manager.company.cash -= tmpG; // trừ thẳng cash (không qua adjustCash)
+          manager.company.cashLog.push({ amount: -tmpG, label: manager.company.currentGame.title }); for (var tmpG = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle }), i = 0; i < tmpG.length; i++) tmpG[i].startWorking() } manager.state = newState;
+        tmpG = manager.getDevFeatureLogCount();
+        0 == tmpG ? (VisualsManager.gameStatusBar.updateStatusMessage(""),
+          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), manager.executeFeatures([], Missions.PreparationMission)) : 9 >= tmpG ? manager.showFeatureList() : 11 > tmpG ? (manager.executeFeatures([], Missions.BugFixingMission), manager.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (manager.company.currentGame.flags.devCompleted = !0, manager.transitionToState(State.ReleaseGame))
       }
-      a === State.ExecuteWorkItems && (b.state = a, b.executeWorkItems());
-      if (a === State.ReleaseGame) {
-        g =
-          b.company.staff.filter(function(a) { return a.state === CharacterState.Idle || a.state === CharacterState.Working });
-        for (l = 0; l < g.length; l++) g[l].endWorking();
-        b.state = State.ReleaseGame
+      newState === State.ExecuteWorkItems && (manager.state = newState, manager.executeWorkItems());
+      if (newState === State.ReleaseGame) {
+        tmpG =
+          manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle || item.state === CharacterState.Working });
+        for (i = 0; i < tmpG.length; i++) tmpG[i].endWorking();
+        manager.state = State.ReleaseGame
       }
-      a === State.Idle && (b.state = a)
+      newState === State.Idle && (manager.state = newState)
     }
   };
-  b.gameDefinitionCancelled = function() { GDT.fire(b, GDT.eventKeys.gameplay.gameDefinitionCanceled, { company: b.company });
-    b.company.currentGame = null;
-    b.currentContract && b.contractCancelled();
-    b.transitionToState(State.Idle) };
-  b.workEnded = function(a) {
-    if (0 === b.company.staff.filter(function(a) {
-        return !0 === a.working &&
-          !a.currentResearch
+  manager.gameDefinitionCancelled = function() { GDT.fire(manager, GDT.eventKeys.gameplay.gameDefinitionCanceled, { company: manager.company });
+    manager.company.currentGame = null;
+    manager.currentContract && manager.contractCancelled();
+    manager.transitionToState(State.Idle) };
+  // 1 nhân viên báo hết việc: khi KHÔNG còn ai working (ngoài research) thì
+  // ReleaseGame -> phát hành game; đang làm engine -> finishEngine.
+  manager.workEnded = function(staffMember) {
+    if (0 === manager.company.staff.filter(function(item) {
+        return !0 === item.working &&
+          !item.currentResearch
       }).length)
-      if (b.state === State.ReleaseGame) { if (b.company.currentGame && 0 === b.company.notifications.count(function(a) { return "{ReleaseGame}" === a.header }) && (b.releaseGame(), b.company.calculateCurrentNofitications(), 0 < b.company.activeNotifications.length)) { b.showPendingNotifications(function() { b.transitionToState(State.ReleaseGame) }); return } } else b.currentEngineDev && b.finishEngine();
-    a.currentResearch && (a.currentResearch = null, b.finishResearch(a))
+      if (manager.state === State.ReleaseGame) { if (manager.company.currentGame && 0 === manager.company.notifications.count(function(item) { return "{ReleaseGame}" === item.header }) && (manager.releaseGame(), manager.company.calculateCurrentNofitications(), 0 < manager.company.activeNotifications.length)) { manager.showPendingNotifications(function() { manager.transitionToState(State.ReleaseGame) }); return } } else manager.currentEngineDev && manager.finishEngine();
+    staffMember.currentResearch && (staffMember.currentResearch = null, manager.finishResearch(staffMember))
   };
-  b.executeWorkItems = function() {
-    if (b.plannedFeatures &&
-      0 < b.plannedFeatures.length) { b.plannedFeatures.forEach(function(a) { a.progress = 0;
-        a.duration = General.getDuration(b.company.currentGame, a) }); var a = b.company.currentGame;
-      a.featureLog || (a.featureLog = []);
-      b.currentFeature && 1 > b.currentFeature.progress || (b.currentFeature = b.plannedFeatures.shift(), b.currentFeature.startTime = b.gameTime) } else b.currentFeature || b.notifyIdleState(State.PickWorkItems)
+  // Bắt đầu chạy hàng đợi plannedFeatures: reset progress + tính duration từng
+  // feature, lấy feature đầu làm currentFeature (nếu chưa có cái đang dở).
+  manager.executeWorkItems = function() {
+    if (manager.plannedFeatures &&
+      0 < manager.plannedFeatures.length) { manager.plannedFeatures.forEach(function(feature) { feature.progress = 0;
+        feature.duration = General.getDuration(manager.company.currentGame, feature) }); var game = manager.company.currentGame;
+      game.featureLog || (game.featureLog = []);
+      manager.currentFeature && 1 > manager.currentFeature.progress || (manager.currentFeature = manager.plannedFeatures.shift(), manager.currentFeature.startTime = manager.gameTime) } else manager.currentFeature || manager.notifyIdleState(State.PickWorkItems)
   };
-  b.currentFeature = null;
-  b.plannedFeatures = null;
-  b.getCurrentDevStage = function() {
-    var a = b.getDevFeatureLogCount();
+  manager.currentFeature = null;
+  manager.plannedFeatures = null;
+  // Stage dev hiện tại (1/2/3) theo số mission đã xong; >=9 trả undefined.
+  manager.getCurrentDevStage = function() {
+    var count = manager.getDevFeatureLogCount();
     if (3 >
-      a) return 1;
-    if (6 > a) return 2;
-    if (9 > a) return 3
+      count) return 1;
+    if (6 > count) return 2;
+    if (9 > count) return 3
   };
-  b.executeFeatures = function(a, g) {
-    for (var l = b.company.staff.filter(function(a) { return a.state === CharacterState.Working }), d = 0; d < l.length; d++) l[d].state = CharacterState.Idle, l[d].currentFeature = null;
-    l = [];
-    b.plannedFeatures = [];
-    b.company.currentGame.featureLog && (d = b.getCurrentDevStage(), 1 == d ? l = Missions.Stage1Missions : 2 == d ? l = Missions.Stage2Missions : 3 == d && (l = Missions.Stage3Missions));
-    if (0 != a.length)
-      for (d = 0; d < l.length; d++) l[d].percentage = a[d].percentage, b.plannedFeatures.push({
+  // Lên lịch các mission của stage hiện tại (missionSettings = % phân bổ từ
+  // slider UI) + extraMission (Preparation/BugFixing). Đặt lại staff Working -> Idle.
+  // Thanh ghi: tmpL = staff đang Working -> mảng mission stage; tmpD = chỉ số
+  // vòng lặp -> số stage -> chỉ số vòng lặp.
+  manager.executeFeatures = function(missionSettings, extraMission) {
+    for (var tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Working }), tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].state = CharacterState.Idle, tmpL[tmpD].currentFeature = null;
+    tmpL = [];
+    manager.plannedFeatures = [];
+    manager.company.currentGame.featureLog && (tmpD = manager.getCurrentDevStage(), 1 == tmpD ? tmpL = Missions.Stage1Missions : 2 == tmpD ? tmpL = Missions.Stage2Missions : 3 == tmpD && (tmpL = Missions.Stage3Missions));
+    if (0 != missionSettings.length)
+      for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].percentage = missionSettings[tmpD].percentage, manager.plannedFeatures.push({
         type: "focus",
-        id: l[d].id,
+        id: tmpL[tmpD].id,
         missionType: "mission"
       });
-    g && b.plannedFeatures.push({ type: "focus", id: g.id, missionType: g.missionType });
-    b.transitionToState(State.ExecuteWorkItems)
+    extraMission && manager.plannedFeatures.push({ type: "focus", id: extraMission.id, missionType: extraMission.missionType });
+    manager.transitionToState(State.ExecuteWorkItems)
   };
-  b.codingContest = function(a, g, l) { a = { id: a.id, type: g, progress: 0, duration: a.duration, isTraining: a.isTraining };
-    b.currentResearches.push(a);
-    b.startResearch(a) };
-  b.research = function(a, g) {
-    k(a);
-    var l = { id: a.id, type: g, progress: 0, duration: Research.getDuration(a), isTraining: a.isTraining, progressColor: a.progressColor };
-    b.currentResearches.push(l);
-    b.startResearch(l);
-    GDT.fire(b, GDT.eventKeys.gameplay.researchStarted, { company: b.company, researchItem: l })
+  // Cuộc thi lập trình (decision piracy-legal). QUIRK gốc: tham số researchItem
+  // bị tái sử dụng làm instance; tham số thứ 3 (staff) KHÔNG được dùng —
+  // startResearch luôn lấy nhân viên đang chọn trong UI.
+  manager.codingContest = function(researchItem, researchType, unusedStaff) { researchItem = { id: researchItem.id, type: researchType, progress: 0, duration: researchItem.duration, isTraining: researchItem.isTraining };
+    manager.currentResearches.push(researchItem);
+    manager.startResearch(researchItem) };
+  // Bắt đầu 1 research/training: trừ chi phí, tạo instance tiến độ, gán cho nhân viên đang chọn.
+  manager.research = function(researchItem, researchType) {
+    payResearchCost(researchItem);
+    var research = { id: researchItem.id, type: researchType, progress: 0, duration: Research.getDuration(researchItem), isTraining: researchItem.isTraining, progressColor: researchItem.progressColor };
+    manager.currentResearches.push(research);
+    manager.startResearch(research);
+    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, { company: manager.company, researchItem: research })
   };
-  var f;
-  b.getPreferredLanguage = function() { void 0 == f && (f = DataStore.getValue("language"), void 0 == f && b.setPreferredLanguage("en")); return f };
-  b.setPreferredLanguage = function(a) {
-    DataStore.setValue("language", a);
-    try { UI && (UI.showLocalizationCredits(a, $("#localizationCredits"), $(".localizationDiscussion")), UI.showLocalizationCredits(a, $("#localizationCreditsAudioHtml"), $(".localizationDiscussionAudioHtml"))) } catch (b) {} f =
-      a
+  var preferredLanguage;
+  manager.getPreferredLanguage = function() { void 0 == preferredLanguage && (preferredLanguage = DataStore.getValue("language"), void 0 == preferredLanguage && manager.setPreferredLanguage("en")); return preferredLanguage };
+  manager.setPreferredLanguage = function(language) {
+    DataStore.setValue("language", language);
+    try { UI && (UI.showLocalizationCredits(language, $("#localizationCredits"), $(".localizationDiscussion")), UI.showLocalizationCredits(language, $("#localizationCreditsAudioHtml"), $(".localizationDiscussionAudioHtml"))) } catch (error) {} preferredLanguage =
+      language
   };
-  var d;
-  b.areHintsEnabled = function() { void 0 == d && (d = DataStore.getValue("hintsEnabled"), void 0 == d ? (b.setHintsEnabled(!0), d = !0) : d = !0 == d || "true" == d); return d };
-  b.setHintsEnabled = function(a) { DataStore.setValue("hintsEnabled", a);
-    d = a };
-  b.researchTopic = function(a) {
-    var g = Research.ResearchTopicItem;
-    k(g);
-    a = { id: g.id, type: "research", topicId: a.id, progress: 0, duration: Research.ResearchTopicItem.duration };
-    b.currentResearches.push(a);
-    b.startResearch(a);
-    GDT.fire(b, GDT.eventKeys.gameplay.researchStarted, {
-      company: b.company,
-      researchItem: a
+  var hintsEnabled;
+  // DataStore có thể trả boolean hoặc chuỗi "true" — chuẩn hoá về boolean.
+  manager.areHintsEnabled = function() { void 0 == hintsEnabled && (hintsEnabled = DataStore.getValue("hintsEnabled"), void 0 == hintsEnabled ? (manager.setHintsEnabled(!0), hintsEnabled = !0) : hintsEnabled = !0 == hintsEnabled || "true" == hintsEnabled); return hintsEnabled };
+  manager.setHintsEnabled = function(enabled) { DataStore.setValue("hintsEnabled", enabled);
+    hintsEnabled = enabled };
+  // Nghiên cứu topic mới. QUIRK gốc: tham số topic bị tái sử dụng làm instance research.
+  manager.researchTopic = function(topic) {
+    var topicResearch = Research.ResearchTopicItem;
+    payResearchCost(topicResearch);
+    topic = { id: topicResearch.id, type: "research", topicId: topic.id, progress: 0, duration: Research.ResearchTopicItem.duration };
+    manager.currentResearches.push(topic);
+    manager.startResearch(topic);
+    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, {
+      company: manager.company,
+      researchItem: topic
     })
   };
-  var k = function(a) { b.company.researchPoints -= Research.getPointsCost(a);
-    VisualsManager.updatePoints(); var g = Research.getResearchCost(a);
-    g && b.company.adjustCash(-g, a.name) };
-  b.startResearch = function(a) { var g = b.company.staff.first(function(a) { return a.id === GameManager.uiSettings.selectedChar }); if (!g) throw "no worker selected for research";
-    g.startWorking();
-    g.state = CharacterState.Researching;
-    a.staffId = g.id;
-    g.currentResearch = a;
-    g.currentFeature = null;
-    g.resetLeftOverPoints();
-    VisualsManager.getCharacterOverlay(g).startResearching() };
-  b.decreaseBugs = function(a) { b.company.currentGame && (b.company.currentGame.bugs -= a, VisualsManager.gameStatusBar.updatePoints()) };
-  b.increaseResearchProgress = function(a, g) { var l = GameManager.currentResearches.first(function(b) { return b.staffId === a.id });
-    l.progress = (l.progress + g).clamp(0, 1);
-    1 === l.progress && (b.currentFeature || b.currentEngineDev ? b.finishResearch(a, l) : a.endWorking()) };
-  b.finishResearch = function(a) {
+  // Trừ research points (luôn) + tiền (nếu research có giá tiền).
+  var payResearchCost = function(researchItem) { manager.company.researchPoints -= Research.getPointsCost(researchItem);
+    VisualsManager.updatePoints(); var cashCost = Research.getResearchCost(researchItem);
+    cashCost && manager.company.adjustCash(-cashCost, researchItem.name) };
+  manager.startResearch = function(research) { var staffMember = manager.company.staff.first(function(item) { return item.id === GameManager.uiSettings.selectedChar }); if (!staffMember) throw "no worker selected for research";
+    staffMember.startWorking();
+    staffMember.state = CharacterState.Researching;
+    research.staffId = staffMember.id;
+    staffMember.currentResearch = research;
+    staffMember.currentFeature = null;
+    staffMember.resetLeftOverPoints();
+    VisualsManager.getCharacterOverlay(staffMember).startResearching() };
+  manager.decreaseBugs = function(amount) { manager.company.currentGame && (manager.company.currentGame.bugs -= amount, VisualsManager.gameStatusBar.updatePoints()) };
+  manager.increaseResearchProgress = function(staffMember, delta) { var research = GameManager.currentResearches.first(function(item) { return item.staffId === staffMember.id });
+    research.progress = (research.progress + delta).clamp(0, 1);
+    1 === research.progress && (manager.currentFeature || manager.currentEngineDev ? manager.finishResearch(staffMember, research) : staffMember.endWorking()) };
+  // Hoàn tất research của 1 nhân viên: training -> completeTraining; "New Topic"
+  // -> thêm topic; còn lại -> chuyển từ availableResearch sang researchCompleted,
+  // thông báo/say + chạy complete() của item.
+  // QUIRK gốc: biến research (instance tiến độ) bị GÁN ĐÈ bằng definition ở nhánh
+  // else (research = tmpL = ...) — event researchCompleted nhận definition.
+  // tmpL: topic tìm được (nhánh New Topic) HOẶC research definition (nhánh else).
+  manager.finishResearch = function(staffMember) {
     VisualsManager.levelOverlay.startWaterCooler();
-    var g = b.currentResearches.first(function(b) {
-      return b.staffId ===
-        a.id
+    var research = manager.currentResearches.first(function(item) {
+      return item.staffId ===
+        staffMember.id
     });
-    VisualsManager.getCharacterOverlay(a).finishResearching();
-    a.state = CharacterState.Idle;
-    b.currentResearches.remove(g);
-    a.currentResearch = null;
-    if ("training" === g.type || "specialTraining" === g.type) m(a, g);
+    VisualsManager.getCharacterOverlay(staffMember).finishResearching();
+    staffMember.state = CharacterState.Idle;
+    manager.currentResearches.remove(research);
+    staffMember.currentResearch = null;
+    if ("training" === research.type || "specialTraining" === research.type) completeTraining(staffMember, research);
     else {
-      if ("New Topic" === g.id) {
-        var l = Topics.topics.first(function(a) { return a.id === g.topicId });
-        if (1 < b.company.currentLevel) VisualsManager.getCharacterOverlay(a).saySomething("Completed: ".localize("research is completed, research name is added") + l.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research",
+      if ("New Topic" === research.id) {
+        var tmpL = Topics.topics.first(function(item) { return item.id === research.topicId });
+        if (1 < manager.company.currentLevel) VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research",
           0.3);
-        else { var d = l.iconUrl ? l.iconUrl : "./images/topic icons/icon_topic_{0}.png".format(l.id.toLowerCase()),
-            c = new Notification("Research complete".localize("heading"), "You have successfully researched a new topic: '{0}'.".localize().format(l.name));
-          c.sound = "research";
-          c.volume = 0.3;
-          c.previewImage = d;
-          c.type = NotificationType.Others;
-          b.company.notifications.push(c) } b.company.topics.push(l)
-      } else g = l = b.company.availableResearch.first(function(a) { return a.id === g.id }), b.company.availableResearch.remove(l), b.company.researchCompleted.push(l),
-        1 == b.company.researchCompleted.length && ghg4.ghg5("first research", { id: l.id }), 1 < b.company.currentLevel ? (VisualsManager.getCharacterOverlay(a).saySomething("Completed: ".localize("research is completed, research name is added") + l.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (c = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(l.name)), c.sound = "research", c.volume = 0.3, c.type = NotificationType.Others,
-          c.previewImage = "./images/notificationIcons/icon_notification_research.png", b.company.notifications.push(c)), l === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(l) && Tutorial.researchedEnginePart(), l.complete && l.complete();
-      GDT.fire(b, GDT.eventKeys.gameplay.researchCompleted, { company: b.company, researchItem: g });
+        else { var iconUrl = tmpL.iconUrl ? tmpL.iconUrl : "./images/topic icons/icon_topic_{0}.png".format(tmpL.id.toLowerCase()),
+            notification = new Notification("Research complete".localize("heading"), "You have successfully researched a new topic: '{0}'.".localize().format(tmpL.name));
+          notification.sound = "research";
+          notification.volume = 0.3;
+          notification.previewImage = iconUrl;
+          notification.type = NotificationType.Others;
+          manager.company.notifications.push(notification) } manager.company.topics.push(tmpL)
+      } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
+        1 == manager.company.researchCompleted.length && ghg4.ghg5("first research", { id: tmpL.id }), 1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
+          notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
+      GDT.fire(manager, GDT.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
-      b.autoSave()
+      manager.autoSave()
     }
   };
-  var m = function(a, g) {
-    var l = Training.getAllTrainings().first(function(a) { return a.id === g.id });
-    a.finishTraining(l);
-    l && l.complete && l.complete(a);
-    l.isSkillTraining && Knowledge.setTrainingKnowledge(l);
-    GDT.fire(b, GDT.eventKeys.gameplay.trainingFinished, { staff: a, training: l });
+  // Hoàn tất training: cập nhật cờ lịch sử training của nhân viên, chạy complete(),
+  // ghi knowledge nếu là skill training.
+  var completeTraining = function(staffMember, research) {
+    var training = Training.getAllTrainings().first(function(item) { return item.id === research.id });
+    staffMember.finishTraining(training);
+    training && training.complete && training.complete(staffMember);
+    training.isSkillTraining && Knowledge.setTrainingKnowledge(training);
+    GDT.fire(manager, GDT.eventKeys.gameplay.trainingFinished, { staff: staffMember, training: training });
     Research.checkForNewResearch();
-    b.autoSave();
-    b.showPendingNotifications()
+    manager.autoSave();
+    manager.showPendingNotifications()
   };
-  b.currentEngineDev = null;
-  b.createEngine = function(a, g) {
-    if (!b.currentEngineDev) {
-      var l = g.sum(function(a) { return Research.getEngineCost(a) }),
-        d = g.sum(function(a) { return Research.getEnginePoints(a) });
+  manager.currentEngineDev = null;
+  // Bắt đầu làm engine mới từ các part đã chọn. Thanh ghi: tmpL = tổng chi phí
+  // -> staff idle; tmpD = tổng điểm tech -> chỉ số vòng lặp.
+  manager.createEngine = function(engineName, parts) {
+    if (!manager.currentEngineDev) {
+      var tmpL = parts.sum(function(part) { return Research.getEngineCost(part) }),
+        tmpD = parts.sum(function(part) { return Research.getEnginePoints(part) });
       Tutorial.creatingEngine();
-      b.company.adjustCash(-l, a);
-      b.currentEngineDev = {
-        name: a,
+      manager.company.adjustCash(-tmpL, engineName);
+      manager.currentEngineDev = {
+        name: engineName,
         progress: 0,
-        cost: l,
-        technologyPoints: d,
-        remainingPoints: d,
-        remainingPointsDisplay: d,
-        parts: g,
-        currentPart: g[0]
+        cost: tmpL,
+        technologyPoints: tmpD,
+        remainingPoints: tmpD,
+        remainingPointsDisplay: tmpD,
+        parts: parts,
+        currentPart: parts[0]
       };
       VisualsManager.startCreateEngine();
-      l = b.company.staff.filter(function(a) { return a.state === CharacterState.Idle });
-      for (d = 0; d < l.length; d++) l[d].startWorking();
-      GDT.fire(b, GDT.eventKeys.gameplay.engineStarted, { company: b.company })
+      tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle });
+      for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].startWorking();
+      GDT.fire(manager, GDT.eventKeys.gameplay.engineStarted, { company: manager.company })
     }
   };
-  b.increaseEnginePoints = function() { b.currentEngineDev && b.currentEngineDev.remainingPoints-- };
-  b.increaseDisplayEnginePoints = function(a, g) {
-    if (b.currentEngineDev) {
-      b.currentEngineDev.remainingPointsDisplay -=
-        g;
-      0 > b.currentEngineDev.remainingPointsDisplay && (b.currentEngineDev.remainingPointsDisplay = 0);
-      var l = b.currentEngineDev.technologyPoints,
-        d = Math.abs(b.currentEngineDev.remainingPointsDisplay - b.currentEngineDev.technologyPoints);
-      b.currentEngineDev.progress = d / l;
-      for (var c = 0, l = null, k = 0; k < b.currentEngineDev.parts.length && !(l = b.currentEngineDev.parts[k], c += Research.getEnginePoints(l), d <= c); k++);
-      l.techLevel && a && (l.efficiencyPoints || (l.efficiencyPoints = []), d = a.getLevelF() / l.techLevel, d *= (a.efficiency + 0.2).clamp(0.5,
-        1), a.onFire && (d += 0.1 + 0.2 * b.company.getRandom()), l.efficiencyPoints.push(d));
-      b.currentEngineDev.currentPart = l;
+  manager.increaseEnginePoints = function() { manager.currentEngineDev && manager.currentEngineDev.remainingPoints-- };
+  // Điểm engine "hiển thị" giảm dần khi điểm bay tới đích: cập nhật progress,
+  // xác định part đang làm, ghi efficiencyPoints cho part (theo level/techLevel
+  // của nhân viên); hết điểm hiển thị -> finishEngine hoặc cho staff nghỉ.
+  // Thanh ghi: tmpL = tổng điểm tech -> part hiện tại; tmpD = số điểm đã làm
+  // -> đóng góp efficiency -> danh sách staff CreateEngine.
+  manager.increaseDisplayEnginePoints = function(staffMember, amount) {
+    if (manager.currentEngineDev) {
+      manager.currentEngineDev.remainingPointsDisplay -=
+        amount;
+      0 > manager.currentEngineDev.remainingPointsDisplay && (manager.currentEngineDev.remainingPointsDisplay = 0);
+      var tmpL = manager.currentEngineDev.technologyPoints,
+        tmpD = Math.abs(manager.currentEngineDev.remainingPointsDisplay - manager.currentEngineDev.technologyPoints);
+      manager.currentEngineDev.progress = tmpD / tmpL;
+      // Tìm part hiện tại: part đầu tiên mà tổng điểm cộng dồn >= số điểm đã làm.
+      for (var pointsSum = 0, tmpL = null, i = 0; i < manager.currentEngineDev.parts.length && !(tmpL = manager.currentEngineDev.parts[i], pointsSum += Research.getEnginePoints(tmpL), tmpD <= pointsSum); i++);
+      tmpL.techLevel && staffMember && (tmpL.efficiencyPoints || (tmpL.efficiencyPoints = []), tmpD = staffMember.getLevelF() / tmpL.techLevel, tmpD *= (staffMember.efficiency + 0.2).clamp(0.5,
+        1), staffMember.onFire && (tmpD += 0.1 + 0.2 * manager.company.getRandom()), tmpL.efficiencyPoints.push(tmpD));
+      manager.currentEngineDev.currentPart = tmpL;
       VisualsManager.updateEngineStatus();
-      if (0 >= b.currentEngineDev.remainingPointsDisplay)
-        if (b.currentFeature) b.finishEngine();
+      if (0 >= manager.currentEngineDev.remainingPointsDisplay)
+        if (manager.currentFeature) manager.finishEngine();
         else
-          for (d = GameManager.company.staff.filter(function(a) { return a.state === CharacterState.CreateEngine }), k = 0; k < d.length; k++) d[k].endWorking()
+          for (tmpD = GameManager.company.staff.filter(function(item) { return item.state === CharacterState.CreateEngine }), i = 0; i < tmpD.length; i++) tmpD[i].endWorking()
     }
   };
-  b.finishEngine = function() {
-    var a = b.currentEngineDev;
-    if (!(1 > a.progress)) {
-      for (var g = 0; g < a.parts.length; g++) {
-        var l = a.parts[g];
-        l.efficiencyPoints &&
-          (l.efficiency = l.efficiencyPoints.average(), l.efficiencyPoints = void 0)
+  // Chốt engine: tính efficiency trung bình từng part, tạo object engine mới
+  // (id tăng dần), thêm part mới vào kho engineParts của company.
+  // Thanh ghi: tmpA = currentEngineDev -> object engine hoàn chỉnh;
+  // tmpL = part -> staff CreateEngine -> chỉ số vòng lặp -> part.
+  manager.finishEngine = function() {
+    var tmpA = manager.currentEngineDev;
+    if (!(1 > tmpA.progress)) {
+      for (var i = 0; i < tmpA.parts.length; i++) {
+        var tmpL = tmpA.parts[i];
+        tmpL.efficiencyPoints &&
+          (tmpL.efficiency = tmpL.efficiencyPoints.average(), tmpL.efficiencyPoints = void 0)
       }
-      a = { id: b.company.engines.length + 1, name: a.name, parts: a.parts, techLevel: a.parts.filter(function(a) { return void 0 != a.techLevel }).average(function(a) { return a.techLevel }), costs: b.currentEngineDev.cost, releaseWeek: b.company.currentWeek };
-      b.currentEngineDev = null;
-      l = b.company.staff.filter(function(a) { return a.state === CharacterState.CreateEngine });
-      for (g = 0; g < l.length; g++) l[g].state = CharacterState.Idle;
-      b.company.engines.push(a);
-      for (g = 0; g < a.parts.length; g++) {
-        for (l =
-          0; l < b.company.engineParts.length && a.parts[g].id !== b.company.engineParts[l].id; l++);
-        l === b.company.engineParts.length && (l = a.parts[g], l.experience || (l.experience = 0), b.company.engineParts.push(l))
+      tmpA = { id: manager.company.engines.length + 1, name: tmpA.name, parts: tmpA.parts, techLevel: tmpA.parts.filter(function(item) { return void 0 != item.techLevel }).average(function(item) { return item.techLevel }), costs: manager.currentEngineDev.cost, releaseWeek: manager.company.currentWeek };
+      manager.currentEngineDev = null;
+      tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.CreateEngine });
+      for (i = 0; i < tmpL.length; i++) tmpL[i].state = CharacterState.Idle;
+      manager.company.engines.push(tmpA);
+      for (i = 0; i < tmpA.parts.length; i++) {
+        for (tmpL =
+          0; tmpL < manager.company.engineParts.length && tmpA.parts[i].id !== manager.company.engineParts[tmpL].id; tmpL++);
+        tmpL === manager.company.engineParts.length && (tmpL = tmpA.parts[i], tmpL.experience || (tmpL.experience = 0), manager.company.engineParts.push(tmpL))
       }
-      b.company.notifications.push(new Notification("Engine complete!".localize("heading"), "Your new game engine '{0}' is now complete!".localize().format(a.name), { type: NotificationType.AutoPopup }));
+      manager.company.notifications.push(new Notification("Engine complete!".localize("heading"), "Your new game engine '{0}' is now complete!".localize().format(tmpA.name), { type: NotificationType.AutoPopup }));
       Tutorial.firstEngine();
       VisualsManager.finishEngine();
-      GDT.fire(b, GDT.eventKeys.gameplay.engineFinished, {
-        company: b.company,
-        engine: a
+      GDT.fire(manager, GDT.eventKeys.gameplay.engineFinished, {
+        company: manager.company,
+        engine: tmpA
       });
-      b.autoSave()
+      manager.autoSave()
     }
   };
-  b.getAvailableGameFeatures = function(a) { var b = [];
-    b.addRange(Research.StartEngineParts);
-    a && b.addRange(a.parts.map(function(a) { return General.getFeature(a.id) }).except(b));
-    a = Research.getAllItems().filter(function(a) { return 0 === a.enginePoints && -1 != GameManager.company.researchCompleted.indexOf(a) });
-    b.addRange(a);
-    b.addRange(GameManager.company.specialItems); return b };
-  b.finishCurrentMission = function() {
-    var a = b.company.currentGame,
-      g = b.currentFeature;
-    if ((1 === g.progress || b.company.currentGame.flags.finished) &&
-      !g.finished && ("BugFixing" === g.missionType || 0 === b.spawnedPoints || 0 < b.plannedFeatures.length)) {
-      for (var l = 0; l < b.company.staff.length; l++) b.company.staff[l].currentFeature && b.currentFeature.id === b.company.staff[l].currentFeature.id && (b.company.staff[l].currentFeature = null, b.company.staff[l].state = CharacterState.Idle);
-      g.finished = !0;
-      a.featureLog.push(b.currentFeature);
-      "feature" !== g.type && (l = General.getMission(g.id), a.missionLog.push(l));
-      0 < b.plannedFeatures.length ? b.currentFeature = b.plannedFeatures.shift() :
-        (b.currentFeature = null, b.notifyIdleState())
+  // Feature khả dụng khi dev game = part khởi điểm + part của engine đã chọn +
+  // research không tốn engine points đã hoàn thành + special items.
+  // QUIRK gốc: tham số engine bị tái sử dụng làm danh sách research lọc được.
+  manager.getAvailableGameFeatures = function(engine) { var features = [];
+    features.addRange(Research.StartEngineParts);
+    engine && features.addRange(engine.parts.map(function(part) { return General.getFeature(part.id) }).except(features));
+    engine = Research.getAllItems().filter(function(item) { return 0 === item.enginePoints && -1 != GameManager.company.researchCompleted.indexOf(item) });
+    features.addRange(engine);
+    features.addRange(GameManager.company.specialItems); return features };
+  // Chốt mission/feature hiện tại khi đã đạt 100% (hoặc game đã finished):
+  // ghi vào featureLog (+ missionLog nếu là mission), lấy feature kế từ hàng đợi.
+  manager.finishCurrentMission = function() {
+    var game = manager.company.currentGame,
+      feature = manager.currentFeature;
+    if ((1 === feature.progress || manager.company.currentGame.flags.finished) &&
+      !feature.finished && ("BugFixing" === feature.missionType || 0 === manager.spawnedPoints || 0 < manager.plannedFeatures.length)) {
+      for (var i = 0; i < manager.company.staff.length; i++) manager.company.staff[i].currentFeature && manager.currentFeature.id === manager.company.staff[i].currentFeature.id && (manager.company.staff[i].currentFeature = null, manager.company.staff[i].state = CharacterState.Idle);
+      feature.finished = !0;
+      game.featureLog.push(manager.currentFeature);
+      "feature" !== feature.type && (i = General.getMission(feature.id), game.missionLog.push(i));
+      0 < manager.plannedFeatures.length ? manager.currentFeature = manager.plannedFeatures.shift() :
+        (manager.currentFeature = null, manager.notifyIdleState())
     }
-    GDT.fire(b, GDT.eventKeys.gameplay.featureFinished, { company: b.company, feature: g })
+    GDT.fire(manager, GDT.eventKeys.gameplay.featureFinished, { company: manager.company, feature: feature })
   };
-  b.showPendingNotifications = function(a) { var g = b.company; if (g) { var l = b.gameId; if (a) { var d = a;
-        a = function() { l == b.gameId && d && d() } } g.calculateCurrentNofitications();
-      0 === g.activeNotifications.length ? a && a() : UI.showNotifications(a) } };
-  b.removeFromActiveNotifications = function(a) { b.company && 0 < b.company.activeNotifications.length && b.company.activeNotifications.remove(a) };
-  b.showBoothList =
-    function(a, b) { UI.showConferenceBoothList(a, b) };
-  b.releaseGame = function() { if (0 === b.company.notifications.count(function(a) { return "{ReleaseGame}" === a.header })) { var a = (0.5 + 0.3 * GameManager.company.getRandom()) / GameManager.SECONDS_PER_WEEK;
-      Tutorial.gameDevCompleted(a);
-      b.company.notifications.push(new Notification("{ReleaseGame}", "", "", a)) } };
-  b.showFeatureList = function() {
-    b.company.currentGame.state = GameState.development;
-    if (0 === b.company.notifications.count(function(a) { return "{FeatureList}" === a.header })) {
-      var a =
+  // Hiện hết notification đang chờ rồi gọi callback. Callback được bọc guard
+  // gameId: nếu người chơi đã load/new game khác thì callback cũ bị bỏ qua.
+  manager.showPendingNotifications = function(callback) { var company = manager.company; if (company) { var gameId = manager.gameId; if (callback) { var originalCallback = callback;
+        callback = function() { gameId == manager.gameId && originalCallback && originalCallback() } } company.calculateCurrentNofitications();
+      0 === company.activeNotifications.length ? callback && callback() : UI.showNotifications(callback) } };
+  manager.removeFromActiveNotifications = function(notification) { manager.company && 0 < manager.company.activeNotifications.length && manager.company.activeNotifications.remove(notification) };
+  manager.showBoothList =
+    function(notification, callback) { UI.showConferenceBoothList(notification, callback) };
+  // Đẩy notification "{ReleaseGame}" (mở dialog phát hành) sau 0.5-0.8 tuần.
+  manager.releaseGame = function() { if (0 === manager.company.notifications.count(function(item) { return "{ReleaseGame}" === item.header })) { var delayWeeks = (0.5 + 0.3 * GameManager.company.getRandom()) / GameManager.SECONDS_PER_WEEK;
+      Tutorial.gameDevCompleted(delayWeeks);
+      manager.company.notifications.push(new Notification("{ReleaseGame}", "", "", delayWeeks)) } };
+  // Đẩy notification "{FeatureList}" (chọn mission stage hiện tại) sau 0.5-0.8 tuần.
+  // tmpA là thanh ghi: số tuần trễ -> object Notification.
+  manager.showFeatureList = function() {
+    manager.company.currentGame.state = GameState.development;
+    if (0 === manager.company.notifications.count(function(item) { return "{FeatureList}" === item.header })) {
+      var tmpA =
         (0.5 + 0.3 * GameManager.company.getRandom()) / GameManager.SECONDS_PER_WEEK;
-      Tutorial.devPhases(a);
-      b.company.currentGame.isStaffResponsibilityEnabled() && Tutorial.staffResponsibility(a);
-      var g;
-      3 > b.getDevFeatureLogCount() ? g = Missions.Stage1Missions : 6 > b.getDevFeatureLogCount() ? g = Missions.Stage2Missions : (g = Missions.Stage3Missions, Tutorial.additionalFeatures(a));
-      !b.company.flags.missionHintsShown && g.some(function(a) { return Knowledge.getMissionWeightingHint(Missions.getMissionWithId(a.id), b.company.currentGame) }) &&
-        (b.company.flags.missionHintsShown = !0, Tutorial.missionHints(a));
-      a = new Notification("{FeatureList}", "", "", a);
-      a.features = g;
-      b.company.notifications.push(a);
-      b.showPendingNotifications()
+      Tutorial.devPhases(tmpA);
+      manager.company.currentGame.isStaffResponsibilityEnabled() && Tutorial.staffResponsibility(tmpA);
+      var stageMissions;
+      3 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage1Missions : 6 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage2Missions : (stageMissions = Missions.Stage3Missions, Tutorial.additionalFeatures(tmpA));
+      !manager.company.flags.missionHintsShown && stageMissions.some(function(item) { return Knowledge.getMissionWeightingHint(Missions.getMissionWithId(item.id), manager.company.currentGame) }) &&
+        (manager.company.flags.missionHintsShown = !0, Tutorial.missionHints(tmpA));
+      tmpA = new Notification("{FeatureList}", "", "", tmpA);
+      tmpA.features = stageMissions;
+      manager.company.notifications.push(tmpA);
+      manager.showPendingNotifications()
     }
   };
-  b.getDevFeatureLogCount = function() { return b.company.currentGame.featureLog ? b.company.currentGame.featureLog.count(function(a) { return "mission" === a.missionType || "preparation" === a.missionType || "BugFixing" === a.missionType }) : 0 };
-  b.isPaused = function(a) { return a ? b.systemPause : b.playerPause };
-  b.isGamePaused = function() {
+  // Số mission "chính" đã hoàn thành của game hiện tại (mission/preparation/BugFixing).
+  manager.getDevFeatureLogCount = function() { return manager.company.currentGame.featureLog ? manager.company.currentGame.featureLog.count(function(item) { return "mission" === item.missionType || "preparation" === item.missionType || "BugFixing" === item.missionType }) : 0 };
+  manager.isPaused = function(system) { return system ? manager.systemPause : manager.playerPause };
+  manager.isGamePaused = function() {
     return 0 ===
-      b._timeModifier
+      manager._timeModifier
   };
-  b.togglePause = function(a) { UI.isModalContentOpen() && a || (b.isPaused(a) ? b.resume(a) : b.pause(a)) };
-  b.setGameSpeed = function(a) { var g; if ("slow" === a) g = 0.5;
-    else if ("normal" === a) g = 1;
-    else if ("fast" === a) g = 2.5;
-    else if ("super-fast" === a) { if (!GameFlags.ghg6) return;
-      g = 10 } else if ("extra-fast" === a) { if (!GameFlags.ghg6) return;
-      g = 100 } if (b.isPaused(!0)) { if (UI.isModalContentOpen()) { b._oldTimeModifier = g; return } b.resume(!0) } b._timeModifier = g };
-  b.pause = function(a, g) {
-    a && g && ($(document).find("#gamePausedOverlay").css("top",
+  manager.togglePause = function(system) { UI.isModalContentOpen() && system || (manager.isPaused(system) ? manager.resume(system) : manager.pause(system)) };
+  // Tốc độ game: slow 0.5x, normal 1x, fast 2.5x; super/extra (10x/100x) chỉ khi debug ghg6.
+  manager.setGameSpeed = function(speedName) { var modifier; if ("slow" === speedName) modifier = 0.5;
+    else if ("normal" === speedName) modifier = 1;
+    else if ("fast" === speedName) modifier = 2.5;
+    else if ("super-fast" === speedName) { if (!GameFlags.ghg6) return;
+      modifier = 10 } else if ("extra-fast" === speedName) { if (!GameFlags.ghg6) return;
+      modifier = 100 } if (manager.isPaused(!0)) { if (UI.isModalContentOpen()) { manager._oldTimeModifier = modifier; return } manager.resume(!0) } manager._timeModifier = modifier };
+  // Pause: system (modal/hệ thống) hay player (người chơi bấm); showOverlay = hiện chữ "paused".
+  manager.pause = function(system, showOverlay) {
+    system && showOverlay && ($(document).find("#gamePausedOverlay").css("top",
       CanvasManager.backgroundCanvas.height / 2 - 150), $(document).find("#gamePausedOverlay").css("opacity", 0).show().transit({ opacity: 1 }));
-    a ? b.systemPause = !0 : b.playerPause = !0;
-    0 < b._timeModifier && (b._oldTimeModifier = b._timeModifier, b._timeModifier = 0);
-    if (!a && PlatformShim.ISWIN8) WindowsIntegration.onPause()
+    system ? manager.systemPause = !0 : manager.playerPause = !0;
+    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0);
+    if (!system && PlatformShim.ISWIN8) WindowsIntegration.onPause()
   };
-  b.resume = function(a, g) {
-    var l = UI.isPanelOpen();
-    !b.playerPause && a && g && !l && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
-    a && !l ? b.systemPause = !1 : b.playerPause = !1;
-    UI.isModalContentOpen() || b.systemPause || b.playerPause || (b._timeModifier = b._oldTimeModifier);
-    if (!b.playerPause && !a && PlatformShim.ISWIN8) WindowsIntegration.onResume()
+  // Resume: chỉ chạy lại thời gian khi không còn modal + cả 2 loại pause đều tắt.
+  manager.resume = function(system, hideOverlay) {
+    var panelOpen = UI.isPanelOpen();
+    !manager.playerPause && system && hideOverlay && !panelOpen && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
+    system && !panelOpen ? manager.systemPause = !1 : manager.playerPause = !1;
+    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier);
+    if (!manager.playerPause && !system && PlatformShim.ISWIN8) WindowsIntegration.onResume()
   };
-  b.saveActualGame = function() { b.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), b.save(b.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };
-  b.save = function(a, g,
-    l) {
-    var d = GameManager.company;
-    if (!d || $("#splashScreen").is(":visible")) g && g();
+  // Save vào slot hiện tại của company, kèm overlay "game saved" mờ dần.
+  manager.saveActualGame = function() { manager.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), manager.save(manager.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };
+  // Serialize toàn bộ trạng thái vào slot: body save (JSON) + header save (key =
+  // tên slot, chứa name/cash/fans/tuần/mods/date để vẽ danh sách save).
+  // QUIRK: data bị tái sử dụng — object save -> chuỗi JSON; xpList = missionXP -> featureXP.
+  manager.save = function(slot, onSuccess,
+    onError) {
+    var company = GameManager.company;
+    if (!company || $("#splashScreen").is(":visible")) onSuccess && onSuccess();
     else {
-      var c = {};
-      c.version = b.VERSION;
-      c.slot = d.slot;
-      c.gameTime = b.gameTime;
-      c.playerPause = b.playerPause;
-      c.systemPause = b.systemPause;
-      c.timeModifier = b._timeModifier;
-      c.oldTimeModifier = b._oldTimeModifier;
-      c.state = b.state;
-      c.currentMission = b.currentMission;
-      c.currentResearches = b.currentResearches;
-      c.currentEngineDev = b.currentEngineDev;
-      c.currentHwProject = b.currentHwProject;
-      c.currentRnDProject = b.currentRnDProject;
-      c.currentContract = b.currentContract;
-      c.uiSettings = b.uiSettings;
-      c.flags = b.flags;
-      c.spawnedPoints = b.spawnedPoints;
-      c.company = d.save();
-      for (var k = [], f = Missions.getAllMissions(), n = 0; n < f.length; n++) { var m = f[n];
-        k.push({ id: m.id, xp: m.experience, percentage: m.percentage }) } c.missionXP = k;
-      k = Research.getAllItems().filter(function(a) { return 0 < a.experience }).map(function(a) { return FeatureSerializer.save(a) });
-      c.featureXP = k;
-      b.currentFeature && (c.currentFeature = b.currentFeature);
-      b.plannedFeatures && (c.plannedFeatures = b.plannedFeatures.map(function(a) { return CompanyFeatureSerializer.save(a) }));
+      var data = {};
+      data.version = manager.VERSION;
+      data.slot = company.slot;
+      data.gameTime = manager.gameTime;
+      data.playerPause = manager.playerPause;
+      data.systemPause = manager.systemPause;
+      data.timeModifier = manager._timeModifier;
+      data.oldTimeModifier = manager._oldTimeModifier;
+      data.state = manager.state;
+      data.currentMission = manager.currentMission;
+      data.currentResearches = manager.currentResearches;
+      data.currentEngineDev = manager.currentEngineDev;
+      data.currentHwProject = manager.currentHwProject;
+      data.currentRnDProject = manager.currentRnDProject;
+      data.currentContract = manager.currentContract;
+      data.uiSettings = manager.uiSettings;
+      data.flags = manager.flags;
+      data.spawnedPoints = manager.spawnedPoints;
+      data.company = company.save();
+      for (var xpList = [], allMissions = Missions.getAllMissions(), i = 0; i < allMissions.length; i++) { var mission = allMissions[i];
+        xpList.push({ id: mission.id, xp: mission.experience, percentage: mission.percentage }) } data.missionXP = xpList;
+      xpList = Research.getAllItems().filter(function(item) { return 0 < item.experience }).map(function(item) { return FeatureSerializer.save(item) });
+      data.featureXP = xpList;
+      manager.currentFeature && (data.currentFeature = manager.currentFeature);
+      manager.plannedFeatures && (data.plannedFeatures = manager.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.save(item) }));
       Knowledge.savePlayerKnowledge();
-      GDT.fire(b, GDT.eventKeys.saves.saving, { company: b.company, data: c });
-      c = JSON.stringify(c);
-      DataStore.saveToSlotAsync(a, c, function() { var b = {};
-          b.name = d.name;
-          b.cash = d.cash;
-          b.fans = d.fans;
-          b.currentWeek = d.currentWeek;
-          b.mods = d.mods;
-          b.date = new Date;
-          b.pirateMode = d.flags.pirateMode;
-          DataStore.setValue(a, JSON.stringify(b));
-          DataStore.commit && DataStore.commit(); if (PlatformShim.ISWIN8) try { WindowsIntegration.updateImageTile() } catch (l) { Logger.LogInfo("game tile update failed", l) } g && g() },
-        function(a) { l ? l() : (Logger.LogError("Could not save game", a, "Could not save game".localize()), g && g()) })
+      GDT.fire(manager, GDT.eventKeys.saves.saving, { company: manager.company, data: data });
+      data = JSON.stringify(data);
+      DataStore.saveToSlotAsync(slot, data, function() { var header = {};
+          header.name = company.name;
+          header.cash = company.cash;
+          header.fans = company.fans;
+          header.currentWeek = company.currentWeek;
+          header.mods = company.mods;
+          header.date = new Date;
+          header.pirateMode = company.flags.pirateMode;
+          DataStore.setValue(slot, JSON.stringify(header));
+          DataStore.commit && DataStore.commit(); if (PlatformShim.ISWIN8) try { WindowsIntegration.updateImageTile() } catch (error) { Logger.LogInfo("game tile update failed", error) } onSuccess && onSuccess() },
+        function(error) { onError ? onError() : (Logger.LogError("Could not save game", error, "Could not save game".localize()), onSuccess && onSuccess()) })
     }
   };
-  b.load = function(b, g, l) {
-    DataStore.loadSlotAsync(b, function(b) {
-      try { var d = JSON.parse(b) } catch (c) {
-        Steam && Steam.isAvailable && Steam.isAvailable() ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.", c, "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.".localize()) :
-          PlatformShim.ISWIN8 ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support.", c, "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.".localize()) : Logger.LogError("This save slot is corrupt, please try restarting your game.", c, "This save slot is corrupt, please try restarting your game.".localize());
+  // Load slot: parse JSON (báo lỗi corrupt theo platform), kiểm tra mod lệch
+  // (ngoài Win8) rồi giao cho initializeLoadedGame.
+  // QUIRK: tham số callback của loadSlotAsync tái sử dụng biến raw (chuỗi JSON -> mảng mods trong save).
+  manager.load = function(slot, onSuccess, onError) {
+    DataStore.loadSlotAsync(slot, function(raw) {
+      try { var data = JSON.parse(raw) } catch (error) {
+        Steam && Steam.isAvailable && Steam.isAvailable() ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.".localize()) :
+          PlatformShim.ISWIN8 ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.".localize()) : Logger.LogError("This save slot is corrupt, please try restarting your game.", error, "This save slot is corrupt, please try restarting your game.".localize());
         SplashScreen.reshow();
         return
       }
-      if (PlatformShim.ISWIN8) a(d,
-        g, l);
-      else { b = d.company.mods; var k = ModSupport.currentMods;
-        b && k ? UI.showModMismatchDialog(function() { a(d, g, l) }, ModSupport.checkMissingMods(b, k), ModSupport.checkAdditionalMods(b, k)) : a(d, g, l) }
-    }, function(a) { Logger.LogError("Could not load game", a, "Could not load game".localize());
-      l && l(a) })
+      if (PlatformShim.ISWIN8) initializeLoadedGame(data,
+        onSuccess, onError);
+      else { raw = data.company.mods; var currentMods = ModSupport.currentMods;
+        raw && currentMods ? UI.showModMismatchDialog(function() { initializeLoadedGame(data, onSuccess, onError) }, ModSupport.checkMissingMods(raw, currentMods), ModSupport.checkAdditionalMods(raw, currentMods)) : initializeLoadedGame(data, onSuccess, onError) }
+    }, function(error) { Logger.LogError("Could not load game", error, "Could not load game".localize());
+      onError && onError(error) })
   };
-  b.staffCountWorkingOnFeature = function(a) { for (var g = 0, l = 0; l < b.company.staff.length; l++) b.company.staff[l].currentFeature && b.company.staff[l].currentFeature.id === a.id && (g += 1); return g };
-  b.IsAnimationSwitchAllowed = function(a) {
-    if (b.company) {
-      var g = [];
-      b.currentEngineDev && g.push(b.currentEngineDev.progress);
-      a.currentResearch && g.push(a.currentResearch.progress);
-      b.currentFeature && g.push(b.getCurrentGameProgress());
-      a = g.length;
-      if (0 === a) return !0;
-      for (var l = 0, d = 0; d < a; d++) l += g[d];
-      if (0.8 < l / a) return !1
+  manager.staffCountWorkingOnFeature = function(feature) { for (var count = 0, i = 0; i < manager.company.staff.length; i++) manager.company.staff[i].currentFeature && manager.company.staff[i].currentFeature.id === feature.id && (count += 1); return count };
+  // Cho phép đổi animation khi tiến độ trung bình các việc đang chạy <= 0.8
+  // (gần xong thì giữ nguyên animation để kịp kết thúc).
+  // QUIRK gốc: tham số staffMember bị tái sử dụng làm SỐ LƯỢNG mục tiến độ.
+  manager.IsAnimationSwitchAllowed = function(staffMember) {
+    if (manager.company) {
+      var progressList = [];
+      manager.currentEngineDev && progressList.push(manager.currentEngineDev.progress);
+      staffMember.currentResearch && progressList.push(staffMember.currentResearch.progress);
+      manager.currentFeature && progressList.push(manager.getCurrentGameProgress());
+      staffMember = progressList.length;
+      if (0 === staffMember) return !0;
+      for (var sum = 0, i = 0; i < staffMember; i++) sum += progressList[i];
+      if (0.8 < sum / staffMember) return !1
     }
     return !0
   };
-  b.autoSave = function(a) { GameFlags.G782 && 11 <= (void 0 == b.company ? 0 : b.company.getCurrentDate().year) ? a && a() : b.save("auto", a, function(a) { ghg4.ghg5("auto-save failed") }) };
-  b.getSaveGames = function() {
-    var a = [],
-      b = DataStore.getValue("auto");
-    b && (g = SaveGameData.parseFromHeaderData("auto",
-      b), a.push(g));
-    for (b = 1; 5 >= b; b++) { var g = DataStore.getValue(b.toString());
-      g ? (g = SaveGameData.parseFromHeaderData(b.toString(), g), a.push(g)) : a.push(null) }
-    for (; 1 < a.count(function(a) { return null == a });) b = a.last(function(a) { return null == a }), a.remove(b);
-    return a
+  // Autosave vào slot "auto". Cờ G782: từ năm 11 trở đi KHÔNG autosave nữa (chế độ thử thách).
+  manager.autoSave = function(callback) { GameFlags.G782 && 11 <= (void 0 == manager.company ? 0 : manager.company.getCurrentDate().year) ? callback && callback() : manager.save("auto", callback, function(error) { ghg4.ghg5("auto-save failed") }) };
+  // Đọc header các slot: "auto" + slot 1..5 (slot trống = null); cắt bớt null
+  // thừa ở cuối, giữ lại 1 ô trống. Thanh ghi: tmpB = header "auto" -> chỉ số
+  // slot -> phần tử null cuối; tmpG = SaveGameData -> chuỗi header -> SaveGameData.
+  manager.getSaveGames = function() {
+    var saves = [],
+      tmpB = DataStore.getValue("auto");
+    tmpB && (tmpG = SaveGameData.parseFromHeaderData("auto",
+      tmpB), saves.push(tmpG));
+    for (tmpB = 1; 5 >= tmpB; tmpB++) { var tmpG = DataStore.getValue(tmpB.toString());
+      tmpG ? (tmpG = SaveGameData.parseFromHeaderData(tmpB.toString(), tmpG), saves.push(tmpG)) : saves.push(null) }
+    for (; 1 < saves.count(function(item) { return null == item });) tmpB = saves.last(function(item) { return null == item }), saves.remove(tmpB);
+    return saves
   };
-  b.openSaveView = function() { b.pause(!0);
-    UI.showSaveView(b.getSaveGames()) };
-  b.openLoadView = function() { b.pause(!0);
-    UI.showLoadView(b.getSaveGames()) };
-  b.checkGameOver = function() {
-    if (!(-5E3 < b.company.cash)) {
-      var a = "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize();
-      1 === b.company.currentLevel && -5E3 >= b.company.cash ? void 0 === b.company.flags.lvl1BankruptWarning ? (b.company.notifications.push(new Notification("Warning".localize("heading"), a.format("{0}K".localize().format(50)), { type: NotificationType.AutoPopup })), b.company.flags.lvl1BankruptWarning = 1) : -5E4 > b.company.cash && l() : 3 >= b.company.currentLevel && 4E4 >= b.company.cash ? void 0 === b.company.flags.lvl2BankruptWarning ? (b.company.notifications.push(new Notification("Warning".localize("heading"), a.format("{0}K".localize().format(200)), { type: NotificationType.AutoPopup })), b.company.flags.lvl2BankruptWarning = 1) : -2E5 > b.company.cash && l() : 15E4 >= b.company.cash && (void 0 === b.company.flags.lvl3BankruptWarning ? (b.company.notifications.push(new Notification("Warning".localize("heading"), a.format("{0}M".localize().format(2)), { type: NotificationType.AutoPopup })), b.company.flags.lvl3BankruptWarning = 1) : -2E6 > b.company.cash && l())
+  manager.openSaveView = function() { manager.pause(!0);
+    UI.showSaveView(manager.getSaveGames()) };
+  manager.openLoadView = function() { manager.pause(!0);
+    UI.showLoadView(manager.getSaveGames()) };
+  // Kiểm tra phá sản khi cash <= -5000: mỗi level có 1 lần cảnh báo (hạn mức
+  // thấu chi 50K/200K/2M theo level) rồi mới game over khi vượt hạn mức.
+  manager.checkGameOver = function() {
+    if (!(-5E3 < manager.company.cash)) {
+      var warningText = "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize();
+      1 === manager.company.currentLevel && -5E3 >= manager.company.cash ? void 0 === manager.company.flags.lvl1BankruptWarning ? (manager.company.notifications.push(new Notification("Warning".localize("heading"), warningText.format("{0}K".localize().format(50)), { type: NotificationType.AutoPopup })), manager.company.flags.lvl1BankruptWarning = 1) : -5E4 > manager.company.cash && triggerGameOver() : 3 >= manager.company.currentLevel && 4E4 >= manager.company.cash ? void 0 === manager.company.flags.lvl2BankruptWarning ? (manager.company.notifications.push(new Notification("Warning".localize("heading"), warningText.format("{0}K".localize().format(200)), { type: NotificationType.AutoPopup })), manager.company.flags.lvl2BankruptWarning = 1) : -2E5 > manager.company.cash && triggerGameOver() : 15E4 >= manager.company.cash && (void 0 === manager.company.flags.lvl3BankruptWarning ? (manager.company.notifications.push(new Notification("Warning".localize("heading"), warningText.format("{0}M".localize().format(2)), { type: NotificationType.AutoPopup })), manager.company.flags.lvl3BankruptWarning = 1) : -2E6 > manager.company.cash && triggerGameOver())
     }
   };
-  var l = function() {
+  // Phá sản: ưu tiên các gói cứu trợ (miniBailout nếu vừa ra game, bailout,
+  // inDevBailout nếu game đang dev > 60%); hết cửa thì Game Over + tin công ty
+  // bị mua lại (EMP trước năm 15, Stynga từ năm 15). Cờ ghgnogfc = tắt game over (cheat).
+  // Thanh ghi: tmpA = company -> ngày hiện tại -> tên công ty mua lại;
+  // tmpG = notification cứu trợ -> chuỗi tin tức.
+  var triggerGameOver = function() {
     if (!GameFlags.GAME_OVER_DISABLED) {
-      var a = b.company;
-      if (!a.flags.ghgnogfc) {
-        if (0 < a.gameLog.length && a.gameLog.last().releaseWeek >
-          a.currentWeek - 2 && DecisionNotifications.miniBailout.canUse(a)) { var g = DecisionNotifications.miniBailout.getNotification(a);
-          a.notifications.push(g) } else if (DecisionNotifications.bailout.canUse(a)) g = DecisionNotifications.bailout.getNotification(a), a.notifications.push(g);
+      var tmpA = manager.company;
+      if (!tmpA.flags.ghgnogfc) {
+        if (0 < tmpA.gameLog.length && tmpA.gameLog.last().releaseWeek >
+          tmpA.currentWeek - 2 && DecisionNotifications.miniBailout.canUse(tmpA)) { var tmpG = DecisionNotifications.miniBailout.getNotification(tmpA);
+          tmpA.notifications.push(tmpG) } else if (DecisionNotifications.bailout.canUse(tmpA)) tmpG = DecisionNotifications.bailout.getNotification(tmpA), tmpA.notifications.push(tmpG);
         else {
-          if (a.currentGame && 0.6 < b.getCurrentGameProgress() && DecisionNotifications.inDevBailout.canUse(a)) { g = DecisionNotifications.inDevBailout.getNotification(a);
-            a.notifications.push(g);
-            b.showPendingNotifications(); return } a = b.company.getCurrentDate();
-          ghg4.ghg5("game over (bankrupt)", { year: a.year });
-          b.company.notifications.push(new Notification("Game Over".localize("heading"), "Unfortunately you are bankrupt.".localize(), ":-(", { type: NotificationType.AutoPopup }));
-          a = 15 > a.year ? "Electronic Mass Productions" : "Stynga";
-          g = "We have just got confirmation that {0}, which has been in financial trouble lately, has gone bankrupt.\nIt appears that {1}, a behemoth in the gaming industry, has purchased the remains of the company.".localize().format(b.company.name,
-            a);
-          0 < b.company.gameLog.length && (g += "{n}" + "A spokesperson of {0} said, 'We are very excited to have acquired the rights to all of {1} previously released titles.'\n\nHearing this news, many fans of {1} have expressed their disappointment.".localize().format(a, b.company.name));
-          b.company.notifications.push(new Notification("Breaking News".localize("heading"), g, { type: NotificationType.AutoPopup }));
-          b.company.notifications.push(DecisionNotifications.gameOver.getNotification(b.company))
+          if (tmpA.currentGame && 0.6 < manager.getCurrentGameProgress() && DecisionNotifications.inDevBailout.canUse(tmpA)) { tmpG = DecisionNotifications.inDevBailout.getNotification(tmpA);
+            tmpA.notifications.push(tmpG);
+            manager.showPendingNotifications(); return } tmpA = manager.company.getCurrentDate();
+          ghg4.ghg5("game over (bankrupt)", { year: tmpA.year });
+          manager.company.notifications.push(new Notification("Game Over".localize("heading"), "Unfortunately you are bankrupt.".localize(), ":-(", { type: NotificationType.AutoPopup }));
+          tmpA = 15 > tmpA.year ? "Electronic Mass Productions" : "Stynga";
+          tmpG = "We have just got confirmation that {0}, which has been in financial trouble lately, has gone bankrupt.\nIt appears that {1}, a behemoth in the gaming industry, has purchased the remains of the company.".localize().format(manager.company.name,
+            tmpA);
+          0 < manager.company.gameLog.length && (tmpG += "{n}" + "A spokesperson of {0} said, 'We are very excited to have acquired the rights to all of {1} previously released titles.'\n\nHearing this news, many fans of {1} have expressed their disappointment.".localize().format(tmpA, manager.company.name));
+          manager.company.notifications.push(new Notification("Breaking News".localize("heading"), tmpG, { type: NotificationType.AutoPopup }));
+          manager.company.notifications.push(DecisionNotifications.gameOver.getNotification(manager.company))
         }
-        b.showPendingNotifications()
+        manager.showPendingNotifications()
       }
     }
   };
-  window.requestAnimFrame || (window.requestAnimFrame = function() { return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimationFrame || function(a) { window.setTimeout(a, 1E3 / 60) } }());
+  // Polyfill requestAnimationFrame (fallback setTimeout 60fps).
+  window.requestAnimFrame || (window.requestAnimFrame = function() { return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimationFrame || function(callback) { window.setTimeout(callback, 1E3 / 60) } }());
   createjs.Ticker.setPaused(!0);
-  b._timeModifier = 1;
-  b.gameTime = 0;
-  b.SECONDS_PER_WEEK = 4;
-  b.getCurrentWeekFractional = function() { return b.gameTime / (1E3 * b.SECONDS_PER_WEEK) };
-  b.updateFeatures = function() {
-    if (b.currentFeature) {
-      b.currentFeature.lastUpdate ||
-        (b.currentFeature.lastUpdate = b.gameTime);
-      b.company.currentGame.flags.staffContribution || (b.company.currentGame.flags.staffContribution = {});
-      var a = b.company.currentGame.flags.staffContribution;
-      b.company.currentGame.flags.devTime || (b.company.currentGame.flags.devTime = 0);
-      var g = b.gameTime - b.currentFeature.lastUpdate;
-      b.currentFeature.lastUpdate = b.gameTime;
-      if (!(0 >= g)) {
-        for (var l = 0, d = 0, c = !1, k = 0; k < b.company.staff.length; k++) {
-          var f = b.company.staff[k];
-          f.isWorking() && (c = !0);
-          f.currentFeature && b.currentFeature.id ===
-            f.currentFeature.id && (d += 1, a[f.id] || (a[f.id] = 0), a[f.id] += g * f.efficiency, l += f.currentFeature.progress)
+  manager._timeModifier = 1; // hệ số tốc độ thời gian (0 = pause)
+  manager.gameTime = 0; // ms thời gian game (đã nhân timeModifier)
+  manager.SECONDS_PER_WEEK = 4; // 1 tuần game = 4 giây thực (ở tốc độ 1x)
+  manager.getCurrentWeekFractional = function() { return manager.gameTime / (1E3 * manager.SECONDS_PER_WEEK) };
+  // Cập nhật tiến độ feature hiện tại theo các nhân viên đang làm nó:
+  // progress = TRUNG BÌNH progress cá nhân; ghi devTime + staffContribution
+  // (phục vụ getRatioWorked). Easter egg: làm "Graphic" cho game tên "pong" ở
+  // level 1 thì nhân vật chơi pong. BUG GỐC GIỮ NGUYÊN: so sánh "Bugfixing" ==
+  // id nhưng id thật là "BugFixing" (hoa F) — nhánh chờ điểm bay xong không bao
+  // giờ chạy, BugFixing luôn finishCurrentMission() thẳng.
+  // QUIRK: tmpA = map staffContribution -> mission definition.
+  manager.updateFeatures = function() {
+    if (manager.currentFeature) {
+      manager.currentFeature.lastUpdate ||
+        (manager.currentFeature.lastUpdate = manager.gameTime);
+      manager.company.currentGame.flags.staffContribution || (manager.company.currentGame.flags.staffContribution = {});
+      var tmpA = manager.company.currentGame.flags.staffContribution;
+      manager.company.currentGame.flags.devTime || (manager.company.currentGame.flags.devTime = 0);
+      var elapsed = manager.gameTime - manager.currentFeature.lastUpdate;
+      manager.currentFeature.lastUpdate = manager.gameTime;
+      if (!(0 >= elapsed)) {
+        for (var progressSum = 0, workerCount = 0, anyWorking = !1, i = 0; i < manager.company.staff.length; i++) {
+          var staffMember = manager.company.staff[i];
+          staffMember.isWorking() && (anyWorking = !0);
+          staffMember.currentFeature && manager.currentFeature.id ===
+            staffMember.currentFeature.id && (workerCount += 1, tmpA[staffMember.id] || (tmpA[staffMember.id] = 0), tmpA[staffMember.id] += elapsed * staffMember.efficiency, progressSum += staffMember.currentFeature.progress)
         }
-        c && (b.company.currentGame.flags.devTime += g, 0 < d && (l /= d), 0 === b.currentFeature.progress && ("focus" === b.currentFeature.type ? (a = General.getMission(b.currentFeature.id), "preparation" === a.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Starting ...".localize()) : "BugFixing" === a.missionType ? 0 < b.company.currentGame.bugs && VisualsManager.gameStatusBar.updateStatusMessage("Finishing ...".localize()) :
-            VisualsManager.gameStatusBar.updateStatusMessage(a.name)) : VisualsManager.gameStatusBar.updateStatusMessage(b.currentFeature.name)), "Graphic" == b.currentFeature.id && 1 === b.company.currentLevel && b.company.currentGame.title.toLocaleLowerCase() == "pong".toLocaleLowerCase() && VisualsManager.getCharacterOverlay(b.company.staff.first()).playPong(), b.currentFeature.progress = l, 1 == b.currentFeature.progress && ("Bugfixing" == b.currentFeature.id ? 0 >= b.spawnedPoints && b.finishCurrentMission() : b.finishCurrentMission()),
-          b.currentFeature && b.updateGameProgress())
+        anyWorking && (manager.company.currentGame.flags.devTime += elapsed, 0 < workerCount && (progressSum /= workerCount), 0 === manager.currentFeature.progress && ("focus" === manager.currentFeature.type ? (tmpA = General.getMission(manager.currentFeature.id), "preparation" === tmpA.missionType ? VisualsManager.gameStatusBar.updateStatusMessage("Starting ...".localize()) : "BugFixing" === tmpA.missionType ? 0 < manager.company.currentGame.bugs && VisualsManager.gameStatusBar.updateStatusMessage("Finishing ...".localize()) :
+            VisualsManager.gameStatusBar.updateStatusMessage(tmpA.name)) : VisualsManager.gameStatusBar.updateStatusMessage(manager.currentFeature.name)), "Graphic" == manager.currentFeature.id && 1 === manager.company.currentLevel && manager.company.currentGame.title.toLocaleLowerCase() == "pong".toLocaleLowerCase() && VisualsManager.getCharacterOverlay(manager.company.staff.first()).playPong(), manager.currentFeature.progress = progressSum, 1 == manager.currentFeature.progress && ("Bugfixing" == manager.currentFeature.id ? 0 >= manager.spawnedPoints && manager.finishCurrentMission() : manager.finishCurrentMission()),
+          manager.currentFeature && manager.updateGameProgress())
       }
     }
   };
-  b.updateGameProgress = function() { var a = b.company.currentGame.missionLog.length;
-    1 > a || a / 3 > GameFlags.MAIN_MISSIONS_PER_GAME ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(b.getCurrentGameProgress()), b.updateCurrentHypePoints()) };
-  b.getCurrentGameProgress = function() {
-    var a = 0,
-      g = b.company.currentGame;
-    if (g.featureLog) {
-      for (var a = Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(g.gameSize) *
-          General.getMultiPlatformDurationFactor(g), l = 0, d = 1; d < g.featureLog.length; d++) g.featureLog[d].duration && (l += g.featureLog[d].duration * g.featureLog[d].progress);
-      b.currentFeature && (l += b.currentFeature.duration * b.currentFeature.progress);
-      a = l / a
+  // Cập nhật thanh tiến độ dev tổng (chỉ hiện khi đã có mission + chưa vượt số mission chính).
+  manager.updateGameProgress = function() { var missionCount = manager.company.currentGame.missionLog.length;
+    1 > missionCount || missionCount / 3 > GameFlags.MAIN_MISSIONS_PER_GAME ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(manager.getCurrentGameProgress()), manager.updateCurrentHypePoints()) };
+  // Tiến độ dev game = tổng (duration*progress) các feature / tổng duration chuẩn.
+  // LƯU Ý: vòng lặp bắt đầu từ 1 — bỏ qua entry đầu (mission chuẩn bị).
+  // Thanh ghi: tmpA = 0 -> tổng duration chuẩn -> tỉ lệ tiến độ trả về.
+  manager.getCurrentGameProgress = function() {
+    var tmpA = 0,
+      game = manager.company.currentGame;
+    if (game.featureLog) {
+      for (var tmpA = Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+          General.getMultiPlatformDurationFactor(game), doneDuration = 0, i = 1; i < game.featureLog.length; i++) game.featureLog[i].duration && (doneDuration += game.featureLog[i].duration * game.featureLog[i].progress);
+      manager.currentFeature && (doneDuration += manager.currentFeature.duration * manager.currentFeature.progress);
+      tmpA = doneDuration / tmpA
     }
-    return a
+    return tmpA
   };
-  b.updateCurrentHypePoints = function() { if (!b.company.currentGame || !b.company.currentGame.hypePoints) return 0; var a = Math.floor(b.company.currentGame.hypePoints * b.getCurrentGameProgress());
-    1 <= a && (Tutorial.hypePoints(), VisualsManager.gameStatusBar.updateHypePoints(a)) };
-  b.updateCharacters = function() { if (b.company && b.company.staff) { for (var a = 0; a < b.company.staff.length; a++) b.company.staff[a].tick(); if (b.company.hwCrew)
-        for (var a = 0, g = b.company.hwCrew.length; a < g; a++) b.company.hwCrew[a].tick(); if (b.company.rndCrew)
-        for (a = 0, g = b.company.rndCrew.length; a < g; a++) b.company.rndCrew[a].tick() } };
-  b.buyPlatform = function(a) {
-    b.company.adjustCash(-a.licencePrize, a.name + " " + "dev. license".localize(" used as {platformname} dev. license"));
-    b.company.licencedPlatforms.push(a);
-    b.company.availablePlatforms.remove(a);
-    UI.updateStatusBar(b.company)
+  // Hype "hiệu dụng" = hype * tiến độ dev — hiện trên status bar từ khi >= 1.
+  manager.updateCurrentHypePoints = function() { if (!manager.company.currentGame || !manager.company.currentGame.hypePoints) return 0; var hype = Math.floor(manager.company.currentGame.hypePoints * manager.getCurrentGameProgress());
+    1 <= hype && (Tutorial.hypePoints(), VisualsManager.gameStatusBar.updateHypePoints(hype)) };
+  manager.updateCharacters = function() { if (manager.company && manager.company.staff) { for (var i = 0; i < manager.company.staff.length; i++) manager.company.staff[i].tick(); if (manager.company.hwCrew)
+        for (var i = 0, count = manager.company.hwCrew.length; i < count; i++) manager.company.hwCrew[i].tick(); if (manager.company.rndCrew)
+        for (i = 0, count = manager.company.rndCrew.length; i < count; i++) manager.company.rndCrew[i].tick() } };
+  // Mua licence platform (property "licencePrize" là tên gốc — giữ).
+  manager.buyPlatform = function(platform) {
+    manager.company.adjustCash(-platform.licencePrize, platform.name + " " + "dev. license".localize(" used as {platformname} dev. license"));
+    manager.company.licencedPlatforms.push(platform);
+    manager.company.availablePlatforms.remove(platform);
+    UI.updateStatusBar(manager.company)
   };
-  b.getNewBody = function(a, g) { var l = [1, 2, 3, 4, 5, 6, 7, 8].pickRandom(); "female" === a && (l = [9, 10, 11, 12].pickRandom()); for (var d = 0; d < b.company.staff.length; d++)
-      if (b.company.staff[d].flags.body === l && b.company.staff[d].getOrientation() === g) return b.getNewBody(a, g); return l };
-  b.getNewHead = function(a, g) {
-    var l = [1, 2, 3, 4, 5, 6, 7, 8].pickRandom();
-    "female" === a && (l = [9, 10, 11, 12].pickRandom());
-    for (var d = 0; d < b.company.staff.length; d++)
-      if (b.company.staff[d].flags.head === l && b.company.staff[d].getOrientation() ===
-        g) return b.getNewHead(a, g);
-    return l
+  // Chọn body/head ngẫu nhiên không trùng với nhân viên cùng hướng ngồi
+  // (đệ quy chọn lại khi trùng). Nam: 1-8, nữ: 9-12.
+  manager.getNewBody = function(sex, orientation) { var bodyId = [1, 2, 3, 4, 5, 6, 7, 8].pickRandom(); "female" === sex && (bodyId = [9, 10, 11, 12].pickRandom()); for (var i = 0; i < manager.company.staff.length; i++)
+      if (manager.company.staff[i].flags.body === bodyId && manager.company.staff[i].getOrientation() === orientation) return manager.getNewBody(sex, orientation); return bodyId };
+  manager.getNewHead = function(sex, orientation) {
+    var headId = [1, 2, 3, 4, 5, 6, 7, 8].pickRandom();
+    "female" === sex && (headId = [9, 10, 11, 12].pickRandom());
+    for (var i = 0; i < manager.company.staff.length; i++)
+      if (manager.company.staff[i].flags.head === headId && manager.company.staff[i].getOrientation() ===
+        orientation) return manager.getNewHead(sex, orientation);
+    return headId
   };
-  b.setBodyAndHead = function(a) { a.flags.body = b.getNewBody(a.sex, a.getOrientation());
-    a.flags.head = b.getNewHead(a.sex, a.getOrientation()) };
-  b.getUniqueSalesRank = function(a, g) { if (100 < a) return a; var l = b.company.gameLog.filter(function(a) { return a.currentSalesCash != a.totalSalesCash }),
-      d = null;
-    do(d = l.first(function(b) { return b.nextSalesRank == a && b.id != g.id })) && a++; while (d); return a };
-  b.getMaxRndBudget = function() {
-    var a = b.company.staff.filter(function(a) { return a.flags.designSpecialist }).count();
-    return Math.max(5E5, b.MAX_RND_COST - (a - 1).clamp(0, 7) * b.RND_DECREASE_PER_SPECIALIST)
+  manager.setBodyAndHead = function(staffMember) { staffMember.flags.body = manager.getNewBody(staffMember.sex, staffMember.getOrientation());
+    staffMember.flags.head = manager.getNewHead(staffMember.sex, staffMember.getOrientation()) };
+  // Rank doanh số duy nhất: tăng dần đến khi không đụng game khác đang bán (chỉ áp dụng rank <= 100).
+  manager.getUniqueSalesRank = function(rank, game) { if (100 < rank) return rank; var activeGames = manager.company.gameLog.filter(function(item) { return item.currentSalesCash != item.totalSalesCash }),
+      conflict = null;
+    do(conflict = activeGames.first(function(item) { return item.nextSalesRank == rank && item.id != game.id })) && rank++; while (conflict); return rank };
+  // Ngân sách R&D/Hw tối đa giảm dần theo số chuyên gia (mỗi chuyên gia sau
+  // người đầu giảm 1 nấc, tối đa 7), sàn 500K.
+  manager.getMaxRndBudget = function() {
+    var specialists = manager.company.staff.filter(function(item) { return item.flags.designSpecialist }).count();
+    return Math.max(5E5, manager.MAX_RND_COST - (specialists - 1).clamp(0, 7) * manager.RND_DECREASE_PER_SPECIALIST)
   };
-  b.getMaxHwBudget = function() { var a = b.company.staff.filter(function(a) { return a.flags.technologySpecialist }).count(); return Math.max(5E5, b.MAX_HW_COST - (a - 1).clamp(0, 7) * b.HW_DECREASE_PER_SPECIALIST) };
-  b.checkAchievements = function() { var a = Achievements.checkForNew(b.company);
-    0 < a.length && UI.showAchievements(a) };
-  b.pauseAppBarShown = function(a) {
-    ("string" == typeof a || a instanceof String) && ghg4.ghg5("fragment activated", { area: a });
-    b.pause(!0, !0)
+  manager.getMaxHwBudget = function() { var specialists = manager.company.staff.filter(function(item) { return item.flags.technologySpecialist }).count(); return Math.max(5E5, manager.MAX_HW_COST - (specialists - 1).clamp(0, 7) * manager.HW_DECREASE_PER_SPECIALIST) };
+  manager.checkAchievements = function() { var newAchievements = Achievements.checkForNew(manager.company);
+    0 < newAchievements.length && UI.showAchievements(newAchievements) };
+  manager.pauseAppBarShown = function(area) {
+    ("string" == typeof area || area instanceof String) && ghg4.ghg5("fragment activated", { area: area });
+    manager.pause(!0, !0)
   };
-  b.resumeAppBarShown = function() { GameManager.loadScreenOpened ? (GameManager.loadScreenOpened = !1, b.resume(!1, !0)) : b.resume(!0, !0) };
-  var g = [];
-  b.addTickListener = function(a, b) { g.push({ f: a, isGameTime: b }) };
-  b.addTickListener(function(a) {
-    if (b.company && !0 != b.loadInProgress) {
-      b.gameTime += a;
-      a = b.getCurrentWeekFractional();
-      var g = b.company.currentWeek;
-      b.company.currentWeek = a;
-      if (Math.floor(a) > Math.floor(g)) {
-        for (var l = Math.floor(a) - Math.floor(g), d = 1; d <= l; d++) General.proceedOneWeek(b.company, g + d);
-        0 > b.company.cash &&
-          b.checkGameOver()
+  manager.resumeAppBarShown = function() { GameManager.loadScreenOpened ? (GameManager.loadScreenOpened = !1, manager.resume(!1, !0)) : manager.resume(!0, !0) };
+  // Danh sách tick listener: isGameTime=true nhận delta đã nhân tốc độ game,
+  // false nhận delta thời gian thực.
+  var tickListeners = [];
+  manager.addTickListener = function(listener, isGameTime) { tickListeners.push({ f: listener, isGameTime: isGameTime }) };
+  // TICK LÕI GAME: tăng gameTime, cập nhật currentWeek; mỗi tuần nguyên trôi qua
+  // -> General.proceedOneWeek (có thể nhiều tuần nếu lag); cash âm -> checkGameOver;
+  // mỗi 0.1 tuần -> cập nhật status bar/research mới/achievement/notification.
+  // QUIRK: tham số elapsed bị tái sử dụng làm số tuần (fractional) mới.
+  manager.addTickListener(function(elapsed) {
+    if (manager.company && !0 != manager.loadInProgress) {
+      manager.gameTime += elapsed;
+      elapsed = manager.getCurrentWeekFractional();
+      var prevWeek = manager.company.currentWeek;
+      manager.company.currentWeek = elapsed;
+      if (Math.floor(elapsed) > Math.floor(prevWeek)) {
+        for (var weeksPassed = Math.floor(elapsed) - Math.floor(prevWeek), i = 1; i <= weeksPassed; i++) General.proceedOneWeek(manager.company, prevWeek + i);
+        0 > manager.company.cash &&
+          manager.checkGameOver()
       }
-      Math.floor(10 * a) > Math.floor(10 * g) && (UI.updateStatusBar(b.company), Research.checkForNewResearch(), b.checkAchievements(), 0 != b._timeModifier && (General.updateNotifications(b.company), b.showPendingNotifications()));
-      b.updateFeatures();
-      b.updateCharacters();
-      b.currentContract && b.updateContractProgress()
+      Math.floor(10 * elapsed) > Math.floor(10 * prevWeek) && (UI.updateStatusBar(manager.company), Research.checkForNewResearch(), manager.checkAchievements(), 0 != manager._timeModifier && (General.updateNotifications(manager.company), manager.showPendingNotifications()));
+      manager.updateFeatures();
+      manager.updateCharacters();
+      manager.currentContract && manager.updateContractProgress()
     }
   }, !0);
-  b._gsapAnimations = [];
-  b.addGsapAnimationToGameTime = function(a) { b._gsapAnimations.push(a) };
-  b._updateAllGsapAnimations = function(a) {
-    a *= b._timeModifier;
-    for (var g = b._gsapAnimations.filter(function(a) { return a._gc }),
-        l = 0; l < g.length; l++) b._gsapAnimations.remove(g[l]);
-    for (l = 0; l < b._gsapAnimations.length; l++) g = b._gsapAnimations[l], 0 == a ? g.pause() : (g.timeScale(b._timeModifier), g.paused() && g.resume())
+  manager._gsapAnimations = [];
+  manager.addGsapAnimationToGameTime = function(animation) { manager._gsapAnimations.push(animation) };
+  // Đồng bộ các tween GSAP với tốc độ game: dọn tween đã bị GC, pause khi
+  // timeModifier = 0, còn lại set timeScale. Thanh ghi: tmpG = danh sách tween
+  // bị GC -> tween đang xét.
+  manager._updateAllGsapAnimations = function(elapsed) {
+    elapsed *= manager._timeModifier;
+    for (var tmpG = manager._gsapAnimations.filter(function(item) { return item._gc }),
+        i = 0; i < tmpG.length; i++) manager._gsapAnimations.remove(tmpG[i]);
+    for (i = 0; i < manager._gsapAnimations.length; i++) tmpG = manager._gsapAnimations[i], 0 == elapsed ? tmpG.pause() : (tmpG.timeScale(manager._timeModifier), tmpG.paused() && tmpG.resume())
   };
-  b.addTickListener(b._updateAllGsapAnimations, !1);
-  var n;
-  b.update = function() {
-    if (n) {
-      var a = Date.now(),
-        l = (a - n).clamp(0, 500);
-      n = a;
-      UI && 1 != UI._achievementsActiveTimeModifier && (l *= UI._achievementsActiveTimeModifier);
-      if (!(UI && UI.isTransitionVisible || 0 === l)) {
-        b.company && (b.company.timePlayed += l);
-        for (var a = l * b._timeModifier, d = 0; d < g.length; d++) {
-          var c =
-            g[d];
-          c.isGameTime ? 0 != a && c.f(a) : c.f(l)
+  manager.addTickListener(manager._updateAllGsapAnimations, !1);
+  var lastUpdateTime;
+  // Bơm tick cho mọi listener: delta thực clamp 0..500ms (chống nhảy vọt khi
+  // treo tab), nhân thêm modifier khi đang hiện achievement; cộng timePlayed.
+  // Thanh ghi: tmpA = timestamp hiện tại -> delta theo giờ game.
+  manager.update = function() {
+    if (lastUpdateTime) {
+      var tmpA = Date.now(),
+        realDelta = (tmpA - lastUpdateTime).clamp(0, 500);
+      lastUpdateTime = tmpA;
+      UI && 1 != UI._achievementsActiveTimeModifier && (realDelta *= UI._achievementsActiveTimeModifier);
+      if (!(UI && UI.isTransitionVisible || 0 === realDelta)) {
+        manager.company && (manager.company.timePlayed += realDelta);
+        for (var tmpA = realDelta * manager._timeModifier, i = 0; i < tickListeners.length; i++) {
+          var listener =
+            tickListeners[i];
+          listener.isGameTime ? 0 != tmpA && listener.f(tmpA) : listener.f(realDelta)
         }
       }
-    } else n = Date.now()
+    } else lastUpdateTime = Date.now()
   };
-  var q = 0,
-    p = 1 * new Date - 1;
-  b._skipFrameCount = 0;
-  var s, u = function() {
-    if (s) {
-      var a = Date.now(),
-        g = (a - s).clamp(0, 500);
-      s = a;
-      0 >= g || (g *= b._timeModifier, createjs.Tween.tick(g, !1), b._skipFrameCount++, 0 != b._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != b._skipFrameCount || b.update(), 0 !== b._timeModifier && CanvasManager ? CanvasManager.update() : GameFlags.IS_STEAM && Steam && CanvasManager && CanvasManager.backgroundStage && Steam.isAvailable() && 2 == b._skipFrameCount &&
-        CanvasManager.backgroundStage.update(), 2 == b._skipFrameCount && (b._skipFrameCount = 0), GameFlags.SHOW_FPS && (g = 1E3 / ((a = new Date) - p), isNaN(q) && (q = 0), q += (g - q) / 1, p = a), 2 == b._skipFrameCount && (b._skipFrameCount = 0))
-    } else s = Date.now();
-    requestAnimFrame(u)
+  var fpsAverage = 0,
+    lastFpsTime = 1 * new Date - 1;
+  manager._skipFrameCount = 0;
+  // VÒNG LẶP VẼ (requestAnimationFrame): tick tween createjs, gọi update() logic
+  // (có frame-skip: bỏ 1 frame logic mỗi 2 frame nếu bật), vẽ canvas, đo FPS.
+  // Thanh ghi: tmpA = timestamp -> new Date (đo FPS); tmpG = delta -> delta đã
+  // nhân tốc độ -> giá trị FPS tức thời.
+  var lastDrawTime, drawLoop = function() {
+    if (lastDrawTime) {
+      var tmpA = Date.now(),
+        tmpG = (tmpA - lastDrawTime).clamp(0, 500);
+      lastDrawTime = tmpA;
+      0 >= tmpG || (tmpG *= manager._timeModifier, createjs.Tween.tick(tmpG, !1), manager._skipFrameCount++, 0 != manager._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != manager._skipFrameCount || manager.update(), 0 !== manager._timeModifier && CanvasManager ? CanvasManager.update() : GameFlags.IS_STEAM && Steam && CanvasManager && CanvasManager.backgroundStage && Steam.isAvailable() && 2 == manager._skipFrameCount &&
+        CanvasManager.backgroundStage.update(), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0), GameFlags.SHOW_FPS && (tmpG = 1E3 / ((tmpA = new Date) - lastFpsTime), isNaN(fpsAverage) && (fpsAverage = 0), fpsAverage += (tmpG - fpsAverage) / 1, lastFpsTime = tmpA), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0))
+    } else lastDrawTime = Date.now();
+    requestAnimFrame(drawLoop)
   };
-  if (GameFlags.SHOW_FPS) { var t = null;
-    setInterval(function() { if (t) t.innerHTML = q.toFixed(1) + "fps";
-      else if (t = document.getElementById("fps")) t.style.display = "" }, 1E3) } b.startDrawLoop = function() { u() };
-  b.getGUID = function() {
+  if (GameFlags.SHOW_FPS) { var fpsElement = null;
+    setInterval(function() { if (fpsElement) fpsElement.innerHTML = fpsAverage.toFixed(1) + "fps";
+      else if (fpsElement = document.getElementById("fps")) fpsElement.style.display = "" }, 1E3) } manager.startDrawLoop = function() { drawLoop() };
+  // GUID v4 chuẩn (xxxxxxxx-xxxx-4xxx-yxxx-…).
+  manager.getGUID = function() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,
-      function(a) { var b = 16 * Math.random() | 0; return ("x" == a ? b : b & 3 | 8).toString(16) })
+      function(char) { var digit = 16 * Math.random() | 0; return ("x" == char ? digit : digit & 3 | 8).toString(16) })
   };
-  b.areModsEnabled = function() { return "undefined" != typeof ModSupport ? ModSupport.currentMods && 0 < ModSupport.currentMods.length : !1 }
+  manager.areModsEnabled = function() { return "undefined" != typeof ModSupport ? ModSupport.currentMods && 0 < ModSupport.currentMods.length : !1 }
 })();
