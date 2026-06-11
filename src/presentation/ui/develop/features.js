@@ -1,239 +1,320 @@
+/**
+ * Features — hộp thoại chọn feature theo stage phát triển (3 slider focus theo mission
+ * D/T, danh sách feature theo nhóm, panel kéo-thả nhân viên phụ trách khi đã mở
+ * staff responsibility): preview thanh thời lượng + workload từng nhân viên cập nhật
+ * realtime, mọi thao tác ghi DOM gom vào hàng đợi pendingDomWrites và flush MỖI TICK
+ * (tránh reflow liên tục khi kéo slider). OK chốt: lưu slider theo stage, ghi
+ * percentage vào mission, trừ tiền, cộng feature mới vào game, commit workload rồi
+ * GameManager.executeFeatures.
+ *
+ * BUG GỐC GIỮ NGUYÊN:
+ * - 5 lời gọi UI.maxFont trong onOpen truyền SAI THỨ TỰ đối số — `find("bolder", …)`/
+ *   `find(void 0, …)` (tìm thẻ <bolder>!) trả jQuery RỖNG vào chỗ fontWeight, còn
+ *   element nhận số 34/16/22 → guard `0 < element.length` của maxFont chặn → cả 5
+ *   đều NO-OP (monolith y hệt — 4 hit find("bolder")).
+ * - updateWorkloads tham chiếu biến toàn cục `workloads` KHÔNG TỒN TẠI (beautified
+ *   9162) trong nhánh ternary CHẾT — newWorkloads[id] luôn falsy lúc đọc vì mỗi
+ *   nhân viên chỉ được duyệt một lần mỗi lượt gọi.
+ *
+ * QUIRK GIỮ NGUYÊN:
+ * - Drop handler đọc tên staff qua selector có DẤU PHẨY THỪA ".staffName," (jQuery
+ *   vẫn chấp nhận).
+ * - _updateFeatureFocusPreview ghi đè METHOD jQuery .width bằng CHUỖI "<px>px" trên
+ *   phần tử preview — điều kiện `preview.width &&` lần đầu truthy nhờ chính method.
+ * - Filter danh sách: feature nhóm "graphic-type" chỉ hiện nếu game ĐÃ có sẵn nó.
+ */
 (function() {
-  UI.getDevStageSliderValues = function(a) { return GameManager.uiSettings["stage{0}SliderValues".format(a)] };
+  // Mảng giá trị 3 slider đã lưu cho stage (key "stage{0}SliderValues" trong uiSettings).
+  UI.getDevStageSliderValues = function(stage) { return GameManager.uiSettings["stage{0}SliderValues".format(stage)] };
   UI.selectedFeatures = [];
-  var a = [],
-    b = [],
-    c = 0,
-    f = [],
-    d = [];
-  UI.showFeatureList = function(g, p) {
-    var q = GameManager.company.currentGame.isStaffResponsibilityEnabled();
+  // durationPreviews: 3 thanh preview thời lượng; sliderWrappers: 3 wrapper slider
+  // (gắn .value); previewWrapperWidth: bề rộng vùng preview (px); staffListItems:
+  // record nhân viên trong panel kéo-thả; categoryHeadings: heading nhóm feature
+  // (gắn .missionId) để ghi % hiệu suất.
+  var durationPreviews = [],
+    sliderWrappers = [],
+    previewWrapperWidth = 0,
+    staffListItems = [],
+    categoryHeadings = [];
+  UI.showFeatureList = function(missions, options) {
+    var staffResponsibility = GameManager.company.currentGame.isStaffResponsibilityEnabled();
     UI.selectedFeatures = [];
-    a = [];
-    b = [];
-    f = [];
-    d = [];
-    for (var r = UI.getDevStageSliderValues(GameManager.getCurrentDevStage()), v = 0; v < g.length; v++) UI.selectedFeatures.push(g[v]);
+    durationPreviews = [];
+    sliderWrappers = [];
+    staffListItems = [];
+    categoryHeadings = [];
+    for (var sliderValues = UI.getDevStageSliderValues(GameManager.getCurrentDevStage()), i = 0; i < missions.length; i++) UI.selectedFeatures.push(missions[i]);
     PlatformShim.execUnsafeLocalFunction(function() {
-      var c = $("#selectFeatureMenu");
-      c.empty();
-      var d = $("#selectFeatureMenuTemplate").clone();
-      d.find(".focusSliderStaffName").css("opacity", 0);
-      var f = GameManager.company.currentGame;
-      d.find(".featureWindowTitle").text("Development Stage {0}".localize().format(GameManager.getCurrentDevStage()));
-      d.find(".gameName").text(f.title);
-      f.secondGenre ? d.find(".topicGenre").text(f.topic.name + "/" + f.genre.name + "-" + f.secondGenre.name) : d.find(".topicGenre").text(f.topic.name + "/" + f.genre.name);
-      d.find(".featureDurationPreview").each(function(b, c) {
-        var d =
-          $(c);
-        a.push(d)
+      var menu = $("#selectFeatureMenu");
+      menu.empty();
+      var template = $("#selectFeatureMenuTemplate").clone();
+      template.find(".focusSliderStaffName").css("opacity", 0);
+      var game = GameManager.company.currentGame;
+      template.find(".featureWindowTitle").text("Development Stage {0}".localize().format(GameManager.getCurrentDevStage()));
+      template.find(".gameName").text(game.title);
+      game.secondGenre ? template.find(".topicGenre").text(game.topic.name + "/" + game.genre.name + "-" + game.secondGenre.name) : template.find(".topicGenre").text(game.topic.name + "/" + game.genre.name);
+      template.find(".featureDurationPreview").each(function(index, el) {
+        var preview =
+          $(el);
+        durationPreviews.push(preview)
       });
-      d.find(".focusSliderWrapper").each(function(a, c) {
-        var d = $(c);
-        q && l(d.find(".focusSliderStaffName"), g[a]);
-        b.push(d);
-        d.value = r[a];
-        d.find(".focusSlider").slider({ orientation: "vertical", range: "min", min: 0, max: 100, value: r[a], animate: !1, slide: function(a, b) { d.value = b.value;
+      // Mỗi wrapper slider: gắn tên staff phụ trách (nếu có), slider dọc 0..100,
+      // tiêu đề "{mission} Lvl. {n}", hint trọng số từ Knowledge (mờ "?" khi chưa chắc),
+      // và droppable nhận thả nhân viên.
+      template.find(".focusSliderWrapper").each(function(index, el) {
+        var wrapper = $(el);
+        staffResponsibility && initStaffNameLabel(wrapper.find(".focusSliderStaffName"), missions[index]);
+        sliderWrappers.push(wrapper);
+        wrapper.value = sliderValues[index];
+        wrapper.find(".focusSlider").slider({ orientation: "vertical", range: "min", min: 0, max: 100, value: sliderValues[index], animate: !1, slide: function(event, ui) { wrapper.value = ui.value;
             UI._updateFeatureFocusPreview() } });
-        d.find(".focusSliderTitle")[0].innerText = "{0} Lvl. {1}".localize("{0} feature name, {1} lvl number").format(g[a].name, LevelCalculator.getMissionLevel(g[a]));
-        var p = d.find(".focusSliderHint"),
-          u = "";
-        if (GameManager.areHintsEnabled()) { var v = Knowledge.getMissionWeightingHint(Missions.getMissionWithId(g[a].id), f);
-          v && (u = v.hint, v.exactMatch ? p.removeClass("unsure") : (p.addClass("unsure"), u += " ?")) } p.text(u);
-        q && d.droppable({
+        wrapper.find(".focusSliderTitle")[0].innerText = "{0} Lvl. {1}".localize("{0} feature name, {1} lvl number").format(missions[index].name, LevelCalculator.getMissionLevel(missions[index]));
+        var hintEl = wrapper.find(".focusSliderHint"),
+          hintText = "";
+        if (GameManager.areHintsEnabled()) { var hint = Knowledge.getMissionWeightingHint(Missions.getMissionWithId(missions[index].id), game);
+          hint && (hintText = hint.hint, hint.exactMatch ? hintEl.removeClass("unsure") : (hintEl.addClass("unsure"), hintText += " ?")) } hintEl.text(hintText);
+        // Thả staff vào slider: đổi tên trên nhãn đích; nếu kéo TỪ slider khác thì
+        // hoán đổi (tên cũ của đích chuyển về slider nguồn) rồi cập nhật workload.
+        // tmpD: (1) nhãn staff của slider đích → (2) alias hàm assignResponsibility.
+        // tmpP: (1) nhãn đang kéo (undefined nếu kéo từ danh sách) → (2) wrapper
+        //       slider nguồn → (3) chỉ số slider nguồn 0/1/2.
+        // QUIRK: selector ".staffName," có dấu phẩy thừa — giữ.
+        staffResponsibility && wrapper.droppable({
           hoverClass: "dragHover",
           tolerance: "pointer",
-          drop: function(b, c) {
-            var d = $(this).find(".focusSliderStaffName"),
-              f = d.text(),
-              l, p = void 0;
-            c.draggable.hasClass("focusSliderStaffName") ? (l = c.draggable.text(), p = c.draggable) : l = c.draggable.find(".staffName,").text();
-            k(d, l) && (m(g[a], l), p && (k(p,
-              f), d = m, p = p.parent(".focusSliderWrapper"), p = p.hasClass("feature1") ? 0 : p.hasClass("feature2") ? 1 : p.hasClass("feature3") ? 2 : void 0, d(g[p], f)), n())
+          drop: function(event, ui) {
+            var tmpD = $(this).find(".focusSliderStaffName"),
+              previousName = tmpD.text(),
+              draggedName, tmpP = void 0;
+            ui.draggable.hasClass("focusSliderStaffName") ? (draggedName = ui.draggable.text(), tmpP = ui.draggable) : draggedName = ui.draggable.find(".staffName,").text();
+            swapTextAnimated(tmpD, draggedName) && (assignResponsibility(missions[index], draggedName), tmpP && (swapTextAnimated(tmpP,
+              previousName), tmpD = assignResponsibility, tmpP = tmpP.parent(".focusSliderWrapper"), tmpP = tmpP.hasClass("feature1") ? 0 : tmpP.hasClass("feature2") ? 1 : tmpP.hasClass("feature3") ? 2 : void 0, tmpD(missions[tmpP], previousName)), updateWorkloads())
           }
         })
       });
-      c.append(d)
+      menu.append(template)
     });
+    // onOpen: co popup khi màn hẹp (≤1024 → zoom 90% + canh giữa tay), dựng danh sách
+    // feature + panel staff, rồi bật các panel bằng hiệu ứng trễ 200ms.
+    // tmpB: (1) bề rộng vùng canvas → (2) bề rộng popup → (3) toạ độ left.
+    // tmpF: (1) #simplemodal-container → (2) chiều cao popup → (3) toạ độ top
+    //       → (4) kết quả _updateFeatureListContainer (>0 → hiện panel feature).
     UI.showModalContent("#selectFeatureMenu", {
       close: !1,
       onOpen: function() {
-        var a = $(".simplemodal-data"),
-          b = $("#canvasScrollContainer").width(),
-          f = $("#simplemodal-container");
-        f.removeClass("smallScreenPopup");
-        1024 >= b && (f.addClass("smallScreenPopup"), b = f.width(), f = f.height(), b = 0.9 * (0.5 * window.innerWidth - 0.5 * b), f = 0.9 * (0.5 * window.innerHeight - 0.5 * f), $("#simplemodal-container").css({
+        var modalData = $(".simplemodal-data"),
+          tmpB = $("#canvasScrollContainer").width(),
+          tmpF = $("#simplemodal-container");
+        tmpF.removeClass("smallScreenPopup");
+        1024 >= tmpB && (tmpF.addClass("smallScreenPopup"), tmpB = tmpF.width(), tmpF = tmpF.height(), tmpB = 0.9 * (0.5 * window.innerWidth - 0.5 * tmpB), tmpF = 0.9 * (0.5 * window.innerHeight - 0.5 * tmpF), $("#simplemodal-container").css({
           zoom: "90%",
-          left: b,
-          top: f
+          left: tmpB,
+          top: tmpF
         }));
-        c = a.find(".featureDurationPreviewWrapper").width();
+        previewWrapperWidth = modalData.find(".featureDurationPreviewWrapper").width();
         GameManager.company.currentGame.isStaffResponsibilityEnabled() ? UI._updateStaffListForFeatures() : GameManager.company.currentGame.flags.featureResponsibility = {};
-        var k = !1,
-          l = function() { var b = UI.getShortNumberString(UI._getGameFeatureCosts());
-            a.find(".featureSelectionPanel .cost").text("Cost: {0}".localize().format(b)) },
-          m = GameManager.company.currentGame.features.map(function(a) { return a.id }),
-          f = UI._updateFeatureListContainer({
+        // listReady chặn onChange bắn preview trong lúc dựng danh sách lần đầu.
+        var listReady = !1,
+          refreshCostLabel = function() { var costText = UI.getShortNumberString(UI._getGameFeatureCosts());
+            modalData.find(".featureSelectionPanel .cost").text("Cost: {0}".localize().format(costText)) },
+          existingFeatureIds = GameManager.company.currentGame.features.map(function(feature) { return feature.id }),
+          tmpF = UI._updateFeatureListContainer({
             readOnly: !1,
-            categories: g.map(function(a) { return a.id }),
-            filter: function(a) { return "graphic-type" != a.group || -1 != m.indexOf(a.id) },
-            onChange: function() { l();
-              k && UI._updateFeatureFocusPreview() }
+            categories: missions.map(function(mission) { return mission.id }),
+            filter: function(feature) { return "graphic-type" != feature.group || -1 != existingFeatureIds.indexOf(feature.id) },
+            onChange: function() { refreshCostLabel();
+              listReady && UI._updateFeatureFocusPreview() }
           });
-        l();
-        k = !0;
-        a.find(".featureSelectionCategoryHeading").each(function(a, b) { var c = $(b);
-          c.missionId = c.attr("mission-id");
-          d.push(c) });
-        0 < f && a.find(".featureSelectionPanel").delay(200).queue(function() { $(this).removeClass("featureSelectionPanelHiddenState").addClass("featureSelectionShowState");
+        refreshCostLabel();
+        listReady = !0;
+        modalData.find(".featureSelectionCategoryHeading").each(function(index, el) { var heading = $(el);
+          heading.missionId = heading.attr("mission-id");
+          categoryHeadings.push(heading) });
+        0 < tmpF && modalData.find(".featureSelectionPanel").delay(200).queue(function() { $(this).removeClass("featureSelectionPanelHiddenState").addClass("featureSelectionShowState");
           $(this).dequeue() });
-        q && (a.find(".featureStaffAsignPanel").delay(200).queue(function() {
+        staffResponsibility && (modalData.find(".featureStaffAsignPanel").delay(200).queue(function() {
           $(this).removeClass("hidden").addClass("showState");
           $(this).dequeue()
-        }), a.find(".focusSliderStaffName").draggable({ helper: "clone", zIndex: 7E3, appendTo: a, start: function(a, b) { b.helper.addClass("staffItemBorder") } }));
-        UI.maxFont(a.find("bolder", ".featureWindowTitle"), 34);
-        UI.maxFont(a.find(void 0, ".feature1").find(".focusSliderTitle"), 16);
-        UI.maxFont(a.find(void 0, ".feature2").find(".focusSliderTitle"), 16);
-        UI.maxFont(a.find(void 0, ".feature3").find(".focusSliderTitle"), 16);
-        UI.maxFont(a.find("bolder", ".featureSelectionPanel").find(".windowTitle"), 22);
+        }), modalData.find(".focusSliderStaffName").draggable({ helper: "clone", zIndex: 7E3, appendTo: modalData, start: function(event, ui) { ui.helper.addClass("staffItemBorder") } }));
+        // BUG GỐC: cả 5 lời gọi maxFont dưới đây đảo thứ tự đối số (xem header) — no-op.
+        UI.maxFont(modalData.find("bolder", ".featureWindowTitle"), 34);
+        UI.maxFont(modalData.find(void 0, ".feature1").find(".focusSliderTitle"), 16);
+        UI.maxFont(modalData.find(void 0, ".feature2").find(".focusSliderTitle"), 16);
+        UI.maxFont(modalData.find(void 0, ".feature3").find(".focusSliderTitle"), 16);
+        UI.maxFont(modalData.find("bolder", ".featureSelectionPanel").find(".windowTitle"), 22);
         UI._updateFeatureFocusPreview()
       },
-      onClose: p.onClose,
+      onClose: options.onClose,
       disableCheckForNotifications: !0
     })
   };
-  var k = function(a, b) { if (a.text() != b) return a.transition({ opacity: 0 }, null, null, function() { a.text(b).transition({ opacity: 1 }, 400) }), !0;
-      a.effect("pulsate", { times: 1 }); return !1 },
-    m = function(a, b) { var c = GameManager.company,
-        d = c.currentGame,
-        c = c.staff.first(function(a) { return a.name == b });
-      d.flags.featureResponsibility[a.id] = c ? c.id : null },
-    l = function(a, b) {
-      var c = GameManager.company,
-        d = c.currentGame.flags.featureResponsibility,
-        f = !1;
-      if (d.hasOwnProperty(b.id)) {
-        var g =
-          d[b.id];
-        if (c = c.staff.first(function(a) { return a.id === g })) a.text(c.name).css("opacity", 1), f = !0
+  // Đổi text nhãn có hiệu ứng fade-out/in; text không đổi thì pulsate và trả !1.
+  var swapTextAnimated = function(label, newText) { if (label.text() != newText) return label.transition({ opacity: 0 }, null, null, function() { label.text(newText).transition({ opacity: 1 }, 400) }), !0;
+      label.effect("pulsate", { times: 1 }); return !1 },
+    // Ghi id nhân viên phụ trách mission vào flags.featureResponsibility (không tìm
+    // thấy tên → null). tmpC: (1) company → (2) Character tra theo tên.
+    assignResponsibility = function(mission, staffName) { var tmpC = GameManager.company,
+        game = tmpC.currentGame,
+        tmpC = tmpC.staff.first(function(member) { return member.name == staffName });
+      game.flags.featureResponsibility[mission.id] = tmpC ? tmpC.id : null },
+    // Hiện tên người phụ trách đã lưu lên nhãn slider; chưa có → "Drag staff here"
+    // kèm pulsate sau 800ms. tmpC: (1) company → (2) Character phụ trách.
+    initStaffNameLabel = function(label, mission) {
+      var tmpC = GameManager.company,
+        responsibilityMap = tmpC.currentGame.flags.featureResponsibility,
+        found = !1;
+      if (responsibilityMap.hasOwnProperty(mission.id)) {
+        var assigneeId =
+          responsibilityMap[mission.id];
+        if (tmpC = tmpC.staff.first(function(member) { return member.id === assigneeId })) label.text(tmpC.name).css("opacity", 1), found = !0
       }
-      f || a.text("Drag staff here".localize()).css("opacity", 1).delay(800).queue(function() { $(this).effect("pulsate", { times: 1 });
+      found || label.text("Drag staff here".localize()).css("opacity", 1).delay(800).queue(function() { $(this).effect("pulsate", { times: 1 });
         $(this).dequeue() })
     };
+  // Dựng panel danh sách nhân viên kéo-thả: tên + chuyên môn expert (co chữ khi dài),
+  // điểm Design/Tech, thanh workload (đổ qua updateWorkloads).
+  // tmpA: (1) company → (2) mảng staff.
+  // tmpL: (1) alias nhân viên (minifier để lại) → (2) điểm Tech.
+  // tmpM: (1) nhãn chuyên môn "({mission})" → (2) điểm Design.
   UI._updateStaffListForFeatures = function() {
-    var a = GameManager.company,
-      b = $(".simplemodal-data"),
-      c = b.find(".staffListContainer");
-    c.empty();
-    for (var a = a.staff, d = 0; d < a.length; d++) {
-      var g = a[d],
-        k, l = g;
-      k = $("#staffListItemTemplate").clone();
-      k.removeAttr("id");
-      k.find(".staffName").text(l.name);
-      if (l.flags.expert) { var m = "({0})".format(Missions.getMissionWithId(l.flags.expert).name),
-          n = UI._getMaxFontSize("{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 11, 7, 75, 50, [m]),
-          p = k.find(".specialization");
-        p.text(m);
-        11 > n && p.css("font-size", n + "pt") } m = Math.floor(500 * l.designFactor);
-      k.find(".design").html("{0}<span>{1}</span>".format("Design: ".localize(), m));
-      l = Math.floor(500 * l.technologyFactor);
-      k.find(".technology").html("{0}<span>{1}</span>".format("Tech.: ".localize(), l));
-      n = UI._getMaxFontSize("bold {0}pt {1}",
+    var tmpA = GameManager.company,
+      modalData = $(".simplemodal-data"),
+      container = modalData.find(".staffListContainer");
+    container.empty();
+    for (var tmpA = tmpA.staff, i = 0; i < tmpA.length; i++) {
+      var member = tmpA[i],
+        card, tmpL = member;
+      card = $("#staffListItemTemplate").clone();
+      card.removeAttr("id");
+      card.find(".staffName").text(tmpL.name);
+      if (tmpL.flags.expert) { var tmpM = "({0})".format(Missions.getMissionWithId(tmpL.flags.expert).name),
+          fontSize = UI._getMaxFontSize("{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 11, 7, 75, 50, [tmpM]),
+          specializationEl = card.find(".specialization");
+        specializationEl.text(tmpM);
+        11 > fontSize && specializationEl.css("font-size", fontSize + "pt") } tmpM = Math.floor(500 * tmpL.designFactor);
+      card.find(".design").html("{0}<span>{1}</span>".format("Design: ".localize(), tmpM));
+      tmpL = Math.floor(500 * tmpL.technologyFactor);
+      card.find(".technology").html("{0}<span>{1}</span>".format("Tech.: ".localize(), tmpL));
+      fontSize = UI._getMaxFontSize("bold {0}pt {1}",
         UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 11, 7, 75, 50, ["Design: ".localize(), "Tech.: ".localize()]);
-      11 > n && k.css("font-size", n + "pt");
-      k.draggable({ helper: "clone", zIndex: 7E3, appendTo: b });
-      f.push({ staffName: g.name, element: k, workLoadElement: k.find(".workload"), captionElement: k.find(".responsibility") });
-      c.append(k)
+      11 > fontSize && card.css("font-size", fontSize + "pt");
+      card.draggable({ helper: "clone", zIndex: 7E3, appendTo: modalData });
+      staffListItems.push({ staffName: member.name, element: card, workLoadElement: card.find(".workload"), captionElement: card.find(".responsibility") });
+      container.append(card)
     }
   };
-  var g = [];
+  // Hàng đợi ghi DOM: các phần tử gắn .width/.background/.textValue chờ flush — mỗi
+  // tick (giờ thực, !1) áp css/text một lượt rồi xả hàng đợi.
+  var pendingDomWrites = [];
   GameManager.addTickListener(function() {
-    if (0 != g.length) {
-      for (var a = 0; a < g.length; a++) {
-        var b = g[a],
-          c = {};
-        b.width && (c.width = b.width);
-        b.background && (c.background = b.background);
-        b.css(c);
-        b.textValue && b.text(b.textValue)
+    if (0 != pendingDomWrites.length) {
+      for (var i = 0; i < pendingDomWrites.length; i++) {
+        var item = pendingDomWrites[i],
+          cssProps = {};
+        item.width && (cssProps.width = item.width);
+        item.background && (cssProps.background = item.background);
+        item.css(cssProps);
+        item.textValue && item.text(item.textValue)
       }
-      g = []
+      pendingDomWrites = []
     }
   }, !1);
-  UI._updateFeatureFocusPreview = function() { for (var b = UI._getSelectedFeaturePercentages(), d = 0; d < a.length; d++) { var f = a[d];
-      f.width && (f.width = b[d] / 100 * c + "px");
-      g.push(f) } GameManager.company.currentGame.isStaffResponsibilityEnabled() && n(b);
-    q(b) };
-  var n = function(a, b) {
-      a || (a = UI._getSelectedFeaturePercentages());
-      var c = GameManager.company,
-        d = c.currentGame;
-      if (d.isStaffResponsibilityEnabled()) {
-        for (var k = {}, l = 0; l < c.staff.length; l++) {
-          var m = c.staff[l];
-          m.flags.workload || (m.flags.workload =
+  // Đẩy bề rộng thanh preview (theo % focus), workload và % hiệu suất heading vào
+  // hàng đợi. QUIRK: ghi đè method jQuery .width bằng chuỗi px — xem header.
+  UI._updateFeatureFocusPreview = function() { for (var percentages = UI._getSelectedFeaturePercentages(), i = 0; i < durationPreviews.length; i++) { var preview = durationPreviews[i];
+      preview.width && (preview.width = percentages[i] / 100 * previewWrapperWidth + "px");
+      pendingDomWrites.push(preview) } GameManager.company.currentGame.isStaffResponsibilityEnabled() && updateWorkloads(percentages);
+    updateCategoryEfficiency(percentages) };
+  // Tính workload từng nhân viên = workload sẵn có + tổng % các feature mình phụ trách,
+  // scale theo cỡ team tối ưu; tô thanh từ xanh (120) sang đỏ (0) khi quá 100%.
+  // commit=!0 (lúc bấm OK): ghi map mới vào flags.workload.
+  // BUG GỐC: nhánh `newWorkloads[id] ? workloads[id] : …` tham chiếu biến toàn cục
+  // `workloads` không tồn tại — nhánh CHẾT (mỗi nhân viên chỉ duyệt 1 lần) — giữ.
+  // tmpP: (1) chỉ số vòng feature → (2) record staff trong panel.
+  // tmpQ: (1) id nhân viên phụ trách feature → (2) phần tử thanh workload.
+  var updateWorkloads = function(percentages, commit) {
+      percentages || (percentages = UI._getSelectedFeaturePercentages());
+      var company = GameManager.company,
+        game = company.currentGame;
+      if (game.isStaffResponsibilityEnabled()) {
+        for (var newWorkloads = {}, i = 0; i < company.staff.length; i++) {
+          var member = company.staff[i];
+          member.flags.workload || (member.flags.workload =
             0);
-          for (var n = k[m.id] ? workloads[m.id] : m.flags.workload, p = 0; p < UI.selectedFeatures.length; p++) { var q = d.flags.featureResponsibility[UI.selectedFeatures[p].id];
-            void 0 !== q && q === m.id && (n += a[p]) } k[m.id] = n;
-          n *= 100 / (300 / General.getOptimalTeamSize(d));
-          p = f.first(function(a) { return a.staffName == m.name });
-          q = p.workLoadElement;
-          q.width = n.clamp(0, 100) + "%";
-          var w = ((n - 100) / 50).clamp(0, 1);
-          q.background = createjs.Graphics.getHSL(120 - 120 * w, 100, 60, 0.5); - 1 == g.indexOf(q) && g.push(q);
-          p.captionElement.textValue = "{0}%".format(Math.round(n)); -
-          1 == g.indexOf(p.captionElement) && g.push(p.captionElement)
+          for (var workload = newWorkloads[member.id] ? workloads[member.id] : member.flags.workload, tmpP = 0; tmpP < UI.selectedFeatures.length; tmpP++) { var tmpQ = game.flags.featureResponsibility[UI.selectedFeatures[tmpP].id];
+            void 0 !== tmpQ && tmpQ === member.id && (workload += percentages[tmpP]) } newWorkloads[member.id] = workload;
+          workload *= 100 / (300 / General.getOptimalTeamSize(game));
+          tmpP = staffListItems.first(function(item) { return item.staffName == member.name });
+          tmpQ = tmpP.workLoadElement;
+          tmpQ.width = workload.clamp(0, 100) + "%";
+          var overload = ((workload - 100) / 50).clamp(0, 1);
+          tmpQ.background = createjs.Graphics.getHSL(120 - 120 * overload, 100, 60, 0.5); -1 == pendingDomWrites.indexOf(tmpQ) && pendingDomWrites.push(tmpQ);
+          tmpP.captionElement.textValue = "{0}%".format(Math.round(workload)); -1 == pendingDomWrites.indexOf(tmpP.captionElement) && pendingDomWrites.push(tmpP.captionElement)
         }
-        if (b)
-          for (l = 0; l < c.staff.length; l++) m = c.staff[l], k.hasOwnProperty(m.id) && (m.flags.workload = k[m.id])
+        if (commit)
+          for (i = 0; i < company.staff.length; i++) member = company.staff[i], newWorkloads.hasOwnProperty(member.id) && (member.flags.workload = newWorkloads[member.id])
       }
     },
-    q = function(a) {
-      for (var b = UI._getSelectedFeatures(), c = 0; c < UI.selectedFeatures.length; c++) {
-        var f = UI.selectedFeatures[c],
-          k = UI.selectedFeatures[c].id,
-          l = b.filter(function(a) { return a.category === k }),
-          m = General.getFeatureEfficiencyFromMissionFocus(GameManager.company.currentGame, l, a[c]),
-          m = Math.round(m);
-        if (l = d.first(function(a) { return a.missionId === f.id })) m =
-          100 === m ? f.name : "{0} ({1}%)".format(f.name, Math.round(m)), l.textValue != m && (l.textValue = m, -1 == g.indexOf(l) && g.push(l))
+    // Ghi "% hiệu suất" lên heading nhóm feature: hiệu suất từ focus đã chọn so với
+    // feature đã tick trong nhóm; 100% thì chỉ hiện tên mission.
+    // tmpL: (1) feature đã chọn thuộc mission → (2) heading tương ứng.
+    // tmpM: (1) % hiệu suất (số) → (2) text hiển thị trên heading.
+    updateCategoryEfficiency = function(percentages) {
+      for (var selected = UI._getSelectedFeatures(), i = 0; i < UI.selectedFeatures.length; i++) {
+        var mission = UI.selectedFeatures[i],
+          missionId = UI.selectedFeatures[i].id,
+          tmpL = selected.filter(function(feature) { return feature.category === missionId }),
+          tmpM = General.getFeatureEfficiencyFromMissionFocus(GameManager.company.currentGame, tmpL, percentages[i]),
+          tmpM = Math.round(tmpM);
+        if (tmpL = categoryHeadings.first(function(heading) { return heading.missionId === mission.id })) tmpM =
+          100 === tmpM ? mission.name : "{0} ({1}%)".format(mission.name, Math.round(tmpM)), tmpL.textValue != tmpM && (tmpL.textValue = tmpM, -1 == pendingDomWrites.indexOf(tmpL) && pendingDomWrites.push(tmpL))
       }
     };
-  UI._getSelectedFeaturePercentages = function() { var a = UI._getSelectedSliderValues(),
-      b = a.sum(); return 0 == b ? [100 / 3, 100 / 3, 100 / 3] : a.map(function(a) { return a / (b / 70) + 10 }) };
-  UI._getSelectedSliderValues = function() { return b.map(function(a) { return a.value }) };
-  var p = function() {
-    var a = $(".simplemodal-data"),
-      b = [],
-      c = GameManager.company;
-    a.find(".focusSliderStaffName").each(function(a, d) {
-      var f = $(d),
-        g =
-        f.text();
-      c.staff.first(function(a) { return a.name == g }) || b.push(f)
+  // Quy đổi 3 slider thành % focus: tổng 0 → chia đều 100/3; ngược lại chuẩn hoá về
+  // thang 70 rồi cộng nền 10 (mỗi mission tối thiểu 10%).
+  UI._getSelectedFeaturePercentages = function() { var values = UI._getSelectedSliderValues(),
+      total = values.sum(); return 0 == total ? [100 / 3, 100 / 3, 100 / 3] : values.map(function(value) { return value / (total / 70) + 10 }) };
+  UI._getSelectedSliderValues = function() { return sliderWrappers.map(function(wrapper) { return wrapper.value }) };
+  // Nhặt các nhãn slider còn ghi tên người KHÔNG còn trong công ty (hoặc placeholder
+  // "Drag staff here") — chặn OK tới khi gán đủ.
+  var findInvalidStaffLabels = function() {
+    var modalData = $(".simplemodal-data"),
+      invalidLabels = [],
+      company = GameManager.company;
+    modalData.find(".focusSliderStaffName").each(function(index, el) {
+      var label = $(el),
+        name =
+        label.text();
+      company.staff.first(function(member) { return member.name == name }) || invalidLabels.push(label)
     });
-    return 0 < b.length ? b : !1
+    return 0 < invalidLabels.length ? invalidLabels : !1
   };
+  // OK: chặn nếu còn slider chưa gán người hợp lệ (pulsate + lắc nút); lưu giá trị
+  // slider vào uiSettings theo stage, ghi percentage vào mission, trừ chi phí feature,
+  // cộng feature mới vào game (stage 3: lưu danh sách cho mặc định lần sau), đóng
+  // modal rồi commit workload + executeFeatures.
+  // tmpC: (1) danh sách nhãn sai → (2) số stage hiện tại.
+  // tmpD: (1) mảng slider values lưu trong uiSettings → (2) mảng % focus.
+  // tmpG: (1) chỉ số vòng → (2) chi phí feature → (3) danh sách feature đã tick.
   UI.featuresSelectedClick = function() {
     Sound.click();
-    var a = GameManager.company.currentGame,
-      b = $(".simplemodal-data");
-    if (a.isStaffResponsibilityEnabled()) { var c = p(); if (c) { $(c).each(function(a, b) { b.effect("pulsate", { times: 3 }) });
-        b.find(".okButton").parent().effect("shake", { times: 2, distance: 5 }, 50); return } }
-    for (var c = GameManager.getCurrentDevStage(), d = UI.getDevStageSliderValues(c), f = UI._getSelectedSliderValues(), g = 0; g <
-      f.length; g++) d[g] = f[g];
-    d = UI._getSelectedFeaturePercentages();
-    for (g = 0; g < d.length; g++) UI.selectedFeatures[g].percentage = d[g];
-    g = UI._getGameFeatureCosts();
-    0 != g && GameManager.company.adjustCash(-g, "Dev. stage {0}".localize().format(c));
-    var g = UI._getSelectedFeatures(),
-      k = a.features.map(function(a) { return a.id });
-    a.features.addRange(g.filter(function(a) { return -1 == k.indexOf(a.id) }));
-    3 === c && (GameManager.uiSettings.selectedGameFeatures = a.features.map(function(a) { return a.id }));
-    b.find(".featureSelectionPanel").removeClass("featureSelectionShowState").addClass("featureSelectionPanelHiddenState");
-    b.find(".featureStaffAsignPanel").removeClass("showState").addClass("hidden");
-    b.delay(200).queue(function() { UI.closeModal(function() { n(null, !0);
+    var game = GameManager.company.currentGame,
+      modalData = $(".simplemodal-data");
+    if (game.isStaffResponsibilityEnabled()) { var tmpC = findInvalidStaffLabels(); if (tmpC) { $(tmpC).each(function(index, label) { label.effect("pulsate", { times: 3 }) });
+        modalData.find(".okButton").parent().effect("shake", { times: 2, distance: 5 }, 50); return } }
+    for (var tmpC = GameManager.getCurrentDevStage(), tmpD = UI.getDevStageSliderValues(tmpC), values = UI._getSelectedSliderValues(), tmpG = 0; tmpG <
+      values.length; tmpG++) tmpD[tmpG] = values[tmpG];
+    tmpD = UI._getSelectedFeaturePercentages();
+    for (tmpG = 0; tmpG < tmpD.length; tmpG++) UI.selectedFeatures[tmpG].percentage = tmpD[tmpG];
+    tmpG = UI._getGameFeatureCosts();
+    0 != tmpG && GameManager.company.adjustCash(-tmpG, "Dev. stage {0}".localize().format(tmpC));
+    var tmpG = UI._getSelectedFeatures(),
+      existingIds = game.features.map(function(feature) { return feature.id });
+    game.features.addRange(tmpG.filter(function(feature) { return -1 == existingIds.indexOf(feature.id) }));
+    3 === tmpC && (GameManager.uiSettings.selectedGameFeatures = game.features.map(function(feature) { return feature.id }));
+    modalData.find(".featureSelectionPanel").removeClass("featureSelectionShowState").addClass("featureSelectionPanelHiddenState");
+    modalData.find(".featureStaffAsignPanel").removeClass("showState").addClass("hidden");
+    modalData.delay(200).queue(function() { UI.closeModal(function() { updateWorkloads(null, !0);
         GameManager.executeFeatures(UI.selectedFeatures) });
       $(this).dequeue() })
   }

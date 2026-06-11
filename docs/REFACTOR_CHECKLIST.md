@@ -138,11 +138,11 @@
 | ui/shell/game-end-trial.js | 317 | ⬜ | |
 | ui/shell/update-notifications.js | 34 | ✅ | Quirk gốc: `if (!Steam)` luôn false |
 | ui/develop/game-definition.js | 304 | ⬜ | |
-| ui/develop/features.js | 240 | ⬜ | |
-| ui/develop/pickers.js | 278 | ⬜ | |
+| ui/develop/features.js | 240 | ✅ | BUG GỐC GIỮ NGUYÊN: 5 lời gọi UI.maxFont trong onOpen đảo thứ tự đối số (find("bolder"/void 0, …) → jQuery rỗng, element = số) → guard chặn, cả 5 NO-OP; updateWorkloads tham chiếu global `workloads` không tồn tại trong nhánh ternary chết (beautified 9162). Quirk: selector ".staffName," dấu phẩy thừa; ghi đè method jQuery .width bằng chuỗi; DOM write gom theo tick (pendingDomWrites) |
+| ui/develop/pickers.js | 278 | ✅ | Quirk giữ (xác minh 8406/8534): _getMaxFontSizeSimple truyền min size "2pt" chuỗi → so sánh số != chuỗi luôn true, cận dưới vô tác dụng; canDevelopMultiPlatform() gọi xong vứt; pickGenreClick gọi createDraggable TRONG vòng for; _selectGenre bấm lại chỉ reset nhãn nhưng vẫn gán game.genre; setGamePlatform throw chuỗi; pickTopicClick tham số đa hình ("research"/nút/undefined) |
 | ui/develop/create-engine.js | 56 | ✅ | |
 | ui/develop/develop-console.js | 116 | ✅ | |
-| ui/develop/release-game.js | 231 | ⬜ | |
+| ui/develop/release-game.js | 231 | ✅ | tmpR 7 phase (kỷ lục register của dự án). XP áp trễ qua applyXpGains (OK hoặc XÁC NHẬN VỨT GAME đều áp); RNG seed = lastUpdate featureLog đầu; mọi callback check gameId chống load game khác giữa animation. Quirk: staff.filter(return !0) copy mảng; entry thứ 5 thông báo nối "{n}"; tween value qua props tự chế klug_* trên jQuery object |
 | ui/develop/generic-project.js | 28 | ✅ | |
 | ui/company/staff.js | 233 | ✅ | 7 register tmpX trong _generateJobApplicants (tmpP 4 phase). Quirk giữ: `selectedTests.first()` no-op; `(tmpD /= 1)` trong công thức chi phí; `card[0].id = void 0`; talentRange +0.2 vĩnh viễn khi roll ≥0.95; experience theo level lẻ còn qualityF floor bậc 1/5 |
 | ui/company/contracts.js | 80 | ✅ | |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 111 · ➖ 4 · ⬜ 12 _(cập nhật: đợt 14 — trọn nhóm ui/company: staff (tìm/thuê nhân viên, 7 register trong sinh ứng viên) + conference (booth picker + animation hội chợ) + maintenance (card bảo trì console custom — 3 bug gốc mới ghi nhận). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 114 · ➖ 4 · ⬜ 9 _(cập nhật: đợt 15 — nhóm ui/develop phần 1: features (chọn feature theo stage — 2 bug gốc mới: maxFont đảo đối số NO-OP ×5, global `workloads` không tồn tại) + release-game (animation XP phát hành, tmpR 7 phase) + pickers (4 overlay Topic/Platform/Genre/Engine). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 
