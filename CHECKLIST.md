@@ -43,5 +43,6 @@ Run after **every** `npm run build` while decompiling.
 | Date | Build | Result | Notes |
 |------|-------|--------|-------|
 | 2026-06-11 | vanilla-1.7.9 | | baseline |
-| 2026-06-11 | split-phase2 | | 01-game-flags + 02-polyfills |
+| 2026-06-11 | split-phase2 | OK | 01-game-flags + 02-polyfills |
+| 2026-06-11 | split-phase2b | | + 03-logger + 04-platform-shim + dev-mod deploy |
 | | | | |

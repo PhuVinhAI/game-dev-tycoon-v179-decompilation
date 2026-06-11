@@ -7,6 +7,7 @@
     "build": "node build.mjs",
     "build:dev": "node build.mjs --dev",
     "build:prod": "node build.mjs --prod",
+    "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "beautify": "node tools/beautify.mjs",
     "index": "node tools/extract-module-index.mjs",
     "validate-assets": "node tools/validate-assets.mjs",

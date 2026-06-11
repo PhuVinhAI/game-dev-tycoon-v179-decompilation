@@ -82,7 +82,7 @@ See `INTERNAL_FLAGS.md` (populate during Phase 1).
 |-------|--------|
 | 0 — Setup & build | **Done** |
 | 1 — Inventory | **Done** |
-| 2 — Boot modules | **In progress** (`01-game-flags`, `02-polyfills` split) |
+| 2 — Boot modules | **In progress** (`01`–`04` split; next: Localization, DataStore) |
 | 3 — Gameplay | Pending |
 | 4 — Persistence | Pending |
 | 5 — UI | Pending |

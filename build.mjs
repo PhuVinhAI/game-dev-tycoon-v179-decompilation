@@ -6,6 +6,7 @@
  *   passthrough — copy codeNw.source.js verbatim
  */
 import * as esbuild from 'esbuild';
+import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -19,6 +20,8 @@ const SPLIT_PARTS = [
   'src/core/00-header.js',
   'src/core/01-game-flags.js',
   'src/core/02-polyfills.js',
+  'src/core/03-logger.js',
+  'src/core/04-platform-shim.js',
   'src/_monolith/remainder.js',
 ];
 
@@ -59,6 +62,17 @@ function passthroughCopy() {
   console.log(`         → ${outFile} (${source.length} bytes)`);
 }
 
+function deployDevMods() {
+  const script = join(__dirname, 'tools', 'deploy-dev-mods.mjs');
+  const result = spawnSync(process.execPath, [script], {
+    cwd: __dirname,
+    stdio: 'inherit',
+  });
+  if (result.status !== 0) {
+    throw new Error('deploy-dev-mods failed');
+  }
+}
+
 async function main() {
   if (!forcePassthrough && splitBuildAvailable()) {
     const combined = buildConcat();
@@ -71,6 +85,10 @@ async function main() {
       console.warn('       Run: node tools/extract-remainder.mjs');
     }
     passthroughCopy();
+  }
+
+  if (!args.has('--no-deploy')) {
+    deployDevMods();
   }
 }
 

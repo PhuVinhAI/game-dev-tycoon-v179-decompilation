@@ -37,7 +37,8 @@ var GameFlags = {
   IS_STEAM: !1,
   G782: !1,
   // Steam build overrides (duplicate keys in original — preserved)
-  ghg6: !1,
+  // DEV FORK: ghg6=!0 enables keyboard debug (`, 1-5 speed, S/L save/reload)
+  ghg6: !0,
   TUTORIAL_DISABLED: !1,
   CONFERENCE_DISABLED: !1,
   GAME_OVER_DISABLED: !1,

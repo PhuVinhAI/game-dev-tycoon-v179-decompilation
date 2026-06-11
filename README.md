@@ -8,8 +8,11 @@ Fork of the game core for gradual decompilation into maintainable modules.
 cd gdt-core
 npm install
 npm run setup      # beautify + module index
-npm run build      # → ../compressed/codeNw.js
+npm run build      # → ../compressed/codeNw.js + deploy dev-mods
 ```
+
+Each `npm run build` also copies `dev-mods/*` → `../mods/` (for decompile smoke testing).
+Skip mod deploy: `node build.mjs --no-deploy`
 
 Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
 
