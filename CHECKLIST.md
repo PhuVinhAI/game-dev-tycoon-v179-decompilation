@@ -62,4 +62,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | layer3-wave5 | OK | +7 file (71/127): polyfills, platform-shim, splash-startup, windows-integration, tutorial, modals, ui/feedback/reviews; verify đủ bộ xanh |
 | 2026-06-11 | layer3-wave6 | OK | +13 file (84/127): 8 decisions + topics/platforms/training/research-items/big-projects. **FIX 2 bug scope do split** (scam1 `d`, interviewQ2 `f`); thêm tools check-free-vars + diff-strings; verify đủ bộ xanh |
 | 2026-06-11 | layer3-wave7 | OK | +6 file (90/127): lõi kinh tế — knowledge, reviews (engine chấm điểm), project-contracts, achievements, sales + sales-cards (hết hoãn; bug gốc `stageObject` giữ 1:1). Verify: node --check + diff-strings + free-vars + **so khớp số literal** từng file; bundle + npm test xanh |
+| 2026-06-11 | layer3-wave8 | OK | +2 file (92/127): general.js (tick tuần, công thức D/T/R, conference) + media.js (544 dòng — 21 story đổi tên theo id, getETADescription). Quirk mới ghi nhận: `genre` không tồn tại trong getAudienceWeighting; addRange GUID vô nghĩa trong getNewNotifications. Verify đủ bộ xanh |
 | | | | |

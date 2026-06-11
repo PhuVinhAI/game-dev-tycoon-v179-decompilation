@@ -1,259 +1,370 @@
+/**
+ * domain/simulation/general.js — "Nhạc trưởng" mô phỏng: nhịp tuần + công thức cốt lõi.
+ * Định nghĩa global: General, LOGWEEKSALES (cờ dev để log doanh số tối đa mỗi tuần).
+ *
+ * Nhiệm vụ chính:
+ * - proceedOneWeek: tick mỗi tuần — bán hàng, chi phí tháng, cổ tức (pirate mode),
+ *   trend, hội chợ game (G3/convention riêng), platform ra mắt/khai tử.
+ * - releaseGame/trashGame: chốt một dự án game (review + tính doanh số + hợp đồng).
+ * - getD/getT/getR/getDuration: công thức sinh điểm Design/Tech/Research và thời
+ *   lượng cho từng work item ("focus" = giai đoạn dev, "feature" = công nghệ).
+ * - Các helper tra cứu: mission/feature, genre khả dụng, topic ngẫu nhiên theo seed,
+ *   audience label/weighting, team size tối ưu, base points theo techLevel...
+ *
+ * QUIRK gốc (giữ nguyên, KHÔNG sửa):
+ * - Tên hàm public sai chính tả: broadCastNofificationComplete (Nofification),
+ *   getAudienceWeightinIndex (Weightin) — API public, giữ nguyên.
+ * - getAudienceWeighting: nhánh throw tham chiếu biến KHÔNG TỒN TẠI `genre`
+ *   -> audience lạ sẽ ném ReferenceError thay vì chuỗi lỗi (bug tiềm ẩn gốc,
+ *   giống Platforms.getPlatformsAudienceWeighting).
+ * - checkAndRemoveRetiredPlatforms: tên nói "Remove" nhưng KHÔNG xoá gì cả,
+ *   chỉ đẩy notification (việc xoá nằm ở chỗ khác).
+ * - getR: nhánh "feature" trả về `General.getFeature(b.id), 0` — tra cứu xong
+ *   VỨT KẾT QUẢ, luôn trả 0 (feature không sinh điểm research).
+ * - Nhãn cash log "MSCDPN_88" (creditCardStolen) là chuỗi thô, không localize.
+ * - "use strict"; cuối file nằm NGOÀI IIFE (ranh giới phần kế tiếp monolith).
+ */
 var LOGWEEKSALES = !1,
   General = {};
 (function() {
-  General.updateNotifications = function(a) { for (var b = 0; b < a.notifications.length; b++) a.notifications[b].weeksUntilFired -= 0.1 };
-  General.proceedOneWeek = function(a, b) {
-    var c = a.currentWeek;
-    b && (c = b);
-    if (0 < c) {
-      var l = a.getDate(c);
-      4 < l.year && GameManager.ghg2() ? a.notifications.push(new Notification("{TrialEnd}")) : l.year > 30 * GameManager.flags.gameLengthModifier && !a.flags.endGameShown && (Media.createFinishGameStories(), a.flags.endGameShown = !0);
-      var g = a.cash;
-      Sales.processSales(a);
-      1 === l.week && (General.payMonthlyCosts(a),
-        Sales.sellSDKs(a), Sales.applyGridSales(a));
-      a.flags.pirateMode && 0 < a.flags.sharesSold && (g = a.cash - g, 0 < g && (g = g / 100 * 20 * (a.flags.sharesSold / 100), g = Math.floor(g), a.adjustCash(-g, "Dividends".localize("heading"))));
-      GameTrends.updateTrends(a);
-      1 < a.currentLevel && 5 === l.month && 1 === l.week && 7 < l.year ? GameFlags.CONFERENCE_DISABLED || (a.flags.customConference ? (l = a.booths.first(function(a) { return 4 === a.id }), a.conferenceStandFactor = l.standFactor, a.flags.customConference = !1, a.notifications.push(new Notification("News".localize("heading"),
-        "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), a.flags.isCustomConference = !0, a.flags.customConference = !1) : a.notifications.push(new Notification("{BoothPicker}"))) : 6 === l.month && 2 === l.week && a.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(a);
-      GDT.fire(GameManager, GDT.eventKeys.gameplay.weekProceeded, { company: a })
+  // Mỗi tick (1/10 tuần) trừ dần đồng hồ weeksUntilFired của mọi notification.
+  General.updateNotifications = function(company) { for (var i = 0; i < company.notifications.length; i++) company.notifications[i].weeksUntilFired -= 0.1 };
+  // Tick MỖI TUẦN. weekOverride: ép chạy cho tuần chỉ định (dùng khi tua nhiều tuần).
+  // QUIRK gốc: biến date bị tái sử dụng làm booth rồi làm chỉ số vòng lặp;
+  // tmpG lần lượt là: cash trước khi bán -> lợi nhuận/cổ tức -> platform -> notification.
+  General.proceedOneWeek = function(company, weekOverride) {
+    var week = company.currentWeek;
+    weekOverride && (week = weekOverride);
+    if (0 < week) {
+      var date = company.getDate(week);
+      // Hết trial (bản dùng thử, ghg2 = check bản quyền) hoặc tới năm 30 (x modifier): kết thúc game.
+      4 < date.year && GameManager.ghg2() ? company.notifications.push(new Notification("{TrialEnd}")) : date.year > 30 * GameManager.flags.gameLengthModifier && !company.flags.endGameShown && (Media.createFinishGameStories(), company.flags.endGameShown = !0);
+      var tmpG = company.cash;
+      Sales.processSales(company);
+      // Tuần đầu mỗi tháng: trả chi phí + thu tiền SDK + thu nhập Grid.
+      1 === date.week && (General.payMonthlyCosts(company),
+        Sales.sellSDKs(company), Sales.applyGridSales(company));
+      // Pirate mode + đã bán cổ phần: chia 20% lợi nhuận tuần theo tỉ lệ cổ phần.
+      company.flags.pirateMode && 0 < company.flags.sharesSold && (tmpG = company.cash - tmpG, 0 < tmpG && (tmpG = tmpG / 100 * 20 * (company.flags.sharesSold / 100), tmpG = Math.floor(tmpG), company.adjustCash(-tmpG, "Dividends".localize("heading"))));
+      GameTrends.updateTrends(company);
+      // Hội chợ game: tháng 5 tuần 1 (từ năm 7, level 2+) mở chọn booth — hoặc dùng
+      // convention riêng (booth id 4); tháng 6 tuần 2 thì diễn ra (runConference).
+      // QUIRK gốc: date bị tái sử dụng làm booth; isCustomConference/customConference
+      // được gán chồng chéo đúng như monolith.
+      1 < company.currentLevel && 5 === date.month && 1 === date.week && 7 < date.year ? GameFlags.CONFERENCE_DISABLED || (company.flags.customConference ? (date = company.booths.first(function(booth) { return 4 === booth.id }), company.conferenceStandFactor = date.standFactor, company.flags.customConference = !1, company.notifications.push(new Notification("News".localize("heading"),
+        "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), company.flags.isCustomConference = !0, company.flags.customConference = !1) : company.notifications.push(new Notification("{BoothPicker}"))) : 6 === date.month && 2 === date.week && company.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(company);
+      GDT.fire(GameManager, GDT.eventKeys.gameplay.weekProceeded, { company: company })
     }
-    for (l = 0; l < Platforms.allPlatforms.length; l++) g =
-      Platforms.allPlatforms[l], Platforms.getPublishDate(g) === Math.floor(c) && (0 === g.licencePrize ? a.licencedPlatforms.push(g) : a.availablePlatforms.push(g), 0 < Math.floor(c) && (g = new Notification({ header: "Platform News".localize("heading"), text: "Today the new game platform {0} by {1} has been released.".localize().format(g.name, g.company), image: Platforms.getPlatformImage(g, a.currentWeek), type: NotificationType.PlatformNews }), a.notifications.push(g), a.flags.contractspublisher && (a.flags.contractspublisher.expireBy =
+    // Platform mới phát hành đúng tuần này: thêm vào danh sách (miễn phí -> có ngay,
+    // có phí licence -> chỉ "available"), báo tin + ép làm mới hợp đồng publisher.
+    // QUIRK gốc: date làm chỉ số vòng lặp, tmpG làm platform rồi Notification.
+    for (date = 0; date < Platforms.allPlatforms.length; date++) tmpG =
+      Platforms.allPlatforms[date], Platforms.getPublishDate(tmpG) === Math.floor(week) && (0 === tmpG.licencePrize ? company.licencedPlatforms.push(tmpG) : company.availablePlatforms.push(tmpG), 0 < Math.floor(week) && (tmpG = new Notification({ header: "Platform News".localize("heading"), text: "Today the new game platform {0} by {1} has been released.".localize().format(tmpG.name, tmpG.company), image: Platforms.getPlatformImage(tmpG, company.currentWeek), type: NotificationType.PlatformNews }), company.notifications.push(tmpG), company.flags.contractspublisher && (company.flags.contractspublisher.expireBy =
         GameManager.gameTime - 1)));
-    General.checkAndRemoveRetiredPlatforms(a, a.licencedPlatforms, c);
-    General.checkAndRemoveRetiredPlatforms(a, a.availablePlatforms, c);
-    LOGWEEKSALES && General.logMaxSalesForWeek(c)
+    General.checkAndRemoveRetiredPlatforms(company, company.licencedPlatforms, week);
+    General.checkAndRemoveRetiredPlatforms(company, company.availablePlatforms, week);
+    LOGWEEKSALES && General.logMaxSalesForWeek(week)
   };
-  General.getWeekFromDateString = function(a, b) { var c = a.split("/"); if (3 != c.length) return 0;
-    c = 48 * (c[0] - 1) + 4 * (c[1] - 1) + (c[2] - 1); if (!b) { var l = GameManager.flags.gameLengthModifier;
-      l && 1 != l && (c = Math.round(c * l)) } return c };
-  General.logMaxSalesForWeek = function(a) {
+  // Đổi chuỗi ngày "năm/tháng/tuần" (1-based) thành số tuần tuyệt đối (48 tuần/năm).
+  // ignoreModifier: bỏ qua gameLengthModifier. QUIRK gốc: biến week ban đầu giữ
+  // mảng các phần của chuỗi rồi mới thành số tuần.
+  General.getWeekFromDateString = function(dateString, ignoreModifier) { var week = dateString.split("/"); if (3 != week.length) return 0;
+    week = 48 * (week[0] - 1) + 4 * (week[1] - 1) + (week[2] - 1); if (!ignoreModifier) { var modifier = GameManager.flags.gameLengthModifier;
+      modifier && 1 != modifier && (week = Math.round(week * modifier)) } return week };
+  // Công cụ dev (chỉ chạy khi LOGWEEKSALES): log doanh số lý thuyết điểm 1..10
+  // tại tuần cho trước. QUIRK gốc: vòng chọn platform ghi đè liên tục nên chỉ
+  // giữ platform CUỐI còn market size; format "score {0}, income {2}" bỏ {1}.
+  General.logMaxSalesForWeek = function(week) {
     GameManager.pause(!0);
-    var b = new Company("SalesLogCompany");
-    b.currentWeek = a;
-    var c = new Game(b);
-    c.topic = Topics.topics[0];
-    c.genre = GameGenre.Action;
-    for (var l = GameManager.company.availablePlatforms.concat(GameManager.company.licencedPlatforms), g = 0; g < l.length; g++) 0 < Platforms.getMarketSizeForWeek(l[g], a, b) && (c.platforms = [], c.platforms.push(l[g]));
-    "Sales week {0}".format(a).log();
-    for (g = 1; 11 > g; g++) c.score = g, Sales.calculateSales(b, c), "score {0}, income {2}".format(c.score, c.unitsSold, c.totalSalesCash).log();
+    var testCompany = new Company("SalesLogCompany");
+    testCompany.currentWeek = week;
+    var testGame = new Game(testCompany);
+    testGame.topic = Topics.topics[0];
+    testGame.genre = GameGenre.Action;
+    for (var platformPool = GameManager.company.availablePlatforms.concat(GameManager.company.licencedPlatforms), i = 0; i < platformPool.length; i++) 0 < Platforms.getMarketSizeForWeek(platformPool[i], week, testCompany) && (testGame.platforms = [], testGame.platforms.push(platformPool[i]));
+    "Sales week {0}".format(week).log();
+    for (i = 1; 11 > i; i++) testGame.score = i, Sales.calculateSales(testCompany, testGame), "score {0}, income {2}".format(testGame.score, testGame.unitsSold, testGame.totalSalesCash).log();
     GameManager.resume(!0)
   };
+  // Báo tin platform sắp/đã rời thị trường + tổng kết game đã phát hành trên đó.
+  // QUIRK gốc: KHÔNG hề xoá platform khỏi danh sách dù tên hàm nói vậy.
   General.checkAndRemoveRetiredPlatforms =
-    function(a, b, c) {
-      for (var l = 0; l < b.length; l++) {
-        var g = b[l];
-        Platforms.getRetireDate(g) === Math.floor(c) + 8 && a.notifications.push(new Notification("News".localize("heading"), "In two months the {0} will be taken off the market!".localize().format(g.name), { type: NotificationType.PlatformNews }));
-        if (Platforms.getRetireDate(g) === Math.floor(c)) {
-          for (var f = 0, q = 0, p = 0; p < a.gameLog.length; p++) { var s = a.gameLog[p];!s.flags.isExtensionPack && 0 < s.platforms.filter(function(a) { return a.id === g.id }).length && (f++, q += s.revenue) } 0 <
-            f ? 1 == f ? a.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.\nYou've released {1} game for the platform and earned a total of {2}!".localize().format(g.name, f, UI.getShortNumberString(q)), { type: NotificationType.SalesReports })) : a.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.\nYou've released {1} games for the platform and earned a total of {2}!".localize().format(g.name, f, UI.getShortNumberString(q)), { type: NotificationType.SalesReports })) :
-            a.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.".localize().format(g.name), { type: NotificationType.PlatformNews }))
+    function(company, platformList, week) {
+      for (var i = 0; i < platformList.length; i++) {
+        var platform = platformList[i];
+        Platforms.getRetireDate(platform) === Math.floor(week) + 8 && company.notifications.push(new Notification("News".localize("heading"), "In two months the {0} will be taken off the market!".localize().format(platform.name), { type: NotificationType.PlatformNews }));
+        if (Platforms.getRetireDate(platform) === Math.floor(week)) {
+          for (var gamesReleased = 0, totalRevenue = 0, gi = 0; gi < company.gameLog.length; gi++) { var game = company.gameLog[gi];!game.flags.isExtensionPack && 0 < game.platforms.filter(function(gamePlatform) { return gamePlatform.id === platform.id }).length && (gamesReleased++, totalRevenue += game.revenue) } 0 <
+            gamesReleased ? 1 == gamesReleased ? company.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.\nYou've released {1} game for the platform and earned a total of {2}!".localize().format(platform.name, gamesReleased, UI.getShortNumberString(totalRevenue)), { type: NotificationType.SalesReports })) : company.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.\nYou've released {1} games for the platform and earned a total of {2}!".localize().format(platform.name, gamesReleased, UI.getShortNumberString(totalRevenue)), { type: NotificationType.SalesReports })) :
+            company.notifications.push(new Notification("News".localize("heading"), "{0} is no longer supported.".localize().format(platform.name), { type: NotificationType.PlatformNews }))
         }
       }
     };
-  General.runConference = function(a) {
-    var b = a.fans,
-      c = a.getCurrentDate().year,
-      l = Math.floor(49876 + 47500 * c),
-      g = Math.floor(0.005 * l),
-      c = g,
-      b = (b / 5E5).clamp(0, 1),
-      f = Math.floor(l * b * 0.7),
-      q = Math.floor(l * a.conferenceStandFactor * 0.3),
-      c = c + f + q,
-      c = Math.floor(c.clamp(0, l)),
-      p = c / l,
-      b = Math.floor(Math.abs(200 * p - 199));
-    "conference. attendees: {0}, booth visitors: {1}({2}min+{3}fans+{4}stand), booth-rank: {5}".format(l,
-      c, g, f, q, b).log();
-    l = Math.floor(10 + 20 * a.getRandom() + 100 * p);
-    a.currentGame && (a.currentGame.hypePoints += l, "hype points generated for current game: {0}".format(l).log());
-    l = "We had {0} people visiting our booth this year.".localize().format(UI.getLongNumberString(c));
-    l = 100 < b ? l + ("\n" + "We didn't make it in the top 100 booths this year. Once we gain more fans I'm sure we will!".localize()) : 1 === b || 0 === b ? l + ("\n" + "We were voted the number one booth this year! Congratulations!".localize()) : l + ("\n" + "We made it into the top 100 conference attractions this year at place {0}.".localize().format(b));
-    a.notifications.push(new Notification("{GameConferenceAnimation}", "", c, 0));
-    g = "./images/notificationIcons/icon_notification_convention.png";
-    a.flags.isCustomConference && (l = "Our convention had {0} visitors this year!".localize().format(UI.getLongNumberString(c)), a.flags.isCustomConference = !1, g = void 0);
-    a.notifications.push(new Notification("Game Conference".localize("heading"), l, "OK".localize(), { type: NotificationType.SalesReports, previewImage: g }))
+  // Diễn ra hội chợ game thường niên: số khách booth = nền 0.5% + tới 70% theo fan
+  // (chuẩn 500k) + tới 30% theo chất lượng booth thuê; hạng booth tính từ tỉ lệ
+  // khách (1 = kín khách); cộng hype cho game đang dev rồi báo kết quả.
+  // QUIRK gốc — biến "thanh ghi" tái sử dụng: tmpB = fans -> tỉ lệ fan -> hạng booth;
+  // tmpC = năm -> tổng khách; tmpL = tổng người dự hội chợ -> hype -> nội dung
+  // thông báo; tmpG = khách "nền" -> đường dẫn icon.
+  General.runConference = function(company) {
+    var tmpB = company.fans,
+      tmpC = company.getCurrentDate().year,
+      tmpL = Math.floor(49876 + 47500 * tmpC),
+      tmpG = Math.floor(0.005 * tmpL),
+      tmpC = tmpG,
+      tmpB = (tmpB / 5E5).clamp(0, 1),
+      fanVisitors = Math.floor(tmpL * tmpB * 0.7),
+      standVisitors = Math.floor(tmpL * company.conferenceStandFactor * 0.3),
+      tmpC = tmpC + fanVisitors + standVisitors,
+      tmpC = Math.floor(tmpC.clamp(0, tmpL)),
+      visitorRatio = tmpC / tmpL,
+      tmpB = Math.floor(Math.abs(200 * visitorRatio - 199));
+    "conference. attendees: {0}, booth visitors: {1}({2}min+{3}fans+{4}stand), booth-rank: {5}".format(tmpL,
+      tmpC, tmpG, fanVisitors, standVisitors, tmpB).log();
+    tmpL = Math.floor(10 + 20 * company.getRandom() + 100 * visitorRatio);
+    company.currentGame && (company.currentGame.hypePoints += tmpL, "hype points generated for current game: {0}".format(tmpL).log());
+    tmpL = "We had {0} people visiting our booth this year.".localize().format(UI.getLongNumberString(tmpC));
+    tmpL = 100 < tmpB ? tmpL + ("\n" + "We didn't make it in the top 100 booths this year. Once we gain more fans I'm sure we will!".localize()) : 1 === tmpB || 0 === tmpB ? tmpL + ("\n" + "We were voted the number one booth this year! Congratulations!".localize()) : tmpL + ("\n" + "We made it into the top 100 conference attractions this year at place {0}.".localize().format(tmpB));
+    company.notifications.push(new Notification("{GameConferenceAnimation}", "", tmpC, 0));
+    tmpG = "./images/notificationIcons/icon_notification_convention.png";
+    company.flags.isCustomConference && (tmpL = "Our convention had {0} visitors this year!".localize().format(UI.getLongNumberString(tmpC)), company.flags.isCustomConference = !1, tmpG = void 0);
+    company.notifications.push(new Notification("Game Conference".localize("heading"), tmpL, "OK".localize(), { type: NotificationType.SalesReports, previewImage: tmpG }))
   };
-  General.getMonthlyCosts = function(a) {
-    var b = 8E3;
-    2 === a.currentLevel ||
-      3 === a.currentLevel ? b *= 4 : 4 === a.currentLevel && (b *= 8);
-    a.flags.solarPowerInstalled && (b *= 0.8);
-    for (var c = 0; c < a.staff.length; c++) a.staff[c].salary && (b += a.staff[c].salary);
-    return b
+  // Chi phí tháng: nền 8k (x4 ở level 2-3, x8 ở level 4), giảm 20% nếu có điện
+  // mặt trời, cộng toàn bộ lương nhân viên.
+  General.getMonthlyCosts = function(company) {
+    var costs = 8E3;
+    2 === company.currentLevel ||
+      3 === company.currentLevel ? costs *= 4 : 4 === company.currentLevel && (costs *= 8);
+    company.flags.solarPowerInstalled && (costs *= 0.8);
+    for (var i = 0; i < company.staff.length; i++) company.staff[i].salary && (costs += company.staff[i].salary);
+    return costs
   };
-  General.payMonthlyCosts = function(a) {
-    var b = General.getMonthlyCosts(a);
-    a.cash -= b;
-    a.cashLog.push({ amount: -b, label: "monthly costs".localize("heading") });
-    a.currentGame && (a.currentGame.costs += b);
-    a.flags.creditCardStolen && !a.flags.creditCardSwitched && a.adjustCash(-Math.floor(a.flags.creditCardDamages / 3), "MSCDPN_88");
-    4 <= a.currentLevel &&
-      (a.flags.fractionalHwLabCosts && (a.adjustCash(-a.flags.fractionalHwLabCosts, "Hardware lab".localize()), a.flags.fractionalHwLabCosts = 0), a.flags.fractionalRndLabCosts && (a.adjustCash(-a.flags.fractionalRndLabCosts, "R&D lab".localize()), a.flags.fractionalRndLabCosts = 0))
+  // Trừ chi phí tháng (tính vào chi phí game đang dev nếu có) + các khoản treo:
+  // thẻ tín dụng bị trộm (nhãn thô "MSCDPN_88" — quirk gốc), chi phí lab lẻ.
+  General.payMonthlyCosts = function(company) {
+    var costs = General.getMonthlyCosts(company);
+    company.cash -= costs;
+    company.cashLog.push({ amount: -costs, label: "monthly costs".localize("heading") });
+    company.currentGame && (company.currentGame.costs += costs);
+    company.flags.creditCardStolen && !company.flags.creditCardSwitched && company.adjustCash(-Math.floor(company.flags.creditCardDamages / 3), "MSCDPN_88");
+    4 <= company.currentLevel &&
+      (company.flags.fractionalHwLabCosts && (company.adjustCash(-company.flags.fractionalHwLabCosts, "Hardware lab".localize()), company.flags.fractionalHwLabCosts = 0), company.flags.fractionalRndLabCosts && (company.adjustCash(-company.flags.fractionalRndLabCosts, "R&D lab".localize()), company.flags.fractionalRndLabCosts = 0))
   };
-  General.releaseGame = function(a) {
-    var b = a.currentGame;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeReleaseGame, { company: a, game: b });
-    b.state = GameState.released;
-    b.releaseWeek = Math.floor(a.currentWeek) + 1;
-    for (var c = 0; c < a.staff.length; c++) {
-      var l =
-        a.staff[c];
-      b.flags.staffContribution.hasOwnProperty(l.id) && (l.flags.gamesContributed || (l.flags.gamesContributed = 0), l.flags.gamesContributed += b.getRatioWorked(l))
+  // Phát hành game đang dev: chốt state, ghi công nhân viên (gamesContributed),
+  // chấm điểm review + tính doanh số, mở research sau game đầu, mở contracts sau
+  // 3 game, chốt hợp đồng publisher (fail nếu dưới minScore), trả nợ miniBailout.
+  // "ghg141kph"/"ghgnogfc" là tên game cheat nội bộ (giữ nguyên).
+  General.releaseGame = function(company) {
+    var game = company.currentGame;
+    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeReleaseGame, { company: company, game: game });
+    game.state = GameState.released;
+    game.releaseWeek = Math.floor(company.currentWeek) + 1;
+    for (var i = 0; i < company.staff.length; i++) {
+      var staffMember =
+        company.staff[i];
+      game.flags.staffContribution.hasOwnProperty(staffMember.id) && (staffMember.flags.gamesContributed || (staffMember.flags.gamesContributed = 0), staffMember.flags.gamesContributed += game.getRatioWorked(staffMember))
     }
     Tutorial.gameReleased();
-    Reviews.reviewGame(a);
-    Sales.calculateSales(a, b);
-    0 === a.gameLog.length && (a.researchEnabled = !0, a.availableResearch.addRange(Research.BasicItems), Tutorial.firstGameFinished(b.releaseWeek - a.currentWeek + 0.4));
-    a.gameLog.push(b);
-    a.flags.contractsEnabled || 3 <= a.gameLog.length && GameManager.enableContracts();
-    a.flags.featureResponsibility =
-      $.extend({}, b.flags.featureResponsibility);
-    a.currentGame = null;
-    GameManager.currentContract && "gameContract" == GameManager.currentContract.type && GameManager.finishContract(!(b.score >= GameManager.currentContract.minScore));
-    b.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(b, b.releaseWeek - a.currentWeek);
-    "ghg141kph" == b.title && (a.flags.ghg141 = !0);
-    "ghgnogfc" == b.title && (a.flags.ghgnogfc = !0);
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.afterReleaseGame, { company: a, game: b })
+    Reviews.reviewGame(company);
+    Sales.calculateSales(company, game);
+    0 === company.gameLog.length && (company.researchEnabled = !0, company.availableResearch.addRange(Research.BasicItems), Tutorial.firstGameFinished(game.releaseWeek - company.currentWeek + 0.4));
+    company.gameLog.push(game);
+    company.flags.contractsEnabled || 3 <= company.gameLog.length && GameManager.enableContracts();
+    company.flags.featureResponsibility =
+      $.extend({}, game.flags.featureResponsibility);
+    company.currentGame = null;
+    GameManager.currentContract && "gameContract" == GameManager.currentContract.type && GameManager.finishContract(!(game.score >= GameManager.currentContract.minScore));
+    game.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(game, game.releaseWeek - company.currentWeek);
+    "ghg141kph" == game.title && (company.flags.ghg141 = !0);
+    "ghgnogfc" == game.title && (company.flags.ghgnogfc = !0);
+    GDT.fire(GameManager, GDT.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
   };
+  // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
+  // kích hoạt trả nợ miniBailout ngay.
   General.trashGame =
-    function(a) { var b = a.currentGame;
-      a.trashedGames.push(a.currentGame);
-      a.flags.featureResponsibility = $.extend({}, b.flags.featureResponsibility);
-      a.currentGame = null;
+    function(company) { var game = company.currentGame;
+      company.trashedGames.push(company.currentGame);
+      company.flags.featureResponsibility = $.extend({}, game.flags.featureResponsibility);
+      company.currentGame = null;
       GameManager.currentContract && "gameContract" == GameManager.currentContract.type && GameManager.finishContract(!0);
-      b.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(b, 0) };
-  General.getAvailableEngineParts = function(a) {
-    return a.canDevelopEngine() ? [Research.TwoDGraphicsV2, Research.linearStory, Research.saveGame].concat(Research.getAllItems().except(Research.StartEngineParts.concat(Research.BasicItems)).filter(function(b) {
+      game.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(game, 0) };
+  // Các engine part dùng được khi tạo engine mới: 3 part khởi điểm + mọi research
+  // đã hoàn thành có điểm/chi phí engine > 0.
+  General.getAvailableEngineParts = function(company) {
+    return company.canDevelopEngine() ? [Research.TwoDGraphicsV2, Research.linearStory, Research.saveGame].concat(Research.getAllItems().except(Research.StartEngineParts.concat(Research.BasicItems)).filter(function(item) {
       return 0 !=
-        Research.getEnginePoints(b) && 0 != Research.getEngineCost(b) && -1 != a.researchCompleted.indexOf(b)
+        Research.getEnginePoints(item) && 0 != Research.getEngineCost(item) && -1 != company.researchCompleted.indexOf(item)
     })) : []
   };
-  General.hasEnginePart = function(a, b) { return a.parts.some(function(a) { return a.id === b.id }) };
-  General.getResponsibleStaffFactor = function(a, b, c) {
-    var l = 1,
-      g = a.currentGame;
-    if (g.flags.featureResponsibility && g.flags.featureResponsibility.hasOwnProperty(b.id)) {
-      var f = g.flags.featureResponsibility[b.id];
-      a = a.staff.first(function(a) { return a.id === f });
-      if (!a) return 0.7;
-      g = General.getEffectiveWorkload(a, g);
-      c = "d" === c ?
-        a.designFactor : a.technologyFactor;
-      l = 0.5 + 0.5 * c.clamp(0, 1) + 0.1 * c;
-      a.flags.expert === b.id && (l += 0.15 * c);
-      b = (g / 100 - 1).clamp(-1, 1);
-      l = 0 < b ? l - 0.75 * l * b : l - 0.25 * l * -b
+  General.hasEnginePart = function(engine, part) { return engine.parts.some(function(enginePart) { return enginePart.id === part.id }) };
+  // Hệ số theo nhân viên phụ trách feature: nền 0.5 + tới 0.6 theo chỉ số D/T,
+  // +0.15 nếu là chuyên gia; quá tải làm giảm tới 75%, nhàn rỗi giảm tới 25%.
+  // Người phụ trách đã nghỉ việc -> 0.7 cố định.
+  // QUIRK gốc — tham số bị tái sử dụng: company -> nhân viên phụ trách;
+  // mission -> độ lệch workload; statType -> giá trị chỉ số; game -> workload.
+  General.getResponsibleStaffFactor = function(company, mission, statType) {
+    var factor = 1,
+      game = company.currentGame;
+    if (game.flags.featureResponsibility && game.flags.featureResponsibility.hasOwnProperty(mission.id)) {
+      var assignedStaffId = game.flags.featureResponsibility[mission.id];
+      company = company.staff.first(function(staffMember) { return staffMember.id === assignedStaffId });
+      if (!company) return 0.7;
+      game = General.getEffectiveWorkload(company, game);
+      statType = "d" === statType ?
+        company.designFactor : company.technologyFactor;
+      factor = 0.5 + 0.5 * statType.clamp(0, 1) + 0.1 * statType;
+      company.flags.expert === mission.id && (factor += 0.15 * statType);
+      mission = (game / 100 - 1).clamp(-1, 1);
+      factor = 0 < mission ? factor - 0.75 * factor * mission : factor - 0.25 * factor * -mission
     }
-    return l
+    return factor
   };
-  General.getEffectiveWorkload = function(a, b) { var c = a.flags.workload; return 100 / (300 / General.getOptimalTeamSize(b)) * c };
-  var a = function(a, c, f) {
-      var l = GameGenre.getGenreWeighting(a.topic.genreWeightings, a.genre, a.secondGenre),
-        g = General.getMission(c.id),
-        n = 0;
-      if ("focus" != c.type) {
+  // Workload hiệu dụng (%): 100% = đúng tải khi team đúng cỡ tối ưu (mỗi người
+  // gánh 300/teamSize "điểm" workload).
+  General.getEffectiveWorkload = function(staffMember, game) { var workload = staffMember.flags.workload; return 100 / (300 / General.getOptimalTeamSize(game)) * workload };
+  // (gốc: var a) Công thức điểm D/T cho 1 work item "focus": điểm nền theo
+  // mission + điểm nền của game (techLevel/9), nhân hệ số D-hoặc-T của mission,
+  // tỉ trọng slider, cộng bonus feature (theo hiệu suất focus), nhân hệ số nhân
+  // viên phụ trách, cuối cùng nhân trọng số combo topic+genre.
+  // QUIRK gốc: tham số workItem bị tái sử dụng làm tổng bonus feature.
+  var getPointsForWorkItem = function(game, workItem, statType) {
+      var genreWeighting = GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre),
+        mission = General.getMission(workItem.id),
+        points = 0;
+      if ("focus" != workItem.type) {
         if (GameFlags.ghg6) throw "separate features in workLog not implemented";
         return 0
       }
-      if ("preparation" === g.missionType || "BugFixing" === g.missionType) n = Missions.BASE_POINTS / 2;
+      if ("preparation" === mission.missionType || "BugFixing" === mission.missionType) points = Missions.BASE_POINTS / 2;
       else {
-        n = Missions.BASE_POINTS * Missions.getGeneralFactor(GameManager.company, g);
-        n += General.getGameBasePoints(a) / 9;
-        n *= "d" == f ? g.designFactor : g.technologyFactor;
-        n *= g.percentage / (100 / 3);
-        c = 0;
-        for (var q = a.features.filter(function(a) { return a.category === g.id }), p = 0; p < q.length; p++) { var s = b(q[p], a, g);
-          s && !isNaN(s) && (c += s) }
-        if (isNaN(c)) throw "invalid featureBonus value";
-        c *= General.getFeatureEfficiencyFromMissionFocus(a,
-          q, g.percentage) / 100;
-        n = (n + c) * General.getResponsibleStaffFactor(GameManager.company, g, f)
+        points = Missions.BASE_POINTS * Missions.getGeneralFactor(GameManager.company, mission);
+        points += General.getGameBasePoints(game) / 9;
+        points *= "d" == statType ? mission.designFactor : mission.technologyFactor;
+        points *= mission.percentage / (100 / 3);
+        workItem = 0;
+        for (var features = game.features.filter(function(feature) { return feature.category === mission.id }), i = 0; i < features.length; i++) { var bonus = getFeatureBonus(features[i], game, mission);
+          bonus && !isNaN(bonus) && (workItem += bonus) }
+        if (isNaN(workItem)) throw "invalid featureBonus value";
+        workItem *= General.getFeatureEfficiencyFromMissionFocus(game,
+          features, mission.percentage) / 100;
+        points = (points + workItem) * General.getResponsibleStaffFactor(GameManager.company, mission, statType)
       }
-      return n * l
+      return points * genreWeighting
     },
-    b = function(a, b, c) { c = 1;
-      a.getEfficiency && (c = a.getEfficiency(b)); return a.v * LevelCalculator.getLevelBonusFactor(a.experience) * c * 0.8 };
-  General.getFeatureEfficiencyFromMissionFocus = function(a, b, c) { var l = 100;
-    0 < b.length && (l = (100 / (5 * b.sum(function(a) { return a.v }) * ("aaa" == a.gameSize ? 0.4 : "large" == a.gameSize ? 0.7 : 1)) * c).clamp(0, 100)); return l };
-  General.getD = function(b, c) { return a(b, c, "d") };
-  General.getT = function(b,
-    c) { return a(b, c, "t") };
-  General.getR = function(a, b) {
-    if ("focus" === b.type) { var c = General.getMission(b.id),
-        l = 0; if ("preparation" === c.missionType || "BugFixing" === c.missionType) return 0;
-      l = Missions.BASE_RESEARCH_POINTS * GameManager.company.currentGame.researchFactor;
-      l += l * GameManager.company.getRandom() * 0.1;
-      c.percentage && (l *= c.percentage / (100 / 3));
-      l *= this.getGameSizePointsFactor(a); for (c = 1; c < GameManager.company.staff.length; c++) l *= 0.95; for (c = 0; c < GameManager.company.researchPoints / 200; c++) l *= 0.95; return l }
+    // (gốc: var b) Bonus điểm của 1 feature: giá trị v x bonus theo kinh nghiệm
+    // x hiệu suất riêng (getEfficiency nếu có) x 0.8.
+    // QUIRK gốc: tham số mission bị ghi đè ngay làm hệ số hiệu suất.
+    getFeatureBonus = function(feature, game, mission) { mission = 1;
+      feature.getEfficiency && (mission = feature.getEfficiency(game)); return feature.v * LevelCalculator.getLevelBonusFactor(feature.experience) * mission * 0.8 };
+  // Hiệu suất feature theo mức focus slider: tổng giá trị feature càng lớn so
+  // với % focus thì hiệu suất càng giảm (game lớn/aaa "chứa" được nhiều hơn).
+  General.getFeatureEfficiencyFromMissionFocus = function(game, features, percentage) { var efficiency = 100;
+    0 < features.length && (efficiency = (100 / (5 * features.sum(function(feature) { return feature.v }) * ("aaa" == game.gameSize ? 0.4 : "large" == game.gameSize ? 0.7 : 1)) * percentage).clamp(0, 100)); return efficiency };
+  General.getD = function(game, workItem) { return getPointsForWorkItem(game, workItem, "d") };
+  General.getT = function(game,
+    workItem) { return getPointsForWorkItem(game, workItem, "t") };
+  // Điểm Research cho 1 work item: chỉ giai đoạn dev thường (không prep/bugfix),
+  // theo researchFactor của game + jitter 10%, giảm 5% luỹ thừa theo số nhân
+  // viên và theo mỗi 200 điểm research đã tích. QUIRK gốc: biến mission bị tái
+  // sử dụng làm chỉ số vòng lặp; nhánh "feature" tra cứu xong VỨT, trả 0.
+  General.getR = function(game, workItem) {
+    if ("focus" === workItem.type) { var mission = General.getMission(workItem.id),
+        points = 0; if ("preparation" === mission.missionType || "BugFixing" === mission.missionType) return 0;
+      points = Missions.BASE_RESEARCH_POINTS * GameManager.company.currentGame.researchFactor;
+      points += points * GameManager.company.getRandom() * 0.1;
+      mission.percentage && (points *= mission.percentage / (100 / 3));
+      points *= this.getGameSizePointsFactor(game); for (mission = 1; mission < GameManager.company.staff.length; mission++) points *= 0.95; for (mission = 0; mission < GameManager.company.researchPoints / 200; mission++) points *= 0.95; return points }
     if ("feature" ===
-      b.type) return General.getFeature(b.id), 0
+      workItem.type) return General.getFeature(workItem.id), 0
   };
-  General.getDuration = function(a, b) { var c = 0; "focus" === b.type ? (c = General.getMission(b.id), c = "preparation" === c.missionType ? Missions.PREP_DURATION : "BugFixing" === c.missionType ? Missions.FINISH_DURATION : void 0 != c.percentage ? 3 * Missions.BASE_DURATION / 100 * c.percentage : Missions.BASE_DURATION) : "feature" === b.type && (c = General.getFeature(b.id), c = Research.getDuration(c)); return c * this.getGameSizeDurationFactor(a.gameSize) * General.getMultiPlatformDurationFactor(a) };
+  // Thời lượng 1 work item (ms logic): prep/bugfix cố định, giai đoạn dev theo %
+  // slider, feature theo Research.getDuration — nhân hệ số cỡ game + đa nền tảng.
+  // QUIRK gốc: biến duration ban đầu giữ mission/feature rồi mới thành số.
+  General.getDuration = function(game, workItem) { var duration = 0; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) };
   General.getGameSizeDurationFactor =
-    function(a) { return "small" === a ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === a ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === a ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === a ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
-  General.getMultiPlatformDurationFactor = function(a, b) { var c = a.platforms,
-      l = 1,
-      g = 1;
-    a.engine && void 0 == b && a.engine.parts.first(function(a) { return "MultiPlatformOptimized" == a.id }) && (g = 0.5); for (var f = 1; f < c.length; f++) l *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * g; return l };
+    function(gameSize) { return "small" === gameSize ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === gameSize ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === gameSize ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === gameSize ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
+  // Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
+  // engine có part MultiPlatformOptimized giảm nửa phần cộng thêm.
+  // skipEngineBonus: bỏ qua phần giảm đó (dùng bởi getMultiPlatformCostFactor).
+  General.getMultiPlatformDurationFactor = function(game, skipEngineBonus) { var platforms = game.platforms,
+      factor = 1,
+      optimization = 1;
+    game.engine && void 0 == skipEngineBonus && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); for (var i = 1; i < platforms.length; i++) factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization; return factor };
+  // Hệ số chi phí đa nền tảng: như duration (không tính bonus engine ở trong)
+  // rồi nhân 0.5 nếu engine có MultiPlatformOptimized.
   General.getMultiPlatformCostFactor =
-    function(a) { if (1 >= a.platforms.length) return 1; var b = 1;
-      a.engine && a.engine.parts.first(function(a) { return "MultiPlatformOptimized" == a.id }) && (b = 0.5); return General.getMultiPlatformDurationFactor(a, !0) * b };
-  General.getGameSizePointsFactor = function(a) { return "small" === a.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === a.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === a.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === a.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
-  General.getFeature = function(a) {
-    return Research.getAllItems().first(function(b) {
-      return b.id ===
-        a
+    function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
+      game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
+  General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
+  General.getFeature = function(featureId) {
+    return Research.getAllItems().first(function(item) {
+      return item.id ===
+        featureId
     })
   };
-  General.getMission = function(a) { return Missions.getAllMissions().first(function(b) { return b.id === a }) };
-  General.notificationShown = function(a, b) { a.applyActions(GameManager.company);
-    void 0 != b && General.broadCastNofificationComplete(a, b) };
-  var c = [];
-  General.registerAsNotificationSource = function(a) { c.push(a) };
-  General.broadCastNofificationComplete = function(a, b) {
-    if (a.sourceId)
-      for (var f = 0; f < c.length; f++) {
-        var l = c[f].getAllNotificationsObjects().first(function(b) { return b.id === a.sourceId });
-        if (l) {
-          l.complete &&
-            l.complete(b);
+  General.getMission = function(missionId) { return Missions.getAllMissions().first(function(mission) { return mission.id === missionId }) };
+  // Notification vừa được người chơi đóng: áp action (cộng tiền/fan...) rồi báo
+  // ngược cho nguồn sinh ra nó (decision/training...) kèm lựa chọn của người chơi.
+  General.notificationShown = function(notification, choice) { notification.applyActions(GameManager.company);
+    void 0 != choice && General.broadCastNofificationComplete(notification, choice) };
+  // (gốc: var c) Các nguồn notification đã đăng ký (DecisionNotifications, Training...).
+  var notificationSources = [];
+  General.registerAsNotificationSource = function(source) { notificationSources.push(source) };
+  // Tìm object nguồn theo sourceId của notification rồi gọi complete(choice).
+  // QUIRK gốc: tên hàm public sai chính tả (Nofification) — giữ nguyên.
+  General.broadCastNofificationComplete = function(notification, choice) {
+    if (notification.sourceId)
+      for (var i = 0; i < notificationSources.length; i++) {
+        var sourceObject = notificationSources[i].getAllNotificationsObjects().first(function(item) { return item.id === notification.sourceId });
+        if (sourceObject) {
+          sourceObject.complete &&
+            sourceObject.complete(choice);
           break
         }
       }
   };
-  General.getAvailableFeaturesForConsole = function() { return General.getAvailableEngineParts(GameManager.company).filter(function(a) { return a.consolePart }) };
-  General.getAvailableProjects = function(a, b) { return Research.bigProjects.filter(function(c) { return c.targetZone == b && c.canResearch(a) }) };
-  General.getTopicOrder = function(a) {
+  General.getAvailableFeaturesForConsole = function() { return General.getAvailableEngineParts(GameManager.company).filter(function(part) { return part.consolePart }) };
+  // Các dự án lớn (R&D/HW lab) khả dụng theo khu vực lab.
+  General.getAvailableProjects = function(company, targetZone) { return Research.bigProjects.filter(function(project) { return project.targetZone == targetZone && project.canResearch(company) }) };
+  // Thứ tự topic của company: xáo trộn cố định theo seed của company (mỗi save
+  // một thứ tự riêng). QUIRK gốc: tham số company bị tái sử dụng làm twister;
+  // mảng kết quả tạo bằng slice(0, 0) (mảng rỗng kiểu minifier); topics khai báo 2 lần.
+  General.getTopicOrder = function(company) {
     if (!GameFlags.RANDOMIZE_TOPICS) return Topics.topics;
-    var b = Topics.topics,
-      c = b.slice(0, 0),
-      b = b.slice(0);
-    for (a = new MersenneTwister(a.seed); 0 < b.length;) {
-      var l = Math.floor(a.random() *
-        b.length);
-      c.push(b[l]);
-      b.splice(l, 1)
+    var topics = Topics.topics,
+      ordered = topics.slice(0, 0),
+      topics = topics.slice(0);
+    for (company = new MersenneTwister(company.seed); 0 < topics.length;) {
+      var index = Math.floor(company.random() *
+        topics.length);
+      ordered.push(topics[index]);
+      topics.splice(index, 1)
     }
-    return c
+    return ordered
   };
-  General.getTopicsAvailableForResearch = function(a) { for (var b = [], c = General.getTopicOrder(a), l = 0; l < c.length; l++) { var g = c[l],
-        f = -1 != a.topics.indexOf(g),
-        q = 0 < GameManager.currentResearches.filter(function(a) { return a.topicId === g.id }).length;
-      f || q || b.length < Research.TOPICS_VISIBLE && b.push(g) } return b };
-  General.getAudienceWeightinIndex = function(a) { return "young" === a ? 0 : "everyone" === a ? 1 : "mature" === a ? 2 : -1 };
-  General.getAudienceWeighting = function(a, b) {
-    if (void 0 === b || void 0 ===
-      a) return 1;
-    if ("young" === b) return a[0];
-    if ("everyone" === b) return a[1];
-    if ("mature" === b) return a[2];
+  // Các topic có thể nghiên cứu tiếp: theo thứ tự seed, bỏ topic đã có / đang
+  // nghiên cứu, tối đa Research.TOPICS_VISIBLE mục.
+  General.getTopicsAvailableForResearch = function(company) { for (var available = [], ordered = General.getTopicOrder(company), i = 0; i < ordered.length; i++) { var topic = ordered[i],
+        alreadyOwned = -1 != company.topics.indexOf(topic),
+        beingResearched = 0 < GameManager.currentResearches.filter(function(research) { return research.topicId === topic.id }).length;
+      alreadyOwned || beingResearched || available.length < Research.TOPICS_VISIBLE && available.push(topic) } return available };
+  // QUIRK gốc: tên hàm public thiếu chữ g (Weightin) — giữ nguyên.
+  General.getAudienceWeightinIndex = function(audience) { return "young" === audience ? 0 : "everyone" === audience ? 1 : "mature" === audience ? 2 : -1 };
+  // Lấy trọng số audience từ mảng [young, everyone, mature].
+  // QUIRK gốc: throw tham chiếu biến `genre` KHÔNG TỒN TẠI -> audience lạ ném
+  // ReferenceError (bug tiềm ẩn, giữ nguyên — xem header file).
+  General.getAudienceWeighting = function(weightings, audience) {
+    if (void 0 === audience || void 0 ===
+      weightings) return 1;
+    if ("young" === audience) return weightings[0];
+    if ("everyone" === audience) return weightings[1];
+    if ("mature" === audience) return weightings[2];
     throw "unknown audience: " + genre;
   };
-  General.getAvailableGenres = function(a) { var b = GameGenre.getAll(); - 1 == a.researchCompleted.indexOf(Research.CasualGames) && (b = b.filter(function(a) { return "Casual" != a.id })); return b };
-  General.getGameSizeLabel = function(a) { switch (a) {
+  // Genre khả dụng: tất cả, trừ Casual khi chưa nghiên cứu Casual Games.
+  General.getAvailableGenres = function(company) { var genres = GameGenre.getAll(); - 1 == company.researchCompleted.indexOf(Research.CasualGames) && (genres = genres.filter(function(genre) { return "Casual" != genre.id })); return genres };
+  General.getGameSizeLabel = function(gameSize) { switch (gameSize) {
       case "aaa":
         return "AAA".localize();
       case "large":
@@ -262,7 +373,7 @@ var LOGWEEKSALES = !1,
         return "Medium".localize().toLowerCase();
       default:
         return "Small".localize().toLowerCase() } };
-  General.getAudienceLabel = function(a) { switch (a) {
+  General.getAudienceLabel = function(audience) { switch (audience) {
       case "young":
         return "Young".localize("audience category");
       case "mature":
@@ -270,7 +381,7 @@ var LOGWEEKSALES = !1,
       default:
       case "everyone":
         return "Everyone".localize("audience category") } };
-  General.getShortAudienceLabel = function(a) { switch (a) {
+  General.getShortAudienceLabel = function(audience) { switch (audience) {
       case "young":
         return "Y".localize("target audience button content, Y as in young");
       case "mature":
@@ -278,25 +389,32 @@ var LOGWEEKSALES = !1,
       default:
       case "everyone":
         return "E".localize("target audience button content, E as in everyone") } };
-  General.getOptimalTeamSize = function(a) { switch (a.gameSize) {
+  // Cỡ team tối ưu theo cỡ game (1/3/5/6). QUIRK gốc: tham số game bị tái sử
+  // dụng làm kết quả.
+  General.getOptimalTeamSize = function(game) { switch (game.gameSize) {
       case "aaa":
-        a = 6; break;
+        game = 6; break;
       case "large":
-        a = 5; break;
+        game = 5; break;
       case "medium":
-        a = 3; break;
+        game = 3; break;
       default:
-        a = 1 } return a };
-  var f = [2, 5, 7, 10, 15, 20, 30, 40];
-  General.getGameBasePoints = function(a) { var b = a.flags.techLevel;
-    b || (b = 0);
-    a = Math.floor(b); var b = b - Math.floor(b),
-      c = f[a];
-    0 != b && a + 1 < f.length && (c += (f[a + 1] - c) * b); return c };
-  General.getApproxWeeksToCompletion = function(a) {
-    var b = GameManager.getCurrentGameProgress();
-    return Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(a.gameSize) *
-      General.getMultiPlatformDurationFactor(a) * b / (1E3 * GameManager.SECONDS_PER_WEEK)
+        game = 1 } return game };
+  // (gốc: var f) Điểm nền của game theo techLevel 0..7 (nội suy tuyến tính giữa các mốc).
+  var basePointsByTechLevel = [2, 5, 7, 10, 15, 20, 30, 40];
+  // QUIRK gốc: tham số game bị tái sử dụng làm chỉ số nguyên; techLevel khai báo
+  // 2 lần (giá trị -> phần lẻ).
+  General.getGameBasePoints = function(game) { var techLevel = game.flags.techLevel;
+    techLevel || (techLevel = 0);
+    game = Math.floor(techLevel); var techLevel = techLevel - Math.floor(techLevel),
+      points = basePointsByTechLevel[game];
+    0 != techLevel && game + 1 < basePointsByTechLevel.length && (points += (basePointsByTechLevel[game + 1] - points) * techLevel); return points };
+  // Ước lượng số tuần còn lại để hoàn thành game đang dev (cho UI).
+  General.getApproxWeeksToCompletion = function(game) {
+    var progress = GameManager.getCurrentGameProgress();
+    return Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+      General.getMultiPlatformDurationFactor(game) * progress / (1E3 * GameManager.SECONDS_PER_WEEK)
   }
 })();
+// QUIRK gốc: "use strict" này nằm NGOÀI IIFE (ranh giới phần kế tiếp của monolith).
 "use strict";

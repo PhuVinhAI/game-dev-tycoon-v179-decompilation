@@ -87,8 +87,8 @@
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | domain/simulation/game-trends.js | 41 | ✅ | |
-| domain/simulation/general.js | 302 | ⬜ | Tick tuần — quan trọng nhất |
-| domain/simulation/media.js | 544 | ⬜ | LỚN |
+| domain/simulation/general.js | 302 | ✅ | Tick tuần + công thức D/T/R. Quirk: tên public sai chính tả broadCastNofificationComplete / getAudienceWeightinIndex — GIỮ; getAudienceWeighting throw tham chiếu `genre` không tồn tại; checkAndRemoveRetiredPlatforms không xoá gì; getR nhánh feature vứt kết quả; runConference dùng thanh ghi tmpB/C/L/G |
+| domain/simulation/media.js | 544 | ✅ | 21 story var (c,f,d,k,m,l,g,n,q,p,s,u,t,r,v,A,z,B,D,E,w) → tên theo id; `b` → getETADescription (gán General.getETADescription). Quirk: getNewNotifications addRange GUID của Notification vào triggerNotificationsShown (vô nghĩa, vô hại); nhiều getNotification tái sử dụng tham số company làm text/console |
 | domain/simulation/missions.js | 113 | ✅ | Quirk: getTopicMissionOverrides tham chiếu global `game` không tồn tại — giữ |
 | domain/simulation/reviews.js | 228 | ✅ | Engine chấm điểm. Biến "thanh ghi" tmpR/V/A/B/W (minifier tái sử dụng cực mạnh) — chú thích từng giai đoạn. Quirk: `Reviews.topScore` không tồn tại (log undefined); vòng tìm platform min/max không cập nhật mốc; "use strict" ngoài IIFE |
 | domain/simulation/sales.js | 317 | ✅ | Quirk: sellGame/sellConsole/generateMaintenancePoints tái sử dụng THAM SỐ company/week làm biến khác; getMMOIncome/getConsoleIncome có phép tính bị khai báo đè; chuỗi "off the market" của console bị vứt (không có notification); tham số console đặt tên `consolePlatform` (tránh shadow global console) |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 90 · ➖ 4 · ⬜ 33 _(cập nhật: đợt 7 — lõi mô phỏng kinh tế: knowledge, reviews (engine chấm điểm), project-contracts, achievements + cặp hoãn sales.js/sales-cards.js (đặt tên 12 tham số theo call site; bug gốc `stageObject` giữ nguyên 1:1, đã ghi chú). Đợt này thêm bước so khớp **multiset số literal** với git HEAD cho từng file)_
+**Tổng: 127 file** — ✅ 92 · ➖ 4 · ⬜ 31 _(cập nhật: đợt 8 — cặp simulation lớn: general.js (tick tuần + công thức điểm D/T/R) và media.js (544 dòng tin tức theo lịch/trigger). Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
 
 ## Công cụ verify (Layer 3)
 
