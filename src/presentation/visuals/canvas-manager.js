@@ -1,239 +1,297 @@
+/**
+ * CanvasManager — quản lý 3 "màn" canvas xếp lớp (nền / overlay nền / nhân vật,
+ * màn chính có thêm lớp foreground): màn chính (văn phòng), leftScreen (Hardware
+ * lab) và rightScreen (R&D lab) ở level 4. update() tôn trọng frame-skip và chỉ
+ * vẽ zone đang hiển thị.
+ *
+ * LƯU Ý BỐ CỤC GỐC: IIFE 2 và 3 trong file này KHÔNG thuộc CanvasManager mà mở
+ * rộng GameManager (dự án lab + hợp đồng) — giữ nguyên vị trí theo thứ tự nối
+ * file của monolith.
+ */
 var CanvasManager = {};
 (function() {
-  var a = CanvasManager;
-  a.init = function(c) { b(a, c) };
-  var b = function(b, d) {
-    b.backgroundCanvas = document.createElement("canvas");
-    b.backgroundCanvas.id = "backgroundCanvas";
-    b.backgroundCanvas.width = d.clientWidth;
-    b.backgroundCanvas.height = d.clientHeight;
-    b.backgroundCanvas.style.position = "absolute";
-    b.backgroundContext = b.backgroundCanvas.getContext("2d");
-    b.backgroundStage = new createjs.Stage(b.backgroundCanvas);
-    b.backgroundOverlayCanvas = document.createElement("canvas");
-    b.backgroundOverlayCanvas.id = "backgroundOverlayCanvas";
-    b.backgroundOverlayCanvas.width = d.clientWidth;
-    b.backgroundOverlayCanvas.height = d.clientHeight;
-    b.backgroundOverlayCanvas.style.position = "absolute";
-    b.backgroundOverlayContext = b.backgroundOverlayCanvas.getContext("2d");
-    b.backgroundOverlayStage = new createjs.Stage(b.backgroundOverlayCanvas);
-    b.characterCanvas = document.createElement("canvas");
-    b.characterCanvas.id = "characterCanvas";
-    b.characterCanvas.width = d.clientWidth;
-    b.characterCanvas.height = d.clientHeight;
-    b.characterCanvas.style.position = "absolute";
-    b.characterContext =
-      b.characterCanvas.getContext("2d");
-    b.characterStage = new createjs.Stage(b.characterCanvas);
-    a.leftScreen != b && a.rightScreen != b && (b.foregroundCanvas = document.createElement("canvas"), b.foregroundCanvas.id = "foregroundCanvas", b.foregroundCanvas.width = d.clientWidth, b.foregroundCanvas.height = d.clientHeight, b.foregroundCanvas.style.position = "absolute", b.foregroundContext = b.foregroundCanvas.getContext("2d"), b.foregroundStage = new createjs.Stage(b.foregroundCanvas));
-    b.backgroundInvalid = !1;
-    b.invalidateBackground =
-      function() { b.backgroundInvalid = !0 };
-    b.updateCanvasSizes = function(c, m) {
-      var l = c;
+  var manager = CanvasManager;
+  manager.init = function(container) { setupScreen(manager, container) };
+  // Dựng bộ canvas cho một "màn" (screen = CanvasManager chính hoặc left/rightScreen):
+  // tạo 3-4 canvas chồng nhau trong container + stage createjs tương ứng.
+  var setupScreen = function(screen, container) {
+    screen.backgroundCanvas = document.createElement("canvas");
+    screen.backgroundCanvas.id = "backgroundCanvas";
+    screen.backgroundCanvas.width = container.clientWidth;
+    screen.backgroundCanvas.height = container.clientHeight;
+    screen.backgroundCanvas.style.position = "absolute";
+    screen.backgroundContext = screen.backgroundCanvas.getContext("2d");
+    screen.backgroundStage = new createjs.Stage(screen.backgroundCanvas);
+    screen.backgroundOverlayCanvas = document.createElement("canvas");
+    screen.backgroundOverlayCanvas.id = "backgroundOverlayCanvas";
+    screen.backgroundOverlayCanvas.width = container.clientWidth;
+    screen.backgroundOverlayCanvas.height = container.clientHeight;
+    screen.backgroundOverlayCanvas.style.position = "absolute";
+    screen.backgroundOverlayContext = screen.backgroundOverlayCanvas.getContext("2d");
+    screen.backgroundOverlayStage = new createjs.Stage(screen.backgroundOverlayCanvas);
+    screen.characterCanvas = document.createElement("canvas");
+    screen.characterCanvas.id = "characterCanvas";
+    screen.characterCanvas.width = container.clientWidth;
+    screen.characterCanvas.height = container.clientHeight;
+    screen.characterCanvas.style.position = "absolute";
+    screen.characterContext =
+      screen.characterCanvas.getContext("2d");
+    screen.characterStage = new createjs.Stage(screen.characterCanvas);
+    // Chỉ màn chính mới có lớp foreground (status bar, bóng điểm...).
+    manager.leftScreen != screen && manager.rightScreen != screen && (screen.foregroundCanvas = document.createElement("canvas"), screen.foregroundCanvas.id = "foregroundCanvas", screen.foregroundCanvas.width = container.clientWidth, screen.foregroundCanvas.height = container.clientHeight, screen.foregroundCanvas.style.position = "absolute", screen.foregroundContext = screen.foregroundCanvas.getContext("2d"), screen.foregroundStage = new createjs.Stage(screen.foregroundCanvas));
+    screen.backgroundInvalid = !1;
+    screen.invalidateBackground =
+      function() { screen.backgroundInvalid = !0 };
+    // Đặt lại kích thước mọi canvas theo chiều cao cửa sổ; bề rộng suy từ tỉ lệ max.
+    screen.updateCanvasSizes = function(width, height) {
+      var originalWidth = width;
+      // QUIRK gốc: maxW/maxH là IMPLICIT GLOBAL (không var) — GIỮ NGUYÊN.
       maxW = 2560;
       maxH = 1440;
       PlatformShim.ISLOWRES && (maxW = 1366, maxH = 768);
-      c = m / maxH * maxW;
-      $(d).width(c + "px").height(m + "px");
-      b.backgroundCanvas.width = c;
-      b.backgroundCanvas.height = m;
-      b.invalidateBackground();
-      b.backgroundOverlayCanvas.width = c;
-      b.backgroundOverlayCanvas.height = m;
-      b.characterCanvas.width = c;
-      b.characterCanvas.height = m;
-      b.foregroundCanvas && (b.foregroundCanvas.width = c, b.foregroundCanvas.height = m);
-      b.globalScale = m / maxH;
-      b.globalScaleIgnoringLowResBackground =
-        m / 1440;
-      b === a ? (a.leftScreen && a.leftScreen.updateCanvasSizes(c, m), a.rightScreen && a.rightScreen.updateCanvasSizes(c, m), $(d).css("left", c + "px")) : b == a.rightScreen && $(d).css("left", 2 * c + "px");
-      b.isSmallScreen = 1024 >= c;
-      VisualsManager.handleUltraWideMonitors(l, m)
+      // QUIRK gốc: tham số width bị tính ĐÈ lại theo chiều cao (giữ tỉ lệ maxW:maxH).
+      width = height / maxH * maxW;
+      $(container).width(width + "px").height(height + "px");
+      screen.backgroundCanvas.width = width;
+      screen.backgroundCanvas.height = height;
+      screen.invalidateBackground();
+      screen.backgroundOverlayCanvas.width = width;
+      screen.backgroundOverlayCanvas.height = height;
+      screen.characterCanvas.width = width;
+      screen.characterCanvas.height = height;
+      screen.foregroundCanvas && (screen.foregroundCanvas.width = width, screen.foregroundCanvas.height = height);
+      screen.globalScale = height / maxH;
+      screen.globalScaleIgnoringLowResBackground =
+        height / 1440;
+      // Màn chính: lan kích thước sang 2 màn lab rồi xếp 3 màn cạnh nhau theo left
+      // (lab trái ở 0, màn chính ở width, lab phải ở 2×width).
+      screen === manager ? (manager.leftScreen && manager.leftScreen.updateCanvasSizes(width, height), manager.rightScreen && manager.rightScreen.updateCanvasSizes(width, height), $(container).css("left", width + "px")) : screen == manager.rightScreen && $(container).css("left", 2 * width + "px");
+      screen.isSmallScreen = 1024 >= width;
+      VisualsManager.handleUltraWideMonitors(originalWidth, height)
     };
-    d.appendChild(b.backgroundCanvas);
-    d.appendChild(b.backgroundOverlayCanvas);
-    d.appendChild(b.characterCanvas);
-    b.foregroundCanvas && d.appendChild(b.foregroundCanvas)
+    container.appendChild(screen.backgroundCanvas);
+    container.appendChild(screen.backgroundOverlayCanvas);
+    container.appendChild(screen.characterCanvas);
+    screen.foregroundCanvas && container.appendChild(screen.foregroundCanvas)
   };
-  a.initLeftScreen = function(c) { a.leftScreen = {};
-    b(a.leftScreen, c) };
-  a.initRightScreen = function(c) {
-    a.rightScreen = {};
-    b(a.rightScreen, c)
+  manager.initLeftScreen = function(container) { manager.leftScreen = {};
+    setupScreen(manager.leftScreen, container) };
+  manager.initRightScreen = function(container) {
+    manager.rightScreen = {};
+    setupScreen(manager.rightScreen, container)
   };
-  var c = function(a) { a.backgroundStage && (a.backgroundInvalid && (a.backgroundStage.update(), a.backgroundInvalid = !1), a.backgroundOverlayStage.update(), a.characterStage.update(), a.foregroundStage && a.foregroundStage.update()) };
-  a.update = function(b, d) {
-    a.backgroundStage && (a.backgroundInvalid && (a.backgroundStage.update(), a.backgroundInvalid = !1), !1 != CanvasManager.zone1Activ && (SettingsGameplay.isFrameSkipEnabled() && !b && 1 != GameManager._skipFrameCount || a.backgroundOverlayStage.update(), a.foregroundStage.update(),
-      SettingsGameplay.isFrameSkipEnabled() && !b && 2 != GameManager._skipFrameCount || a.characterStage.update()), (!1 != CanvasManager.zone0Activ || d) && a.leftScreen && c(a.leftScreen), (!1 != CanvasManager.zone2Activ || d) && a.rightScreen && c(a.rightScreen))
+  // Vẽ một màn lab: nền chỉ vẽ khi invalid, các lớp còn lại vẽ mỗi lần gọi.
+  var updateScreen = function(screen) { screen.backgroundStage && (screen.backgroundInvalid && (screen.backgroundStage.update(), screen.backgroundInvalid = !1), screen.backgroundOverlayStage.update(), screen.characterStage.update(), screen.foregroundStage && screen.foregroundStage.update()) };
+  // Vẽ toàn bộ: force = bỏ qua frame-skip; forceSideScreens = vẽ cả 2 màn lab dù zone không active.
+  // Frame-skip: lớp overlay+foreground vẽ ở frame 1, lớp nhân vật vẽ ở frame 2.
+  manager.update = function(force, forceSideScreens) {
+    manager.backgroundStage && (manager.backgroundInvalid && (manager.backgroundStage.update(), manager.backgroundInvalid = !1), !1 != CanvasManager.zone1Activ && (SettingsGameplay.isFrameSkipEnabled() && !force && 1 != GameManager._skipFrameCount || manager.backgroundOverlayStage.update(), manager.foregroundStage.update(),
+      SettingsGameplay.isFrameSkipEnabled() && !force && 2 != GameManager._skipFrameCount || manager.characterStage.update()), (!1 != CanvasManager.zone0Activ || forceSideScreens) && manager.leftScreen && updateScreen(manager.leftScreen), (!1 != CanvasManager.zone2Activ || forceSideScreens) && manager.rightScreen && updateScreen(manager.rightScreen))
   }
 })();
+// ============================================================================
+// IIFE 2 (mở rộng GameManager): dự án phòng lab — start/finish/cancel project,
+// hoàn thiện console custom, trọng số genre/audience cho console tự làm,
+// chi phí lab theo tháng + cộng dồn theo tick.
+// ============================================================================
 (function() {
-  var a = GameManager;
-  a.MAX_RND_COST = 3E6;
-  a.RND_DECREASE_PER_SPECIALIST = 1E5;
-  a.MAX_HW_COST = 3E6;
-  a.HW_DECREASE_PER_SPECIALIST = 1E5;
-  a.startProject = function(b) { var f = b.targetZone,
-      d = {}; "custom console" === b.id && $.extend(d, b);
-    $.extend(d, { id: b.id, name: b.name, progress: 0, startPoints: b.pointsCost, remainingPoints: b.pointsCost, iconUri: b.iconUri, targetZone: f, startTime: GameManager.gameTime });
-    0 == f ? (a.currentHwProject = d, VisualsManager.putConsoleToPedestal()) : 2 == f && (a.currentRnDProject = d, Tutorial.rndProjectStarted()) };
-  a.finishProject = function(b) { a.currentHwProject == b ? a.currentHwProject = null : a.currentRnDProject == b && (a.currentRnDProject = null); "custom console" === b.id ? (a.finishCustomConsole(b), VisualsManager.putConsoleToPedestal()) : (Research.bigProjects.first(function(a) { return a.id == b.id }).complete(GameManager.company), ghg4.ghg5("project complete", { id: b.id })) };
-  a.cancelProject = function(a) {
-    GameManager.currentHwProject == a && (GameManager.currentHwProject = null, VisualsManager.putConsoleToPedestal());
+  var manager = GameManager;
+  manager.MAX_RND_COST = 3E6;
+  manager.RND_DECREASE_PER_SPECIALIST = 1E5;
+  manager.MAX_HW_COST = 3E6;
+  manager.HW_DECREASE_PER_SPECIALIST = 1E5;
+  // Khởi động một dự án lab từ định nghĩa research (zone 0 = HW, 2 = R&D).
+  manager.startProject = function(projectDef) { var targetZone = projectDef.targetZone,
+      project = {}; "custom console" === projectDef.id && $.extend(project, projectDef);
+    $.extend(project, { id: projectDef.id, name: projectDef.name, progress: 0, startPoints: projectDef.pointsCost, remainingPoints: projectDef.pointsCost, iconUri: projectDef.iconUri, targetZone: targetZone, startTime: GameManager.gameTime });
+    0 == targetZone ? (manager.currentHwProject = project, VisualsManager.putConsoleToPedestal()) : 2 == targetZone && (manager.currentRnDProject = project, Tutorial.rndProjectStarted()) };
+  manager.finishProject = function(project) { manager.currentHwProject == project ? manager.currentHwProject = null : manager.currentRnDProject == project && (manager.currentRnDProject = null); "custom console" === project.id ? (manager.finishCustomConsole(project), VisualsManager.putConsoleToPedestal()) : (Research.bigProjects.first(function(item) { return item.id == project.id }).complete(GameManager.company), ghg4.ghg5("project complete", { id: project.id })) };
+  manager.cancelProject = function(project) {
+    GameManager.currentHwProject == project && (GameManager.currentHwProject = null, VisualsManager.putConsoleToPedestal());
     GameManager.currentRnDProject ==
-      a && (GameManager.currentRnDProject = null);
+      project && (GameManager.currentRnDProject = null);
     VisualsManager.updateProjectStatusCards();
-    var b = Research.bigProjects.first(function(b) { return b.id == a.id });
-    b && b.cancel && b.cancel(GameManager.company)
+    var definition = Research.bigProjects.first(function(item) { return item.id == project.id });
+    definition && definition.cancel && definition.cancel(GameManager.company)
   };
-  a.canDevelopConsole = function() { if (a.currentHwProject) return !1; var b = a.company; return b ? b.flags.hwLabUnlocked : !1 };
-  a.finishCustomConsole = function(b) {
-    var f = GameManager.company;
-    if (f) {
-      f.flags["console" + b.variation + "Used"] = !0;
-      var d = f.getDate(f.currentWeek / GameManager.flags.gameLengthModifier),
-        k = 1.1,
-        m = f.availablePlatforms.concat(f.licencedPlatforms).max(function(a) { return a.techLevel }),
-        l = b.techLevel >= m,
-        g = b.techLevel - m,
-        k = k + g / 5,
-        m = b.qF,
-        g = 10 * m - b.techLevel,
-        k = k + (g / 20).clamp(-0.2, 0.2),
-        g = b.features.map(function(a) { return Research.getAllItems().first(function(b) { return b.id === a }) }).filter(function(a) { return a.category != "Graphic".localize() }).sum(function(a) { return a.v }) / 22,
-        k = 0.7 * k + 0.3 * g;
-      1 < k && (k = 1 + 0.3 * (k - 1));
-      for (var n = Platforms.allPlatforms.filter(function(a) { return a.techLevel <= b.techLevel }).max(function(a) { return a.startAmount }), n = n * k, q = Platforms.allPlatforms.filter(function(a) {
-            return a.techLevel <=
-              b.techLevel
-          }).max(function(a) { return Platforms.getMarketSizeForWeek(a, f.currentWeek + 144, f) }), q = q / 5E6 * k, d = { id: a.getGUID(), isCustom: !0, iconUri: b.iconUri, name: b.name, company: f.name, published: "{0}/{1}/{2}".format(d.year, d.month, d.week), developmentCosts: 0, genreWeightings: GameManager.getCalculatedPlatformGenreWeightings(), audienceWeightings: GameManager.getCalculatedPlatformAudienceWeightings(), techLevel: b.techLevel, isGoodTech: l, featureFactor: g, startAmount: n, unitsSold: q, qF: m, successFactor: k, version: b.version },
-          k = f.licencedPlatforms.filter(function(a) { return a.isCustom && !a.saleCancelled }), l = 0; l < k.length; l++) k[l].saleCancelled = !0;
-      f.licencedPlatforms.push(d);
-      Media.createConsoleStartStory(d);
+  manager.canDevelopConsole = function() { if (manager.currentHwProject) return !1; var company = manager.company; return company ? company.flags.hwLabUnlocked : !1 };
+  // Hoàn thiện console custom: tính successFactor từ tech level / chất lượng / feature,
+  // ước lượng startAmount + tốc độ bán, huỷ bán các console custom cũ rồi thêm platform mới.
+  manager.finishCustomConsole = function(consoleProject) {
+    var company = GameManager.company;
+    if (company) {
+      company.flags["console" + consoleProject.variation + "Used"] = !0;
+      var tmpD = company.getDate(company.currentWeek / GameManager.flags.gameLengthModifier), // tmpD pha 1: ngày phát hành
+        tmpK = 1.1, // tmpK pha 1: successFactor (khởi điểm 1.1, chỉnh dần bên dưới)
+        tmpM = company.availablePlatforms.concat(company.licencedPlatforms).max(function(platform) { return platform.techLevel }), // tmpM pha 1: tech level cao nhất trên thị trường
+        tmpL = consoleProject.techLevel >= tmpM, // tmpL pha 1: cờ isGoodTech
+        tmpG = consoleProject.techLevel - tmpM, // tmpG pha 1: chênh lệch tech so với thị trường
+        tmpK = tmpK + tmpG / 5,
+        tmpM = consoleProject.qF, // tmpM pha 2: hệ số chất lượng qF
+        tmpG = 10 * tmpM - consoleProject.techLevel, // tmpG pha 2: chất lượng so với tech (qF×10 − tech)
+        tmpK = tmpK + (tmpG / 20).clamp(-0.2, 0.2),
+        tmpG = consoleProject.features.map(function(featureId) { return Research.getAllItems().first(function(item) { return item.id === featureId }) }).filter(function(item) { return item.category != "Graphic".localize() }).sum(function(item) { return item.v }) / 22, // tmpG pha 3: featureFactor (tổng giá trị feature ngoài đồ hoạ / 22)
+        tmpK = 0.7 * tmpK + 0.3 * tmpG;
+      1 < tmpK && (tmpK = 1 + 0.3 * (tmpK - 1)); // vượt 1 thì chỉ ăn 30% phần dư
+      // startAmount: lấy theo platform cùng tầm tech có startAmount lớn nhất × successFactor.
+      // tmpQ pha 1: market size lớn nhất (tuần +144) → pha 2: tốc độ bán (/5E6 × successFactor).
+      // tmpD pha 2: object platform console custom mới. tmpK pha 2: danh sách console custom cũ chưa huỷ bán.
+      // tmpL pha 2: chỉ số lặp huỷ bán console cũ.
+      for (var startAmount = Platforms.allPlatforms.filter(function(platform) { return platform.techLevel <= consoleProject.techLevel }).max(function(platform) { return platform.startAmount }), startAmount = startAmount * tmpK, tmpQ = Platforms.allPlatforms.filter(function(platform) {
+            return platform.techLevel <=
+              consoleProject.techLevel
+          }).max(function(platform) { return Platforms.getMarketSizeForWeek(platform, company.currentWeek + 144, company) }), tmpQ = tmpQ / 5E6 * tmpK, tmpD = { id: manager.getGUID(), isCustom: !0, iconUri: consoleProject.iconUri, name: consoleProject.name, company: company.name, published: "{0}/{1}/{2}".format(tmpD.year, tmpD.month, tmpD.week), developmentCosts: 0, genreWeightings: GameManager.getCalculatedPlatformGenreWeightings(), audienceWeightings: GameManager.getCalculatedPlatformAudienceWeightings(), techLevel: consoleProject.techLevel, isGoodTech: tmpL, featureFactor: tmpG, startAmount: startAmount, unitsSold: tmpQ, qF: tmpM, successFactor: tmpK, version: consoleProject.version },
+          tmpK = company.licencedPlatforms.filter(function(platform) { return platform.isCustom && !platform.saleCancelled }), tmpL = 0; tmpL < tmpK.length; tmpL++) tmpK[tmpL].saleCancelled = !0;
+      company.licencedPlatforms.push(tmpD);
+      Media.createConsoleStartStory(tmpD);
       Tutorial.consoleReleased(1.4)
     }
   };
-  var b = function(a, b, d) { b === GameGenre.Action && (a[0] += d);
-    b === GameGenre.Adventure && (a[1] += d);
-    b === GameGenre.RPG && (a[2] += d);
-    b === GameGenre.Simulation && (a[3] += d);
-    b === GameGenre.Strategy && (a[4] += d);
-    b === GameGenre.Casual && (a[5] += d) };
-  a.getCalculatedPlatformGenreWeightings = function() {
-    for (var c = [0.8, 0.8,
+  // Cộng dồn điểm xuất hiện của một genre vào mảng trọng số (vị trí cố định theo genre).
+  var addGenreWeight = function(weights, genre, amount) { genre === GameGenre.Action && (weights[0] += amount);
+    genre === GameGenre.Adventure && (weights[1] += amount);
+    genre === GameGenre.RPG && (weights[2] += amount);
+    genre === GameGenre.Simulation && (weights[3] += amount);
+    genre === GameGenre.Strategy && (weights[4] += amount);
+    genre === GameGenre.Casual && (weights[5] += amount) };
+  // Trọng số genre cho console custom: genre hay làm nhất nhận 1, giảm dần theo hạng
+  // (bảng [1, 1, 0.9, 0.8, 0.8, 0.7]); genre chưa làm giữ mặc định 0.8.
+  manager.getCalculatedPlatformGenreWeightings = function() {
+    for (var weights = [0.8, 0.8,
         0.8, 0.8, 0.8, 0.8
-      ], f = [0, 0, 0, 0, 0, 0], d = a.company.gameLog, k = 0; k < d.length; k++) b(f, d[k].genre, 1), d[k].secondGenre && b(f, d[k].secondGenre, 0.5);
-    d = [1, 1, 0.9, 0.8, 0.8, 0.7];
-    for (k = 0; k < d.length; k++)
-      for (var m = f.max(function(a) { return a }), l = 0; l < f.length; l++)
-        if (f[l] == m) { c[l] = d[k];
-          f[l] = -1; break } return c
+      ], counts = [0, 0, 0, 0, 0, 0], tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) addGenreWeight(counts, tmpD[i].genre, 1), tmpD[i].secondGenre && addGenreWeight(counts, tmpD[i].secondGenre, 0.5); // tmpD pha 1: gameLog (genre phụ chỉ tính nửa điểm)
+    tmpD = [1, 1, 0.9, 0.8, 0.8, 0.7]; // tmpD pha 2: bảng trọng số theo hạng
+    for (i = 0; i < tmpD.length; i++)
+      for (var maxCount = counts.max(function(count) { return count }), j = 0; j < counts.length; j++)
+        if (counts[j] == maxCount) { weights[j] = tmpD[i];
+          counts[j] = -1; break } return weights
   };
-  a.getCalculatedPlatformAudienceWeightings = function() {
-    for (var b = [0.8, 0.8, 0.8], f = [0, 0, 0], d = a.company.gameLog, k = 0; k < d.length; k++) f["young" === d[k].targetAudience ? 0 : "mature" === d[k].targetAudience ? 2 : 1]++;
-    d = [1, 0.9, 0.8];
-    for (k =
-      0; k < d.length; k++)
-      for (var m = f.max(function(a) { return a }), l = 0; l < f.length; l++)
-        if (f[l] == m) { b[l] = d[k];
-          f[l] = -1; break } return b
+  // Trọng số audience (young/everyone/mature) cho console custom — cùng thuật toán xếp hạng.
+  manager.getCalculatedPlatformAudienceWeightings = function() {
+    for (var weights = [0.8, 0.8, 0.8], counts = [0, 0, 0], tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) counts["young" === tmpD[i].targetAudience ? 0 : "mature" === tmpD[i].targetAudience ? 2 : 1]++; // tmpD pha 1: gameLog
+    tmpD = [1, 0.9, 0.8]; // tmpD pha 2: bảng trọng số theo hạng
+    for (i =
+      0; i < tmpD.length; i++)
+      for (var maxCount = counts.max(function(count) { return count }), j = 0; j < counts.length; j++)
+        if (counts[j] == maxCount) { weights[j] = tmpD[i];
+          counts[j] = -1; break } return weights
   };
-  a.getLabCostPerMonth = function(b) { if (!GameManager.company) return 0; var f = 0,
-      d = 1;
-    0 === b && GameManager.company.flags.hwLabUnlocked ? (f = GameManager.company.flags.hwBudget, d = a.getMaxHwBudget()) : 2 == b && GameManager.company.flags.rndLabUnlocked && (f = GameManager.company.flags.rndBudget, d = a.getMaxRndBudget()); return b = 1E4 * Math.floor(d * f / 1E4) };
-  a.calculateFractionalLabCosts = function(b) {
+  // Chi phí lab mỗi tháng = maxBudget × tỉ lệ slider, làm tròn xuống bội 10k.
+  // QUIRK gốc: `return zone = ...` gán đè tham số ngay trong câu return — GIỮ.
+  manager.getLabCostPerMonth = function(zone) { if (!GameManager.company) return 0; var budgetFraction = 0,
+      maxBudget = 1;
+    0 === zone && GameManager.company.flags.hwLabUnlocked ? (budgetFraction = GameManager.company.flags.hwBudget, maxBudget = manager.getMaxHwBudget()) : 2 == zone && GameManager.company.flags.rndLabUnlocked && (budgetFraction = GameManager.company.flags.rndBudget, maxBudget = manager.getMaxRndBudget()); return zone = 1E4 * Math.floor(maxBudget * budgetFraction / 1E4) };
+  // Cộng dồn chi phí lab theo thời gian thực (elapsedMs): chia chi phí tháng về ms.
+  manager.calculateFractionalLabCosts = function(elapsedMs) {
     if (GameManager.company &&
-      0 !== b) { if (GameManager.company.flags.hwLabUnlocked) { var f = a.getLabCostPerMonth(0);
-        0 != f && (f /= 4 * GameManager.SECONDS_PER_WEEK, GameManager.company.flags.fractionalHwLabCosts += f / 1E3 * b) } GameManager.company.flags.rndLabUnlocked && (f = a.getLabCostPerMonth(2), 0 != f && (f /= 4 * GameManager.SECONDS_PER_WEEK, GameManager.company.flags.fractionalRndLabCosts += f / 1E3 * b)) }
+      0 !== elapsedMs) { if (GameManager.company.flags.hwLabUnlocked) { var cost = manager.getLabCostPerMonth(0);
+        0 != cost && (cost /= 4 * GameManager.SECONDS_PER_WEEK, GameManager.company.flags.fractionalHwLabCosts += cost / 1E3 * elapsedMs) } GameManager.company.flags.rndLabUnlocked && (cost = manager.getLabCostPerMonth(2), 0 != cost && (cost /= 4 * GameManager.SECONDS_PER_WEEK, GameManager.company.flags.fractionalRndLabCosts += cost / 1E3 * elapsedMs)) }
   };
-  a.addTickListener(function(b) {
+  // Tick: trừ dần chi phí lab + cập nhật thẻ dự án; console custom đạt 75% tiến độ
+  // thì bắn notification "công bố console" (một lần, cờ announceQ).
+  manager.addTickListener(function(tmpB) { // tmpB pha 1: elapsedMs của tick
     GameManager.company && 4 === GameManager.company.currentLevel && (GameManager.company.flags.hwLabUnlocked || GameManager.company.flags.rndLabUnlocked) &&
-      (a.calculateFractionalLabCosts(b), VisualsManager.updateProjectStatusCards());
-    a.currentHwProject && 0.75 <= a.currentHwProject.progress && !a.currentHwProject.announceQ && "custom console" === a.currentHwProject.id && (a.currentHwProject.announceQ = !0, (b = DecisionNotifications.announceConsole.getNotification(a.company)) && a.company.notifications.push(b))
+      (manager.calculateFractionalLabCosts(tmpB), VisualsManager.updateProjectStatusCards());
+    // tmpB pha 2: notification công bố console (tái sử dụng tham số).
+    manager.currentHwProject && 0.75 <= manager.currentHwProject.progress && !manager.currentHwProject.announceQ && "custom console" === manager.currentHwProject.id && (manager.currentHwProject.announceQ = !0, (tmpB = DecisionNotifications.announceConsole.getNotification(manager.company)) && manager.company.notifications.push(tmpB))
   }, !0)
 })();
+// ============================================================================
+// IIFE 3 (mở rộng GameManager): hợp đồng — thư "Jason" mở khoá 3 cỡ hợp đồng,
+// nhận/huỷ/hoàn thành hợp đồng, khoá setting game theo yêu cầu hợp đồng game.
+// ============================================================================
 (function() {
-  var a = GameManager;
-  a.enableContracts = function() {
-    var a = GameManager.company,
-      c = 2 + 2 * a.getRandom(),
-      f = a.gameLog.last(),
-      d = 8 <= f.score ? "I love your work".localize("contractDescrFragment") : 5 <= f.score ? "I am impressed by your talent".localize("contractDescrFragment") : "I think you have potential".localize("contractDescrFragment"),
-      f = new Notification("Contract Work".localize("heading"), "Hi there,\nI've just finished {0} and {1}.\nI'm in the contracting business and we could use skills like yours. If you are ever short on cash just let me know and I will see if I have some work for you.\nJason".localize("{1} is contractDescrFragment").format(f.title,
-        d));
-    f.type = NotificationType.Others;
-    f.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
-    f.weeksUntilFired = c;
-    f.setFlag("contractsEnabled", !0);
-    a.notifications.push(f);
-    Tutorial.contractsUnlocked(c)
+  var manager = GameManager;
+  // Mở khoá hợp đồng nhỏ: thư Jason đến sau 2-4 tuần, lời khen tuỳ điểm game gần nhất.
+  manager.enableContracts = function() {
+    var company = GameManager.company,
+      delayWeeks = 2 + 2 * company.getRandom(),
+      tmpF = company.gameLog.last(), // tmpF pha 1: game phát hành gần nhất
+      praise = 8 <= tmpF.score ? "I love your work".localize("contractDescrFragment") : 5 <= tmpF.score ? "I am impressed by your talent".localize("contractDescrFragment") : "I think you have potential".localize("contractDescrFragment"),
+      tmpF = new Notification("Contract Work".localize("heading"), "Hi there,\nI've just finished {0} and {1}.\nI'm in the contracting business and we could use skills like yours. If you are ever short on cash just let me know and I will see if I have some work for you.\nJason".localize("{1} is contractDescrFragment").format(tmpF.title,
+        praise)); // tmpF pha 2: notification (RHS vẫn đọc tmpF.title của pha 1)
+    tmpF.type = NotificationType.Others;
+    tmpF.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
+    tmpF.weeksUntilFired = delayWeeks;
+    tmpF.setFlag("contractsEnabled", !0);
+    company.notifications.push(tmpF);
+    Tutorial.contractsUnlocked(delayWeeks)
   };
-  a.enableMediumContracts = function() {
-    var a = GameManager.company;
-    if (!a.flags.mediumContractsScheduled) {
-      a.flags.mediumContractsScheduled = !0;
-      var c = 4 + 3 * a.getRandom(),
-        f = new Notification("Contract Work".localize("heading"), "Hi again,\nI heard that you've been very successful in the gaming business and are starting to grow your team.\nI've updated our client list, so if you are looking for some contract work let me know.\nJason{n}Medium sized contracts have been unlocked.".localize());
-      f.type = NotificationType.Others;
-      f.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
-      f.weeksUntilFired = c;
-      f.setFlag("mediumContractsEnabled", !0);
-      a.notifications.push(f)
+  manager.enableMediumContracts = function() {
+    var company = GameManager.company;
+    if (!company.flags.mediumContractsScheduled) {
+      company.flags.mediumContractsScheduled = !0;
+      var delayWeeks = 4 + 3 * company.getRandom(),
+        notification = new Notification("Contract Work".localize("heading"), "Hi again,\nI heard that you've been very successful in the gaming business and are starting to grow your team.\nI've updated our client list, so if you are looking for some contract work let me know.\nJason{n}Medium sized contracts have been unlocked.".localize());
+      notification.type = NotificationType.Others;
+      notification.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
+      notification.weeksUntilFired = delayWeeks;
+      notification.setFlag("mediumContractsEnabled", !0);
+      company.notifications.push(notification)
     }
   };
-  a.enableLargeContracts = function(a) {
-    var c = GameManager.company;
-    if (!c.flags.largeContractsScheduled) {
-      c.flags.largeContractsScheduled = !0;
-      var f = new Notification("Contract Work".localize("heading"), "Wow, I have seen some pictures of your new office! Cutting edge stuff!\nI'm sure you are doing very well but if you need to top up your budget I've a couple of big jobs that need to be taken care of.\nJason{n}Large contracts have been unlocked.".localize());
-      f.type = NotificationType.Others;
-      f.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
-      f.weeksUntilFired = a;
-      f.setFlag("largeContractsEnabled", !0);
-      c.notifications.push(f)
+  // QUIRK gốc: tham số delayWeeks che khuất alias GameManager (gốc đặt trùng tên `a`).
+  manager.enableLargeContracts = function(delayWeeks) {
+    var company = GameManager.company;
+    if (!company.flags.largeContractsScheduled) {
+      company.flags.largeContractsScheduled = !0;
+      var notification = new Notification("Contract Work".localize("heading"), "Wow, I have seen some pictures of your new office! Cutting edge stuff!\nI'm sure you are doing very well but if you need to top up your budget I've a couple of big jobs that need to be taken care of.\nJason{n}Large contracts have been unlocked.".localize());
+      notification.type = NotificationType.Others;
+      notification.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
+      notification.weeksUntilFired = delayWeeks;
+      notification.setFlag("largeContractsEnabled", !0);
+      company.notifications.push(notification)
     }
   };
-  a.contractFinished = function(a) {
-    for (var c = GameManager.company, f = c.staff, d = 0; d < f.length; d++) f[d].state == CharacterState.WorkOnContract && (f[d].state = CharacterState.Idle);
-    c.flags.contractFinishedShown || (c.flags.contractFinishedShown = !0, a = a ? "Jason here.\nI just got word from the client that the contract was completed successfully. Excellent work!".localize() +
-      "\n" : "Jason here.\nI see that the contract was not completed in time. Be careful what contracts you accept otherwise those penalties quickly add up.{n}Don't worry too much though, I don't hold grudges. If you want to try again let me know.".localize() + "\n", c.notifications.push(new Notification("Contract Work".localize("heading"), a + "Usually I have new contracts every six months so check back some time.".localize(), "OK".localize(), 0.3, { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_contract_generic.png" })))
+  // Kết thúc hợp đồng: trả nhân viên về Idle + thư tổng kết (chỉ gửi lần đầu).
+  manager.contractFinished = function(tmpA) { // tmpA pha 1: cờ thành công
+    for (var company = GameManager.company, staff = company.staff, i = 0; i < staff.length; i++) staff[i].state == CharacterState.WorkOnContract && (staff[i].state = CharacterState.Idle);
+    // tmpA pha 2: đoạn mở đầu thư (tái sử dụng tham số).
+    company.flags.contractFinishedShown || (company.flags.contractFinishedShown = !0, tmpA = tmpA ? "Jason here.\nI just got word from the client that the contract was completed successfully. Excellent work!".localize() +
+      "\n" : "Jason here.\nI see that the contract was not completed in time. Be careful what contracts you accept otherwise those penalties quickly add up.{n}Don't worry too much though, I don't hold grudges. If you want to try again let me know.".localize() + "\n", company.notifications.push(new Notification("Contract Work".localize("heading"), tmpA + "Usually I have new contracts every six months so check back some time.".localize(), "OK".localize(), 0.3, { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_contract_generic.png" })))
   };
-  a.startContract = function(b) {
-    var c = ProjectContracts.getAllContracts().first(function(a) { return a.id === b.id });
-    c.accept && c.accept(a.company);
-    c = {};
-    $.extend(c, b);
-    if (b.requiredD || b.requiredT) c.isGenericContract = !0, c.remainingD = b.requiredD, c.remainingT = b.requiredT, c.visualDRemaining = b.requiredD, c.visualTRemaining = b.requiredT, c.startTime = a.gameTime;
-    a.currentContract = c;
-    "gameContract" === c.type ? (a.company.adjustCash(c.payment, "Up-front payment".localize("heading")), UI.updateStatusBar(a.company), a.transitionToState(State.CreateGame)) :
+  // Nhận hợp đồng: chạy hook accept của definition, tạo bản sao làm hợp đồng hiện hành.
+  // Hợp đồng game → ứng trước tiền + chuyển sang màn tạo game; hợp đồng thường → hiện status bar.
+  manager.startContract = function(contractDef) {
+    var tmpC = ProjectContracts.getAllContracts().first(function(item) { return item.id === contractDef.id }); // tmpC pha 1: definition gốc
+    tmpC.accept && tmpC.accept(manager.company);
+    tmpC = {}; // tmpC pha 2: bản sao hợp đồng hiện hành
+    $.extend(tmpC, contractDef);
+    if (contractDef.requiredD || contractDef.requiredT) tmpC.isGenericContract = !0, tmpC.remainingD = contractDef.requiredD, tmpC.remainingT = contractDef.requiredT, tmpC.visualDRemaining = contractDef.requiredD, tmpC.visualTRemaining = contractDef.requiredT, tmpC.startTime = manager.gameTime;
+    manager.currentContract = tmpC;
+    "gameContract" === tmpC.type ? (manager.company.adjustCash(tmpC.payment, "Up-front payment".localize("heading")), UI.updateStatusBar(manager.company), manager.transitionToState(State.CreateGame)) :
       VisualsManager.startContract();
-    GDT.fire(a, GDT.eventKeys.gameplay.contractStarted, { company: a.company, contract: a.currentContract })
+    GDT.fire(manager, GDT.eventKeys.gameplay.contractStarted, { company: manager.company, contract: manager.currentContract })
   };
-  a.contractCancelled = function() { var b = a.currentContract;
-    a.currentContract = null; "gameContract" === b.type && a.company.adjustCash(-b.payment, "Contract Refund".localize("heading")) };
-  a._setContractRequirements = function(b) {
-    var c = a.currentContract;
-    b.flags.lockedSettings = {};
-    c.topic && (b.topic = Topics.topics.first(function(a) { return a.id == c.topic }), b.flags.lockedSettings.topic = !0);
-    c.genre &&
-      (b.genre = GameGenre.getAll().first(function(a) { return a.id == c.genre }), b.flags.lockedSettings.genre = !0);
-    c.secondGenre && (b.secondGenre = GameGenre.getAll().first(function(a) { return a.id == c.secondGenre }), b.flags.lockedSettings.secondGenre = !0);
-    c.platform && (b.platforms = [], b.platforms.push(GameManager.company.licencedPlatforms.first(function(a) { return a.id == c.platform })), b.flags.lockedSettings.platform = !0);
-    c.gameAudience && (b.targetAudience = c.gameAudience, b.flags.lockedSettings.targetAudience = !0);
-    c.gameSize &&
-      (b.gameSize = c.gameSize, b.flags.lockedSettings.gameSize = !0);
-    b.flags.contractId = c.refNumber;
-    b.flags.royaltyRate = c.royaltyRate
+  // Huỷ hợp đồng; hợp đồng game phải hoàn lại tiền ứng trước.
+  manager.contractCancelled = function() { var contract = manager.currentContract;
+    manager.currentContract = null; "gameContract" === contract.type && manager.company.adjustCash(-contract.payment, "Contract Refund".localize("heading")) };
+  // Áp yêu cầu hợp đồng game vào game đang tạo: khoá topic/genre/platform/audience/size.
+  manager._setContractRequirements = function(game) {
+    var contract = manager.currentContract;
+    game.flags.lockedSettings = {};
+    contract.topic && (game.topic = Topics.topics.first(function(item) { return item.id == contract.topic }), game.flags.lockedSettings.topic = !0);
+    contract.genre &&
+      (game.genre = GameGenre.getAll().first(function(item) { return item.id == contract.genre }), game.flags.lockedSettings.genre = !0);
+    contract.secondGenre && (game.secondGenre = GameGenre.getAll().first(function(item) { return item.id == contract.secondGenre }), game.flags.lockedSettings.secondGenre = !0);
+    contract.platform && (game.platforms = [], game.platforms.push(GameManager.company.licencedPlatforms.first(function(item) { return item.id == contract.platform })), game.flags.lockedSettings.platform = !0);
+    contract.gameAudience && (game.targetAudience = contract.gameAudience, game.flags.lockedSettings.targetAudience = !0);
+    contract.gameSize &&
+      (game.gameSize = contract.gameSize, game.flags.lockedSettings.gameSize = !0);
+    game.flags.contractId = contract.refNumber;
+    game.flags.royaltyRate = contract.royaltyRate
   };
-  a.finishContract = function(b) { var c = a.currentContract;
-    a.currentContract = null;
-    c.isGenericContract && VisualsManager.gameStatusBar.finishContract(); var f = ProjectContracts.getAllContracts().first(function(a) { return a.id === c.id });
-    f && f.complete && f.complete(a.company, !b, c);
-    GDT.fire(a, GDT.eventKeys.gameplay.contractFinished, { company: a.company, contract: c }) };
-  a.updateContractProgress = function() {
-    var b =
-      a.currentContract;
-    b.weeksToFinish && !a.company.currentGame && (0 >= b.visualDRemaining && 0 >= b.visualTRemaining ? a.finishContract() : (b = (a.gameTime - b.startTime) / (b.weeksToFinish * a.SECONDS_PER_WEEK * 1E3), 1 <= b ? a.finishContract(!0) : VisualsManager.gameStatusBar.updateProgress(1 - b, !0, 100)))
+  // Hoàn tất hợp đồng (failed = hết giờ): gọi hook complete(company, success, contract).
+  manager.finishContract = function(failed) { var contract = manager.currentContract;
+    manager.currentContract = null;
+    contract.isGenericContract && VisualsManager.gameStatusBar.finishContract(); var definition = ProjectContracts.getAllContracts().first(function(item) { return item.id === contract.id });
+    definition && definition.complete && definition.complete(manager.company, !failed, contract);
+    GDT.fire(manager, GDT.eventKeys.gameplay.contractFinished, { company: manager.company, contract: contract }) };
+  // Theo dõi hạn hợp đồng thường: xong điểm → finish; quá hạn → finish(failed);
+  // còn hạn → cập nhật progress bar (1 − tỉ lệ thời gian đã trôi).
+  manager.updateContractProgress = function() {
+    var tmpB =
+      manager.currentContract; // tmpB pha 1: hợp đồng hiện hành
+    tmpB.weeksToFinish && !manager.company.currentGame && (0 >= tmpB.visualDRemaining && 0 >= tmpB.visualTRemaining ? manager.finishContract() : (tmpB = (manager.gameTime - tmpB.startTime) / (tmpB.weeksToFinish * manager.SECONDS_PER_WEEK * 1E3), 1 <= tmpB ? manager.finishContract(!0) : VisualsManager.gameStatusBar.updateProgress(1 - tmpB, !0, 100))) // tmpB pha 2: tỉ lệ thời gian đã trôi (0..1)
   }
 })();

@@ -125,7 +125,7 @@
 
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
-| ui/init.js | 444 | ⬜ | Hub UI — LỚN |
+| ui/init.js | 444 | ✅ | Hub UI: overlay chuyển cảnh, format số, context menu canvas (văn phòng/lab/sales), panel Help/Settings/Mods, lưới bật-tắt thông báo (GSAP Draggable), credits dịch, dò font, patch jQuery.empty. Quirk giữ: `h/i/x/y` IMPLICIT GLOBAL trong _populateMessagesGrid (xác minh monolith); `UI.isTransitionVisible;`/`UI.overrideClick;` câu lệnh vô tác dụng; getLongNumberString cắt 3 ký tự cuối (giả định ".00"); `closeButton.zIndex = 8E3` gán lên object jQuery; điều kiện `1 != !container.length` |
 | ui/modals.js | 144 | ✅ | Quirk giữ: throw chuỗi trong closeModal; closeAllDialogs mutate mảng khi đang duyệt |
 | ui/shell/main-menu.js | 74 | ✅ | |
 | ui/shell/mod-mismatch-dialog.js | 42 | ✅ | |
@@ -169,8 +169,8 @@
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | visuals/point-colors.js | 5 | ✅ | |
-| visuals/canvas-manager.js | 239 | ⬜ | |
-| visuals/visuals-manager.js | 601 | ⬜ | LỚN |
+| visuals/canvas-manager.js | 239 | ✅ | 3 IIFE: (1) CanvasManager — 3 màn × 3-4 lớp canvas, frame-skip; (2) GameManager lab-projects — start/finish/cancel, finishCustomConsole (chuỗi tmpK/M/G/L/D tái sử dụng dày đặc), trọng số genre/audience; (3) GameManager contracts — thư Jason, start/finish/cancel hợp đồng. Quirk giữ: `maxW/maxH` IMPLICIT GLOBAL trong updateCanvasSizes; `return zone = ...` trong getLabCostPerMonth; tick listener tái sử dụng tham số elapsedMs làm notification |
+| visuals/visuals-manager.js | 601 | ✅ | Sân khấu chính: nền theo level, máy tính theo slot, CharacterOverlay, nút Finish/thuê người, scroll 3 zone; IIFE 2: thẻ dự án + 13 worker × 2 lab. Quirk giữ: `diff` IMPLICIT GLOBAL (wipeMove); typo `heigth` ×2; style `opacity=0` sai cú pháp; 3 lệnh toScreenCoordinates vứt kết quả; guard scrollToZone so `offset().left != tmpD` (dương) vs left=-tmpD — gần như luôn đúng; nhánh `3===slot`/`4<slot` dead-code trong addCharacterOverlayToStage; getLabSign tái sử dụng cả 5 tham số; jQuery `.live()`; updateProjectCard được gọi 2 đối số nhưng chỉ nhận 1 |
 | visuals/bitmap-animation-factory.js | 159 | ⬜ | |
 | visuals/composite-bitmap-animation.js | 82 | ⬜ | |
 | visuals/game-status-bar.js | 164 | ⬜ | |
@@ -209,11 +209,13 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 99 · ➖ 4 · ⬜ 24 _(cập nhật: đợt 10 — game-manager.js (799 dòng, file lớn nhất) + trọn bộ persistence còn lại: data-store, savegame-migrator, savegame-converter. Quy trình verify mỗi file: node --check + diff-strings + check-free-vars + so khớp multiset số literal)_
+**Tổng: 127 file** — ✅ 102 · ➖ 4 · ⬜ 21 _(cập nhật: đợt 11 — nhóm visuals lõi: visuals-manager (601 dòng) + canvas-manager (kèm 2 IIFE GameManager: lab-projects & contracts) + ui/init.js (hub UI). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 
 - `node tools/check-free-vars.mjs` — quét biến tự do đáng ngờ (phát hiện scope vỡ do tách IIFE).
 - `node tools/diff-strings.mjs <file...>` — so multiset string literal với git HEAD (chuỗi = key localize/DataStore, không được lệch).
+- `node tools/diff-numbers.mjs <file...>` — so multiset SỐ literal với git HEAD (hằng số cân bằng game không được lệch).
+- `node tools/diff-structure.mjs <file...>` — so CHUỖI token với git HEAD sau khi chuẩn hoá tên biến thành `ID` (giữ nguyên tên thuộc tính sau dấu chấm, keyword, toán tử, literal) — bắt lỗi gõ nhầm tên method/property, thiếu/thừa câu lệnh khi chép tay.
 - Quirk gốc đã xác minh ngược monolith (KHÔNG phải lỗi split): `h/x/y` implicit global trong ui/init.js;
   `e` chưa khai báo ở error-path greenworks.js; `genre` trong throw của platforms.js; `msg` trong interviews-finance.js.
