@@ -60,4 +60,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | layer3-wave3 | OK | +19 file (57/127): UI nhỏ-vừa, core (logger/localization/resource-keys), visuals nhỏ; verify đủ bộ xanh |
 | 2026-06-11 | layer3-wave4 | OK | +7 file (64/127): missions, sales-events, sound, custom-alert, flipping-counter, research-training, develop-console; sales-cards hoãn (bug stageObject) |
 | 2026-06-11 | layer3-wave5 | OK | +7 file (71/127): polyfills, platform-shim, splash-startup, windows-integration, tutorial, modals, ui/feedback/reviews; verify đủ bộ xanh |
+| 2026-06-11 | layer3-wave6 | OK | +13 file (84/127): 8 decisions + topics/platforms/training/research-items/big-projects. **FIX 2 bug scope do split** (scam1 `d`, interviewQ2 `f`); thêm tools check-free-vars + diff-strings; verify đủ bộ xanh |
 | | | | |

@@ -1,218 +1,253 @@
+/**
+ * domain/content/decisions/milestones.js — Mốc tiến trình chính & cứu trợ tài chính:
+ *   - moveToLevel2/3/4: chuyển văn phòng (garage → technology park → nâng cấp → trụ sở lớn).
+ *   - unlockHwLab / unlockrnDLab: mở hardware lab & R&D lab (level 4, cần specialist).
+ *   - bailout / miniBailout / inDevBailout: ngân hàng cứu khi sắp phá sản (trả lại + lãi).
+ *   - gameOver: hộp thoại hết tiền — chơi lại level hoặc game mới.
+ * Đăng ký vào DecisionNotifications (xem decisions/core.js).
+ */
 (function() {
-  var a = DecisionNotifications;
-  a.moveToLevel2 = {
+  var decisions = DecisionNotifications;
+  decisions.moveToLevel2 = {
     id: "moveToLevel2",
-    trigger: function(a) {
-      var b = GameManager.isIdle() && 1 === a.currentLevel && 0 < a.gameLog.length && 1E6 <= a.cash && (!a.flags.lastMoveUpLevelQ || a.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK);
-      return b && GameManager.ghg0() ? (a.flags.shownLvl2Move || (a.notifications.push(new Notification("Lite version",
-        "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.".localize("{0} cash amount").format(UI.getShortNumberString(a.cash)))), a.flags.shownLvl2Move = !0), !1) : b
+    // Đủ điều kiện chuyển (idle, level 1, >= 1M); bản Lite chỉ hiện thông báo giới hạn rồi chặn
+    trigger: function(company) {
+      var canMove = GameManager.isIdle() && 1 === company.currentLevel && 0 < company.gameLog.length && 1E6 <= company.cash && (!company.flags.lastMoveUpLevelQ || company.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK);
+      return canMove && GameManager.ghg0() ? (company.flags.shownLvl2Move || (company.notifications.push(new Notification("Lite version",
+        "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.".localize("{0} cash amount").format(UI.getShortNumberString(company.cash)))), company.flags.shownLvl2Move = !0), !1) : canMove
     },
-    getNotification: function(a) {
-      a.flags.lastMoveUpLevelQ = GameManager.gameTime;
-      a = "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?".localize();
+    getNotification: function(company) {
+      company.flags.lastMoveUpLevelQ = GameManager.gameTime;
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
+      company = "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?".localize();
       return new Notification({
         sourceId: "moveToLevel2",
         header: "New Office?".localize("heading"),
-        text: a,
+        text: company,
         options: ["Move (pay {0})".localize("decision action button; move as in move to new office").format(UI.getShortNumberString(15E4)),
           "Not yet".localize("decision action button")
         ]
       })
     },
-    complete: function(a) { var b = GameManager.company;
-      0 === a && (b.currentLevel = 2, b.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2"));
-      ghg4.ghg5("move to level 2?", { decision: 0 === a }) }
+    // Chuyển: -150k, lên level 2, tự lưu save mốc "L2"
+    complete: function(choice) { var company = GameManager.company;
+      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2"));
+      ghg4.ghg5("move to level 2?", { decision: 0 === choice }) }
   };
-  a.bailout = {
+  decisions.bailout = {
     id: "bailout",
     isRandomEvent: !1,
-    trigger: function(a) { return !1 },
-    canUse: function(a) {
-      return a.flags.bailoutAmount ? !1 : !a.flags.bailoutPaybackTime || a.flags.bailoutPaybackTime <
+    trigger: function(company) { return !1 },
+    // Chỉ dùng được khi chưa có bailout treo và lần trước đã qua >= 24k tuần game-time
+    canUse: function(company) {
+      return company.flags.bailoutAmount ? !1 : !company.flags.bailoutPaybackTime || company.flags.bailoutPaybackTime <
         GameManager.gameTime - 24E3 * GameManager.SECONDS_PER_WEEK
     },
-    getNotification: function(a) {
-      var b = Math.abs(a.cash),
-        b = b * [1.5, 2, 3.2, 2.5][a.currentLevel - 1],
-        b = 1E3 * Math.floor(b / 1E3);
-      a.flags.bailoutAmount = b;
-      a.flags.bailoutPaybackAmount = 1.8 * b;
-      var c = UI.getLongNumberString(b),
-        d = "It seems that you have some serious financial difficulties and your company is about to go bankrupt. After careful consideration we have decided to offer you a deal.".localize(),
-        d = d + ("\n" + "We will give you {0} which should move you out of the danger zone but in return you have to commit to pay us {1} in a year's time.".localize());
-      return new Notification({ sourceId: "bailout", header: "Bank offer".localize("heading"), text: d.format(c, UI.getLongNumberString(a.flags.bailoutPaybackAmount)), options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(b)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
+    getNotification: function(company) {
+      // Khoản vay = |nợ| x hệ số theo level (1.5/2/3.2/2.5), làm tròn nghìn; trả lại 1.8x sau 1 năm
+      // Quirk gốc: `amount` khai báo var 3 lần trong cùng câu lệnh
+      var amount = Math.abs(company.cash),
+        amount = amount * [1.5, 2, 3.2, 2.5][company.currentLevel - 1],
+        amount = 1E3 * Math.floor(amount / 1E3);
+      company.flags.bailoutAmount = amount;
+      company.flags.bailoutPaybackAmount = 1.8 * amount;
+      var amountText = UI.getLongNumberString(amount),
+        // Quirk gốc: `offerText` khai báo var 2 lần (câu mở đầu + điều khoản)
+        offerText = "It seems that you have some serious financial difficulties and your company is about to go bankrupt. After careful consideration we have decided to offer you a deal.".localize(),
+        offerText = offerText + ("\n" + "We will give you {0} which should move you out of the danger zone but in return you have to commit to pay us {1} in a year's time.".localize());
+      return new Notification({ sourceId: "bailout", header: "Bank offer".localize("heading"), text: offerText.format(amountText, UI.getLongNumberString(company.flags.bailoutPaybackAmount)), options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(amount)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      if (0 === a) {
-        var c = 1.8 * b.flags.bailoutAmount;
-        b.adjustCash(b.flags.bailoutAmount, "Bailout".localize("heading"));
-        b.flags.bailoutPaybackTime = GameManager.gameTime + 48E3 * GameManager.SECONDS_PER_WEEK;
-        b.flags.bailouts = isNaN(b.flags.bailouts) ? 1 : b.flags.bailouts + 1;
-        var d = new Notification("Bank".localize("heading"), "This is a reminder that we require you to pay back the agreed amount of {0} in three months' time.".localize().format(UI.getLongNumberString(c)), { weeksUntilFired: 36, previewImage: "./images/notificationIcons/icon_notification_bancruptcy.png" });
-        d.weeksUntilFired = 36;
-        b.notifications.push(d);
-        d = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(c)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
-        d.adjustCash(-c, "Bailout payback".localize("heading"));
-        d.setFlag("bailoutAmount", 0);
-        d.setFlag("bailoutOffered", !1);
-        d.weeksUntilFired = 48;
-        d.type = NotificationType.AutoPopup;
-        b.notifications.push(d)
+    // Nhận vay: nhắc nợ ở tuần 36, tự động trừ 1.8x ở tuần 48; từ chối: kiểm tra game over
+    complete: function(choice) {
+      var company = GameManager.company;
+      if (0 === choice) {
+        var paybackAmount = 1.8 * company.flags.bailoutAmount;
+        company.adjustCash(company.flags.bailoutAmount, "Bailout".localize("heading"));
+        company.flags.bailoutPaybackTime = GameManager.gameTime + 48E3 * GameManager.SECONDS_PER_WEEK;
+        company.flags.bailouts = isNaN(company.flags.bailouts) ? 1 : company.flags.bailouts + 1;
+        var reminderNotification = new Notification("Bank".localize("heading"), "This is a reminder that we require you to pay back the agreed amount of {0} in three months' time.".localize().format(UI.getLongNumberString(paybackAmount)), { weeksUntilFired: 36, previewImage: "./images/notificationIcons/icon_notification_bancruptcy.png" });
+        reminderNotification.weeksUntilFired = 36;
+        company.notifications.push(reminderNotification);
+        var paybackNotification = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(paybackAmount)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
+        paybackNotification.adjustCash(-paybackAmount, "Bailout payback".localize("heading"));
+        paybackNotification.setFlag("bailoutAmount", 0);
+        paybackNotification.setFlag("bailoutOffered", !1);
+        paybackNotification.weeksUntilFired = 48;
+        paybackNotification.type = NotificationType.AutoPopup;
+        company.notifications.push(paybackNotification)
       }
-      b.flags.bailoutOffered = !0;
-      ghg4.ghg5("bailout?", { decision: 0 === a, year: b.getCurrentDate().year });
-      0 !== a && GameManager.checkGameOver()
+      company.flags.bailoutOffered = !0;
+      ghg4.ghg5("bailout?", { decision: 0 === choice, year: company.getCurrentDate().year });
+      0 !== choice && GameManager.checkGameOver()
     }
   };
-  a.miniBailout = {
+  decisions.miniBailout = {
     id: "miniBailout",
-    canUse: function(a) { return 0 < a.gameLog.length && !a.gameLog.last().flags.miniBailoutUsed },
-    getNotification: function(a) {
-      a.gameLog.last().flags.miniBailoutUsed = !0;
-      var b = Math.abs(a.cash) + 2 * General.getMonthlyCosts(a);
-      a.flags.miniBailoutAmount = b;
-      a = "We see that you are in financial difficulties. Since you've just released your latest game {0}, we are willing to offer you a mini-credit to get you over this months' payments.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a small adminstration fee of {2} in two months time.".localize().format(a.gameLog.last().title,
-        UI.getLongNumberString(b), UI.getShortNumberString(25E3));
-      return new Notification({ header: "Bank".localize("heading"), text: a, sourceId: "miniBailout", options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(b)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
+    // Chỉ 1 lần cho mỗi game vừa phát hành
+    canUse: function(company) { return 0 < company.gameLog.length && !company.gameLog.last().flags.miniBailoutUsed },
+    getNotification: function(company) {
+      company.gameLog.last().flags.miniBailoutUsed = !0;
+      var amount = Math.abs(company.cash) + 2 * General.getMonthlyCosts(company);
+      company.flags.miniBailoutAmount = amount;
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
+      company = "We see that you are in financial difficulties. Since you've just released your latest game {0}, we are willing to offer you a mini-credit to get you over this months' payments.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a small adminstration fee of {2} in two months time.".localize().format(company.gameLog.last().title,
+        UI.getLongNumberString(amount), UI.getShortNumberString(25E3));
+      return new Notification({ header: "Bank".localize("heading"), text: company, sourceId: "miniBailout", options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(amount)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
     },
-    complete: function(a) {
-      if (0 === a) {
-        a = GameManager.company;
-        var b = a.flags.miniBailoutAmount;
-        a.adjustCash(b,
+    // Nhận: tự động trừ vốn + phí 25k sau 8 tuần
+    complete: function(choice) {
+      if (0 === choice) {
+        // Tái sử dụng biến (quirk gốc): choice -> company
+        choice = GameManager.company;
+        var amount = choice.flags.miniBailoutAmount;
+        choice.adjustCash(amount,
           "Bailout".localize("heading"));
-        var c = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(-b - 25E3)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
-        c.weeksUntilFired = 8;
-        c.adjustCash(-b - 25E3, "Bailout payback".localize("heading"));
-        c.type = NotificationType.AutoPopup;
-        a.notifications.push(c)
+        var paybackNotification = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(-amount - 25E3)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
+        paybackNotification.weeksUntilFired = 8;
+        paybackNotification.adjustCash(-amount - 25E3, "Bailout payback".localize("heading"));
+        paybackNotification.type = NotificationType.AutoPopup;
+        choice.notifications.push(paybackNotification)
       } else GameManager.checkGameOver()
     }
   };
-  a.inDevBailout = {
+  decisions.inDevBailout = {
     id: "inDevBailout",
-    canUse: function(a) { return !a.currentGame.flags.miniBailoutAmount },
-    getNotification: function(a) {
-      var b = Math.abs(a.cash) + General.getMonthlyCosts(a) * (General.getApproxWeeksToCompletion(a.currentGame) + 6);
-      a.currentGame.flags.miniBailoutAmount = b;
-      a = "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.".localize().format(a.currentGame.title,
-        UI.getLongNumberString(b), UI.getShortNumberString(0.05 * b));
-      return new Notification({ header: "Bank".localize("heading"), text: a, sourceId: "inDevBailout", options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(b)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
+    canUse: function(company) { return !company.currentGame.flags.miniBailoutAmount },
+    getNotification: function(company) {
+      // Vay đủ sống đến khi game đang dev phát hành (+6 tuần đệm), phí 5%
+      var amount = Math.abs(company.cash) + General.getMonthlyCosts(company) * (General.getApproxWeeksToCompletion(company.currentGame) + 6);
+      company.currentGame.flags.miniBailoutAmount = amount;
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp.
+      // Quirk gốc: {0} (tên game) không xuất hiện trong chuỗi nên đối số đầu bị bỏ qua.
+      company = "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.".localize().format(company.currentGame.title,
+        UI.getLongNumberString(amount), UI.getShortNumberString(0.05 * amount));
+      return new Notification({ header: "Bank".localize("heading"), text: company, sourceId: "inDevBailout", options: ["Agree (receive {0})".localize("decision action button").format(UI.getShortNumberString(amount)), "No (go bankrupt)".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup })
     },
-    complete: function(a) {
-      0 === a ? (a = GameManager.company, a.adjustCash(a.currentGame.flags.miniBailoutAmount,
+    complete: function(choice) {
+      // Tái sử dụng biến (quirk gốc): choice -> company
+      0 === choice ? (choice = GameManager.company, choice.adjustCash(choice.currentGame.flags.miniBailoutAmount,
         "Bailout".localize("heading"))) : GameManager.checkGameOver()
     },
-    triggerPayBack: function(a, b) {
-      var c = GameManager.company,
-        d = a.flags.miniBailoutAmount,
-        f = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(-d - 25E3)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
-      f.adjustCash(-d - 0.05 * d, "Bailout payback".localize("heading"));
-      f.weeksUntilFired = b + 5;
-      f.type = NotificationType.AutoPopup;
-      c.notifications.push(f)
+    // Gọi khi game phát hành: hẹn trừ tiền vay + 5% phí sau (releaseDelay + 5) tuần.
+    // Quirk gốc: thông điệp hiển thị "-amount - 25E3" nhưng thực trừ "amount + 5%".
+    triggerPayBack: function(game, releaseDelayWeeks) {
+      var company = GameManager.company,
+        amount = game.flags.miniBailoutAmount,
+        paybackNotification = new Notification("Bank".localize("heading"), "The amount of {0} has been deducted from your account.".localize().format(UI.getLongNumberString(-amount - 25E3)), { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" });
+      paybackNotification.adjustCash(-amount - 0.05 * amount, "Bailout payback".localize("heading"));
+      paybackNotification.weeksUntilFired = releaseDelayWeeks + 5;
+      paybackNotification.type = NotificationType.AutoPopup;
+      company.notifications.push(paybackNotification)
     }
   };
-  a.gameOver = {
+  decisions.gameOver = {
     id: "gameOver",
-    trigger: function(a) { return !1 },
-    getNotification: function(a) { return new Notification({ sourceId: "gameOver", header: "Game Over".localize("heading"), text: "This is the end of your journey.\n\nYou can either load a saved game, restart this level or start a new game.".localize(), options: ["Restart level".localize("decision action button"), "Start over".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup }) },
-    complete: function(a) { var b = GameManager.company;
-      0 === a ? GameManager.reload(b.slot + "L" + b.currentLevel) : GameManager.startNewGame();
-      ghg4.ghg5("Restart level?", { decision: 0 === a }) }
+    trigger: function(company) { return !1 },
+    getNotification: function(company) { return new Notification({ sourceId: "gameOver", header: "Game Over".localize("heading"), text: "This is the end of your journey.\n\nYou can either load a saved game, restart this level or start a new game.".localize(), options: ["Restart level".localize("decision action button"), "Start over".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup }) },
+    // Restart level: nạp save mốc "L<level>" được lưu lúc chuyển văn phòng
+    complete: function(choice) { var company = GameManager.company;
+      0 === choice ? GameManager.reload(company.slot + "L" + company.currentLevel) : GameManager.startNewGame();
+      ghg4.ghg5("Restart level?", { decision: 0 === choice }) }
   };
-  a.moveToLevel3 = {
+  decisions.moveToLevel3 = {
     id: "moveToLevel3",
-    trigger: function(a) { return GameManager.isIdle() && 2 === a.currentLevel && 1 < a.staff.length && 5E5 <= a.cash && a.currentWeek >= General.getWeekFromDateString("11/6/2", !0) && (!a.flags.lastMoveUpLevelQ || a.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK) },
-    getNotification: function(a) {
-      a.flags.lastMoveUpLevelQ =
+    trigger: function(company) { return GameManager.isIdle() && 2 === company.currentLevel && 1 < company.staff.length && 5E5 <= company.cash && company.currentWeek >= General.getWeekFromDateString("11/6/2", !0) && (!company.flags.lastMoveUpLevelQ || company.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK) },
+    getNotification: function(company) {
+      company.flags.lastMoveUpLevelQ =
         GameManager.gameTime;
-      a = a.staff.skip(1).pickRandom();
-      var b = "Boss, our office could really do with some renovation work and our computer systems are also out of date. Investing a little bit in a more modern office and upgraded computers would be a great.\nDo you want to renovate the office?".localize();
-      return new Notification({ sourceId: "moveToLevel3", header: a.name, text: b, options: ["Invest (pay {0})".localize("decision action button").format(UI.getShortNumberString(15E4)), "Not yet".localize("decision action button")] })
+      // Tái sử dụng biến (quirk gốc): company -> nhân viên đề xuất
+      company = company.staff.skip(1).pickRandom();
+      var text = "Boss, our office could really do with some renovation work and our computer systems are also out of date. Investing a little bit in a more modern office and upgraded computers would be a great.\nDo you want to renovate the office?".localize();
+      return new Notification({ sourceId: "moveToLevel3", header: company.name, text: text, options: ["Invest (pay {0})".localize("decision action button").format(UI.getShortNumberString(15E4)), "Not yet".localize("decision action button")] })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      if (0 === a) {
-        b.currentLevel = 3;
-        b.adjustCash(-15E4, "New equipment".localize());
+    // Nâng cấp: -150k, level 3, mở G3 training challenges (trainingV2), lưu save mốc "L3"
+    complete: function(choice) {
+      var company = GameManager.company;
+      if (0 === choice) {
+        company.currentLevel = 3;
+        company.adjustCash(-15E4, "New equipment".localize());
         VisualsManager.nextLevel();
-        var c = new Notification("G3 Training".localize(), "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.".localize("{0} company name").format(b.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
-        c.setFlag("trainingV2Enabled", !0);
-        b.notifications.push(c);
+        var g3Notification = new Notification("G3 Training".localize(), "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
+        g3Notification.setFlag("trainingV2Enabled", !0);
+        company.notifications.push(g3Notification);
         GameManager.save(GameManager.company.slot + "L3")
       }
-      ghg4.ghg5("move to level 3?", { decision: 0 === a })
+      ghg4.ghg5("move to level 3?", { decision: 0 === choice })
     }
   };
-  a.moveToLevel4 = {
+  decisions.moveToLevel4 = {
     id: "moveToLevel4",
-    trigger: function(a) {
-      return GameManager.isIdle() && 3 === a.currentLevel && 3 < a.staff.length && 16E6 <= a.cash && a.currentWeek >= General.getWeekFromDateString("13/9/2", !0) && (!a.flags.lastMoveUpLevelQ || a.flags.lastMoveUpLevelQ <= GameManager.gameTime -
+    trigger: function(company) {
+      return GameManager.isIdle() && 3 === company.currentLevel && 3 < company.staff.length && 16E6 <= company.cash && company.currentWeek >= General.getWeekFromDateString("13/9/2", !0) && (!company.flags.lastMoveUpLevelQ || company.flags.lastMoveUpLevelQ <= GameManager.gameTime -
         2E4 * GameManager.SECONDS_PER_WEEK)
     },
-    getNotification: function(a) {
-      a.flags.lastMoveUpLevelQ = GameManager.gameTime;
-      var b = a.staff[1];
-      a = "Boss, {0} has grown well under your management. I think it is time to move the company out of this technology park and into a building worthy of our success.{n}I've seen the perfect building for our new headquarters.\nIt's not cheap but will allow us to grow even further. The new office also has space for additional expansions.\nDo you want to move?".localize("{0} company name").format(a.name);
-      return new Notification({ sourceId: "moveToLevel4", header: b.name, text: a, options: ["Move (pay {0})".localize("decision action button; move as in move to new office").format(UI.getShortNumberString(8E6)), "Not yet".localize("decision action button")] })
+    getNotification: function(company) {
+      company.flags.lastMoveUpLevelQ = GameManager.gameTime;
+      var staffMember = company.staff[1];
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp (đọc company.name trước khi ghi đè)
+      company = "Boss, {0} has grown well under your management. I think it is time to move the company out of this technology park and into a building worthy of our success.{n}I've seen the perfect building for our new headquarters.\nIt's not cheap but will allow us to grow even further. The new office also has space for additional expansions.\nDo you want to move?".localize("{0} company name").format(company.name);
+      return new Notification({ sourceId: "moveToLevel4", header: staffMember.name, text: company, options: ["Move (pay {0})".localize("decision action button; move as in move to new office").format(UI.getShortNumberString(8E6)), "Not yet".localize("decision action button")] })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      0 === a && (b.currentLevel = 4, b.maxStaff = 7, b.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"));
-      ghg4.ghg5("move to level 4?", { decision: 0 === a })
+    // Chuyển: -8M, level 4, tối đa 7 nhân viên, lưu save mốc "L4"
+    complete: function(choice) {
+      var company = GameManager.company;
+      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"));
+      ghg4.ghg5("move to level 4?", { decision: 0 === choice })
     }
   };
-  a.unlockHwLab = {
+  decisions.unlockHwLab = {
     id: "unlockHwLab",
-    trigger: function(a) { return 4 === a.currentLevel && a.flags.customHardwareResearched && !a.flags.hwLabUnlocked && a.staff.some(function(a) { return a.flags.technologySpecialist }) && (!a.flags.lastHwQuestion || a.flags.lastHwQuestion <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK) },
-    getNotification: function(a) {
-      a.flags.lastHwQuestion = GameManager.gameTime;
-      var b = "We can open our own hardware lab now.".localize(),
-        c = a.staff.first(function(a) { return a.flags.technologySpecialist });
-      a.flags.selectedStaffName = c.name;
-      return new Notification({ header: c.name, text: b, sourceId: "unlockHwLab", options: ["Let's do it! (pay {0})".localize("decision action button").format(UI.getShortNumberString(5E6)), "Not yet".localize("decision action button")] })
+    // Cần level 4, đã research Custom Hardware, có technology specialist
+    trigger: function(company) { return 4 === company.currentLevel && company.flags.customHardwareResearched && !company.flags.hwLabUnlocked && company.staff.some(function(member) { return member.flags.technologySpecialist }) && (!company.flags.lastHwQuestion || company.flags.lastHwQuestion <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK) },
+    getNotification: function(company) {
+      company.flags.lastHwQuestion = GameManager.gameTime;
+      var text = "We can open our own hardware lab now.".localize(),
+        specialist = company.staff.first(function(member) { return member.flags.technologySpecialist });
+      company.flags.selectedStaffName = specialist.name;
+      return new Notification({ header: specialist.name, text: text, sourceId: "unlockHwLab", options: ["Let's do it! (pay {0})".localize("decision action button").format(UI.getShortNumberString(5E6)), "Not yet".localize("decision action button")] })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      0 === a && (b.adjustCash(-5E6, "Hardware lab".localize()), b.flags.hwLabUnlocked = !0, GameManager.company.flags.hwBudget = 0, GameManager.company.flags.fractionalHwLabCosts = 0, b.notifications.push(new Notification("Hardware lab".localize(),
+    // Mở: -5M, dựng lại stage có khu hardware lab
+    complete: function(choice) {
+      var company = GameManager.company;
+      0 === choice && (company.adjustCash(-5E6, "Hardware lab".localize()), company.flags.hwLabUnlocked = !0, GameManager.company.flags.hwBudget = 0, GameManager.company.flags.fractionalHwLabCosts = 0, company.notifications.push(new Notification("Hardware lab".localize(),
         "Our hardware lab is ready.".localize(), { type: NotificationType.AutoPopup })), Tutorial.hwLabReady(), GameManager.pause(!0), UI.fadeInTransitionOverlay(function() { VisualsManager.loadStage(!0);
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
         UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) }) }));
-      ghg4.ghg5("unlocked hardware lab?", { decision: 0 === a })
+      ghg4.ghg5("unlocked hardware lab?", { decision: 0 === choice })
     }
   };
-  a.unlockrnDLab = {
+  decisions.unlockrnDLab = {
     id: "unlockRnDLab",
-    trigger: function(a) {
-      return 4 === a.currentLevel && !a.flags.rndLabUnlocked && a.staff.some(function(a) { return a.flags.designSpecialist }) &&
-        (!a.flags.lastRnDQuestion || a.flags.lastRnDQuestion <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK)
+    // Cần level 4 và có design specialist
+    trigger: function(company) {
+      return 4 === company.currentLevel && !company.flags.rndLabUnlocked && company.staff.some(function(member) { return member.flags.designSpecialist }) &&
+        (!company.flags.lastRnDQuestion || company.flags.lastRnDQuestion <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK)
     },
-    getNotification: function(a) {
-      a.flags.lastRnDQuestion = GameManager.gameTime;
-      var b = "We can open our own research and development lab now.".localize(),
-        c = a.staff.first(function(a) { return a.flags.designSpecialist });
-      a.flags.selectedStaffName = c.name;
+    getNotification: function(company) {
+      company.flags.lastRnDQuestion = GameManager.gameTime;
+      var text = "We can open our own research and development lab now.".localize(),
+        specialist = company.staff.first(function(member) { return member.flags.designSpecialist });
+      company.flags.selectedStaffName = specialist.name;
       return new Notification({
-        header: c.name,
-        text: b,
+        header: specialist.name,
+        text: text,
         sourceId: "unlockRnDLab",
         options: ["Let's do it! (pay {0})".localize("decision action button").format(UI.getShortNumberString(25E5)),
           "Not yet".localize("decision action button")
         ]
       })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      0 === a && (b.adjustCash(-25E5, "R&D lab".localize()), b.flags.rndLabUnlocked = !0, GameManager.company.flags.rndBudget = 0, GameManager.company.flags.fractionalRndLabCosts = 0, b.notifications.push(new Notification("R&D lab".localize(), "Our R&D  lab is ready.".localize(), { type: NotificationType.AutoPopup })), Tutorial.rndLabReady(), GameManager.pause(!0), UI.fadeInTransitionOverlay(function() {
+    // Mở: -2.5M, dựng lại stage có khu R&D lab
+    complete: function(choice) {
+      var company = GameManager.company;
+      0 === choice && (company.adjustCash(-25E5, "R&D lab".localize()), company.flags.rndLabUnlocked = !0, GameManager.company.flags.rndBudget = 0, GameManager.company.flags.fractionalRndLabCosts = 0, company.notifications.push(new Notification("R&D lab".localize(), "Our R&D  lab is ready.".localize(), { type: NotificationType.AutoPopup })), Tutorial.rndLabReady(), GameManager.pause(!0), UI.fadeInTransitionOverlay(function() {
         VisualsManager.loadStage(!0);
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
         UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) })
       }));
-      ghg4.ghg5("unlocked r&d lab?", { decision: 0 === a })
+      ghg4.ghg5("unlocked r&d lab?", { decision: 0 === choice })
     }
   };
 })();

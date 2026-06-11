@@ -1,126 +1,153 @@
+/**
+ * domain/content/decisions/random-events.js — Random event "đen tối":
+ *   - scam1: thư lừa đảo kiểu Nigeria (mất 120k nếu tin).
+ *   - patchRequired: game vừa phát hành lộ bug, fan đòi patch.
+ *   - industrialSpyTopic / industrialSabotage: gián điệp công nghiệp (mua topic lậu / phá hoại đối thủ).
+ * Đăng ký vào DecisionNotifications (xem decisions/core.js).
+ *
+ * SỬA LỖI TÁCH FILE (khôi phục hành vi monolith): hàm đảo ký tự tên công ty (gốc là `d`,
+ * nằm chung IIFE decisions trong monolith, dòng ~5692) được scam1 gọi qua `d(a.name)`.
+ * Khi tách mỗi file một IIFE, scope vỡ → ReferenceError lúc scam1 nổ. Hàm được chép lại
+ * tại đây y nguyên logic gốc (interviews-finance.js cũng có bản sao riêng cho phần của nó).
+ */
 (function() {
-  var a = DecisionNotifications;
-  a.scam1 = {
+  var decisions = DecisionNotifications;
+  // Đảo ký tự thứ 2<->3 và 5<->6 của tên — giả lập scammer viết sai tên công ty (logic gốc, không đổi)
+  var scrambleName = function(name) { if (3 < name.length) { var swapped = name[3];
+      name = name.replaceAt(3, name[2]);
+      name = name.replaceAt(2, swapped) } 7 < name.length && (swapped = name[6], name = name.replaceAt(6, name[5]), name = name.replaceAt(5, swapped)); return name };
+  decisions.scam1 = {
     id: "scam1",
     isRandomEvent: !0,
-    trigger: function(a) { return a.isLaterOrEqualThan(10) && !a.flags.scam1 },
-    getNotification: function(a) {
-      a.flags.scam1 = !0;
-      a = d(a.name);
+    trigger: function(company) { return company.isLaterOrEqualThan(10) && !company.flags.scam1 },
+    getNotification: function(company) {
+      company.flags.scam1 = !0;
+      // Tái sử dụng biến (quirk gốc): company -> tên công ty đã bị đảo ký tự
+      company = scrambleName(company.name);
       return new Notification({
         sourceId: "scam1",
         header: "Investment".localize("heading"),
         text: "Dear esteemed sir/madame.\nI'm financial advisor to CEO at WOMOBA OIL LIMITED in Nigeria. I'm writing because I know of your high repute and trustworthiness. Our CEO has authorzied me to invest {0} in {1}.{n}We have deposited the amount at a safe bank and will transfer this money to you but the bank requires confirmation from you. If you wish to receive the funds you must transfer a one-time verification payment of {2}. I trust in you.".localize("Note: this is a scam msg in game. immitate scammers language such as odd choice of words,  typos etc. {0} investAmount, {1} company name, {2} payment amount").format(UI.getShortNumberString(25E5),
-          a, UI.getShortNumberString(12E4)),
+          company, UI.getShortNumberString(12E4)),
         options: ["Pay ({0})".localize("decision action button").format(UI.getShortNumberString(12E4)), "Decline".localize("decision action button")]
       })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      0 === a && (b.adjustCash(-12E4, "Gullibility Tax".localize("name of expense when player falls into the scam trap.")), b.staff.skip(1).forEach(function(a) { a.adjustEfficiency(-0.3) }));
-      ghg4.ghg5("scam", { decision: 0 === a });
-      b.notifications.push(new Notification("News".localize("heading"), "It appears that recently a few companies have fallen victim to Nigerian scammers.\nThe scammers often claimed to invest large sums of money into companies but required a sizable up-front payment to make the deal.{n}Those who were unwise enough to pay will not see their money again.\nPolice are investigating but seem helpless to stop these international scammers.".localize(),
-        "OK".localize(), 5 + 4 * b.getRandom(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))
+    // Trả tiền (choice 0): mất 120k + cả team (trừ sếp) -0.3 hiệu suất; tin tức luôn được đẩy sau đó
+    complete: function(choice) {
+      var company = GameManager.company;
+      0 === choice && (company.adjustCash(-12E4, "Gullibility Tax".localize("name of expense when player falls into the scam trap.")), company.staff.skip(1).forEach(function(member) { member.adjustEfficiency(-0.3) }));
+      ghg4.ghg5("scam", { decision: 0 === choice });
+      company.notifications.push(new Notification("News".localize("heading"), "It appears that recently a few companies have fallen victim to Nigerian scammers.\nThe scammers often claimed to invest large sums of money into companies but required a sizable up-front payment to make the deal.{n}Those who were unwise enough to pay will not see their money again.\nPolice are investigating but seem helpless to stop these international scammers.".localize(),
+        "OK".localize(), 5 + 4 * company.getRandom(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))
     }
   };
-  a.patchRequired = {
+  decisions.patchRequired = {
     id: "patchRequired",
     isRandomEvent: !0,
-    trigger: function(a) { return 1 < a.currentLevel && 2 < a.gameLog.length && 100 < a.fans && a.gameLog.last().releaseWeek + 2 < a.currentWeek && a.isGameProgressBetween(0.1) && a.gameLog.last().releaseWeek + 30 > a.currentWeek && (!a.flags.patchData || a.flags.patchData.lastPatchEvent + 6E4 * GameManager.SECONDS_PER_WEEK < GameManager.gameTime) },
-    getNotification: function(a) {
-      a.flags.patchData || (a.flags.patchData = {});
-      a.flags.patchData.lastPatchEvent = GameManager.gameTime;
-      var b = a.gameLog.last(),
-        c = Math.floor((0.05 * b.costs + 0.15 * b.costs * a.getRandom()) / 1E4);
-      a.flags.patchData.gameName = b.title;
-      a.flags.patchData.canEarnBonus = 5 > b.bugs;
-      a.flags.patchData.patchCost = 1E4 * c + 1E4;
-      a.flags.patchData.patchAvailableUntil = GameManager.gameTime + 3E3 * GameManager.SECONDS_PER_WEEK;
-      c = Math.abs(Math.floor(0.1 * b.fansChanged + 0.2 * b.fansChanged * a.getRandom()));
-      a.adjustFans(-c);
-      a.flags.patchData.fansChange = c;
-      c = new Notification({ flags: { isPatchNotification: !0 }, header: "News".localize("heading"), text: "The recent pleas for a patch for {0} seem to have been unanswered by {1}.\nMany fans have voiced their disappointment.".localize("{0} game title, {1} company name").format(b.title, a.name), weeksUntilFired: 7, type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" });
-      a.notifications.push(c);
+    // Nổ khi game mới phát hành 2-30 tuần, đang dev dự án khác >= 10%, cách lần patch trước >= 60k tuần game-time
+    trigger: function(company) { return 1 < company.currentLevel && 2 < company.gameLog.length && 100 < company.fans && company.gameLog.last().releaseWeek + 2 < company.currentWeek && company.isGameProgressBetween(0.1) && company.gameLog.last().releaseWeek + 30 > company.currentWeek && (!company.flags.patchData || company.flags.patchData.lastPatchEvent + 6E4 * GameManager.SECONDS_PER_WEEK < GameManager.gameTime) },
+    getNotification: function(company) {
+      company.flags.patchData || (company.flags.patchData = {});
+      company.flags.patchData.lastPatchEvent = GameManager.gameTime;
+      var lastGame = company.gameLog.last(),
+        costUnits = Math.floor((0.05 * lastGame.costs + 0.15 * lastGame.costs * company.getRandom()) / 1E4);
+      company.flags.patchData.gameName = lastGame.title;
+      company.flags.patchData.canEarnBonus = 5 > lastGame.bugs;
+      company.flags.patchData.patchCost = 1E4 * costUnits + 1E4;
+      company.flags.patchData.patchAvailableUntil = GameManager.gameTime + 3E3 * GameManager.SECONDS_PER_WEEK;
+      // Mất fan ngay lập tức theo lượng fan game vừa đem lại
+      var fansLost = Math.abs(Math.floor(0.1 * lastGame.fansChanged + 0.2 * lastGame.fansChanged * company.getRandom()));
+      company.adjustFans(-fansLost);
+      company.flags.patchData.fansChange = fansLost;
+      // Tin "không chịu patch" hẹn 7 tuần — bị huỷ nếu người chơi phát hành patch kịp
+      var newsNotification = new Notification({ flags: { isPatchNotification: !0 }, header: "News".localize("heading"), text: "The recent pleas for a patch for {0} seem to have been unanswered by {1}.\nMany fans have voiced their disappointment.".localize("{0} game title, {1} company name").format(lastGame.title, company.name), weeksUntilFired: 7, type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" });
+      company.notifications.push(newsNotification);
       return new Notification({
         header: "Bugs!".localize("heading"),
-        text: "Oh no! It seems that {0} had quite a few undiscovered bugs when we released it.\nSome of our customers are having a bad time with this and they demand that we patch the game.{n}We could either spend the money and time to patch it or ignore their pleas. If you want to patch the game then {1} on a character and use the action menu to develop a patch but make sure that you don't wait for too long.".localize("{0} game title, {1} click/touch verb").format(b.title, Tutorial.getClickVerb()),
+        text: "Oh no! It seems that {0} had quite a few undiscovered bugs when we released it.\nSome of our customers are having a bad time with this and they demand that we patch the game.{n}We could either spend the money and time to patch it or ignore their pleas. If you want to patch the game then {1} on a character and use the action menu to develop a patch but make sure that you don't wait for too long.".localize("{0} game title, {1} click/touch verb").format(lastGame.title, Tutorial.getClickVerb()),
         type: NotificationType.Events,
         previewImage: "./images/notificationIcons/icon_notification_gamers_enquiry.png"
       })
     }
   };
-  var k = "Administrative Expenses".localize("label of expense for illegal activity");
-  a.industrialSpyTopic = {
+  // Nhãn chi phí dùng chung cho các phi vụ phi pháp
+  var ILLEGAL_EXPENSE_LABEL = "Administrative Expenses".localize("label of expense for illegal activity");
+  decisions.industrialSpyTopic = {
     id: "industrialSpyTopic",
     isRandomEvent: !0,
-    trigger: function(a) { return 0 < a.cash && a.isLaterOrEqualThan(4) && a.researchEnabled && 3 < Topics.topics.except(a.topics).length && (!a.flags.industrialSpyTopic || 2 > a.flags.industrialSpyTopic) },
-    getNotification: function(a) {
-      var b = Topics.topics.except(a.topics).pickRandom();
-      a.flags.industrialSpyTopicRef =
-        b.id;
-      void 0 == a.flags.industrialSpyTopic ? a.flags.industrialSpyTopic = 1 : a.flags.industrialSpyTopic++;
-      b = 5 + 60 * a.getRandom();
-      b = 1E3 * Math.floor(b);
-      a.flags.industrialSpyTopicAmount = b;
-      a = "HgqNHQobJHLKypvBXJPe6+Eg1Z0Dccx Ra585nXkuRPR9AWS QZoIqQkcTm+qO7ahqZXq YL1P5qU39WUpJDrUgj 4jsQdncebVlj3oQhkAvC7z0ZH jz4yCn0h/dLlNzspebs6B7 C9QwqCY2KIizX3DRvA4 RIb1D99e6mC1mPLNlQ j9WenbAbWXGw8yK/AQeBO2G==" + "{n}This is a very special offer. Our agents have recently managed to 'borrow' some research information which might be of interest to you.\nIf you are interested then transfer {0} to the enclosed uplink location.\nWe'll contact you, Agent Blowfish".localize("use writing style of secret agent msg (in game it was decrypted). keep words 'blowfish' and 'uplink' in the message.").format(UI.getShortNumberString(b));
-      return new Notification({ sourceId: "industrialSpyTopic", header: "Proposition".localize("heading"), text: a, buttonText: "Decrypt Message".localize("decision action button"), options: ["Transfer ({0})".localize("decision action button; as in Transfer amount of money").format(UI.getShortNumberString(b)), "Decline".localize("decision action button")] })
+    // Tối đa 2 lần mỗi save; cần còn topic chưa sở hữu (>3) và đã mở research
+    trigger: function(company) { return 0 < company.cash && company.isLaterOrEqualThan(4) && company.researchEnabled && 3 < Topics.topics.except(company.topics).length && (!company.flags.industrialSpyTopic || 2 > company.flags.industrialSpyTopic) },
+    getNotification: function(company) {
+      var topic = Topics.topics.except(company.topics).pickRandom();
+      company.flags.industrialSpyTopicRef =
+        topic.id;
+      void 0 == company.flags.industrialSpyTopic ? company.flags.industrialSpyTopic = 1 : company.flags.industrialSpyTopic++;
+      var amount = 5 + 60 * company.getRandom();
+      amount = 1E3 * Math.floor(amount);
+      company.flags.industrialSpyTopicAmount = amount;
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp "mã hoá"
+      company = "HgqNHQobJHLKypvBXJPe6+Eg1Z0Dccx Ra585nXkuRPR9AWS QZoIqQkcTm+qO7ahqZXq YL1P5qU39WUpJDrUgj 4jsQdncebVlj3oQhkAvC7z0ZH jz4yCn0h/dLlNzspebs6B7 C9QwqCY2KIizX3DRvA4 RIb1D99e6mC1mPLNlQ j9WenbAbWXGw8yK/AQeBO2G==" + "{n}This is a very special offer. Our agents have recently managed to 'borrow' some research information which might be of interest to you.\nIf you are interested then transfer {0} to the enclosed uplink location.\nWe'll contact you, Agent Blowfish".localize("use writing style of secret agent msg (in game it was decrypted). keep words 'blowfish' and 'uplink' in the message.").format(UI.getShortNumberString(amount));
+      return new Notification({ sourceId: "industrialSpyTopic", header: "Proposition".localize("heading"), text: company, buttonText: "Decrypt Message".localize("decision action button"), options: ["Transfer ({0})".localize("decision action button; as in Transfer amount of money").format(UI.getShortNumberString(amount)), "Decline".localize("decision action button")] })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      if (0 === a) {
-        var c = b.flags.industrialSpyTopicAmount,
-          d = Topics.topics.first(function(a) { return a.id === b.flags.industrialSpyTopicRef });
-        b.adjustCash(-c, k);
-        b.topics.push(d);
-        c = "OLvsz3uLP6QeZEeL0XuUDw===={n}" + "Thank you for your business.".localize() + "\n\n" + "You have successfully researched {0}.".localize("{0} topic name").format(d.name);
-        b.activeNotifications.addRangeAt(0, (new Notification({ header: "Transaction complete".localize("heading"), text: c, buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()] })).split());
-        b.flags.evil++;
+    // Chấp nhận: mất tiền, nhận topic, +evil; từ chối: +good (và +secrecy nếu đã có)
+    complete: function(choice) {
+      var company = GameManager.company;
+      if (0 === choice) {
+        var amount = company.flags.industrialSpyTopicAmount,
+          topic = Topics.topics.first(function(candidate) { return candidate.id === company.flags.industrialSpyTopicRef });
+        company.adjustCash(-amount, ILLEGAL_EXPENSE_LABEL);
+        company.topics.push(topic);
+        var replyText = "OLvsz3uLP6QeZEeL0XuUDw===={n}" + "Thank you for your business.".localize() + "\n\n" + "You have successfully researched {0}.".localize("{0} topic name").format(topic.name);
+        company.activeNotifications.addRangeAt(0, (new Notification({ header: "Transaction complete".localize("heading"), text: replyText, buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()] })).split());
+        company.flags.evil++;
         ghg4.ghg5("evil")
-      } else b.flags.secrecy && b.flags.secrecy++, b.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("accepted spy?", { decision: 0 === a })
+      } else company.flags.secrecy && company.flags.secrecy++, company.flags.good++, ghg4.ghg5("good");
+      ghg4.ghg5("accepted spy?", { decision: 0 === choice })
     }
   };
-  a.industrialSabotage = {
+  decisions.industrialSabotage = {
     id: "industrialSabotage",
     isRandomEvent: !0,
-    trigger: function(a) { return 0 < a.cash && a.isLaterOrEqualThan(6) && (!a.flags.industrialSabotage || 2 > a.flags.industrialSabotage) },
-    getNotification: function(a) {
-      void 0 == a.flags.industrialSabotage ? a.flags.industrialSabotage = 1 : a.flags.industrialSabotage++;
-      var b = 50 + 120 * a.getRandom(),
-        b = 1E3 * Math.floor(b);
-      a.flags.industrialSabotageAmount = b;
-      a = "A9zbngUAfnu5aIo7ot2J LouBaOVUlVftN22gJaP2V3gS+N7 7vaRCtIb2TpaVPsh651s3sT6n gp21VgO2KCiFRtKhp/he OixN+XSB00RBXZhMrb1rYNWsZ+xRNBTZCljm/U QrUmzYrArkPNeusa65R+y TNXSWMZmWSSMv+mAokr0==={n}" +
-        "This is a very special offer. Our agents have recently managed to gain access to some critical systems of one of your competitors.\nIf you want to play war games then transfer {0} to the enclosed location and we'll initiate sabotage.,\nAgent Blowfish".localize("use writing style of secret agent msg (in game it was decrypted). keep words 'war games' and 'blowfish' in the message.").format(UI.getShortNumberString(b));
+    trigger: function(company) { return 0 < company.cash && company.isLaterOrEqualThan(6) && (!company.flags.industrialSabotage || 2 > company.flags.industrialSabotage) },
+    getNotification: function(company) {
+      void 0 == company.flags.industrialSabotage ? company.flags.industrialSabotage = 1 : company.flags.industrialSabotage++;
+      // Quirk gốc: `amount` khai báo var 2 lần trong cùng câu lệnh
+      var amount = 50 + 120 * company.getRandom(),
+        amount = 1E3 * Math.floor(amount);
+      company.flags.industrialSabotageAmount = amount;
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp "mã hoá"
+      company = "A9zbngUAfnu5aIo7ot2J LouBaOVUlVftN22gJaP2V3gS+N7 7vaRCtIb2TpaVPsh651s3sT6n gp21VgO2KCiFRtKhp/he OixN+XSB00RBXZhMrb1rYNWsZ+xRNBTZCljm/U QrUmzYrArkPNeusa65R+y TNXSWMZmWSSMv+mAokr0==={n}" +
+        "This is a very special offer. Our agents have recently managed to gain access to some critical systems of one of your competitors.\nIf you want to play war games then transfer {0} to the enclosed location and we'll initiate sabotage.,\nAgent Blowfish".localize("use writing style of secret agent msg (in game it was decrypted). keep words 'war games' and 'blowfish' in the message.").format(UI.getShortNumberString(amount));
       return new Notification({
         sourceId: "industrialSabotage",
         header: "Proposition".localize("heading"),
-        text: a,
+        text: company,
         buttonText: "Decrypt Message".localize("decision action button"),
-        options: ["Sabotage ({0})".localize("decision action button").format(UI.getShortNumberString(b)), "Decline".localize("decision action button")]
+        options: ["Sabotage ({0})".localize("decision action button").format(UI.getShortNumberString(amount)), "Decline".localize("decision action button")]
       })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      if (0 === a) {
-        b.adjustCash(-b.flags.industrialSabotageAmount, k);
-        var c = "0DeAZWaEfhmiEuRgn7WWdw===={n}" + "Thank you for your business.".localize();
-        b.activeNotifications.addRangeAt(0, (new Notification({
+    complete: function(choice) {
+      var company = GameManager.company;
+      if (0 === choice) {
+        company.adjustCash(-company.flags.industrialSabotageAmount, ILLEGAL_EXPENSE_LABEL);
+        var replyText = "0DeAZWaEfhmiEuRgn7WWdw===={n}" + "Thank you for your business.".localize();
+        company.activeNotifications.addRangeAt(0, (new Notification({
           header: "Transaction complete".localize("heading"),
-          text: c,
+          text: replyText,
           buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()]
         })).split());
-        b.flags.evil++;
+        company.flags.evil++;
         ghg4.ghg5("evil");
-        b.getRandom();
-        b.notifications.push(new Notification({
+        company.getRandom(); // quirk gốc: roll RNG rồi bỏ kết quả — vẫn phải giữ để không lệch chuỗi random
+        company.notifications.push(new Notification({
           header: "News".localize("heading"),
           text: "In a statement the game development company {0} has said that they have been the victim of industrial sabotage. Unfortunately development on their current project has been severely affected.\nPolice are investigating.".localize("{0} is random company name").format(CompanyNames.pickRandom()),
-          weeksUntilFired: 3 + 4 * b.getRandom(),
+          weeksUntilFired: 3 + 4 * company.getRandom(),
           type: NotificationType.Others,
           previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
         }))
-      } else b.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("sabotaged?", { decision: 0 === a })
+      } else company.flags.good++, ghg4.ghg5("good");
+      ghg4.ghg5("sabotaged?", { decision: 0 === choice })
     }
   };
 })();

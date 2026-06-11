@@ -1,98 +1,116 @@
+/**
+ * domain/content/decisions/console-endgame.js — Sự kiện console tự làm & kết thúc cốt truyện:
+ *   - announceConsole: hỏi có công bố console đang phát triển không (từ hardware lab).
+ *   - endOfGame1 / endOfGameNative: thông điệp cảm ơn khi hết cốt truyện (bản Store/bản thường).
+ *   - gameinterview: báo chí xin phỏng vấn về game đang dev (dẫn tới gameInterviewQ1/Q2).
+ * Đăng ký vào DecisionNotifications (xem decisions/core.js).
+ */
 (function() {
-  var a = DecisionNotifications;
-  a.announceConsole = {
+  var decisions = DecisionNotifications;
+  decisions.announceConsole = {
     id: "announceConsole",
-    trigger: function(a) { return !1 },
-    getNotification: function(a) {
-      a = GameManager.currentHwProject;
-      a = "Boss, I think it's time to announce the {0} to the world. Should we go ahead and make a press release?".localize("{0} custom console name").format(a.name);
-      return new Notification({ sourceId: "announceConsole", header: "Hardware lab".localize(), text: a, options: ["Announce".localize("decision action button"), "Don't announce".localize("decision action button")], type: NotificationType.AutoPopup })
+    trigger: function(company) { return !1 },
+    getNotification: function(company) {
+      // Tái sử dụng biến (quirk gốc): company -> hwProject -> nội dung thông điệp
+      company = GameManager.currentHwProject;
+      company = "Boss, I think it's time to announce the {0} to the world. Should we go ahead and make a press release?".localize("{0} custom console name").format(company.name);
+      return new Notification({ sourceId: "announceConsole", header: "Hardware lab".localize(), text: company, options: ["Announce".localize("decision action button"), "Don't announce".localize("decision action button")], type: NotificationType.AutoPopup })
     },
-    complete: function(a) {
-      var b = GameManager.company;
-      if (0 === a) {
-        var c = GameManager.currentHwProject,
-          d;
-        if (1 === GameManager.currentHwProject.version) d = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.".localize().format(b.name,
-          b.getBestSeller().title, c.name);
+    // Công bố: đẩy tin "Industry News" (nội dung khác nhau giữa console đầu tiên và console kế nhiệm)
+    complete: function(choice) {
+      var company = GameManager.company;
+      if (0 === choice) {
+        var hwProject = GameManager.currentHwProject,
+          newsText;
+        if (1 === GameManager.currentHwProject.version) newsText = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.".localize().format(company.name,
+          company.getBestSeller().title, hwProject.name);
         else {
-          d = b.licencedPlatforms.last(function(a) { return a.isCustom });
-          var f = 0.7 > d.successFactor ? " which had only limited commercial success.".localize("consoleAnnouncementPastSuccessFragment") : 1 >= d.successFactor ? "which had moderate commercial success.".localize("consoleAnnouncementPastSuccessFragment") : "which had a sizeable following and really made an impact in the market.".localize("consoleAnnouncementPastSuccessFragment");
-          d = "{0} has announced that they are working on a new game console. The console named {1} is planned as a successor to their earlier contender, the {2} ".localize("{2} is consoleAnnouncementPastSuccessFragment").format(b.name,
-            c.name, d.name) + f
+          var previousConsole = company.licencedPlatforms.last(function(platform) { return platform.isCustom });
+          var successFragment = 0.7 > previousConsole.successFactor ? " which had only limited commercial success.".localize("consoleAnnouncementPastSuccessFragment") : 1 >= previousConsole.successFactor ? "which had moderate commercial success.".localize("consoleAnnouncementPastSuccessFragment") : "which had a sizeable following and really made an impact in the market.".localize("consoleAnnouncementPastSuccessFragment");
+          newsText = "{0} has announced that they are working on a new game console. The console named {1} is planned as a successor to their earlier contender, the {2} ".localize("{2} is consoleAnnouncementPastSuccessFragment").format(company.name,
+            hwProject.name, previousConsole.name) + successFragment
         }
-        b.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "I will get right to it.".localize()));
-        d = new Notification({ header: "Industry News".localize("heading"), text: d, image: GameManager.currentHwProject.iconUri, weeksUntilFired: 0.7 });
-        c.announced = !0;
-        b.notifications.push(d)
-      } else b.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()));
-      ghg4.ghg5("announce console?", { decision: 0 === a })
+        company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "I will get right to it.".localize()));
+        var announceNotification = new Notification({ header: "Industry News".localize("heading"), text: newsText, image: GameManager.currentHwProject.iconUri, weeksUntilFired: 0.7 });
+        hwProject.announced = !0;
+        company.notifications.push(announceNotification)
+      } else company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()));
+      ghg4.ghg5("announce console?", { decision: 0 === choice })
     }
   };
-  a.endOfGame1 = {
+  decisions.endOfGame1 = {
     id: "endOfGame1",
     trigger: function() { return !1 },
     isRandom: !1,
-    getNotification: function(a) {
-      a = DataStore.remoteSettings.supporterPacksEnabled;
-      var b = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback".localize("gameFinishMsg, either stops with a . or continues with fragment"),
-        b = a ? b + " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.".localize("fragment of gameFinishMsg") :
-        b + ".";
-      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: b, image: "images/greenheart.png", options: ["See options...".localize("decision action button"), "No, thanks".localize("decision action button")], type: NotificationType.AutoPopup })
+    getNotification: function(company) {
+      // Tái sử dụng biến (quirk gốc): company -> cờ supporterPacksEnabled
+      company = DataStore.remoteSettings.supporterPacksEnabled;
+      // Quirk gốc: `text` khai báo var 2 lần trong cùng câu lệnh (nối thêm fragment)
+      var text = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback".localize("gameFinishMsg, either stops with a . or continues with fragment"),
+        text = company ? text + " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.".localize("fragment of gameFinishMsg") :
+        text + ".";
+      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: text, image: "images/greenheart.png", options: ["See options...".localize("decision action button"), "No, thanks".localize("decision action button")], type: NotificationType.AutoPopup })
     },
-    complete: function(a) {
-      var b = GameManager.company,
-        c = new Notification("Continue game".localize("heading"), "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize(), { type: NotificationType.AutoPopup });
-      0 === a && b.notifications.push(new Notification("{SupportGreenheartGames}"));
-      b.notifications.push(c);
-      ghg4.ghg5("show support options?", { decision: 0 === a })
+    complete: function(choice) {
+      var company = GameManager.company,
+        continueNotification = new Notification("Continue game".localize("heading"), "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize(), { type: NotificationType.AutoPopup });
+      // "{SupportGreenheartGames}" là notification đặc biệt — UI render màn hình ủng hộ
+      0 === choice && company.notifications.push(new Notification("{SupportGreenheartGames}"));
+      company.notifications.push(continueNotification);
+      ghg4.ghg5("show support options?", { decision: 0 === choice })
     }
   };
-  a.endOfGameNative = {
+  decisions.endOfGameNative = {
     id: "endOfGameNative",
     trigger: function() { return !1 },
     isRandom: !1,
-    getNotification: function(a) {
-      a = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
-      return new Notification({ header: "Thank you".localize("heading"), text: a, image: "images/greenheart.png", type: NotificationType.AutoPopup })
+    getNotification: function(company) {
+      // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
+      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
     }
   };
-  a.gameinterview = {
+  decisions.gameinterview = {
     id: "gameinterview",
-    trigger: function(a) { return a.isGameProgressBetween(0.2, 0.9) && 1E4 < a.fans && (!a.flags.lastInterviewEvent || a.flags.lastInterviewEvent < GameManager.gameTime - 8E4 * GameManager.SECONDS_PER_WEEK) },
+    // Cần > 10k fan, đang dev 20-90%, cách lần phỏng vấn trước >= 80k tuần game-time
+    trigger: function(company) { return company.isGameProgressBetween(0.2, 0.9) && 1E4 < company.fans && (!company.flags.lastInterviewEvent || company.flags.lastInterviewEvent < GameManager.gameTime - 8E4 * GameManager.SECONDS_PER_WEEK) },
     isRandom: !0,
-    getNotification: function(a) {
-      if (a.currentGame) {
-        var b = SalesEvents.getPossibleSources(a).pickRandom();
-        a.flags.lastInterviewEvent = GameManager.gameTime;
-        a.flags.interviewSource = b;
-        a = "Hi, this is {0} from {1}. I got word that {2} is working on a new game.\nWould you be willing to share some information on your current game project and do an interview about it?".localize().format(b.author, b.name, a.name);
-        return new Notification({ sourceId: "gameinterview", header: "Media Enquiry".localize("heading"), text: a, options: ["Agree".localize("decision action button"), "Decline".localize("decision action button")], previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" })
+    getNotification: function(company) {
+      if (company.currentGame) {
+        var source = SalesEvents.getPossibleSources(company).pickRandom();
+        company.flags.lastInterviewEvent = GameManager.gameTime;
+        company.flags.interviewSource = source;
+        // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
+        company = "Hi, this is {0} from {1}. I got word that {2} is working on a new game.\nWould you be willing to share some information on your current game project and do an interview about it?".localize().format(source.author, source.name, company.name);
+        return new Notification({ sourceId: "gameinterview", header: "Media Enquiry".localize("heading"), text: company, options: ["Agree".localize("decision action button"), "Decline".localize("decision action button")], previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" })
       }
     },
-    complete: function(b) {
-      var c = GameManager.company,
-        d = c.flags.interviewSource,
-        f = c.currentGame;
-      if (0 === b) c.flags.secrecy--, c.activeNotifications.addRangeAt(0, a.gameInterviewQuestions.getNotification(c, f).split());
-      else if (c.flags.secrecy++, 0.5 <= c.getRandom()) {
-        var k = c.gameLog.slice(-1)[0],
-          m = "{0} has declined a request for an interview about their current project.\n".localize().format(c.name);
-        b = 0;
-        7 <= k.score ? (m += "Given that their most recent game {0} enjoyed universal success we simply cannot wait for them to unveil their new project!".localize().format(k.title),
-          b += 20 + 20 * c.getRandom()) : 5 < k.score ? (m += "With {0} only receiving a lukewarm reception, fans are sure to be expecting better from them and we are curious about their next title.".localize().format(k.title), b += 10 + 10 * c.getRandom()) : (m += "Hopefully the company can do better than last time. We don't need another {0}.".localize().format(k.title), b += 5 + 5 * c.getRandom());
-        b *= General.getGameSizePointsFactor(f);
-        2 < c.flags.secrecy && (b *= 2);
-        b = Math.round(b);
-        d = new Notification({
-          header: d.name,
-          text: m,
+    // Đồng ý: -secrecy, vào chuỗi câu hỏi Q1/Q2; từ chối: +secrecy, 50% bị báo viết bài đồn (+hype theo điểm game trước)
+    complete: function(choice) {
+      var company = GameManager.company,
+        source = company.flags.interviewSource,
+        game = company.currentGame;
+      if (0 === choice) company.flags.secrecy--, company.activeNotifications.addRangeAt(0, decisions.gameInterviewQuestions.getNotification(company, game).split());
+      else if (company.flags.secrecy++, 0.5 <= company.getRandom()) {
+        var lastGame = company.gameLog.slice(-1)[0],
+          newsText = "{0} has declined a request for an interview about their current project.\n".localize().format(company.name);
+        // Tái sử dụng biến (quirk gốc): choice -> lượng hype cộng thêm
+        choice = 0;
+        7 <= lastGame.score ? (newsText += "Given that their most recent game {0} enjoyed universal success we simply cannot wait for them to unveil their new project!".localize().format(lastGame.title),
+          choice += 20 + 20 * company.getRandom()) : 5 < lastGame.score ? (newsText += "With {0} only receiving a lukewarm reception, fans are sure to be expecting better from them and we are curious about their next title.".localize().format(lastGame.title), choice += 10 + 10 * company.getRandom()) : (newsText += "Hopefully the company can do better than last time. We don't need another {0}.".localize().format(lastGame.title), choice += 5 + 5 * company.getRandom());
+        choice *= General.getGameSizePointsFactor(game);
+        2 < company.flags.secrecy && (choice *= 2);
+        choice = Math.round(choice);
+        // Tái sử dụng biến (quirk gốc): source -> notification tin đồn
+        source = new Notification({
+          header: source.name,
+          text: newsText,
           weeksUntilFired: 0.2 +
-            0.2 * c.getRandom(),
+            0.2 * company.getRandom(),
           previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
         });
-        d.adjustHype(b);
-        c.notifications.push(d)
+        source.adjustHype(choice);
+        company.notifications.push(source)
       }
     }
   };

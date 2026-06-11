@@ -105,21 +105,21 @@
 
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
-| domain/content/platforms.js | 318 | ⬜ | Phần lớn là data |
-| domain/content/topics.js | 182 | ⬜ | Phần lớn là data |
-| domain/content/training.js | 308 | ⬜ | |
-| domain/content/research/items.js | 428 | ⬜ | |
+| domain/content/platforms.js | 318 | ✅ | Quirk giữ: throw nối biến `genre` không tồn tại; 2 hàm dev `_get*Graph` vứt kết quả |
+| domain/content/topics.js | 182 | ✅ | Data thuần. Quirk giữ: id "Rythm" (typo) là key save; `"use strict"` lạc cuối file |
+| domain/content/training.js | 308 | ✅ | `category`/`categoryDisplayName` là implicit global "biến chạy" — giữ |
+| domain/content/research/items.js | 428 | ✅ | Data catalog; bảng tra theo bậc `v` ở cuối file |
 | domain/content/research/console.js | 1 | ✅ | |
-| domain/content/research/big-projects.js | 176 | ⬜ | |
+| domain/content/research/big-projects.js | 176 | ✅ | Bug gốc giữ: V6/V7 push `Research.ThreeDGraphicsV6/7` (undefined); grid.canResearch thiếu `== -1` |
 | domain/content/decisions/core.js | 34 | ✅ | |
-| domain/content/decisions/early-game.js | 98 | ⬜ | |
-| domain/content/decisions/milestones.js | 218 | ⬜ | |
-| domain/content/decisions/staff-security.js | 50 | ⬜ | |
-| domain/content/decisions/random-events.js | 126 | ⬜ | |
-| domain/content/decisions/piracy-legal.js | 172 | ⬜ | |
-| domain/content/decisions/office-upgrades.js | 129 | ⬜ | |
-| domain/content/decisions/console-endgame.js | 99 | ⬜ | |
-| domain/content/decisions/interviews-finance.js | 204 | ⬜ | |
+| domain/content/decisions/early-game.js | 98 | ✅ | Quirk: trigger firstMatureGame có side-effect đặt cờ |
+| domain/content/decisions/milestones.js | 218 | ✅ | Quirk: inDevBailout hiển thị phí 25k nhưng trừ 5% |
+| domain/content/decisions/staff-security.js | 50 | ✅ | 2 hàm đảo tên (f/d gốc) chuyển về random-events + interviews-finance (sửa scope vỡ do split) |
+| domain/content/decisions/random-events.js | 126 | ✅ | **FIX bug split**: scam1 gọi `d()` ngoài scope → chép `scrambleName` vào file. Quirk: getRandom() bỏ kết quả — giữ |
+| domain/content/decisions/piracy-legal.js | 172 | ✅ | |
+| domain/content/decisions/office-upgrades.js | 129 | ✅ | Easter egg Portal 2 (cake) |
+| domain/content/decisions/console-endgame.js | 99 | ✅ | |
+| domain/content/decisions/interviews-finance.js | 204 | ✅ | **FIX bug split**: Q2 gọi `f()` ngoài scope → chép cặp hàm tên công ty vào file. Bug gốc giữ: hype luôn +2 (ưu tiên toán tử); `3 == lastPatentTroll` so object; case 2 OldEngine cộng fan dù báo mất; `msg` implicit global |
 
 ## presentation/ui/ (38 file)
 
@@ -209,4 +209,11 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 71 · ➖ 4 · 🔶 1 · ⬜ 51 _(cập nhật: đợt 5 — polyfills, platform-shim, splash-startup, windows-integration, tutorial, modals, reviews; verify syntax + bundle + npm test xanh)_
+**Tổng: 127 file** — ✅ 84 · ➖ 4 · 🔶 1 · ⬜ 38 _(cập nhật: đợt 6 — toàn bộ content data: 8 decisions + topics, platforms, training, research items/big-projects; **sửa 2 bug scope do tách file** (scam1 `d`, interviewQ2 `f` — xác minh ngược monolith); thêm tools/check-free-vars.mjs + tools/diff-strings.mjs)_
+
+## Công cụ verify (Layer 3)
+
+- `node tools/check-free-vars.mjs` — quét biến tự do đáng ngờ (phát hiện scope vỡ do tách IIFE).
+- `node tools/diff-strings.mjs <file...>` — so multiset string literal với git HEAD (chuỗi = key localize/DataStore, không được lệch).
+- Quirk gốc đã xác minh ngược monolith (KHÔNG phải lỗi split): `h/x/y` implicit global trong ui/init.js;
+  `e` chưa khai báo ở error-path greenworks.js; `genre` trong throw của platforms.js; `msg` trong interviews-finance.js.

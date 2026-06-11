@@ -1,352 +1,364 @@
+/**
+ * domain/content/research/items.js — Data toàn bộ hạng mục nghiên cứu (Research):
+ * đồ hoạ 2D/3D, âm thanh, AI, gameplay, engine, story, dialogue, world/level design,
+ * quản lý dự án (Medium/Large/AAA…), DRM và item đặc biệt.
+ * Mỗi item: id (KHÔNG đổi — format save + key mod), name (localize), v (bậc 1-14 quyết định
+ * chi phí/thời gian qua các bảng tra ở cuối file), canResearch(company), canUse(game),
+ * category/categoryDisplayName/group, consolePart, techLevel, showXPGain.
+ * `categoryId`/`categoryName`/`groupId`/`nameTemplate` là "biến chạy" gán lại theo từng nhóm.
+ */
 var Research = {};
 (function() {
-  var a = Research;
-  a.FACTOR_FOR_NEW_COMBINATIONS = 2;
-  a.TOPICS_VISIBLE = 4;
-  var b = "General",
-    c = "General".localize(),
-    f = "general";
-  a.ResearchTopicItem = { id: "New Topic", name: "New Topic".localize(), pointsCost: 10, duration: 1E4, category: b, categoryDisplayName: c };
-  a.CustomEngine = { id: "Custom Engine", name: "Custom Game Engine".localize(), pointsCost: 50, duration: 15E3, category: b, categoryDisplayName: c };
-  a.BasicItems = [a.ResearchTopicItem, a.CustomEngine];
-  a.checkForNewResearch = function() {
-    for (var b = [], c = GameManager.company,
-        d = this.getAllItems().except(Research.StartEngineParts.concat(c.researchCompleted.concat(c.availableResearch).concat(General.getAvailableEngineParts(c)))), f = 0; f < d.length; f++) { var n = d[f];
-      void 0 != n.canResearch && n.canResearch(c) && (n.v && c.canDevelopEngine() || !n.v) && -1 == b.indexOf(n) && b.push(n) }
-    if (0 < b.length) {
-      d = "New research available:".localize();
-      for (f = 0; f < b.length; f++) n = b[f], c.availableResearch.push(n), d += "\n" + n.name;
-      b = new Notification("New Research!".localize("heading"), d);
-      b.sound = "research";
-      b.type = NotificationType.NewResearchAvailable;
-      c.notifications.push(b)
+  var research = Research;
+  research.FACTOR_FOR_NEW_COMBINATIONS = 2;
+  research.TOPICS_VISIBLE = 4;
+  var categoryId = "General",
+    categoryName = "General".localize(),
+    groupId = "general";
+  research.ResearchTopicItem = { id: "New Topic", name: "New Topic".localize(), pointsCost: 10, duration: 1E4, category: categoryId, categoryDisplayName: categoryName };
+  research.CustomEngine = { id: "Custom Engine", name: "Custom Game Engine".localize(), pointsCost: 50, duration: 15E3, category: categoryId, categoryDisplayName: categoryName };
+  research.BasicItems = [research.ResearchTopicItem, research.CustomEngine];
+  // Quét item mới đủ điều kiện research -> thêm vào availableResearch + báo "New Research!"
+  research.checkForNewResearch = function() {
+    // Tái sử dụng biến (quirk gốc): newItems mảng -> Notification; candidates mảng -> chuỗi thông báo
+    for (var newItems = [], company = GameManager.company,
+        candidates = this.getAllItems().except(Research.StartEngineParts.concat(company.researchCompleted.concat(company.availableResearch).concat(General.getAvailableEngineParts(company)))), i = 0; i < candidates.length; i++) { var item = candidates[i];
+      void 0 != item.canResearch && item.canResearch(company) && (item.v && company.canDevelopEngine() || !item.v) && -1 == newItems.indexOf(item) && newItems.push(item) }
+    if (0 < newItems.length) {
+      candidates = "New research available:".localize();
+      for (i = 0; i < newItems.length; i++) item = newItems[i], company.availableResearch.push(item), candidates += "\n" + item.name;
+      newItems = new Notification("New Research!".localize("heading"), candidates);
+      newItems.sound = "research";
+      newItems.type = NotificationType.NewResearchAvailable;
+      company.notifications.push(newItems)
     }
-    a._checkForNewLabResearch && a._checkForNewLabResearch(c)
+    research._checkForNewLabResearch && research._checkForNewLabResearch(company)
   };
-  b = "Graphic";
-  c = "Graphic".localize();
-  f = "graphic-type";
-  a.textGraphics = { id: "Text Based", name: "Text based".localize(), devCost: 2E3, v: 1, techLevel: 0, category: b, categoryDisplayName: c, group: f };
-  var d = "2D Graphics V{0}".localize();
-  a.TwoDGraphicsV1 = { id: "2D Graphics V1", name: d.format(1), engineCost: 1E4, devCost: 15E3, v: 2, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 1 };
-  a.TwoDGraphicsV2 = { id: "2D Graphics V2", name: d.format(2), v: 4, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 2, showXPGain: !0 };
-  a.TwoDGraphicsV3 = { id: "2D Graphics V3", name: d.format(3), v: 6, canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "2D Graphics V2") }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 2, showXPGain: !0 };
-  a.TwoDGraphicsV4 = {
+  categoryId = "Graphic";
+  categoryName = "Graphic".localize();
+  groupId = "graphic-type";
+  research.textGraphics = { id: "Text Based", name: "Text based".localize(), devCost: 2E3, v: 1, techLevel: 0, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  var nameTemplate = "2D Graphics V{0}".localize();
+  research.TwoDGraphicsV1 = { id: "2D Graphics V1", name: nameTemplate.format(1), engineCost: 1E4, devCost: 15E3, v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 1 };
+  research.TwoDGraphicsV2 = { id: "2D Graphics V2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.TwoDGraphicsV3 = { id: "2D Graphics V3", name: nameTemplate.format(3), v: 6, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.TwoDGraphicsV4 = {
     id: "2D Graphics V4",
-    name: d.format(4),
+    name: nameTemplate.format(4),
     v: 8,
-    canResearch: function(a) {
-      return 2 < LevelCalculator.getFeatureLevel(a,
+    canResearch: function(company) {
+      return 2 < LevelCalculator.getFeatureLevel(company,
         "2D Graphics V3")
     },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     consolePart: !0,
     techLevel: 3,
     showXPGain: !0
   };
-  a.TwoDGraphicsV5 = { id: "2D Graphics V5", name: d.format(5), v: 10, canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "2D Graphics V4") }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 3, showXPGain: !0 };
-  d = "3D Graphics V{0}".localize();
-  a.ThreeDGraphicsV1 = {
+  research.TwoDGraphicsV5 = { id: "2D Graphics V5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 3, showXPGain: !0 };
+  nameTemplate = "3D Graphics V{0}".localize();
+  research.ThreeDGraphicsV1 = {
     id: "3D Graphics V1",
-    name: d.format(1),
+    name: nameTemplate.format(1),
     v: 2,
-    canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "2D Graphics V2") },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V2") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     consolePart: !0,
     techLevel: 1,
     showXPGain: !0
   };
-  a.ThreeDGraphicsV2 = { id: "3D Graphics V2", name: d.format(2), v: 4, canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "3D Graphics V1") }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 2, showXPGain: !0 };
-  a.ThreeDGraphicsV3 = {
+  research.ThreeDGraphicsV2 = { id: "3D Graphics V2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.ThreeDGraphicsV3 = {
     id: "3D Graphics V3",
-    name: d.format(3),
+    name: nameTemplate.format(3),
     v: 6,
-    canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "3D Graphics V2") },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V2") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     consolePart: !0,
     techLevel: 3,
     showXPGain: !0
   };
-  a.ThreeDGraphicsV4 = { id: "3D Graphics V4", name: d.format(4), v: 8, canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "3D Graphics V3") }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 4, showXPGain: !0 };
-  a.ThreeDGraphicsV5 = { id: "3D Graphics V5", name: d.format(5), v: 10, canResearch: function(a) { return 2 < LevelCalculator.getFeatureLevel(a, "3D Graphics V4") }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 5, showXPGain: !0 };
-  a.ThreeDGraphicsV6 = { id: "3D Graphics V6", name: d.format(6), v: 12, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 6, showXPGain: !0 };
-  a.ThreeDGraphicsV7 = { id: "3D Graphics V7", name: d.format(7), v: 14, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: f, consolePart: !0, techLevel: 7, showXPGain: !0 };
-  a.stereoScopic3D = {
+  research.ThreeDGraphicsV4 = { id: "3D Graphics V4", name: nameTemplate.format(4), v: 8, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V3") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 4, showXPGain: !0 };
+  research.ThreeDGraphicsV5 = { id: "3D Graphics V5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 5, showXPGain: !0 };
+  research.ThreeDGraphicsV6 = { id: "3D Graphics V6", name: nameTemplate.format(6), v: 12, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 6, showXPGain: !0 };
+  research.ThreeDGraphicsV7 = { id: "3D Graphics V7", name: nameTemplate.format(7), v: 14, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 7, showXPGain: !0 };
+  research.stereoScopic3D = {
     id: "Stereoscopic 3D",
     name: "Advanced Stereoscopic 3D".localize(),
     v: 4,
-    canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Graphic") },
-    canUse: function(a) { if (!a || !a.features) return !1; var b = "3D Graphics V3;3D Graphics V4;3D Graphics V4;3D Graphics V5;3D Graphics V6;3D Graphics V7".split(";"); return a.features.some(function(a) { return -1 != b.indexOf(a.id) }) },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Graphic") },
+    // Chỉ dùng được khi game có engine 3D V3+ (quirk gốc: "3D Graphics V4" bị liệt kê 2 lần)
+    canUse: function(game) { if (!game || !game.features) return !1; var requiredIds = "3D Graphics V3;3D Graphics V4;3D Graphics V4;3D Graphics V5;3D Graphics V6;3D Graphics V7".split(";"); return game.features.some(function(feature) { return -1 != requiredIds.indexOf(feature.id) }) },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     consolePart: !0
   };
-  a.graphicItems = [a.textGraphics, a.TwoDGraphicsV1, a.TwoDGraphicsV2, a.TwoDGraphicsV3, a.TwoDGraphicsV4, a.TwoDGraphicsV5, a.ThreeDGraphicsV1, a.ThreeDGraphicsV2, a.ThreeDGraphicsV3, a.ThreeDGraphicsV4, a.ThreeDGraphicsV5, a.ThreeDGraphicsV6, a.ThreeDGraphicsV7,
-    a.stereoScopic3D
+  research.graphicItems = [research.textGraphics, research.TwoDGraphicsV1, research.TwoDGraphicsV2, research.TwoDGraphicsV3, research.TwoDGraphicsV4, research.TwoDGraphicsV5, research.ThreeDGraphicsV1, research.ThreeDGraphicsV2, research.ThreeDGraphicsV3, research.ThreeDGraphicsV4, research.ThreeDGraphicsV5, research.ThreeDGraphicsV6, research.ThreeDGraphicsV7,
+    research.stereoScopic3D
   ];
-  b = "Sound";
-  c = "Sound".localize();
-  f = "Sound";
-  a.simpleSounds = { id: "Basic Sound", name: "Basic sounds".localize(), devCost: 1E3, v: 1, category: b, categoryDisplayName: c, group: f };
-  a.mono = { id: "Mono sound", name: "Mono sound".localize(), v: 2, canResearch: function(a) { return a.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Sound") }, category: b, categoryDisplayName: c, group: f };
-  a.stereo = {
+  categoryId = "Sound";
+  categoryName = "Sound".localize();
+  groupId = "Sound";
+  research.simpleSounds = { id: "Basic Sound", name: "Basic sounds".localize(), devCost: 1E3, v: 1, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  research.mono = { id: "Mono sound", name: "Mono sound".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  research.stereo = {
     id: "Stereo sound",
     name: "Stereo sound".localize(),
     v: 4,
-    canResearch: function(a) { return 3 < LevelCalculator.getMissionLevel("Sound") },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    canResearch: function(company) { return 3 < LevelCalculator.getMissionLevel("Sound") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     consolePart: !0
   };
-  a.soundTrack = { id: "Soundtrack", name: "Soundtrack".localize(), v: 4, canResearch: function(a) { return 4 < LevelCalculator.getMissionLevel("Sound") }, category: b, categoryDisplayName: c, group: "soundtrack", consolePart: !0 };
-  a.surround = { id: "Surround sound", name: "Surround sound".localize(), v: 6, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Sound") }, category: b, categoryDisplayName: c, group: f, consolePart: !0 };
-  a.orchestralSoundtrack = {
+  research.soundTrack = { id: "Soundtrack", name: "Soundtrack".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: "soundtrack", consolePart: !0 };
+  research.surround = { id: "Surround sound", name: "Surround sound".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0 };
+  research.orchestralSoundtrack = {
     id: "Orchestral Soundtrack",
     name: "Orchestral soundtrack".localize(),
     v: 8,
-    canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Sound") },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Sound") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     group: "soundtrack"
   };
-  a.soundItems = [a.simpleSounds, a.mono, a.stereo, a.soundTrack, a.surround, a.orchestralSoundtrack];
-  b = "AI";
-  c = "A.I.".localize();
-  a.simpleAI = { id: "simpleAI", name: "Simple A.I.".localize(), v: 2, canResearch: function(a) { return a.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("AI") }, category: b, categoryDisplayName: c, group: "ai" };
-  a.AI = {
+  research.soundItems = [research.simpleSounds, research.mono, research.stereo, research.soundTrack, research.surround, research.orchestralSoundtrack];
+  categoryId = "AI";
+  categoryName = "A.I.".localize();
+  research.simpleAI = { id: "simpleAI", name: "Simple A.I.".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("AI") }, category: categoryId, categoryDisplayName: categoryName, group: "ai" };
+  research.AI = {
     id: "AI",
     name: "Better A.I.".localize(),
     v: 4,
-    canResearch: function(a) { return a.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("AI") },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return company.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("AI") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     group: "ai"
   };
-  a.AICompanions = { id: "AI Companions", name: "A.I. Companions".localize(), v: 4, canResearch: function(a) { return 4 < LevelCalculator.getMissionLevel("AI") }, category: b, categoryDisplayName: c };
-  a.SelfLearningAI = {
+  research.AICompanions = { id: "AI Companions", name: "A.I. Companions".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("AI") }, category: categoryId, categoryDisplayName: categoryName };
+  research.SelfLearningAI = {
     id: "Self learning AI",
     name: "Self-learning A.I.".localize(),
     v: 10,
-    canResearch: function(a) { return 8 < LevelCalculator.getMissionLevel("AI") },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return 8 < LevelCalculator.getMissionLevel("AI") },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.aiItems = [a.AI, a.AICompanions, a.SelfLearningAI];
-  b = "Gameplay";
-  c = "Gameplay".localize();
-  a.GameTutorials = { id: "Game Tutorials", name: "Game tutorials".localize(), v: 2, canResearch: function(a) { return a.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Gameplay") }, category: b, categoryDisplayName: c };
-  a.BetterUI = {
+  research.aiItems = [research.AI, research.AICompanions, research.SelfLearningAI];
+  categoryId = "Gameplay";
+  categoryName = "Gameplay".localize();
+  research.GameTutorials = { id: "Game Tutorials", name: "Game tutorials".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
+  research.BetterUI = {
     id: "BetterUI",
     name: "Better user experience".localize(),
     v: 2,
-    canResearch: function(a) { return a.canDevelopEngine() && 2 < LevelCalculator.getMissionLevel("Gameplay") },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getMissionLevel("Gameplay") },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.characterProgression = { id: "Character progression", name: "Character progression".localize(), v: 4, canResearch: function(a) { return a.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("Gameplay") }, category: b, categoryDisplayName: c };
-  a.Achievements = { id: "Achievements", name: "Achievements".localize(), v: 2, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Gameplay") && a.isLaterOrEqualThan(13) }, category: b, categoryDisplayName: c, consolePart: !0 };
-  a.SkillTrees = {
+  research.characterProgression = { id: "Character progression", name: "Character progression".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
+  research.Achievements = { id: "Achievements", name: "Achievements".localize(), v: 2, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Gameplay") && company.isLaterOrEqualThan(13) }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.SkillTrees = {
     id: "Skill trees",
     name: "Skill trees".localize(),
     v: 6,
-    canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Gameplay") },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Gameplay") },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(a) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: b, categoryDisplayName: c };
-  a.vrHeadset = { id: "vrHeadset", name: "Visorius Support".localize(), v: 8, canResearch: function(a) { return a.flags.visoriusAnnounced }, category: b, categoryDisplayName: c, consolePart: !0 };
-  a.gameplayItems = [a.GameTutorials, a.BetterUI, a.Achievements, a.characterProgression, a.SkillTrees, a.CoOp, a.vrHeadset];
-  b = "Engine";
-  c = "Engine".localize();
-  a.saveGame = { id: "Savegame", name: "Savegame".localize(), v: 1, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: "savegame" };
-  a.Multiplayer = { id: "Multiplayer", name: "Multiplayer".localize(), v: 2, canResearch: function(a) { return a.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("Engine") }, category: b, categoryDisplayName: c, group: "multiplayer", consolePart: !0 };
-  a.VideoPlayback = { id: "Video playback", name: "Video playback".localize(), v: 4, canResearch: function(a) { return a.canDevelopEngine() && 4 < LevelCalculator.getMissionLevel("Engine") }, category: b, categoryDisplayName: c, consolePart: !0 };
-  a.BasicPhysics = { id: "Basic physics", name: "Basic physics".localize(), v: 4, canResearch: function(a) { return a.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") }, category: b, categoryDisplayName: c, consolePart: !0 };
-  a.ModSupport = {
+  research.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
+  research.vrHeadset = { id: "vrHeadset", name: "Visorius Support".localize(), v: 8, canResearch: function(company) { return company.flags.visoriusAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset];
+  categoryId = "Engine";
+  categoryName = "Engine".localize();
+  research.saveGame = { id: "Savegame", name: "Savegame".localize(), v: 1, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "savegame" };
+  research.Multiplayer = { id: "Multiplayer", name: "Multiplayer".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !0 };
+  research.VideoPlayback = { id: "Video playback", name: "Video playback".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 4 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.BasicPhysics = { id: "Basic physics", name: "Basic physics".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.ModSupport = {
     id: "Mod support",
     name: "Mod support".localize(),
     v: 2,
-    canResearch: function(a) { return a.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return company.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.OnlinePlay = { id: "Online play", name: "Online play".localize(), v: 6, canResearch: function(a) { return a.canDevelopEngine() && 6 < LevelCalculator.getMissionLevel("Engine") }, category: b, categoryDisplayName: c, group: "multiplayer", consolePart: !0 };
-  a.AdvancedPhysics = {
+  research.OnlinePlay = { id: "Online play", name: "Online play".localize(), v: 6, canResearch: function(company) { return company.canDevelopEngine() && 6 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !0 };
+  research.AdvancedPhysics = {
     id: "Advanced Physics",
     name: "Advanced physics".localize(),
     v: 8,
-    canResearch: function(a) { return a.canDevelopEngine() && 8 < LevelCalculator.getMissionLevel("Engine") },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return company.canDevelopEngine() && 8 < LevelCalculator.getMissionLevel("Engine") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     consolePart: !0
   };
-  a.saveToCloud = { id: "Save to cloud", name: "Save to cloud".localize(), v: 2, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Engine") && a.isLaterOrEqualThan(13) }, category: b, categoryDisplayName: c, consolePart: !0 };
-  a.MMOSupport = { id: "mmoSupport", name: "MMO Support".localize(), v: 10, canResearch: function(a) { return a.canDevelopMMOGames() }, category: b, categoryDisplayName: c, group: "multiplayer", consolePart: !1, canUse: function(a) { return !1 } };
-  a.sdk = {
+  research.saveToCloud = { id: "Save to cloud", name: "Save to cloud".localize(), v: 2, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Engine") && company.isLaterOrEqualThan(13) }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.MMOSupport = { id: "mmoSupport", name: "MMO Support".localize(), v: 10, canResearch: function(company) { return company.canDevelopMMOGames() }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !1, canUse: function(game) { return !1 } };
+  research.sdk = {
     id: "SDK",
     name: "Software Development Kit".localize(),
     pointsCost: 100,
     duration: 1E4,
     enginePoints: 40,
     engineCost: 1E5,
-    canResearch: function(b) { return -1 != b.researchCompleted.indexOf(a.sublicenseEngines) },
-    category: b,
-    categoryDisplayName: c,
-    canUse: function(a) { return !1 }
+    canResearch: function(company) { return -1 != company.researchCompleted.indexOf(research.sublicenseEngines) },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canUse: function(game) { return !1 }
   };
-  a.MultiPlatformOptimized = {
+  research.MultiPlatformOptimized = {
     id: "MultiPlatformOptimized",
     name: "Multi-Platform optimized".localize(),
     pointsCost: 100,
     duration: 1E4,
     enginePoints: 50,
     engineCost: 2E6,
-    canResearch: function(a) { return a.flags.multiPlatformOptimizeResearchAvailable },
-    category: b,
-    categoryDisplayName: c,
-    canUse: function(a) { return !1 }
+    canResearch: function(company) { return company.flags.multiPlatformOptimizeResearchAvailable },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canUse: function(game) { return !1 }
   };
-  a.engineItems = [a.saveGame, a.Multiplayer, a.VideoPlayback, a.BasicPhysics, a.OnlinePlay, a.AdvancedPhysics, a.MMOSupport, a.saveToCloud, a.ModSupport, a.sdk, a.MultiPlatformOptimized];
-  b = "Story/Quests";
-  c = "Story/Quests".localize();
-  a.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(a) { return !1 }, category: b, categoryDisplayName: c, group: "story" };
-  a.simpleCutScenes = {
+  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.saveToCloud, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
+  categoryId = "Story/Quests";
+  categoryName = "Story/Quests".localize();
+  research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
+  research.simpleCutScenes = {
     id: "Simple cutscenes",
     name: "Simple cutscenes".localize(),
     v: 2,
-    canResearch: function(a) {
+    canResearch: function(company) {
       return 2 <
         LevelCalculator.getMissionLevel("Story/Quests")
     },
-    category: b,
-    categoryDisplayName: c,
+    category: categoryId,
+    categoryDisplayName: categoryName,
     group: "cutscenes"
   };
-  a.branchedStory = { id: "Branching story", name: "Branching story".localize(), v: 4, canResearch: function(a) { return 3 < LevelCalculator.getMissionLevel("Story/Quests") }, category: b, categoryDisplayName: c, group: "story" };
-  a.advancedCutScenes = {
+  research.branchedStory = { id: "Branching story", name: "Branching story".localize(), v: 4, canResearch: function(company) { return 3 < LevelCalculator.getMissionLevel("Story/Quests") }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
+  research.advancedCutScenes = {
     id: "Advanced cutscenes",
     name: "Advanced cutscenes".localize(),
     v: 4,
-    canResearch: function(a) { return 4 < LevelCalculator.getMissionLevel("Story/Quests") },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("Story/Quests") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     group: "cutscenes"
   };
-  a.fullMotionVideo = { id: "fmv", name: "Full motion video".localize(), v: 6, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Story/Quests") }, category: b, categoryDisplayName: c };
-  a.interactiveStory = { id: "Interactive story", name: "Interactive story".localize(), v: 6, canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Story/Quests") }, category: b, categoryDisplayName: c, group: "story" };
-  a.moralChoices = {
+  research.fullMotionVideo = { id: "fmv", name: "Full motion video".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Story/Quests") }, category: categoryId, categoryDisplayName: categoryName };
+  research.interactiveStory = { id: "Interactive story", name: "Interactive story".localize(), v: 6, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Story/Quests") }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
+  research.moralChoices = {
     id: "Moral choices",
     name: "Moral choices".localize(),
     v: 6,
-    canResearch: function(a) {
+    canResearch: function(company) {
       return 6 <
         LevelCalculator.getMissionLevel("Story/Quests")
     },
-    category: b,
-    categoryDisplayName: c
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.immersiveStoryTelling = { id: "Immersive story telling", name: "Immersive story telling".localize(), v: 8, canResearch: function(a) { return 7 < LevelCalculator.getMissionLevel("Story/Quests") }, category: b, categoryDisplayName: c, group: "story" };
-  a.reactiveQuests = { id: "Reactive quests", name: "Reactive quests".localize(), v: 10, canResearch: function(a) { return 8 < LevelCalculator.getMissionLevel("Story/Quests") }, category: b, categoryDisplayName: c };
-  a.storyItems = [a.linearStory, a.branchedStory, a.simpleCutScenes, a.advancedCutScenes, a.fullMotionVideo, a.interactiveStory, a.moralChoices, a.immersiveStoryTelling, a.reactiveQuests];
-  b = "Dialogs";
-  c = "Dialogues".localize();
-  a.betterDialogs = { id: "Better dialogues", name: "Better dialogues".localize(), v: 1, canResearch: function(a) { return 2 < LevelCalculator.getMissionLevel("Dialogs") }, category: b, categoryDisplayName: c };
-  a.dialogueTree = {
+  research.immersiveStoryTelling = { id: "Immersive story telling", name: "Immersive story telling".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Story/Quests") }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
+  research.reactiveQuests = { id: "Reactive quests", name: "Reactive quests".localize(), v: 10, canResearch: function(company) { return 8 < LevelCalculator.getMissionLevel("Story/Quests") }, category: categoryId, categoryDisplayName: categoryName };
+  research.storyItems = [research.linearStory, research.branchedStory, research.simpleCutScenes, research.advancedCutScenes, research.fullMotionVideo, research.interactiveStory, research.moralChoices, research.immersiveStoryTelling, research.reactiveQuests];
+  categoryId = "Dialogs";
+  categoryName = "Dialogues".localize();
+  research.betterDialogs = { id: "Better dialogues", name: "Better dialogues".localize(), v: 1, canResearch: function(company) { return 2 < LevelCalculator.getMissionLevel("Dialogs") }, category: categoryId, categoryDisplayName: categoryName };
+  research.dialogueTree = {
     id: "Dialogue tree",
     name: "Dialogue tree".localize(),
     v: 4,
-    canResearch: function(a) {
+    canResearch: function(company) {
       return 3 <
         LevelCalculator.getMissionLevel("Dialogs")
     },
-    category: b,
-    categoryDisplayName: c
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.voiceOver = { id: "Voice over", name: "Voice over".localize(), v: 6, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Dialogs") }, category: b, categoryDisplayName: c, group: "Voice acting" };
-  a.simpleBodyLanguage = { id: "Simple body language", name: "Simple body language".localize(), v: 6, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Dialogs") }, category: b, categoryDisplayName: c, group: "Body language" };
-  a.advancedBodyLanguage = { id: "Advanced body language", name: "Advanced body language".localize(), v: 8, canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Dialogs") }, category: b, categoryDisplayName: c, group: "Body language" };
-  a.celebrityVoiceActing = { id: "Celebrity voice acting", name: "Celebrity voice acting".localize(), v: 6, canResearch: function(a) { return 7 < LevelCalculator.getMissionLevel("Dialogs") }, category: b, categoryDisplayName: c, group: "Voice acting" };
-  a.realisticBodyLanguage = {
+  research.voiceOver = { id: "Voice over", name: "Voice over".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Dialogs") }, category: categoryId, categoryDisplayName: categoryName, group: "Voice acting" };
+  research.simpleBodyLanguage = { id: "Simple body language", name: "Simple body language".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Dialogs") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.advancedBodyLanguage = { id: "Advanced body language", name: "Advanced body language".localize(), v: 8, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Dialogs") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.celebrityVoiceActing = { id: "Celebrity voice acting", name: "Celebrity voice acting".localize(), v: 6, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Dialogs") }, category: categoryId, categoryDisplayName: categoryName, group: "Voice acting" };
+  research.realisticBodyLanguage = {
     id: "Realistic body language",
     name: "Realistic body language".localize(),
     v: 10,
-    canResearch: function(a) { return 8 < LevelCalculator.getMissionLevel("Dialogs") },
-    category: b,
-    categoryDisplayName: c,
+    canResearch: function(company) { return 8 < LevelCalculator.getMissionLevel("Dialogs") },
+    category: categoryId,
+    categoryDisplayName: categoryName,
     group: "Body language"
   };
-  a.dialogItems = [a.betterDialogs, a.dialogueTree, a.voiceOver, a.simpleBodyLanguage, a.advancedBodyLanguage, a.celebrityVoiceActing, a.realisticBodyLanguage];
-  b = "World Design";
-  c = "World Design".localize();
-  a.openWorld = { id: "Open world", name: "Open world".localize(), v: 2, canResearch: function(a) { return 2 < LevelCalculator.getMissionLevel("World Design") }, category: b, categoryDisplayName: c };
-  a.dayNightCycle = { id: "Day/Night Cycle", name: "Day & night cycle".localize(), v: 2, canResearch: function(a) { return 3 < LevelCalculator.getMissionLevel("World Design") }, category: b, categoryDisplayName: c };
-  a.richBackStory = { id: "Rich Backstory", name: "Rich backstory".localize(), v: 2, enginePoints: 0, canResearch: function(a) { return 4 < LevelCalculator.getMissionLevel("World Design") }, category: b, categoryDisplayName: c };
-  a.virtualEconomy = {
+  research.dialogItems = [research.betterDialogs, research.dialogueTree, research.voiceOver, research.simpleBodyLanguage, research.advancedBodyLanguage, research.celebrityVoiceActing, research.realisticBodyLanguage];
+  categoryId = "World Design";
+  categoryName = "World Design".localize();
+  research.openWorld = { id: "Open world", name: "Open world".localize(), v: 2, canResearch: function(company) { return 2 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.dayNightCycle = { id: "Day/Night Cycle", name: "Day & night cycle".localize(), v: 2, canResearch: function(company) { return 3 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.richBackStory = { id: "Rich Backstory", name: "Rich backstory".localize(), v: 2, enginePoints: 0, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.virtualEconomy = {
     id: "Virtual economy",
     name: "Virtual economy".localize(),
     v: 4,
-    canResearch: function(a) {
+    canResearch: function(company) {
       return 5 <
         LevelCalculator.getMissionLevel("World Design")
     },
-    category: b,
-    categoryDisplayName: c
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.realisticWeather = { id: "Realistic Weather", name: "Realistic weather".localize(), v: 6, canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("World Design") }, category: b, categoryDisplayName: c };
-  a.dynamicWorld = { id: "Dynamic World", name: "Dynamic world".localize(), v: 8, canResearch: function(a) { return 7 < LevelCalculator.getMissionLevel("World Design") }, category: b, categoryDisplayName: c };
-  a.worldDesignItems = [a.openWorld,
-    a.dayNightCycle, a.richBackStory, a.virtualEconomy, a.realisticWeather, a.dynamicWorld
+  research.realisticWeather = { id: "Realistic Weather", name: "Realistic weather".localize(), v: 6, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.dynamicWorld = { id: "Dynamic World", name: "Dynamic world".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.worldDesignItems = [research.openWorld,
+    research.dayNightCycle, research.richBackStory, research.virtualEconomy, research.realisticWeather, research.dynamicWorld
   ];
-  b = "Level Design";
-  c = "Level Design".localize();
-  a.levelEditor = { id: "Level editor", name: "Level editor".localize(), v: 1, canResearch: function(a) { return 2 < LevelCalculator.getMissionLevel("Level Design") }, category: b, categoryDisplayName: c };
-  a.easterEggs = { id: "Easter Eggs", name: "Easter eggs".localize(), v: 2, canResearch: function(a) { return 4 < LevelCalculator.getMissionLevel("Level Design") }, category: b, categoryDisplayName: c };
-  a.miniGames = { id: "Mini Games", name: "Mini games".localize(), v: 4, canResearch: function(a) { return 5 < LevelCalculator.getMissionLevel("Level Design") }, category: b, categoryDisplayName: c };
-  a.dynamicEnvironment = { id: "Dynamic Environment", name: "Dynamic environment".localize(), v: 6, canResearch: function(a) { return 6 < LevelCalculator.getMissionLevel("Level Design") }, category: b, categoryDisplayName: c };
-  a.noLoadingScreens = {
+  categoryId = "Level Design";
+  categoryName = "Level Design".localize();
+  research.levelEditor = { id: "Level editor", name: "Level editor".localize(), v: 1, canResearch: function(company) { return 2 < LevelCalculator.getMissionLevel("Level Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.easterEggs = { id: "Easter Eggs", name: "Easter eggs".localize(), v: 2, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("Level Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.miniGames = { id: "Mini Games", name: "Mini games".localize(), v: 4, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Level Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.dynamicEnvironment = { id: "Dynamic Environment", name: "Dynamic environment".localize(), v: 6, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Level Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.noLoadingScreens = {
     id: "No loading screens",
     name: "No loading screens".localize(),
     v: 8,
-    canResearch: function(a) { return 7 < LevelCalculator.getMissionLevel("Level Design") },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Level Design") },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.levelDesignItems = [a.levelEditor, a.easterEggs, a.miniGames, a.dynamicEnvironment, a.noLoadingScreens];
-  a.StartEngineParts = [a.textGraphics, a.TwoDGraphicsV1, a.simpleSounds];
-  a.MediumSizeGames = { id: "MediumSizeGames", name: "Medium Games".localize(), pointsCost: 10, duration: 1E4, cost: 15E4, canResearch: function(a) { return 1 < a.staff.length }, category: "Project Management", categoryDisplayName: "Project Management".localize() };
-  a.LargeSizeGames = {
+  research.levelDesignItems = [research.levelEditor, research.easterEggs, research.miniGames, research.dynamicEnvironment, research.noLoadingScreens];
+  research.StartEngineParts = [research.textGraphics, research.TwoDGraphicsV1, research.simpleSounds];
+  research.MediumSizeGames = { id: "MediumSizeGames", name: "Medium Games".localize(), pointsCost: 10, duration: 1E4, cost: 15E4, canResearch: function(company) { return 1 < company.staff.length }, category: "Project Management", categoryDisplayName: "Project Management".localize() };
+  research.LargeSizeGames = {
     id: "LargeGames",
     name: "Large Games".localize(),
     pointsCost: 40,
     duration: 15E3,
     cost: 3E5,
-    canResearch: function(a) { return 14E4 < a.fans && 4 < a.staff.length },
+    canResearch: function(company) { return 14E4 < company.fans && 4 < company.staff.length },
     category: "Project Management",
     categoryDisplayName: "Project Management".localize()
   };
-  b = "Game Design";
-  c = "Game Design".localize();
-  a.TargetAudience = { id: "TargetAudience", name: "Target Audience".localize(), pointsCost: 15, duration: 1E4, cost: 3E4, canResearch: function(a) { return -1 != a.scheduledStoriesShown.indexOf("TargetAudiences") }, category: b, categoryDisplayName: c };
-  a.Sequels = {
+  categoryId = "Game Design";
+  categoryName = "Game Design".localize();
+  research.TargetAudience = { id: "TargetAudience", name: "Target Audience".localize(), pointsCost: 15, duration: 1E4, cost: 3E4, canResearch: function(company) { return -1 != company.scheduledStoriesShown.indexOf("TargetAudiences") }, category: categoryId, categoryDisplayName: categoryName };
+  research.Sequels = {
     id: "Sequels",
     name: "Sequels".localize(),
     pointsCost: 20,
     duration: 13E3,
     cost: 8E4,
     devCost: 2E4,
-    canResearch: function(a) { return a.isLaterOrEqualThan(8, 6) },
-    category: b,
-    categoryDisplayName: c
+    canResearch: function(company) { return company.isLaterOrEqualThan(8, 6) },
+    category: categoryId,
+    categoryDisplayName: categoryName
   };
-  a.CasualGames = { id: "CasualGames", name: "Casual games".localize(), category: b, categoryDisplayName: c, pointsCost: 20, duration: 1E4, cost: 25E3, canResearch: function(a) { return a.isLaterOrEqualThan(3, 10) } };
-  a.Marketing = {
+  research.CasualGames = { id: "CasualGames", name: "Casual games".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 20, duration: 1E4, cost: 25E3, canResearch: function(company) { return company.isLaterOrEqualThan(3, 10) } };
+  research.Marketing = {
     id: "Marketing",
     name: "Marketing".localize(),
     category: "Publishing",
@@ -354,75 +366,81 @@ var Research = {};
     pointsCost: 40,
     duration: 1E4,
     cost: 5E4,
-    canResearch: function(a) {
+    canResearch: function(company) {
       return -1 !=
-        a.scheduledStoriesShown.indexOf("MarketingStory")
+        company.scheduledStoriesShown.indexOf("MarketingStory")
     },
     complete: function() { Tutorial.marketingUnlocked() }
   };
-  a.MultiGenre = { id: "MultiGenre", name: "Multi genre".localize(), category: b, categoryDisplayName: c, pointsCost: 80, duration: 1E4, cost: 35E3, canResearch: function(a) { return a.isLaterOrEqualThan(12, 8) } };
-  a.expansionPack = { id: "expansionPack", name: "Expansion pack".localize(), category: b, categoryDisplayName: c, pointsCost: 150, duration: 1E4, cost: 1E5, canResearch: function(a) { return a.canDevelopMMOGames() && a.isMMOInSale() } };
-  a.MultiPlatform = { id: "MultiPlatform", name: "Multi-Platform".localize(), category: "Technology", categoryDisplayName: "Technology".localize(), pointsCost: 100, duration: 15E3, cost: 5E5, canResearch: function(a) { return a.isLaterOrEqualThan(17, 2) } };
-  a.SpecialItems = [a.TargetAudience, a.MediumSizeGames, a.LargeSizeGames, a.Sequels, a.CasualGames, a.Marketing, a.MultiGenre, a.expansionPack, a.MultiPlatform];
-  b = "DRM";
-  f = "drm";
-  c = "DRM".localize();
-  d = "Copy Protection V{0}".localize();
-  a.DRMV1 = {
+  research.MultiGenre = { id: "MultiGenre", name: "Multi genre".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 80, duration: 1E4, cost: 35E3, canResearch: function(company) { return company.isLaterOrEqualThan(12, 8) } };
+  research.expansionPack = { id: "expansionPack", name: "Expansion pack".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 150, duration: 1E4, cost: 1E5, canResearch: function(company) { return company.canDevelopMMOGames() && company.isMMOInSale() } };
+  research.MultiPlatform = { id: "MultiPlatform", name: "Multi-Platform".localize(), category: "Technology", categoryDisplayName: "Technology".localize(), pointsCost: 100, duration: 15E3, cost: 5E5, canResearch: function(company) { return company.isLaterOrEqualThan(17, 2) } };
+  research.SpecialItems = [research.TargetAudience, research.MediumSizeGames, research.LargeSizeGames, research.Sequels, research.CasualGames, research.Marketing, research.MultiGenre, research.expansionPack, research.MultiPlatform];
+  categoryId = "DRM";
+  groupId = "drm";
+  categoryName = "DRM".localize();
+  nameTemplate = "Copy Protection V{0}".localize();
+  research.DRMV1 = {
     id: "DRMV1",
-    name: d.format(1),
+    name: nameTemplate.format(1),
     v: 2,
-    canResearch: function(a) { return a.flags.pirateMode },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    canResearch: function(company) { return company.flags.pirateMode },
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     showXPGain: !0
   };
-  a.DRMV2 = { id: "DRMV2", name: d.format(2), v: 4, canResearch: function(a) { return a.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(a, "DRMV1") }, category: b, categoryDisplayName: c, group: f, showXPGain: !0 };
-  a.DRMV3 = { id: "DRMV3", name: d.format(3), v: 6, canResearch: function(a) { return a.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(a, "DRMV2") }, category: b, categoryDisplayName: c, group: f, showXPGain: !0 };
-  a.DRMV4 = {
+  research.DRMV2 = { id: "DRMV2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV3 = { id: "DRMV3", name: nameTemplate.format(3), v: 6, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV4 = {
     id: "DRMV4",
-    name: d.format(4),
+    name: nameTemplate.format(4),
     v: 8,
-    canResearch: function(a) {
-      return a.flags.pirateMode &&
-        2 < LevelCalculator.getFeatureLevel(a, "DRMV3")
+    canResearch: function(company) {
+      return company.flags.pirateMode &&
+        2 < LevelCalculator.getFeatureLevel(company, "DRMV3")
     },
-    category: b,
-    categoryDisplayName: c,
-    group: f,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    group: groupId,
     showXPGain: !0
   };
-  a.DRMV5 = { id: "DRMV5", name: d.format(5), v: 10, canResearch: function(a) { return a.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(a, "DRMV4") }, category: b, categoryDisplayName: c, group: f, showXPGain: !0 };
-  a.DRMV6 = { id: "DRMV6", name: d.format(6), v: 12, canResearch: function(a) { return a.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(a, "DRMV5") }, category: b, categoryDisplayName: c, group: f, showXPGain: !0 };
-  a.DRMItems = [a.DRMV1, a.DRMV2, a.DRMV3, a.DRMV4, a.DRMV5, a.DRMV6];
-  a.getAllItems = function() { return a.BasicItems.concat(a.engineItems).concat(a.gameplayItems).concat(a.storyItems).concat(a.dialogItems).concat(a.levelDesignItems).concat(a.aiItems).concat(a.worldDesignItems).concat(a.graphicItems).concat(a.soundItems).concat(a.SpecialItems).concat(a.ProductPlacement1).concat(a.DRMItems) };
-  a.getUsableFeatureList = function(a, b) { for (var c = [], d = 0; d < b.length; d++) { var f = b[d];
-      (void 0 === f.canUse || f.canUse(a)) && c.push(f) } return c };
-  a.ProductPlacement1 = { id: "ProductPlacement1", name: "Red Exploding Barrels".localize(), cost: 5E3, d: 0, t: 0, category: "Special Items", categoryDisplayName: "Special Items".localize() };
-  a.OneTimeItems = [a.ProductPlacement1];
-  Research.getPointsCost = function(a) { if (!a.v) return a.pointsCost; var b = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(a.v); if (-1 == b) throw "invalid v";
-    b = [10, 15, 40, 80, 100, 150, 250, 300][b];
-    a.pointsCostAdjustment && (b += a.pointsCostAdjustment); return b };
-  Research.getDuration = function(a) {
-    if (!a.v) return a.duration;
-    a = [1,
+  research.DRMV5 = { id: "DRMV5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV6 = { id: "DRMV6", name: nameTemplate.format(6), v: 12, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV5") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMItems = [research.DRMV1, research.DRMV2, research.DRMV3, research.DRMV4, research.DRMV5, research.DRMV6];
+  // Quirk gốc: ProductPlacement1 không phải mảng nên concat đẩy thẳng object vào danh sách
+  research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
+  // Lọc các feature dùng được cho game này (không có canUse = luôn dùng được)
+  research.getUsableFeatureList = function(game, features) { for (var usable = [], i = 0; i < features.length; i++) { var feature = features[i];
+      (void 0 === feature.canUse || feature.canUse(game)) && usable.push(feature) } return usable };
+  research.ProductPlacement1 = { id: "ProductPlacement1", name: "Red Exploding Barrels".localize(), cost: 5E3, d: 0, t: 0, category: "Special Items", categoryDisplayName: "Special Items".localize() };
+  research.OneTimeItems = [research.ProductPlacement1];
+  // Các bảng tra theo bậc v (1,2,4,6,8,10,12,14): điểm research, thời gian, chi phí dev/engine
+  Research.getPointsCost = function(item) { if (!item.v) return item.pointsCost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
+    cost = [10, 15, 40, 80, 100, 150, 250, 300][cost];
+    item.pointsCostAdjustment && (cost += item.pointsCostAdjustment); return cost };
+  // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
+  Research.getDuration = function(item) {
+    if (!item.v) return item.duration;
+    item = [1,
       2, 4, 6, 8, 10, 12, 14
-    ].indexOf(a.v);
-    if (-1 == a) throw "invalid v";
-    return 1E3 * [8, 10, 12, 14, 16, 20, 25, 30][a]
+    ].indexOf(item.v);
+    if (-1 == item) throw "invalid v";
+    return 1E3 * [8, 10, 12, 14, 16, 20, 25, 30][item]
   };
-  Research.getDevCost = function(a, b) { if (!a.v) return a.cost; var c = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(a.v); if (-1 == c) throw "invalid v";
-    c = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][c];
-    b && (c = c * General.getGameSizeDurationFactor(b.gameSize) * General.getMultiPlatformCostFactor(b), c = 1E3 * Math.floor(c / 1E3)); return c };
-  Research.getResearchCost = function(a) { return a.cost ? a.cost : 4 * Research.getDevCost(a) };
-  Research.getEnginePoints = function(a) {
-    if (a.enginePoints) return a.enginePoints;
-    if (!a.v) return 0;
-    a = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(a.v);
-    if (-1 == a) throw "invalid v";
-    return [10, 15, 30, 40, 80, 120, 200, 300][a]
+  // Chi phí đưa feature vào game; truyền game thì nhân theo cỡ game + số platform
+  Research.getDevCost = function(item, game) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
+    cost = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
+    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
+  Research.getResearchCost = function(item) { return item.cost ? item.cost : 4 * Research.getDevCost(item) };
+  // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
+  Research.getEnginePoints = function(item) {
+    if (item.enginePoints) return item.enginePoints;
+    if (!item.v) return 0;
+    item = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v);
+    if (-1 == item) throw "invalid v";
+    return [10, 15, 30, 40, 80, 120, 200, 300][item]
   };
-  Research.getEngineCost = function(a) { if (0 === a.enginePoints) return 0; if (a.engineCost) return a.engineCost; if (!a.v) return 0;
-    a = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(a.v); if (-1 == a) throw "invalid v"; return 1E3 * [10, 30, 50, 100, 140, 180, 350, 500][a] }
+  Research.getEngineCost = function(item) { if (0 === item.enginePoints) return 0; if (item.engineCost) return item.engineCost; if (!item.v) return 0;
+    item = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == item) throw "invalid v"; return 1E3 * [10, 30, 50, 100, 140, 180, 350, 500][item] }
 })();

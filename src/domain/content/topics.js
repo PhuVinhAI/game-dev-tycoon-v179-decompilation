@@ -1,3 +1,11 @@
+/**
+ * domain/content/topics.js — Data thuần: 60+ chủ đề game (Topics.topics).
+ * Mỗi topic: id (KHÔNG đổi — là format save + key mod), name (localize),
+ *   genreWeightings[6]  — độ hợp với 6 genre (Action, Adventure, RPG, Simulation, Strategy, Casual), 0.6-1,
+ *   audienceWeightings[3] — độ hợp với 3 nhóm tuổi (young, everyone, mature),
+ *   missionOverrides[6][9] (tuỳ chọn) — ghi đè trọng số 9 lĩnh vực dev cho từng genre (0 = dùng mặc định).
+ * Quirk gốc: id "Rythm" viết thiếu chữ h (name hiển thị vẫn là "Rhythm") — KHÔNG sửa vì là key save.
+ */
 var Topics = {};
 Topics.topics = [{ id: "Sports", name: "Sports".localize("game topic"), genreWeightings: [1, 0.6, 0.6, 1, 0.7, 1], audienceWeightings: [1, 1, 0.8], missionOverrides: [
     [0.9, 1, 0, 0.7, 0.8, 1, 0.6, 0, 0],
@@ -178,5 +186,6 @@ Topics.topics = [{ id: "Sports", name: "Sports".localize("game topic"), genreWei
   genreWeightings: [1, 0.6, 0.6, 1, 0.7, 0.9],
   audienceWeightings: [1, 0.7, 1]
 }, { id: "Dystopian", name: "Dystopian".localize("game topic"), genreWeightings: [0.8, 0.9, 0.8, 1, 0.9, 0.6], audienceWeightings: [0.6, 0.8, 1] }, { id: "Expedition", name: "Expedition".localize("game topic"), genreWeightings: [0.7, 0.9, 0.6, 0.9, 1, 0.6], audienceWeightings: [0.8, 1, 0.9] }, { id: "Technology", name: "Technology".localize("game topic"), genreWeightings: [0.6, 0.7, 0.6, 1, 0.9, 0.6], audienceWeightings: [0.8, 1, 0.9] }];
-if (GameFlags.ghg6 && Topics.topics.some(function(a) { return 6 != a.genreWeightings.length || a.genreWeightings.some(function(a) { return 0.6 > a || 1 < a }) })) throw "invalid topic data";
-"use strict";
+// Chế độ debug (ghg6): kiểm tra data hợp lệ — đủ 6 trọng số genre, mỗi trọng số trong [0.6, 1]
+if (GameFlags.ghg6 && Topics.topics.some(function(topic) { return 6 != topic.genreWeightings.length || topic.genreWeightings.some(function(weighting) { return 0.6 > weighting || 1 < weighting }) })) throw "invalid topic data";
+"use strict"; // quirk gốc: directive lạc giữa bundle (vô tác dụng ở vị trí này) — giữ nguyên
