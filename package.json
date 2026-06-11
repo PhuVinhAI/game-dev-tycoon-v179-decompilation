@@ -1,0 +1,19 @@
+{
+  "name": "gdt-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Decompiled Game Dev Tycoon v1.7.9 core — build pipeline",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:dev": "node build.mjs --dev",
+    "build:prod": "node build.mjs --prod",
+    "beautify": "node tools/beautify.mjs",
+    "index": "node tools/extract-module-index.mjs",
+    "validate-assets": "node tools/validate-assets.mjs",
+    "setup": "npm run beautify && npm run index"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "js-beautify": "^1.15.4"
+  }
+}

@@ -1,0 +1,46 @@
+# Smoke Test Checklist
+
+Run after **every** `npm run build` while decompiling.
+
+## Build
+
+- [ ] `npm run build` exits 0
+- [ ] `../compressed/codeNw.js` exists and size > 900 KB
+
+## Boot (manual — launch GameDevTycoon.exe or nw.exe)
+
+- [ ] Splash screen appears
+- [ ] Main menu opens (Continue / New / Load / Settings)
+- [ ] No immediate error overlay
+
+## New game
+
+- [ ] New → company name → Continue
+- [ ] Garage office loads (level 1)
+- [ ] Can open game definition dialog
+- [ ] Can start developing a small game
+
+## Time progression
+
+- [ ] Pause / unpause works
+- [ ] Advance at least 4 in-game weeks
+- [ ] Cash / date update in status bar
+
+## Save / load
+
+- [ ] Save to slot 1
+- [ ] Return to main menu → Load slot 1
+- [ ] State restored (cash, week, company name)
+
+## Release path (stretch — run weekly)
+
+- [ ] Complete and release one game
+- [ ] Review screen shows
+- [ ] Sales appear in sidebar
+
+## Notes
+
+| Date | Build | Result | Notes |
+|------|-------|--------|-------|
+| | vanilla-1.7.9 | | baseline |
+| | | | |
