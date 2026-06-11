@@ -1,32 +1,38 @@
+/**
+ * UI.showMarketingList — dialog chọn chiến dịch marketing cho game hiện tại
+ * (slider các Missions.MarketingMissions). Đủ tiền → executePublishingMission;
+ * thiếu tiền → rung nút OK.
+ */
 (function() {
-  UI.showMarketingList = function(a, b) {
-    var c = Missions.MarketingMissions;
+  UI.showMarketingList = function(notification, onClosed) {
+    var marketingMissions = Missions.MarketingMissions;
     $(".selectionOverlayContainer").hide();
-    var f = $("#marketingPicker"),
-      d = { disableCheckForNotifications: !0, close: !0, onClose: function() { GameManager.removeFromActiveNotifications(a);
+    var picker = $("#marketingPicker"),
+      modalOptions = { disableCheckForNotifications: !0, close: !0, onClose: function() { GameManager.removeFromActiveNotifications(notification);
           GameManager.resume(!0);
-          b && b() } },
-      k = f.find(".marketingPickerText"),
-      m = GameManager.company.currentGame ? GameManager.company.currentGame.title : "";
-    k.text("How do you want to market {0}?".localize().format(m));
-    k = f.find(".marketingSliderContainer");
-    k.empty();
-    var l = $('<div class="marketingVariationContainer royalSlider rsDefaultInv"></div>');
-    k.append(l);
-    k = $("#genericMarketingTemplate");
-    for (m = 0; m < c.length; m++) { var g = c[m],
-        n = k.clone();
-      n.find(".marketingTitle").text(g.name);
-      n.find(".marketingShortTitle").text(g.shortName);
-      n.find(".marketingDescription").text(g.description);
-      n.find(".marketingCashCost").text("Costs: {0}".localize().format(UI.getShortNumberString(g.cost)));
-      l.append(n) } PlatformShim.ISWIN8 ? l.gdSlider() : d.onOpen = function() { l.gdSlider() };
-    f.find(".okButton").clickExcl(function() {
+          onClosed && onClosed() } },
+      textElement = picker.find(".marketingPickerText"),
+      gameTitle = GameManager.company.currentGame ? GameManager.company.currentGame.title : "";
+    textElement.text("How do you want to market {0}?".localize().format(gameTitle));
+    var sliderContainer = picker.find(".marketingSliderContainer");
+    sliderContainer.empty();
+    var slider = $('<div class="marketingVariationContainer royalSlider rsDefaultInv"></div>');
+    sliderContainer.append(slider);
+    var template = $("#genericMarketingTemplate");
+    for (var i = 0; i < marketingMissions.length; i++) { var mission = marketingMissions[i],
+        card = template.clone();
+      card.find(".marketingTitle").text(mission.name);
+      card.find(".marketingShortTitle").text(mission.shortName);
+      card.find(".marketingDescription").text(mission.description);
+      card.find(".marketingCashCost").text("Costs: {0}".localize().format(UI.getShortNumberString(mission.cost)));
+      slider.append(card) } PlatformShim.ISWIN8 ? slider.gdSlider() : modalOptions.onOpen = function() { slider.gdSlider() };
+    picker.find(".okButton").clickExcl(function() {
       Sound.click();
-      var a = f.find(".rsActiveSlide").find(".marketingTitle").text(),
-        b = Missions.MarketingMissions.first(function(b) { return b.name == a });
-      GameManager.company.cash >= b.cost ? (Missions.executePublishingMission(GameManager.company, b), UI.closeModal()) : f.find(".centeredButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50)
+      var selectedTitle = picker.find(".rsActiveSlide").find(".marketingTitle").text(),
+        selectedMission = Missions.MarketingMissions.first(function(candidate) { return candidate.name == selectedTitle });
+      // Đủ tiền thì chạy chiến dịch, không thì rung nút báo lỗi
+      GameManager.company.cash >= selectedMission.cost ? (Missions.executePublishingMission(GameManager.company, selectedMission), UI.closeModal()) : picker.find(".centeredButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50)
     });
-    UI.showModalContent("#marketingPicker", d)
+    UI.showModalContent("#marketingPicker", modalOptions)
   }
 })();

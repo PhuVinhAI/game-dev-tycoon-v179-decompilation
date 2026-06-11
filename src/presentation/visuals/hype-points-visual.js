@@ -1,3 +1,7 @@
+/**
+ * HypePointsVisual — hộp đỏ hiển thị điểm hype (vd "Hype 400") trên canvas
+ * (CreateJS Container gồm khung bo góc + text trắng căn giữa).
+ */
 var HypePointsVisual = function() { this.initialize();
   this.width = 150;
   this.height = 30;
@@ -11,16 +15,15 @@ var HypePointsVisual = function() { this.initialize();
   this.text.maxWidth = this.width - 10;
   this.addChild(this.text);
   this._redraw() };
-(function() { var a = HypePointsVisual;
-  a.prototype = new createjs.Container;
-  a = a.prototype;
-  a.updateText = function(a) { this.text.text = a };
-  a._redraw = function() { var a = this.width,
-      c = this.height,
-      f = this.border.graphics;
-    f.clear(); var d = createjs.Graphics.getRGB(204, 0, 51, 0.7);
-    f.beginFill(d);
-    f.setStrokeStyle(2);
-    f.beginStroke("black");
-    f.drawRoundRect(0, 0, a, c, 2);
-    f.closePath() } })();
+(function() { HypePointsVisual.prototype = new createjs.Container;
+  var proto = HypePointsVisual.prototype;
+  proto.updateText = function(value) { this.text.text = value };
+  proto._redraw = function() { var width = this.width,
+      height = this.height,
+      graphics = this.border.graphics;
+    graphics.clear(); var fillColor = createjs.Graphics.getRGB(204, 0, 51, 0.7);
+    graphics.beginFill(fillColor);
+    graphics.setStrokeStyle(2);
+    graphics.beginStroke("black");
+    graphics.drawRoundRect(0, 0, width, height, 2);
+    graphics.closePath() } })();

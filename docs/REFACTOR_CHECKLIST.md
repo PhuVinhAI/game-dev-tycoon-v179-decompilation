@@ -40,14 +40,14 @@
 
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
-| core/logger.js | 109 | ⬜ | |
+| core/logger.js | 109 | ✅ | Tên biến đã sạch sẵn — chỉ thêm comment VN |
 | core/platform-shim.js | 148 | ⬜ | |
 | core/error-reporting.js | 7 | ✅ | |
-| core/localization.js | 98 | ⬜ | |
+| core/localization.js | 98 | ✅ | Tên biến đã sạch sẵn — chỉ thêm comment VN |
 | core/state-machine.js | 1 | ✅ | `State` là implicit global — giữ nguyên |
 | core/game-manager.js | 799 | ⬜ | LỚN — làm sau cùng nhóm core |
 | core/language-manager.js | 11 | ✅ | |
-| core/resource-keys.js | 79 | ⬜ | |
+| core/resource-keys.js | 79 | ✅ | Quirk `throw new "..."` — giữ |
 | core/sound.js | 116 | ⬜ | |
 | core/resource-manager.js | 18 | ✅ | `rm`/`i`/`length` là implicit global — giữ nguyên |
 | core/settings-gameplay.js | 27 | ✅ | FRAGMENT: declarator cuối của `var` từ company-names.js |
@@ -127,11 +127,11 @@
 |---|---|---|---|
 | ui/init.js | 444 | ⬜ | Hub UI — LỚN |
 | ui/modals.js | 144 | ⬜ | |
-| ui/shell/main-menu.js | 74 | ⬜ | |
+| ui/shell/main-menu.js | 74 | ✅ | |
 | ui/shell/mod-mismatch-dialog.js | 42 | ✅ | |
 | ui/shell/main-menu-banner.js | 71 | ✅ | `showConfirmDismissBanner` là implicit global — giữ |
 | ui/shell/newsletter-signup.js | 46 | ✅ | `showing` là implicit global — giữ |
-| ui/shell/support-us.js | 43 | ⬜ | |
+| ui/shell/support-us.js | 43 | ✅ | |
 | ui/shell/new-game-load-save.js | 315 | ⬜ | |
 | ui/shell/cloud-save.js | 280 | ⬜ | |
 | ui/shell/greenworks-workshop.js | 187 | ⬜ | |
@@ -140,29 +140,29 @@
 | ui/develop/game-definition.js | 304 | ⬜ | |
 | ui/develop/features.js | 240 | ⬜ | |
 | ui/develop/pickers.js | 278 | ⬜ | |
-| ui/develop/create-engine.js | 56 | ⬜ | |
+| ui/develop/create-engine.js | 56 | ✅ | |
 | ui/develop/develop-console.js | 116 | ⬜ | |
 | ui/develop/release-game.js | 231 | ⬜ | |
-| ui/develop/generic-project.js | 28 | ⬜ | |
+| ui/develop/generic-project.js | 28 | ✅ | |
 | ui/company/staff.js | 233 | ⬜ | |
-| ui/company/contracts.js | 80 | ⬜ | |
-| ui/company/marketing.js | 32 | ⬜ | |
+| ui/company/contracts.js | 80 | ✅ | |
+| ui/company/marketing.js | 32 | ✅ | |
 | ui/company/research-training.js | 110 | ⬜ | |
 | ui/company/conference.js | 198 | ⬜ | |
 | ui/company/maintenance.js | 195 | ⬜ | |
-| ui/company/boost-ui.js | 79 | ⬜ | |
+| ui/company/boost-ui.js | 79 | ✅ | Quirk case 5 không gán màu — giữ |
 | ui/feedback/reviews.js | 137 | ⬜ | |
 | ui/feedback/sales-cards.js | 111 | ⬜ | |
-| ui/feedback/game-history.js | 98 | ⬜ | |
-| ui/feedback/achievements-panel.js | 90 | ⬜ | |
+| ui/feedback/game-history.js | 98 | ✅ | Quirk sort bỏ kết quả — giữ |
+| ui/feedback/achievements-panel.js | 90 | ✅ | |
 | ui/feedback/high-score-panel.js | 28 | ✅ | |
 | ui/feedback/notifications-dialog.js | 155 | ⬜ | |
-| ui/feedback/sidebar-notifications.js | 69 | ⬜ | |
+| ui/feedback/sidebar-notifications.js | 69 | ✅ | |
 | ui/feedback/status-bar.js | 53 | ✅ | |
 | ui/widgets/custom-alert.js | 118 | ⬜ | |
 | ui/widgets/flipping-counter.js | 101 | ⬜ | |
 | ui/widgets/jquery-typewrite.js | 158 | ⬜ | |
-| ui/widgets/context-menu.js | 54 | ⬜ | |
+| ui/widgets/context-menu.js | 54 | ✅ | |
 
 ## presentation/visuals/ (17 file)
 
@@ -174,13 +174,13 @@
 | visuals/bitmap-animation-factory.js | 159 | ⬜ | |
 | visuals/composite-bitmap-animation.js | 82 | ⬜ | |
 | visuals/game-status-bar.js | 164 | ⬜ | |
-| visuals/level-overlay.js | 74 | ⬜ | |
-| visuals/points-display-visual.js | 78 | ⬜ | |
-| visuals/progress-bar-visual.js | 21 | ⬜ | |
+| visuals/level-overlay.js | 74 | ✅ | Key save "hwLabTVnimation" (typo) — giữ |
+| visuals/points-display-visual.js | 78 | ✅ | |
+| visuals/progress-bar-visual.js | 21 | ✅ | |
 | visuals/character-overlay.js | 368 | ⬜ | |
 | visuals/project-worker-visual.js | 170 | ⬜ | |
-| visuals/hype-points-visual.js | 26 | ⬜ | |
-| visuals/circular-progress-visual.js | 27 | ⬜ | |
+| visuals/hype-points-visual.js | 26 | ✅ | |
+| visuals/circular-progress-visual.js | 27 | ✅ | |
 | visuals/sprite-sheets/sprite-sheet-x.js | 4 | ✅ | |
 | visuals/sprite-sheets/animation-sprite-sheets.js | 5 | ⬜ | CẢNH BÁO: fragment IIFE mở — đóng ở cuối hires.js |
 | visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 780 | ➖ | Data sprite + nằm trong if của file trước |
@@ -209,4 +209,4 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 38 · ➖ 4 · ⬜ 85 _(cập nhật: đợt 2 — verify đủ bộ: syntax từng file + bundle + npm test xanh)_
+**Tổng: 127 file** — ✅ 57 · ➖ 4 · ⬜ 66 _(cập nhật: đợt 3 — game đã smoke-test OK sau đợt 1+2; đợt 3 verify syntax + bundle + npm test xanh)_

@@ -1,5 +1,9 @@
 /**
- * Localization — i18n dictionary and HTML ll:{} processing.
+ * Localization — từ điển i18n + xử lý token ll:{} trong HTML.
+ * Key tra cứu = "<chuỗi gốc>°°<comment>" (comment phân biệt ngữ cảnh,
+ * vd "Action".localize("genre")). Dữ liệu dịch lấy từ global Languages
+ * (i18n/languages.js). Thêm String.prototype.localize cho toàn game.
+ * Khi ngôn ngữ là "en" thì active = false → trả nguyên chuỗi gốc.
  */
 var Localization = {};
 (function () {
@@ -9,6 +13,7 @@ var Localization = {};
   String.prototype.localize = function (comment) {
     return loc.localize(this.toString(), comment);
   };
+  // Tra bản dịch: thử key đủ (text°°comment) → key không comment → key cùng prefix
   loc.localize = function (text, comment) {
     if (active) {
       var key = text + '\u00b0\u00b0';
@@ -31,6 +36,7 @@ var Localization = {};
     }
     return text;
   };
+  // Thay các token "ll:{Chuỗi}" (kèm ",lc:{comment}" nếu có) trong HTML bằng bản dịch
   loc.processHtml = function (element) {
     var $el = $(element);
     var html = $el.html();
@@ -51,6 +57,7 @@ var Localization = {};
     });
   };
   var active;
+  // Nạp lại từ điển theo ngôn ngữ (en = tắt dịch); lỗi thì tắt dịch + log
   loc.invalidateLanguage = function (lang) {
     try {
       if (lang && 'en' != lang) {
@@ -78,6 +85,7 @@ var Localization = {};
     lang || (lang = GameManager.getPreferredLanguage());
     return 'arsa' == lang;
   };
+  // Đặt ngôn ngữ: nạp từ điển + locale timeago + chèn css RTL nếu cần (arsa)
   loc.setLanguage = function (lang) {
     loc.invalidateLanguage(lang);
     if (lang)

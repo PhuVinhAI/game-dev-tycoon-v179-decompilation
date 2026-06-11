@@ -1,79 +1,90 @@
+/**
+ * Boost UI — nút boost tròn đè lên từng nhân vật trên canvas:
+ * - rebuild khi load game (qua UI._resetCallbacks).
+ * - Mỗi tick: cập nhật vòng tròn tiến độ hồi boost + màu theo cấp boost
+ *   (boostLevel 1-5, bảng màu BOOST_COLORS) qua overlay.boostVisual.
+ * - Click: kích hoạt boost khi hồi đầy hoặc còn cấp boost dự trữ.
+ */
 (function() {
-  UI._resetBoostUI = function() { b() };
+  UI._resetBoostUI = function() { rebuildBoostButtons() };
   UI._resetCallbacks.push(UI._resetBoostUI);
-  var a = [],
-    b = function() {
+  var boostButtons = [],
+    rebuildBoostButtons = function() {
       $(".charBoost").remove();
-      a = [];
-      for (var b = VisualsManager.characterOverlays, c = 0; c < b.length; c++) {
-        var m = b[c];
-        if (0 != m.character.maxBoostLevel) {
-          var l = f(m.x, m.y);
-          m.boostButton = l;
-          (function(a, b) {
-            b.clickExcl(function() {
-              if (!a.onFire && 1 === a.boostRechargeProgress || 1 <= a.boostLevel) Sound.playSoundOnce("boost", 0.065), a.activateBoost(), b.find(".boostButton").removeClass("enabled"), b.enabled = !1;
+      boostButtons = [];
+      for (var overlays = VisualsManager.characterOverlays, i = 0; i < overlays.length; i++) {
+        var overlay = overlays[i];
+        if (0 != overlay.character.maxBoostLevel) {
+          var button = createBoostButton(overlay.x, overlay.y);
+          overlay.boostButton = button;
+          (function(character, boostButton) {
+            boostButton.clickExcl(function() {
+              if (!character.onFire && 1 === character.boostRechargeProgress || 1 <= character.boostLevel) Sound.playSoundOnce("boost", 0.065), character.activateBoost(), boostButton.find(".boostButton").removeClass("enabled"), boostButton.enabled = !1;
               window.event.cancelBubble = !0
             })
-          })(m.character, l)
+          })(overlay.character, button)
         }
       }
     },
-    c = ["#00698C", "#007CA5", "#008FBF", "#00A2D8", "deepskyBlue"];
-  GameManager.addTickListener(function(a) {
-    if (a = VisualsManager.characterOverlays)
-      for (var b = 0; b < a.length; b++) {
-        var f = a[b],
-          l = f.character,
-          g = f.boostButton;
-        if (g) {
-          var n = 0,
-            q = l.boostLevel;
-          l.onFire ? n = l.boostRechargeProgress : (n = l.boostRechargeProgress, (1 == n || 1 <= q) && !g.enabled && (g.find(".boostButton").addClass("enabled"), g.enabled = !0));
-          if (g.boostLevel !== q || g.onFire !== l.onFire) {
-            g.onFire = l.onFire;
-            q ? g.levelElement.text("x" + q) : g.levelElement.text("");
-            g.boostLevel = q;
-            var p, s;
-            switch (q) {
+    BOOST_COLORS = ["#00698C", "#007CA5", "#008FBF", "#00A2D8", "deepskyBlue"];
+  GameManager.addTickListener(function(unusedTick) {
+    var overlays = VisualsManager.characterOverlays;
+    if (overlays)
+      for (var i = 0; i < overlays.length; i++) {
+        var overlay = overlays[i],
+          character = overlay.character,
+          button = overlay.boostButton;
+        if (button) {
+          var progress = 0,
+            level = character.boostLevel;
+          character.onFire ? progress = character.boostRechargeProgress : (progress = character.boostRechargeProgress, (1 == progress || 1 <= level) && !button.enabled && (button.find(".boostButton").addClass("enabled"), button.enabled = !0));
+          // Đổi màu vòng boost khi cấp boost hoặc trạng thái onFire thay đổi
+          if (button.boostLevel !== level || button.onFire !== character.onFire) {
+            button.onFire = character.onFire;
+            level ? button.levelElement.text("x" + level) : button.levelElement.text("");
+            button.boostLevel = level;
+            var fgColor, bgColor;
+            switch (level) {
               case 1:
-                p = c[1];
-                s = c[0]; break;
+                fgColor = BOOST_COLORS[1];
+                bgColor = BOOST_COLORS[0]; break;
               case 2:
-                p = c[2];
-                s = c[1]; break;
+                fgColor = BOOST_COLORS[2];
+                bgColor = BOOST_COLORS[1]; break;
               case 3:
-                p = c[3];
-                s = c[2]; break;
+                fgColor = BOOST_COLORS[3];
+                bgColor = BOOST_COLORS[2]; break;
               case 4:
-                p = c[4];
-                s = c[3]; break;
+                fgColor = BOOST_COLORS[4];
+                bgColor = BOOST_COLORS[3]; break;
               case 5:
-                c[4];
-                c[4]; break;
+                // Quirk gốc: case 5 chỉ đọc giá trị, không gán màu — giữ nguyên
+                BOOST_COLORS[4];
+                BOOST_COLORS[4]; break;
               default:
-                p = c[0], s = "transparent" } f.boostVisual.fgColor = p;
-            f.boostVisual.bgColor = s;
-            f.boostVisual.invalidate()
+                fgColor = BOOST_COLORS[0], bgColor = "transparent" } overlay.boostVisual.fgColor = fgColor;
+            overlay.boostVisual.bgColor = bgColor;
+            overlay.boostVisual.invalidate()
           }
-          g.boostValue != n && (f.boostVisual.updateValue(360 * n), f.boostVisual.invalidate())
+          button.boostValue != progress && (overlay.boostVisual.updateValue(360 * progress), overlay.boostVisual.invalidate())
         }
       }
   }, !0);
-  var f = function(b, c) {
-    var f = $("#boostButtonTemplate").clone();
-    f[0].id = void 0;
-    var l = GameFlags.IS_LOW_RES ? -3 : 0;
-    f.css({
+  // Tạo nút boost HTML đặt đè lên vị trí nhân vật (tọa độ canvas → màn hình)
+  var createBoostButton = function(x, y) {
+    var button = $("#boostButtonTemplate").clone();
+    button[0].id = void 0;
+    var lowResOffset = GameFlags.IS_LOW_RES ? -3 : 0;
+    button.css({
       position: "absolute",
-      top: c + VisualsManager.toScreenCoordinates(-3,
+      top: y + VisualsManager.toScreenCoordinates(-3,
         CanvasManager.globalScale) + "px",
-      left: b + VisualsManager.toScreenCoordinates(159 + l, CanvasManager.globalScale) + "px"
+      left: x + VisualsManager.toScreenCoordinates(159 + lowResOffset, CanvasManager.globalScale) + "px"
     });
-    f.addClass("charBoost");
-    f.levelElement = f.find(".boostMultiplier");
-    $("#canvasContainer").append(f);
-    a.push(f);
-    return f
+    button.addClass("charBoost");
+    button.levelElement = button.find(".boostMultiplier");
+    $("#canvasContainer").append(button);
+    boostButtons.push(button);
+    return button
   }
 })();

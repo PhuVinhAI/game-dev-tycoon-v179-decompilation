@@ -1,90 +1,104 @@
+/**
+ * Achievements — gồm 2 phần:
+ * 1) UI.showAchievements: toast achievement giữa màn hình (xếp hàng lần lượt,
+ *    mỗi cái ~4.2s, làm chậm game qua UI._achievementsActiveTimeModifier,
+ *    tạm dừng nhạc nền lặp trong lúc chiếu).
+ * 2) UI.toggleAchievementPanel: panel trượt liệt kê toàn bộ achievement
+ *    (đã đạt xếp trước, chưa đạt mờ đi; achievement ẩn chỉ hiện khi đã đạt).
+ */
 (function() {
-  var a = [],
-    b = [];
-  UI.resetAchievementsUI = function() { a.forEach(function(a) { a.remove() });
-    a = [];
-    b = [];
+  var activeToasts = [],
+    shownAchievementIds = [];
+  UI.resetAchievementsUI = function() { activeToasts.forEach(function(toast) { toast.remove() });
+    activeToasts = [];
+    shownAchievementIds = [];
     UI._achievementsActiveTimeModifier = 1 };
   UI._resetCallbacks.push(UI.resetAchievementsUI);
   UI._achievementsActiveTimeModifier = 1;
-  UI.showAchievements = function(c) {
-    var f = GameManager.gameId,
-      m = 200,
-      l = $("<div></div>");
-    l.css("font-size", 1).animate({ "font-size": 0 }, { duration: 200, easeing: "easein", step: function(a, b) { GameManager.gameId == f && (UI._achievementsActiveTimeModifier = a) } });
+  UI.showAchievements = function(achievements) {
+    var gameId = GameManager.gameId,
+      delay = 200,
+      // Dùng div ẩn + animate font-size như một tween 1→0 để hạ time modifier mượt
+      timeModifierTween = $("<div></div>");
+    timeModifierTween.css("font-size", 1).animate({ "font-size": 0 }, { duration: 200, easeing: "easein", step: function(value, fx) { GameManager.gameId == gameId && (UI._achievementsActiveTimeModifier = value) } });
     setTimeout(function() { Sound.pauseAllLoopingFx() },
-      m);
-    for (var g = 0; g < c.length; g++) {
-      var n = c[g];
-      if (-1 == b.indexOf(n.id)) {
-        b.push(n.id);
-        var q = $(document.body),
-          p = $("#achievementTemplate").clone().hide();
-        p.removeAttr("id");
-        var s = document.body.clientWidth,
-          u = document.body.clientHeight;
-        p.css({ position: "absolute", "z-index": 5E4, top: -u });
-        n.tint && (p.find(".tint").css("color", n.tint), p.find(".backgroundTint").css("background", n.tint));
-        q.append(p);
-        var q = p.width(),
-          t = p.height();
-        p.find(".title").text(n.title).hide().css("margin-left", -s / 2 - q);
-        p.find(".descr").text(n.description).hide().css("margin-left",
-          s + q);
-        s /= 2;
-        u /= 2;
-        s -= q / 2;
-        u -= t / 2;
-        (function(c, d, g) {
-          c.delay(g).queue(function() {
+      delay);
+    for (var i = 0; i < achievements.length; i++) {
+      var achievement = achievements[i];
+      if (-1 == shownAchievementIds.indexOf(achievement.id)) {
+        shownAchievementIds.push(achievement.id);
+        var body = $(document.body),
+          toast = $("#achievementTemplate").clone().hide();
+        toast.removeAttr("id");
+        // posX/posY: khởi đầu là kích thước màn hình, sau thu về tọa độ tâm toast
+        var posX = document.body.clientWidth,
+          posY = document.body.clientHeight;
+        toast.css({ position: "absolute", "z-index": 5E4, top: -posY });
+        achievement.tint && (toast.find(".tint").css("color", achievement.tint), toast.find(".backgroundTint").css("background", achievement.tint));
+        body.append(toast);
+        var toastWidth = toast.width(),
+          toastHeight = toast.height();
+        toast.find(".title").text(achievement.title).hide().css("margin-left", -posX / 2 - toastWidth);
+        toast.find(".descr").text(achievement.description).hide().css("margin-left",
+          posX + toastWidth);
+        posX /= 2;
+        posY /= 2;
+        posX -= toastWidth / 2;
+        posY -= toastHeight / 2;
+        // Mỗi toast chờ startDelay rồi bay vào giữa, chiếu hiệu ứng, 4s sau tự gỡ
+        (function(toastElement, toastAchievement, startDelay) {
+          toastElement.delay(startDelay).queue(function() {
             Sound.playSoundOnce("achievement1", 0.3);
-            c.show().transition({ left: s, top: u }, 200, "out");
-            c.find(".achievement.unlocked").transition({ "margin-top": -25, delay: 200 }, 200, "out");
-            c.find(".title").show().transition({ "margin-left": 0, delay: 500 }, 200, "out");
-            c.find(".descr").show().transition({ "margin-left": 0, delay: 700 }, 200, "out");
-            c.find(".sliceGlow").transition({ "margin-left": -230, opacity: 0, delay: 200 }, 800).transition({ "margin-left": 120, opacity: 0.5 },
+            toastElement.show().transition({ left: posX, top: posY }, 200, "out");
+            toastElement.find(".achievement.unlocked").transition({ "margin-top": -25, delay: 200 }, 200, "out");
+            toastElement.find(".title").show().transition({ "margin-left": 0, delay: 500 }, 200, "out");
+            toastElement.find(".descr").show().transition({ "margin-left": 0, delay: 700 }, 200, "out");
+            toastElement.find(".sliceGlow").transition({ "margin-left": -230, opacity: 0, delay: 200 }, 800).transition({ "margin-left": 120, opacity: 0.5 },
               400, "out").transition({ "margin-left": 230, opacity: 0 }, 800, "out");
-            setTimeout(function() { c.find(".achievement.innerContainer").addClass("hideState");
-              setTimeout(function() { c.remove();
-                GameManager.gameId == f && (a.remove(c), b.remove(d.id), Achievements.complete(d)) }, 400) }, 4E3);
+            setTimeout(function() { toastElement.find(".achievement.innerContainer").addClass("hideState");
+              setTimeout(function() { toastElement.remove();
+                GameManager.gameId == gameId && (activeToasts.remove(toastElement), shownAchievementIds.remove(toastAchievement.id), Achievements.complete(toastAchievement)) }, 400) }, 4E3);
             $(this).dequeue()
           })
-        })(p, n, m);
-        a.push(p);
-        m += 4200
+        })(toast, achievement, delay);
+        activeToasts.push(toast);
+        delay += 4200
       }
     }
-    l.delay(m).animate({ "font-size": 1 }, { duration: 200, easeing: "easein", step: function(a, b) { GameManager.gameId == f && (UI._achievementsActiveTimeModifier = a) } });
+    // Hết hàng chờ: trả time modifier về 1 và mở lại nhạc nền
+    timeModifierTween.delay(delay).animate({ "font-size": 1 }, { duration: 200, easeing: "easein", step: function(value, fx) { GameManager.gameId == gameId && (UI._achievementsActiveTimeModifier = value) } });
     setTimeout(function() { Sound.resumeAllLoopingFx() },
-      m + 200)
+      delay + 200)
   };
-  var c = function(a) { if (UI.isPanelOpen()) return UI.closePanels(), !1 };
+  // Panel đang mở thì click ngoài = đóng panel (gắn vào UI.overrideClick)
+  var closeOnOutsideClick = function(clickEvent) { if (UI.isPanelOpen()) return UI.closePanels(), !1 };
   UI._isAchievementsPanelVisible = !1;
   UI.toggleAchievementPanel = function() {
     UI._isHighScorePanelVisible && UI.toggleHighScorePanel();
-    var a = $("#achievementsPanel");
-    a.hasClass("hidden") ? (f(a.find(".achievementsContainer")), a.show().removeClass("hidden").addClass("show"), $("#gameContainerWrapper").focus(), a.delay(400).queue(function() { UI.overrideClick = c;
+    var panel = $("#achievementsPanel");
+    panel.hasClass("hidden") ? (renderAchievementsList(panel.find(".achievementsContainer")), panel.show().removeClass("hidden").addClass("show"), $("#gameContainerWrapper").focus(), panel.delay(400).queue(function() { UI.overrideClick = closeOnOutsideClick;
       GameManager.pause(!0, !0);
-      $(this).dequeue() }), UI._isAchievementsPanelVisible = !0) : (a.removeClass("show").addClass("hidden"),
-      UI.overrideClick = null, UI._isAchievementsPanelVisible = !1, GameManager.resume(!0, !0), a.delay(400).queue(function() { $(this).hide();
+      $(this).dequeue() }), UI._isAchievementsPanelVisible = !0) : (panel.removeClass("show").addClass("hidden"),
+      UI.overrideClick = null, UI._isAchievementsPanelVisible = !1, GameManager.resume(!0, !0), panel.delay(400).queue(function() { $(this).hide();
         $(this).dequeue() }))
   };
-  var f = function(a) {
-    a.empty();
-    for (var b = Achievements.getAllItems().filter(function(a) { return Achievements.hasAchieved(a) || !a.hidden }), c = [], f = [], g = 0; g < b.length; g++) { var n = b[g];
-      Achievements.hasAchieved(n) ? c.push(n) : f.push(n) } b = c.concat(f);
-    f = $("#achievementTemplate");
-    f = f.clone();
-    f.find(".achievement.unlocked").remove();
-    f.find(".achievement.dismiss").remove();
-    for (g = 0; g < b.length; g++) { var n = b[g],
-        q = g < c.length,
-        p = f.clone();
-      p.removeAttr("id");
-      p.find(".title").text(n.title);
-      p.find(".descr").text(n.description);
-      n.tint && (p.find(".tint").css("color", n.tint), p.find(".backgroundTint").css("background", n.tint));
-      q || p.find(".achievement").addClass("disabled");
-      a.append(p) } UI.createDraggable(a)
+  // Đổ danh sách achievement vào panel: đã đạt trước, chưa đạt sau (mờ)
+  var renderAchievementsList = function(container) {
+    container.empty();
+    for (var items = Achievements.getAllItems().filter(function(item) { return Achievements.hasAchieved(item) || !item.hidden }), achieved = [], locked = [], i = 0; i < items.length; i++) { var item = items[i];
+      Achievements.hasAchieved(item) ? achieved.push(item) : locked.push(item) } items = achieved.concat(locked);
+    var template = $("#achievementTemplate");
+    template = template.clone();
+    template.find(".achievement.unlocked").remove();
+    template.find(".achievement.dismiss").remove();
+    for (i = 0; i < items.length; i++) { var item = items[i],
+        isAchieved = i < achieved.length,
+        element = template.clone();
+      element.removeAttr("id");
+      element.find(".title").text(item.title);
+      element.find(".descr").text(item.description);
+      item.tint && (element.find(".tint").css("color", item.tint), element.find(".backgroundTint").css("background", item.tint));
+      isAchieved || element.find(".achievement").addClass("disabled");
+      container.append(element) } UI.createDraggable(container)
   }
 })();

@@ -56,5 +56,6 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | split-phase7 | OK | character, general, missions, research, decisions, animations |
 | 2026-06-11 | layer1-rename | | semantic paths + build/parts.json |
 | 2026-06-11 | structure-v2 | OK | 53 files re-homed (ui/shell|develop|company|feedback|widgets, serializers/, sprite-sheets/); output hash byte-identical (92A95F51…); npm test pass |
-| 2026-06-11 | layer3-wave1+2 | OK | 38/127 file đổi tên biến + comment VN (docs/REFACTOR_CHECKLIST.md); verify: node --check từng file + bundle + npm test 4/4 |
+| 2026-06-11 | layer3-wave1+2 | OK | 38/127 file đổi tên biến + comment VN (docs/REFACTOR_CHECKLIST.md); verify: node --check từng file + bundle + npm test 4/4; game smoke-test OK |
+| 2026-06-11 | layer3-wave3 | OK | +19 file (57/127): UI nhỏ-vừa, core (logger/localization/resource-keys), visuals nhỏ; verify đủ bộ xanh |
 | | | | |

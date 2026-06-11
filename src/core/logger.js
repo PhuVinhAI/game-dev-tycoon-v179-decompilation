@@ -1,10 +1,15 @@
 /**
- * Logger — error log persistence and user-facing alerts.
+ * Logger — ghi log lỗi bền vững (slot "errorLogs" trong DataStore, giữ 100
+ * dòng cuối) + hiển thị cho người chơi:
+ * - LogError/LogModError: alert chặn màn hình (kèm gợi ý báo support).
+ * - LogWarning: overlay mờ dưới màn hình, tự tan sau ~5s.
+ * - LogInfo: chỉ ghi log, không hiển thị.
  */
 var Logger = {};
 (function () {
   var errorLogs = void 0;
 
+  // Nạp log cũ từ DataStore (hỏng/thiếu thì bắt đầu mảng rỗng)
   Logger.load = function () {
     DataStore.loadSlotAsync(
       'errorLogs',
@@ -28,6 +33,7 @@ var Logger = {};
   var saveInProgress = !1;
   var saveQueued = !1;
 
+  // Ghi log async; nếu đang ghi dở thì xếp hàng ghi lại một lần sau khi xong
   Logger.save = function () {
     if (saveInProgress) {
       saveQueued = !0;
@@ -51,6 +57,7 @@ var Logger = {};
     }
   };
 
+  // Thêm một dòng log {date, level, msg, stacktrace}; cắt còn 100 dòng mới nhất
   var pushLog = function (level, msg, err) {
     try {
       if (errorLogs) {

@@ -1,28 +1,34 @@
+/**
+ * UI.showGenericProjectWindow — picker dự án phụ dạng slider (R&D lab,
+ * hardware lab…). Lấy danh sách từ General.getAvailableProjects, hiển thị
+ * tên/icon/mô tả/chi phí điểm; bấm OK → GameManager.startProject.
+ */
 (function() {
-  UI.showGenericProjectWindow = function(a) {
-    var b = General.getAvailableProjects(GameManager.company, a);
-    if (b && b.length) {
-      a = $("#genericProjectMenu");
-      var c = { close: !0 },
-        f = a.find(".genericProjectSliderContainer");
-      f.empty();
-      var d = $('<div class="projectSlider royalSlider rsDefaultInv"></div>');
-      f.append(d);
-      for (var f = $("#genericProjectTemplate"), k = 0; k < b.length; k++) {
-        var m = b[k],
-          l = f.clone();
-        l[0].id = void 0;
-        l.find(".projectTitle").text(m.name);
-        l.find(".projectIcon").attr("src", m.iconUri);
-        l.find(".projectDescription").text(m.description);
-        l.find(".projectPointCost").text("Project Size: ".localize() + m.pointsCost);
-        d.append(l)
+  UI.showGenericProjectWindow = function(projectType) {
+    var projects = General.getAvailableProjects(GameManager.company, projectType);
+    if (projects && projects.length) {
+      var dialog = $("#genericProjectMenu");
+      var modalOptions = { close: !0 },
+        sliderContainer = dialog.find(".genericProjectSliderContainer");
+      sliderContainer.empty();
+      var slider = $('<div class="projectSlider royalSlider rsDefaultInv"></div>');
+      sliderContainer.append(slider);
+      for (var template = $("#genericProjectTemplate"), i = 0; i < projects.length; i++) {
+        var project = projects[i],
+          card = template.clone();
+        card[0].id = void 0;
+        card.find(".projectTitle").text(project.name);
+        card.find(".projectIcon").attr("src", project.iconUri);
+        card.find(".projectDescription").text(project.description);
+        card.find(".projectPointCost").text("Project Size: ".localize() + project.pointsCost);
+        slider.append(card)
       }
-      PlatformShim.ISWIN8 ? d.gdSlider() : c.onOpen = function() { d.gdSlider() };
-      a.find(".okButton").clickExcl(function() { Sound.click(); var a = $(".simplemodal-data").find(".projectSlider").find(".rsActiveSlide").find(".projectTitle").text(),
-          c = b.first(function(b) { return b.name == a });
-        c && (GameManager.startProject(c), UI.closeModal()) });
-      UI.showModalContent("#genericProjectMenu", c)
+      // Win8 khởi tạo slider ngay; nền tảng khác chờ modal mở xong
+      PlatformShim.ISWIN8 ? slider.gdSlider() : modalOptions.onOpen = function() { slider.gdSlider() };
+      dialog.find(".okButton").clickExcl(function() { Sound.click(); var selectedTitle = $(".simplemodal-data").find(".projectSlider").find(".rsActiveSlide").find(".projectTitle").text(),
+          selectedProject = projects.first(function(candidate) { return candidate.name == selectedTitle });
+        selectedProject && (GameManager.startProject(selectedProject), UI.closeModal()) });
+      UI.showModalContent("#genericProjectMenu", modalOptions)
     }
   }
 })();

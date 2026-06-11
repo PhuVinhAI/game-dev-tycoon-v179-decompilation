@@ -1,54 +1,61 @@
+/**
+ * Main menu (dialog ESC/nút menu) — gắn handler cho các nút: Continue, New,
+ * Save, Load, Highscore, Achievements, Settings, Mods (trừ Win8), Help, Exit.
+ * Mở menu = pause game; đóng = resume. Continue/Save bị mờ khi không khả dụng.
+ * Tùy GameFlags: RCLICK_MENU (chuột phải mở menu), ESC_MENU (phím ESC).
+ */
 (function() {
-  GameFlags.RCLICK_MENU && document.addEventListener("contextmenu", function(a) { a.preventDefault();
+  GameFlags.RCLICK_MENU && document.addEventListener("contextmenu", function(event) { event.preventDefault();
     UI.toggleMainMenu(); return !1 }, !1);
-  GameFlags.ESC_MENU && window.addEventListener("keydown", function(a) { if (27 == a.which && !a.defaultPrevented) return UI.toggleMainMenu(), a.preventDefault(), !1 }, !1);
-  var a = !1;
-  UI.disableMainMenu = function() { a = !0 };
-  UI.enableMainMenu = function() { a = !1 };
-  UI.isMainMenuDisabled = function() { return a };
+  GameFlags.ESC_MENU && window.addEventListener("keydown", function(event) { if (27 == event.which && !event.defaultPrevented) return UI.toggleMainMenu(), event.preventDefault(), !1 }, !1);
+  var menuDisabled = !1;
+  UI.disableMainMenu = function() { menuDisabled = !0 };
+  UI.enableMainMenu = function() { menuDisabled = !1 };
+  UI.isMainMenuDisabled = function() { return menuDisabled };
   UI.toggleMainMenu = function() {
     if (!UI.isMainMenuDisabled())
-      if (b) c();
+      if (isOpen) closeMenu();
       else {
         UI.closePanels();
-        var a = $("#mainMenu"),
-          d = a.find(".continueButton");
-        GameManager.company || SplashScreen.isVisible() && GameManager.getGameToContinue() ? (d.removeClass("disabled"), d.clickExclOnce(function() { Sound.click();
-          c();
-          GameManager.company || GameManager.continueGame() })) : (d.addClass("disabled"), d.clickExclOnce());
-        a.find(".newButton").clickExclOnce(function() { Sound.click();
+        var menu = $("#mainMenu"),
+          button = menu.find(".continueButton");
+        // Continue: bật khi đang chơi hoặc ở splash mà có save để tiếp tục
+        GameManager.company || SplashScreen.isVisible() && GameManager.getGameToContinue() ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
+          closeMenu();
+          GameManager.company || GameManager.continueGame() })) : (button.addClass("disabled"), button.clickExclOnce());
+        menu.find(".newButton").clickExclOnce(function() { Sound.click();
           GameManager.resume(!0, !0);
           SplashScreen.isVisible() || UI.hideAboutBadge();
           UI.closeNewsletterWidget();
           UI.hideMainMenuBanner();
           GameManager.startNewGame() });
-        d = a.find(".saveButton");
-        GameManager.company ? (d.removeClass("disabled"), d.clickExclOnce(function() { Sound.click();
-          c();
-          GameManager.saveActualGame() })) : (d.addClass("disabled"), d.clickExclOnce());
-        a.find(".loadButton").clickExclOnce(function() { Sound.click();
+        button = menu.find(".saveButton");
+        GameManager.company ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
+          closeMenu();
+          GameManager.saveActualGame() })) : (button.addClass("disabled"), button.clickExclOnce());
+        menu.find(".loadButton").clickExclOnce(function() { Sound.click();
           GameManager.openLoadView();
-          c() });
-        a.find(".highscoreButton").clickExclOnce(function() { Sound.click();
+          closeMenu() });
+        menu.find(".highscoreButton").clickExclOnce(function() { Sound.click();
           UI.toggleHighScorePanel();
-          c() });
-        a.find(".achievementsButton").clickExclOnce(function() { Sound.click();
+          closeMenu() });
+        menu.find(".achievementsButton").clickExclOnce(function() { Sound.click();
           UI.toggleAchievementPanel();
-          c() });
-        a.find(".settingsButton").clickExclOnce(function() {
+          closeMenu() });
+        menu.find(".settingsButton").clickExclOnce(function() {
           Sound.click();
           UI.toggleSettingsPanel();
-          c()
+          closeMenu()
         });
-        PlatformShim.ISWIN8 || a.find(".modsButton").clickExclOnce(function() { Sound.click();
+        PlatformShim.ISWIN8 || menu.find(".modsButton").clickExclOnce(function() { Sound.click();
           UI.toggleModsPanel();
-          c() });
-        a.find(".helpButton").clickExclOnce(function() { Sound.click();
+          closeMenu() });
+        menu.find(".helpButton").clickExclOnce(function() { Sound.click();
           UI.toggleHelpPanel();
-          c() });
-        a.find(".version").text((GameFlags.G782 ? "V" : "v") + PlatformShim.getVersion());
-        a = a.find(".exitButton");
-        PlatformShim.ISWIN8 ? a.hide() : a.clickExclOnce(function() { Sound.click();
+          closeMenu() });
+        menu.find(".version").text((GameFlags.G782 ? "V" : "v") + PlatformShim.getVersion());
+        var exitButton = menu.find(".exitButton");
+        PlatformShim.ISWIN8 ? exitButton.hide() : exitButton.clickExclOnce(function() { Sound.click();
           window.close() });
         GameManager.pause(!0, !0);
         $("#mainMenu").gdDialog({
@@ -58,17 +65,18 @@
           onClose: function() {
             GameManager.resume(!0,
               !0);
+            // Ở splash: hiện lại widget newsletter + banner; trong game: ẩn đi
             SplashScreen.isVisible() ? (UI.showNewsletterWidget(), UI.showMainMenuBanner()) : (UI.hideAboutBadge(), UI.closeNewsletterWidget());
-            b = !1
+            isOpen = !1
           },
           onOpen: function() { UI.showAboutBadge();
             UI.showNewsletterWidget();
             UI.hideMainMenuBanner() }
         });
-        b = !0
+        isOpen = !0
       }
   };
-  var b = !1,
-    c = function() { $("#mainMenu").dialog("close");
-      b = !1 }
+  var isOpen = !1,
+    closeMenu = function() { $("#mainMenu").dialog("close");
+      isOpen = !1 }
 })();
