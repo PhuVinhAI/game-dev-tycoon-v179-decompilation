@@ -173,12 +173,12 @@
 | visuals/visuals-manager.js | 601 | ✅ | Sân khấu chính: nền theo level, máy tính theo slot, CharacterOverlay, nút Finish/thuê người, scroll 3 zone; IIFE 2: thẻ dự án + 13 worker × 2 lab. Quirk giữ: `diff` IMPLICIT GLOBAL (wipeMove); typo `heigth` ×2; style `opacity=0` sai cú pháp; 3 lệnh toScreenCoordinates vứt kết quả; guard scrollToZone so `offset().left != tmpD` (dương) vs left=-tmpD — gần như luôn đúng; nhánh `3===slot`/`4<slot` dead-code trong addCharacterOverlayToStage; getLabSign tái sử dụng cả 5 tham số; jQuery `.live()`; updateProjectCard được gọi 2 đối số nhưng chỉ nhận 1 |
 | visuals/bitmap-animation-factory.js | 159 | ⬜ | |
 | visuals/composite-bitmap-animation.js | 82 | ⬜ | |
-| visuals/game-status-bar.js | 164 | ⬜ | |
+| visuals/game-status-bar.js | 164 | ✅ | Bảng trạng thái dự án (tên + D/T/Bugs/Remaining/Hype). Quirk: `bugs.x = this.x - 120` (this.x luôn 0); endDevelopment ghi thẳng GameManager.spawnedPoints = 0; tham số pointType tái sử dụng làm bóng điểm tra được; tmpA constructor (font family → toạ độ y) |
 | visuals/level-overlay.js | 74 | ✅ | Key save "hwLabTVnimation" (typo) — giữ |
 | visuals/points-display-visual.js | 78 | ✅ | |
 | visuals/progress-bar-visual.js | 21 | ✅ | |
-| visuals/character-overlay.js | 368 | ⬜ | |
-| visuals/project-worker-visual.js | 170 | ⬜ | |
+| visuals/character-overlay.js | 368 | ✅ | Animation nhân vật + điểm bay + overlay đào tạo. **BUG GỐC GIỮ**: saveState ghi pong vào key `pong` nhưng loadState đọc `pongAnimation` — trạng thái pong không bao giờ khôi phục (đã xác minh monolith). Quirk: spawnBugRemovePoint ghi đè tham số type làm RNG; tween fade chạy như side-effect trong điều kiện if (startResearching); `anim = ""` gán vô nghĩa; self/self2 cùng trỏ this; thanh ghi tmpL/M/G/N/A/B + tái sử dụng tham số (text/color/durationMs/delayMs/pointId) |
+| visuals/project-worker-visual.js | 170 | ✅ | 2 class: ProjectWorkerVisual (worker vô danh HW/R&D lab — getCurrentProject/getAffordanceFactor do VisualsManager gắn vào theo ngân sách) + IsometricCompanyNameVisual (IMPLICIT GLOBAL — giữ). Quirk: RNG chung MersenneTwister(0) mức module; _spawnPoint vứt mảng tween; _doWork return giữa vòng bỏ điểm dư + tham số elapsed tái sử dụng làm project (tmpA); `textBaseline = "alphabetical"` (giá trị sai); setRndLabPosition case 11 chen giữa 5-6, không có default |
 | visuals/hype-points-visual.js | 26 | ✅ | |
 | visuals/circular-progress-visual.js | 27 | ✅ | |
 | visuals/sprite-sheets/sprite-sheet-x.js | 4 | ✅ | |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 102 · ➖ 4 · ⬜ 21 _(cập nhật: đợt 11 — nhóm visuals lõi: visuals-manager (601 dòng) + canvas-manager (kèm 2 IIFE GameManager: lab-projects & contracts) + ui/init.js (hub UI). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 105 · ➖ 4 · ⬜ 18 _(cập nhật: đợt 12 — nhóm visuals: character-overlay (368 dòng, bug gốc mới: save key `pong` / load key `pongAnimation`) + project-worker-visual (kèm IsometricCompanyNameVisual implicit global) + game-status-bar. Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 
