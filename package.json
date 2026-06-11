@@ -16,6 +16,7 @@
     "rebuild-remainder": "node tools/rebuild-remainder.mjs",
     "split-ui": "node tools/extract-lines.mjs ui/38-ui.js 6956 12052 && node tools/split-ui-iife.mjs",
     "split-phase7": "node tools/split-phase7.mjs",
+    "migrate:rename": "node tools/migrate-rename-files.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "setup": "npm run beautify && npm run index",

@@ -18,7 +18,7 @@ Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
 
 ### Split build (complete)
 
-`npm run build` concatenates **~120 parts** (core, models, gameplay, UI×35, decision-notifications×9, visuals, persistence, framework) into `../compressed/codeNw.js`.
+`npm run build` reads **`build/parts.json`** (126 semantic paths) and concatenates into `../compressed/codeNw.js`.
 
 First-time setup after pulling splits:
 
@@ -50,14 +50,19 @@ gdt-core/
 │   ├── _monolith/
 │   │   ├── codeNw.source.js   # frozen vanilla snapshot
 │   │   └── beautified.js      # generated
-│   ├── core/                  # boot, platform, analytics
-│   ├── models/                # Company, Game, Character, Genre…
-│   ├── gameplay/              # General, Missions, Sales, Research…
-│   ├── gameplay/decision-notifications/  # 9 event groups
-│   ├── ui/                    # UI split into ~35 IIFE files (38-ui-01 … 38-ui-35)
-│   ├── framework/             # FeatureRegistry extension point
-│   ├── visuals/               # VisualsManager, animations
-│   └── persistence/           # serializers, migrator
+│   ├── boot/                  # copyright, game-flags, polyfills
+│   ├── core/                  # game-manager, data-store, …
+│   ├── platform/              # steam, greenworks, windows
+│   ├── domain/
+│   │   ├── models/            # company, game, character…
+│   │   ├── simulation/        # general, sales, media…
+│   │   └── content/           # platforms, topics, research/, decisions/
+│   ├── presentation/
+│   │   ├── ui/                # 35 UI modules
+│   │   └── visuals/
+│   ├── persistence/
+│   └── framework/
+│   build/parts.json           # concat order (single source of truth)
 ├── docs/
 ├── tools/
 ├── build.mjs

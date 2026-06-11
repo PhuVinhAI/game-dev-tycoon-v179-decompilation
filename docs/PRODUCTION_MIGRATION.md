@@ -118,8 +118,8 @@ Mỗi module: refactor → thêm test → smoke game → commit.
 
 ## Definition of Done — “product-ready base”
 
-- [ ] Không còn file prefix số trong `src/` (trừ `_monolith`)
-- [ ] `build/parts.json` là nguồn duy nhất cho thứ tự build
+- [x] Không còn file prefix số trong `src/` (trừ `_monolith`) — Layer 1 done
+- [x] `build/parts.json` là nguồn duy nhất cho thứ tự build
 - [ ] `npm test` ≥ 20 unit tests (simulation + content)
 - [ ] ≥ 5 module đã rename biến nội bộ (pilot + docs trong module)
 - [ ] `CHECKLIST.md` + `gdt-quickTest` vẫn pass sau mỗi layer

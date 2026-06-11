@@ -19,7 +19,7 @@ describe('GameGenre', () => {
   let GameGenre;
 
   beforeAll(() => {
-    ({ GameGenre } = runInGameContext(['src/models/21-game-genre.js']));
+    ({ GameGenre } = runInGameContext(['src/domain/models/game-genre.js']));
   });
 
   it('getAll returns six genres', () => {
