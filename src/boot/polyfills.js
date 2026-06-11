@@ -1,172 +1,203 @@
 /**
- * Prototype extensions and jQuery helpers used across the entire game.
- * Extracted from monolith (Phase 2).
+ * boot/polyfills.js — Mở rộng prototype (Number/String/Array/Math/Date) + helper jQuery
+ * dùng chung cho toàn bộ game. Tách từ monolith (Phase 2).
+ *
+ * Lưu ý quan trọng:
+ * - Array.pickRandom/shuffle ưu tiên RNG của company (deterministic theo seed của save) —
+ *   thay đổi sẽ làm lệch kết quả mô phỏng.
+ * - Các quirk gốc (tái sử dụng biến, giá trị trả về bất thường…) được giữ nguyên, xem comment tại chỗ.
  */
 (function () {
-  (function (a) {
-    var b = (0.12).toLocaleString().charAt(1),
-      c = '.' === b ? ',' : '.';
+  // Polyfill Number.toLocaleString về dạng "1,000.00" cho môi trường thiếu locale.
+  // Quirk gốc: IIFE nhận hàm toLocaleString cũ làm tham số nhưng không hề dùng.
+  (function (originalToLocaleString) {
+    var decimalSeparator = (0.12).toLocaleString().charAt(1),
+      thousandsSeparator = '.' === decimalSeparator ? ',' : '.';
     if ('1,000.00' !== (1000).toLocaleString()) {
       Number.prototype.toLocaleString = function () {
-        var a = Math.abs(this),
-          d = a.toFixed(2).slice(-2),
-          a =
-            a.toFixed(2).slice(0, -3).replace(/(?=(?!^)(?:\d{3})+(?!\d))/g, c) + b + d;
-        return 0 > this ? '-' + a : a;
+        // Quirk gốc: `value` được khai báo var 2 lần (số tuyệt đối -> chuỗi đã format)
+        var value = Math.abs(this),
+          decimals = value.toFixed(2).slice(-2),
+          value =
+            value.toFixed(2).slice(0, -3).replace(/(?=(?!^)(?:\d{3})+(?!\d))/g, thousandsSeparator) + decimalSeparator + decimals;
+        return 0 > this ? '-' + value : value;
       };
     }
   })(Number.prototype.toLocaleString);
 
+  // "Hello {0}".format(x) — thay {n} bằng đối số thứ n (giữ nguyên nếu thiếu đối số).
   String.prototype.format = function () {
-    var a = arguments;
-    return this.replace(/{(\d+)}/g, function (b, c) {
-      return 'undefined' != typeof a[c] ? a[c] : b;
+    var args = arguments;
+    return this.replace(/{(\d+)}/g, function (match, index) {
+      return 'undefined' != typeof args[index] ? args[index] : match;
     });
   };
 
+  // Log chuỗi ra console khi bật cờ debug (ghg6 — tên nội bộ GDT, giữ nguyên).
   String.prototype.log = function () {
     GameFlags.ghg6 && console.log(this);
   };
 
-  String.prototype.replaceAll = function (a, b) {
-    return this.split(a).join(b);
+  String.prototype.replaceAll = function (search, replacement) {
+    return this.split(search).join(replacement);
   };
 
   if ('function' != typeof String.prototype.startsWith) {
-    String.prototype.startsWith = function (a) {
-      return this.slice(0, a.length) == a;
+    String.prototype.startsWith = function (prefix) {
+      return this.slice(0, prefix.length) == prefix;
     };
   }
 
-  Number.prototype.clamp = function (a, b) {
-    return Math.min(Math.max(this, a), b);
+  // Kẹp số trong khoảng [min, max].
+  Number.prototype.clamp = function (min, max) {
+    return Math.min(Math.max(this, min), max);
   };
 
-  Array.prototype.weakIndexOf = function (a) {
-    for (var b = 0; b < this.length; b++) if (this[b] == a) return b;
+  // indexOf dùng so sánh lỏng (==) thay vì (===).
+  Array.prototype.weakIndexOf = function (value) {
+    for (var i = 0; i < this.length; i++) if (this[i] == value) return i;
     return -1;
   };
 
-  Array.prototype.pickRandom = function (a) {
-    a =
-      !a && GameManager.company
+  // Chọn ngẫu nhiên 1 phần tử. Không truyền nguồn random thì ưu tiên RNG của company
+  // (deterministic theo seed), có thể truyền MersenneTwister; fallback Math.random().
+  Array.prototype.pickRandom = function (randomSource) {
+    // Tái sử dụng biến (quirk gốc): sau phép gán, randomSource giữ giá trị roll [0,1).
+    randomSource =
+      !randomSource && GameManager.company
         ? GameManager.company.getRandom()
-        : a
-          ? a.random()
+        : randomSource
+          ? randomSource.random()
           : Math.random();
-    return this[Math.min(this.length - 1, Math.floor(a * this.length))];
+    return this[Math.min(this.length - 1, Math.floor(randomSource * this.length))];
   };
 
-  Array.prototype.shuffle = function (a) {
+  // Xáo trộn mảng (trả về mảng mới), rút từng index bằng pickRandom nên cùng tính chất RNG.
+  Array.prototype.shuffle = function (randomSource) {
     if (1 >= this.length) return this.slice();
-    for (var b = [], c = 0; c < this.length; c++) b.push(c);
-    for (var f = [], c = 0; c < this.length; c++) {
-      var d = b.pickRandom(a);
-      b.remove(d);
-      f.push(this[d]);
+    for (var indices = [], i = 0; i < this.length; i++) indices.push(i);
+    for (var result = [], i = 0; i < this.length; i++) {
+      var pickedIndex = indices.pickRandom(randomSource);
+      indices.remove(pickedIndex);
+      result.push(this[pickedIndex]);
     }
-    return f;
+    return result;
   };
 
-  Array.prototype.insertAt = function (a, b) {
-    this.splice(a, 0, b);
+  Array.prototype.insertAt = function (index, item) {
+    this.splice(index, 0, item);
   };
 
-  Array.prototype.getPrevious = function (a) {
-    a -= 1;
-    return 0 > a || a >= this.length ? null : this[a];
+  // Phần tử đứng trước vị trí index (null nếu ra ngoài mảng).
+  Array.prototype.getPrevious = function (index) {
+    index -= 1;
+    return 0 > index || index >= this.length ? null : this[index];
   };
 
-  Array.prototype.first = function (a) {
-    if (!a) return 0 < this.length ? this[0] : null;
-    for (var b = 0; b < this.length; b++) {
-      var c = this[b];
-      if (a(c)) return c;
-    }
-    return null;
-  };
-
-  Array.prototype.last = function (a) {
-    if (!a) return 0 < this.length ? this[this.length - 1] : null;
-    for (var b = this.length - 1; 0 <= b; b--) {
-      var c = this[b];
-      if (a(c)) return c;
+  // Phần tử đầu tiên (thoả predicate nếu có); không có trả về null.
+  Array.prototype.first = function (predicate) {
+    if (!predicate) return 0 < this.length ? this[0] : null;
+    for (var i = 0; i < this.length; i++) {
+      var item = this[i];
+      if (predicate(item)) return item;
     }
     return null;
   };
 
-  Array.prototype.count = function (a) {
-    return a ? this.filter(a).length : this.length;
-  };
-
-  Array.prototype.average = function (a) {
-    return 0 >= this.length ? 0 : this.sum(a) / this.length;
-  };
-
-  Array.prototype.max = function (a) {
-    for (var b = NaN, c = 0; c < this.length; c++) {
-      var f = a ? a(this[c]) : this[c];
-      if (isNaN(b) || f > b) b = f;
+  // Phần tử cuối cùng (thoả predicate nếu có); không có trả về null.
+  Array.prototype.last = function (predicate) {
+    if (!predicate) return 0 < this.length ? this[this.length - 1] : null;
+    for (var i = this.length - 1; 0 <= i; i--) {
+      var item = this[i];
+      if (predicate(item)) return item;
     }
-    return b;
+    return null;
   };
 
-  Array.prototype.min = function (a) {
-    for (var b = NaN, c = 0; c < this.length; c++) {
-      var f = a ? a(this[c]) : this[c];
-      if (isNaN(b) || f < b) b = f;
+  // Đếm số phần tử (thoả predicate nếu có).
+  Array.prototype.count = function (predicate) {
+    return predicate ? this.filter(predicate).length : this.length;
+  };
+
+  // Trung bình cộng (qua selector nếu có); mảng rỗng trả về 0.
+  Array.prototype.average = function (selector) {
+    return 0 >= this.length ? 0 : this.sum(selector) / this.length;
+  };
+
+  // Giá trị lớn nhất (qua selector nếu có); mảng rỗng trả về NaN.
+  Array.prototype.max = function (selector) {
+    for (var best = NaN, i = 0; i < this.length; i++) {
+      var value = selector ? selector(this[i]) : this[i];
+      if (isNaN(best) || value > best) best = value;
     }
-    return b;
+    return best;
   };
 
-  Array.prototype.sum = function (a) {
-    for (var b = 0, c = 0; c < this.length; c++) {
-      var f = a ? a(this[c]) : this[c];
-      b = b + f;
+  // Giá trị nhỏ nhất (qua selector nếu có); mảng rỗng trả về NaN.
+  Array.prototype.min = function (selector) {
+    for (var best = NaN, i = 0; i < this.length; i++) {
+      var value = selector ? selector(this[i]) : this[i];
+      if (isNaN(best) || value < best) best = value;
     }
-    return b;
+    return best;
   };
 
-  Array.prototype.except = function (a) {
-    return this.filter(function (b) {
-      return -1 === a.indexOf(b);
+  // Tổng (qua selector nếu có).
+  Array.prototype.sum = function (selector) {
+    for (var total = 0, i = 0; i < this.length; i++) {
+      var value = selector ? selector(this[i]) : this[i];
+      total = total + value;
+    }
+    return total;
+  };
+
+  // Các phần tử KHÔNG nằm trong mảng excluded.
+  Array.prototype.except = function (excluded) {
+    return this.filter(function (item) {
+      return -1 === excluded.indexOf(item);
     });
   };
 
-  Array.prototype.skip = function (a) {
-    return this.length < a ? [] : this.slice(a, this.length);
+  // Bỏ qua `count` phần tử đầu tiên.
+  Array.prototype.skip = function (count) {
+    return this.length < count ? [] : this.slice(count, this.length);
   };
 
-  Array.prototype.addRange = function (a) {
-    this.addRangeAt(this.length, a);
+  Array.prototype.addRange = function (items) {
+    this.addRangeAt(this.length, items);
   };
 
-  Array.prototype.addRangeAt = function (a, b) {
-    if (b && 0 != b.length) {
-      void 0 === a && (a = this.length);
-      for (var c = b.length - 1; 0 <= c; c--) this.splice(a, 0, b[c]);
+  // Chèn cả mảng items vào vị trí index (mutate mảng gốc).
+  Array.prototype.addRangeAt = function (index, items) {
+    if (items && 0 != items.length) {
+      void 0 === index && (index = this.length);
+      for (var i = items.length - 1; 0 <= i; i--) this.splice(index, 0, items[i]);
     }
   };
 
-  Array.prototype.remove = function (a) {
-    a = this.indexOf(a);
-    if (0 > a) return this;
-    this.splice(a, 1);
+  // Xoá 1 phần tử. Quirk gốc: trả về `this` khi KHÔNG tìm thấy, undefined khi xoá thành công.
+  Array.prototype.remove = function (item) {
+    item = this.indexOf(item); // tái sử dụng biến (quirk gốc): item -> index
+    if (0 > item) return this;
+    this.splice(item, 1);
   };
 
-  Array.prototype.groupBy = function (a) {
-    if (!a) return this;
-    for (var b = [], c = {}, f = 0; f < this.length; f++) {
-      var d = this[f],
-        k = a(d);
-      -1 === b.indexOf(k) && (b.push(k), (c[b.indexOf(k)] = []));
-      c[b.indexOf(k)].push(d);
+  // Gom nhóm theo key rồi TRẢ VỀ MẢNG PHẲNG sắp các phần tử cùng nhóm liền nhau
+  // (không trả về cấu trúc nhóm như tên gợi ý — quirk gốc).
+  Array.prototype.groupBy = function (keySelector) {
+    if (!keySelector) return this;
+    for (var keys = [], groups = {}, i = 0; i < this.length; i++) {
+      var item = this[i],
+        key = keySelector(item);
+      -1 === keys.indexOf(key) && (keys.push(key), (groups[keys.indexOf(key)] = []));
+      groups[keys.indexOf(key)].push(item);
     }
-    a = [];
-    for (f = 0; f < b.length; f++) a.addRange(c[f]);
-    return a;
+    keySelector = []; // tái sử dụng biến tham số làm mảng kết quả (quirk gốc)
+    for (i = 0; i < keys.length; i++) keySelector.addRange(groups[i]);
+    return keySelector;
   };
 
+  // Trả về -1 hoặc 1 ngẫu nhiên (ưu tiên RNG của company để giữ tính deterministic).
   Math.randomSign = function () {
     return GameManager.company
       ? 0 === Math.floor(2 * GameManager.company.getRandom())
@@ -181,52 +212,60 @@
     return 0 === Math.floor(2 * this.random()) ? -1 : 1;
   };
 
-  Math.roundToDecimals = function (a, b) {
-    return Math.round(a * Math.pow(10, b)) / Math.pow(10, b);
+  // Làm tròn đến `decimals` chữ số thập phân.
+  Math.roundToDecimals = function (value, decimals) {
+    return Math.round(value * Math.pow(10, decimals)) / Math.pow(10, decimals);
   };
 
-  String.prototype.replaceAt = function (a, b) {
-    return this.substr(0, a) + b + this.substr(a + b.length);
+  // Ghi đè chuỗi tại vị trí index bằng replacement (độ dài đoạn bị thay = độ dài replacement).
+  String.prototype.replaceAt = function (index, replacement) {
+    return this.substr(0, index) + replacement + this.substr(index + replacement.length);
   };
 
+  // Thêm/bỏ class "active" theo trạng thái nhấn chuột — hiệu ứng bấm nút.
   jQuery.fn.extend({
     enableActiveClassOnClick: function () {
-      return $(this).on('mousedown mouseup mouseleave', function (a) {
-        $(this).toggleClass('active', 'mousedown' === a.type);
+      return $(this).on('mousedown mouseup mouseleave', function (event) {
+        $(this).toggleClass('active', 'mousedown' === event.type);
       });
     },
   });
 
+  // Chặn hành vi kéo-thả mặc định của trình duyệt trên phần tử.
   jQuery.fn.extend({
     disableDrag: function () {
-      return $(this).on('dragstart', function (a) {
-        a.preventDefault();
+      return $(this).on('dragstart', function (event) {
+        event.preventDefault();
       });
     },
   });
 
+  // Gắn handler click "độc quyền": gỡ mọi handler click cũ trước khi gắn mới.
   jQuery.fn.extend({
-    clickExcl: function (a) {
-      return $(this).enableActiveClassOnClick().unbind('click').click(a);
+    clickExcl: function (handler) {
+      return $(this).enableActiveClassOnClick().unbind('click').click(handler);
     },
   });
 
+  // Như clickExcl nhưng handler chỉ chạy 1 lần.
   jQuery.fn.extend({
-    clickExclOnce: function (a) {
-      return $(this).enableActiveClassOnClick().unbind('click').one('click', a);
+    clickExclOnce: function (handler) {
+      return $(this).enableActiveClassOnClick().unbind('click').one('click', handler);
     },
   });
 
+  // Gắn handler chuột phải (contextmenu) chạy 1 lần, gỡ handler cũ.
   jQuery.fn.extend({
-    contextMenuExclOnce: function (a) {
-      return $(this).unbind('contextmenu').one('contextmenu', a);
+    contextMenuExclOnce: function (handler) {
+      return $(this).unbind('contextmenu').one('contextmenu', handler);
     },
   });
 
+  // Polyfill Date.toISOString cho môi trường cũ.
   if (!Date.prototype.toISOString) {
     Date.prototype.toISOString = function () {
-      function pad(a) {
-        return 10 > a ? '0' + a : a;
+      function pad(n) {
+        return 10 > n ? '0' + n : n;
       }
       return (
         this.getUTCFullYear() +

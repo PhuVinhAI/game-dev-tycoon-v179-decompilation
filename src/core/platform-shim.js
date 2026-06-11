@@ -1,8 +1,12 @@
 /**
- * PlatformShim — NW.js / Win8 abstraction layer.
+ * core/platform-shim.js — Lớp trừu tượng nền tảng: NW.js (desktop) vs Windows 8 (WinJS).
+ * Định nghĩa global: PlatformShim (được gán = browserShim hoặc win8Shim ngay lúc nạp).
+ * Cung cấp: alert, xhr, mở URL ngoài, fullscreen, version, restart/terminate app,
+ * đường dẫn script đang chạy, và handler lỗi toàn cục cho từng nền tảng.
  */
 var PlatformShim = {};
 (function () {
+  // Shim cho NW.js / trình duyệt thường
   var browserShim = {};
   (function () {
     browserShim.execUnsafeLocalFunction = function (fn) {
@@ -15,14 +19,17 @@ var PlatformShim = {};
       return 'Player'.localize();
     };
     browserShim.goToReviewPage = function () {};
+    // Quirk gốc: xhr bản desktop là hàm giả — không request gì, gọi ok() ngay lập tức
     browserShim.xhr = function (opts, ok, fail) {
       ok();
     };
+    // Quirk gốc: alert() của trình duyệt không có tiêu đề — tham số title bị bỏ qua
     browserShim.alert = function (msg, title) {
       alert(msg);
     };
   })();
 
+  // Shim cho Windows 8 (WinJS / WinRT)
   var win8Shim = {};
   (function () {
     win8Shim.execUnsafeLocalFunction = function (fn) {
@@ -50,11 +57,12 @@ var PlatformShim = {};
       return [v.major, v.minor, v.build, v.revision].join('.');
     };
     win8Shim.openUrlExternal = function (url) {
-      url = new Windows.Foundation.Uri(url);
+      url = new Windows.Foundation.Uri(url); // tái sử dụng biến: chuỗi -> Uri (quirk gốc)
       Windows.System.Launcher.launchUriAsync(url).done();
     };
   })();
 
+  // Phát hiện môi trường: MSApp chỉ tồn tại trong WinJS, ngoài đó sẽ throw ReferenceError
   var isWin8 = !1;
   try {
     isWin8 = void 0 != MSApp;
@@ -64,6 +72,7 @@ var PlatformShim = {};
 
   if (isWin8) {
     PlatformShim = win8Shim;
+    // Handler lỗi toàn cục WinJS: report về server + alert cho người chơi
     WinJS.Application.onerror = function (ev) {
       if ('error' == ev.type) {
         if (ev.detail.stack) {
@@ -89,6 +98,7 @@ var PlatformShim = {};
     };
   } else {
     PlatformShim = browserShim;
+    // NW.js: chặn kéo-thả file vào cửa sổ game
     window.ondragover = function (e) {
       e.preventDefault();
       return !1;
@@ -97,6 +107,7 @@ var PlatformShim = {};
       e.preventDefault();
       return !1;
     };
+    // Lỗi toàn cục trên desktop chỉ log qua Logger (Logger tự lo việc report/hiển thị)
     window.onerror = function (msg, url, line, col, err) {
       Logger.LogError(
         'Unexpected error. You might have to restart the game.'.localize() +
@@ -108,11 +119,13 @@ var PlatformShim = {};
     PlatformShim.openUrlExternal = function (url) {
       require('nw.gui').Shell.openExternal(url);
     };
+    // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
       var win = require('nw.gui').Window.get();
       win.toggleFullscreen();
       return win.isFullscreen;
     };
+    // '{VERSION}' là placeholder khi UpdateChecker chưa nạp
     PlatformShim.getVersion = function () {
       return 'undefined' != typeof UpdateChecker ? UpdateChecker.VERSION : '{VERSION}';
     };
@@ -122,10 +135,12 @@ var PlatformShim = {};
     PlatformShim.terminateApp = function () {
       require('nw.gui').App.closeAllWindows();
     };
+    // Đường dẫn file script đang chạy (bỏ tiền tố file:/// và các "../")
     PlatformShim.getScriptFile = function (resolvePath) {
       var src = document.currentScript ? unescape(document.currentScript.src) : '';
       if ('' === src) return '';
       var path = require('path');
+      // Quirk gốc: biểu thức dưới tính xong rồi vứt kết quả (dead code)
       (path ? path.dirname(process.execPath) : '').replaceAll('\\', '/');
       src = src.replaceAll('../', '').replaceAll('..\\', '');
       if ('file:///' == src.substring(0, 8)) {
@@ -133,6 +148,7 @@ var PlatformShim = {};
       }
       return !0 === resolvePath ? (path ? path.resolve(src) : '') : src;
     };
+    // Thư mục chứa script đang chạy
     PlatformShim.getScriptPath = function (resolvePath) {
       var file = PlatformShim.getScriptFile(resolvePath);
       return file && 0 <= file.lastIndexOf('/')
@@ -141,6 +157,7 @@ var PlatformShim = {};
     };
   }
 
+  // Chuỗi version đầy đủ: <ver>[-winstore][-arm](-steam|-standalone)[-debug]
   PlatformShim.getFullVersionString = function () {
     var ver = PlatformShim.getVersion();
     var suffix = '';

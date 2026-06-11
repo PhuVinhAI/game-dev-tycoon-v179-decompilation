@@ -1,152 +1,191 @@
+/**
+ * boot/splash-startup.js — Màn hình splash + trình tự khởi động game.
+ * Định nghĩa global: SplashScreen, Startup (Startup chỉ được khai báo, không gán gì thêm — quirk gốc).
+ *
+ * Luồng khởi động (desktop NW.js): $(document).ready -> initGame()
+ *   -> init canvas/sound/Logger/GameManager -> ảnh sunrays load xong
+ *   -> hiện EULA lần đầu -> DataStore.init -> onGameReady()
+ *   -> có save: "Click to continue ..." / chưa có: "Click to start game ...".
+ * Ngoài ra: resize cửa sổ ngoài splash -> autosave + reload slot "auto";
+ * autosave khi đóng cửa sổ; chặn cuộn ngang và chuột giữa.
+ *
+ * Implicit global (gán không var — giữ nguyên): labelText, splashScreen.
+ */
 var SplashScreen = {},
   Startup = {};
 (function() {
-  function a(a) {
-    if (PlatformShim.ISWIN8) a();
+  // Hiện dialog EULA lần chạy đầu (đọc ./eula.txt); đã chấp nhận thì gọi thẳng onAccepted.
+  function showEulaIfNeeded(onAccepted) {
+    if (PlatformShim.ISWIN8) onAccepted();
     else try {
-      var b = require("fs");
-      if (b) {
-        var g = b.readFileSync("./eula.txt", "utf8");
-        if (g)
-          if (DataStore.getValue("eula-accepted")) a();
+      var fs = require("fs");
+      if (fs) {
+        var eulaText = fs.readFileSync("./eula.txt", "utf8");
+        if (eulaText)
+          if (DataStore.getValue("eula-accepted")) onAccepted();
           else {
-            var l = $("#eulaWindow");
-            l.find(".deleteButton").clickExclOnce(function() { window.close() });
-            l.find(".okButton").clickExclOnce(function() { l.dialog("close");
+            var eulaWindow = $("#eulaWindow");
+            // Nút từ chối -> đóng luôn cửa sổ game
+            eulaWindow.find(".deleteButton").clickExclOnce(function() { window.close() });
+            eulaWindow.find(".okButton").clickExclOnce(function() { eulaWindow.dialog("close");
               DataStore.setValue("eula-accepted", !0);
-              a() });
-            b = g;
-            b = b.replace(/&/g, "&amp;").replace(/>/g, "&gt;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
-            l.find(".eulaContainer").html(PlatformShim.toStaticHtml(b));
-            l.gdDialog({ popout: !0, close: !1, zIndex: 2E4, onClose: function() { l.find(".eulaContainer").empty() } })
+              onAccepted() });
+            fs = eulaText; // tái sử dụng biến (quirk gốc): fs -> chuỗi HTML đã escape
+            fs = fs.replace(/&/g, "&amp;").replace(/>/g, "&gt;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
+            eulaWindow.find(".eulaContainer").html(PlatformShim.toStaticHtml(fs));
+            eulaWindow.gdDialog({ popout: !0, close: !1, zIndex: 2E4, onClose: function() { eulaWindow.find(".eulaContainer").empty() } })
           }
       }
-    } catch (d) { a && a() }
+    } catch (err) { onAccepted && onAccepted() }
   }
 
-  function b(a) { labelText = "Tap to start game ...".localize();
+  // Gắn click lên splash để bắt đầu GAME MỚI ("Click/Tap to start game ...").
+  function enableStartNewGame(splashElement) {
+    // labelText là implicit global (quirk gốc) — giữ nguyên
+    labelText = "Tap to start game ...".localize();
     WindowsIntegration.isTouchCapable || (labelText = "Click to start game ...".localize());
-    a.clickExcl(function(b) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
+    splashElement.clickExcl(function(event) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
       UI.hideAboutBadge();
-      a.off("click");
-      m("Starting game...".localize());
+      splashElement.off("click");
+      pulseLabel("Starting game...".localize());
       GameManager.startNewGame() });
-    m(labelText) }
+    pulseLabel(labelText) }
 
-  function c(a, g) {
-    a.clickExcl(function() {
+  // Gắn click lên splash để TIẾP TỤC save gần nhất; load lỗi thì rơi về luồng game mới.
+  function enableContinueGame(splashElement, saveHeader) {
+    splashElement.clickExcl(function() {
       if (UI.isPanelOpen()) return UI.closePanels(),
         !1;
-      a.off("click");
+      splashElement.off("click");
       UI.hideAboutBadge();
       UI.fadeInTransitionOverlay(function() { SplashScreen.removeSplashScreen();
-        GameManager.reload(g.slot, function() { Sound.playBackgroundMusic();
-          GameManager.resume(!0) }, function() { b(a) }, !0) })
+        GameManager.reload(saveHeader.slot, function() { Sound.playBackgroundMusic();
+          GameManager.resume(!0) }, function() { enableStartNewGame(splashElement) }, !0) })
     })
   }
 
-  function f() {
-    try { var a = require("nw.gui").Window.get(),
-        g = DataStore.getValue("windowed"); try {!0 != g && "true" != g || PlatformShim.toggleFullscreen() } catch (l) {} a.focus() } catch (d) {} $("#commandsAppBar")[0].disabled = !1;
-    a = $("#splashScreen");
+  // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
+  function onGameReady() {
+    // Setting "windowed" = true nghĩa là đang fullscreen từ phiên trước -> toggle lại
+    try { var nwWindow = require("nw.gui").Window.get(),
+        windowedSetting = DataStore.getValue("windowed"); try {!0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {} nwWindow.focus() } catch (err) {} $("#commandsAppBar")[0].disabled = !1;
+    nwWindow = $("#splashScreen"); // tái sử dụng biến (quirk gốc): giờ là phần tử splash
     $("#splashProgress").fadeOut(400);
-    var g = $("#gameReadyLabel"),
-      k = GameManager.getSaveGames();
+    var readyLabel = $("#gameReadyLabel"),
+      saveGames = GameManager.getSaveGames();
     UI.showNewsletterWidget();
     UI.showMainMenuBanner();
-    if (0 !== k.length && k.some(function(a) { return null != a })) { k = "Tap to continue ...";
-      WindowsIntegration.isTouchCapable || (k = "Click to continue ...".localize()); var f = GameManager.getGameToContinue();
-      f && f.companyName && $("#isAGameTycoonLabel").text("{0}".format(f.companyName)).fadeIn(600).arctext({ radius: 350 });
+    if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
+      // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
+      saveGames = "Tap to continue ...";
+      WindowsIntegration.isTouchCapable || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
+      gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
       GameManager.pause(!0);
-      c(a, f);
-      m(k, g) } else b(a);
+      enableContinueGame(nwWindow, gameToContinue);
+      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(nwWindow);
     GameManager.startDrawLoop()
   }
   CustomAlert.init();
-  var d, k = function() {
-      var b = $("#splashProgress");
-      b.hide();
+  // initGame: điểm vào chính lúc DOM sẵn sàng — init canvas, sound, GameManager, EULA, DataStore.
+  var updateSplashPosition, initGame = function() {
+      var progressElement = $("#splashProgress");
+      progressElement.hide();
       $("#gameReadyLabel").hide();
-      b.fadeIn("fast");
-      $("#splashScreen");
-      d = function() { var a = (window.innerWidth - 2990) / 2 - 10,
-          b = (window.innerHeight - 2990) / 2 - 70;
-        $("#splashPositionStyle").html(".splashDynamicClass:before { top:{0}px; left:{1}px; }".format(b, a)) };
+      progressElement.fadeIn("fast");
+      $("#splashScreen"); // quirk gốc: selector gọi xong vứt kết quả
+      // Căn giữa ảnh splash 2990px theo kích thước cửa sổ (qua CSS động)
+      updateSplashPosition = function() { var leftPx = (window.innerWidth - 2990) / 2 - 10,
+          topPx = (window.innerHeight - 2990) / 2 - 70;
+        $("#splashPositionStyle").html(".splashDynamicClass:before { top:{0}px; left:{1}px; }".format(topPx, leftPx)) };
       Localization.processHtml(document.body);
       CanvasManager.init(document.getElementById("canvasContainer"));
       CanvasManager.initLeftScreen(document.getElementById("canvasContainerLeft"));
       CanvasManager.initRightScreen(document.getElementById("canvasContainerRight"));
-      d();
+      updateSplashPosition();
+      // ghg0/ghg1: chế độ Lite/trial (tên nội bộ GDT — giữ nguyên)
       GameManager.ghg0() ? ($("#gamePreviewLabel").text(">> Lite Version <<".localize()), GameManager.ghg1()) : $("#gamePreviewLabel").hide();
       $("#gameSavedOverlay").css({ opacity: 0 });
       $("#gamePausedOverlay").css({ opacity: 0 });
       $("#gameErrorOverlay").css({ opacity: 0 });
-      q();
+      applyWindowSize();
       Logger.load();
       Knowledge.loadPlayerKnowledge();
       Sound.init();
       GameManager.init();
+      // Đợi ảnh sunrays load -> mờ backdrop tĩnh -> EULA -> DataStore.init -> onGameReady
       $("<img/>").attr("src", "./images/sunrays.png").load(function() {
         $("#splashStaticBackdrop").transition({ opacity: 0 }, 2E3);
-        a(function() {
-          DataStore.init ? DataStore.init(f) :
-            f()
+        showEulaIfNeeded(function() {
+          DataStore.init ? DataStore.init(onGameReady) :
+            onGameReady()
         })
       });
-      l = $(window).width();
-      g = $(window).height();
+      lastWindowWidth = $(window).width();
+      lastWindowHeight = $(window).height();
       ghg4.init()
     },
-    m = function(a, b) { b || (b = $("#gameReadyLabel"));
-      b && (b.text(a), b.delay(400).effect("pulsate", { times: 50 }, 2E3)) };
-  SplashScreen.reshow = function(a) {
-    var b = GameManager;
+    // Đặt text cho nhãn (mặc định #gameReadyLabel) và cho nhấp nháy "pulsate"
+    pulseLabel = function(text, labelElement) { labelElement || (labelElement = $("#gameReadyLabel"));
+      labelElement && (labelElement.text(text), labelElement.delay(400).effect("pulsate", { times: 50 }, 2E3)) };
+  // Hiện lại splash (vd sau khi kết thúc game) và gắn lại luồng continue.
+  SplashScreen.reshow = function(gameToContinue) {
+    var gameManager = GameManager;
+    // splashScreen là implicit global (quirk gốc) — giữ nguyên
     splashScreen = $("#splashScreen");
     splashScreen.fadeIn();
-    a = GameManager.getGameToContinue();
-    c(splashScreen, a);
+    // Quirk gốc: tham số truyền vào bị ghi đè ngay — luôn dùng save gần nhất
+    gameToContinue = GameManager.getGameToContinue();
+    enableContinueGame(splashScreen, gameToContinue);
     setTimeout(function() {
       UI.isTransitionVisible && UI.fadeOutTransitionOverlay(function() {
-        b.systemPause ? b.pause(!0) : b.resume(!0);
-        b.playerPause ? b.pause(!1) : b.resume(!1);
-        b.loadInProgress = !1
+        gameManager.systemPause ? gameManager.pause(!0) : gameManager.resume(!0);
+        gameManager.playerPause ? gameManager.pause(!1) : gameManager.resume(!1);
+        gameManager.loadInProgress = !1
       });
       UI.showAboutBadge();
       UI.showNewsletterWidget();
       UI.showMainMenuBanner()
     }, 300)
   };
-  SplashScreen.removeSplashScreen = function() { var a = $("#splashScreen"); return a.is(":visible") ? (a.fadeOut("slow"), UI.hideAboutBadge(), !0) : !1 };
+  // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
+  SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (splashElement.fadeOut("slow"), UI.hideAboutBadge(), !0) : !1 };
   SplashScreen.isVisible = function() { return $("#splashScreen").is(":visible") };
-  var l, g, n = function() {
-      var a = $(window).width(),
-        b = $(window).height();
-      if (a != l || b != g) l = a, g = b, $("#splashScreen").is(":visible") ? d && d() : (GameManager.pause(!0), GameManager.autoSave(function() {
+  // Khi resize "ổn định" (sau debounce 100ms): đang ở splash thì chỉ căn lại ảnh,
+  // đang trong game thì autosave rồi reload slot "auto" để dựng lại toàn bộ canvas.
+  var lastWindowWidth, lastWindowHeight, onResizeSettled = function() {
+      var width = $(window).width(),
+        height = $(window).height();
+      if (width != lastWindowWidth || height != lastWindowHeight) lastWindowWidth = width, lastWindowHeight = height, $("#splashScreen").is(":visible") ? updateSplashPosition && updateSplashPosition() : (GameManager.pause(!0), GameManager.autoSave(function() {
         GameManager.reload("auto",
           void 0, void 0, !0)
       }))
     },
-    q = function() { var a = $(window).width(),
-        b = $(window).height();
-      $(document.body).width(a).height(b);
-      CanvasManager.updateCanvasSizes(a, b);
+    // Áp kích thước cửa sổ hiện tại lên body + các canvas
+    applyWindowSize = function() { var width = $(window).width(),
+        height = $(window).height();
+      $(document.body).width(width).height(height);
+      CanvasManager.updateCanvasSizes(width, height);
       CanvasManager.update() },
-    p;
-  $(window).resize(function() { q();
-    clearTimeout(p);
-    p = setTimeout(n, 100) });
-  PlatformShim.ISWIN8 || $(document).ready(function() { k();
+    resizeTimer;
+  $(window).resize(function() { applyWindowSize();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(onResizeSettled, 100) });
+  // Điểm vào: chỉ desktop (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
+  PlatformShim.ISWIN8 || $(document).ready(function() { initGame();
     Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
+  // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {
-    var a = $.prototype.slider_old.apply(this,
+    var result = $.prototype.slider_old.apply(this,
       arguments);
     ".projectBudgetSlider" != this.selector && ".simplemodal-data .budgetSlider" != this.selector || this.find(".ui-slider-handle").unbind("keydown");
-    return a
+    return result
   };
-  var s = require("nw.gui").Window.get();
-  s.on("close", function() { GameManager.autoSave();
-    s.close(!0) });
-  document.addEventListener("DOMMouseScroll", function(a) { a.axis == a.HORIZONTAL_AXIS && (a.stopPropagation(), a.preventDefault(), a.cancelBubble = !1); return !1 }, !1);
-  document.onmousedown = function(a) { 2 == a.which && a.preventDefault() }
+  // Autosave trước khi đóng cửa sổ NW.js
+  var appWindow = require("nw.gui").Window.get();
+  appWindow.on("close", function() { GameManager.autoSave();
+    appWindow.close(!0) });
+  // Chặn cuộn ngang (trackpad) và click chuột giữa
+  document.addEventListener("DOMMouseScroll", function(event) { event.axis == event.HORIZONTAL_AXIS && (event.stopPropagation(), event.preventDefault(), event.cancelBubble = !1); return !1 }, !1);
+  document.onmousedown = function(event) { 2 == event.which && event.preventDefault() }
 })();

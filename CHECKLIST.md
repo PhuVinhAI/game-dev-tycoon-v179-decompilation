@@ -59,4 +59,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | layer3-wave1+2 | OK | 38/127 file đổi tên biến + comment VN (docs/REFACTOR_CHECKLIST.md); verify: node --check từng file + bundle + npm test 4/4; game smoke-test OK |
 | 2026-06-11 | layer3-wave3 | OK | +19 file (57/127): UI nhỏ-vừa, core (logger/localization/resource-keys), visuals nhỏ; verify đủ bộ xanh |
 | 2026-06-11 | layer3-wave4 | OK | +7 file (64/127): missions, sales-events, sound, custom-alert, flipping-counter, research-training, develop-console; sales-cards hoãn (bug stageObject) |
+| 2026-06-11 | layer3-wave5 | OK | +7 file (71/127): polyfills, platform-shim, splash-startup, windows-integration, tutorial, modals, ui/feedback/reviews; verify đủ bộ xanh |
 | | | | |

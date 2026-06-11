@@ -33,15 +33,15 @@
 |---|---|---|---|
 | boot/copyright.js | 7 | ➖ | Header bản quyền Greenheart — giữ nguyên |
 | boot/game-flags.js | 49 | ✅ | Key trùng = override Steam (quirk gốc) |
-| boot/polyfills.js | 214 | ⬜ | Prototype extensions — nhiều scope nhỏ |
-| boot/splash-startup.js | 149 | ⬜ | |
+| boot/polyfills.js | 214 | ✅ | Quirk giữ: remove() trả `this` khi không tìm thấy; groupBy trả mảng phẳng; pickRandom dùng RNG company |
+| boot/splash-startup.js | 149 | ✅ | `labelText`/`splashScreen` là implicit global — giữ; resize ngoài splash → autosave + reload "auto" |
 
 ## core/ (13 file)
 
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | core/logger.js | 109 | ✅ | Tên biến đã sạch sẵn — chỉ thêm comment VN |
-| core/platform-shim.js | 148 | ⬜ | |
+| core/platform-shim.js | 148 | ✅ | Tên đã sạch — thêm comment VN; quirk: xhr desktop là hàm giả, dead code trong getScriptFile |
 | core/error-reporting.js | 7 | ✅ | |
 | core/localization.js | 98 | ✅ | Tên biến đã sạch sẵn — chỉ thêm comment VN |
 | core/state-machine.js | 1 | ✅ | `State` là implicit global — giữ nguyên |
@@ -59,7 +59,7 @@
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | platform/steam.js | 29 | ✅ | Quirk gốc: catch gọi exception thay vì callback — giữ |
-| platform/windows-integration.js | 138 | ⬜ | |
+| platform/windows-integration.js | 138 | ✅ | Chỉ chạy trên Win8. Bug gốc giữ: tile text luôn ra "Bestseller: undefined" |
 | platform/support-packs.js | 14 | ✅ | |
 | platform/greenworks.js | 261 | ⬜ | |
 
@@ -96,7 +96,7 @@
 | domain/simulation/project-contracts.js | 215 | ⬜ | |
 | domain/simulation/knowledge.js | 199 | ⬜ | |
 | domain/simulation/media-trigger-notifications.js | 49 | ✅ | |
-| domain/simulation/tutorial.js | 132 | ⬜ | |
+| domain/simulation/tutorial.js | 132 | ✅ | Đã-hiện lưu 2 nơi: settings máy + save company. Quirk: createSequel là hàm rỗng |
 | domain/simulation/achievements.js | 288 | ⬜ | |
 | domain/simulation/level-calculator.js | 26 | ✅ | Pilot Layer 3 — xong |
 | domain/content/company-names.js | 2 | ✅ | Data + FRAGMENT (kết thúc bằng dấu phẩy) |
@@ -126,7 +126,7 @@
 | File | Dòng | Trạng thái | Ghi chú |
 |---|---|---|---|
 | ui/init.js | 444 | ⬜ | Hub UI — LỚN |
-| ui/modals.js | 144 | ⬜ | |
+| ui/modals.js | 144 | ✅ | Quirk giữ: throw chuỗi trong closeModal; closeAllDialogs mutate mảng khi đang duyệt |
 | ui/shell/main-menu.js | 74 | ✅ | |
 | ui/shell/mod-mismatch-dialog.js | 42 | ✅ | |
 | ui/shell/main-menu-banner.js | 71 | ✅ | `showConfirmDismissBanner` là implicit global — giữ |
@@ -151,7 +151,7 @@
 | ui/company/conference.js | 198 | ⬜ | |
 | ui/company/maintenance.js | 195 | ⬜ | |
 | ui/company/boost-ui.js | 79 | ✅ | Quirk case 5 không gán màu — giữ |
-| ui/feedback/reviews.js | 137 | ⬜ | |
+| ui/feedback/reviews.js | 137 | ✅ | Quirk giữ: typo css("opactity") vô tác dụng; tween tick thủ công qua addTickListener |
 | ui/feedback/sales-cards.js | 111 | 🔶 | HOÃN: bug gốc tham chiếu `stageObject` chưa khai báo + 12 tham số — làm cùng đợt sales.js để đặt tên theo call site |
 | ui/feedback/game-history.js | 98 | ✅ | Quirk sort bỏ kết quả — giữ |
 | ui/feedback/achievements-panel.js | 90 | ✅ | |
@@ -209,4 +209,4 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 64 · ➖ 4 · 🔶 1 · ⬜ 58 _(cập nhật: đợt 4 — verify syntax + bundle + npm test xanh; sales-cards hoãn chờ làm cùng sales.js)_
+**Tổng: 127 file** — ✅ 71 · ➖ 4 · 🔶 1 · ⬜ 51 _(cập nhật: đợt 5 — polyfills, platform-shim, splash-startup, windows-integration, tutorial, modals, reviews; verify syntax + bundle + npm test xanh)_

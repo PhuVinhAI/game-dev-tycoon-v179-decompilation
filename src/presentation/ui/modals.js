@@ -1,70 +1,90 @@
+/**
+ * presentation/ui/modals.js — Hạ tầng dialog/modal của UI.
+ * Không định nghĩa global mới — gắn thêm vào UI:
+ *   - showModalContent / closeModal: modal chính của game (jquery.simplemodal),
+ *     mở modal sẽ pause game (system pause), đóng modal resume lại;
+ *   - isModalContentOpen / realignOpenDialogs / closeAllDialogs;
+ *   - $.fn.gdDialog: wrapper jQuery UI dialog theo style game (tallWindow/smallWindow/wideWindow);
+ *   - vá jQuery UI dialog cho IE (width "auto" tính sai).
+ */
 (function() {
   UI._isModalContentOpen = !1;
-  UI.isModalContentOpen = function() { return b.some(function(a) { return !0 === a.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#createShareCodeWindow").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
-  UI.realignOpenDialogs = function() { var a = $(document).find(".ui-dialog"),
-      b = $(document.body);
-    0 < a.length && a.position({ of: b, my: "center center", at: "center center", offset: "0 0" }) };
+  // Có dialog/modal nào đang mở không (gdDialog đang mở, simplemodal, hoặc các dialog cố định)
+  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#createShareCodeWindow").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
+  // Căn giữa lại các dialog jQuery UI đang mở (gọi khi resize cửa sổ)
+  UI.realignOpenDialogs = function() { var dialogs = $(document).find(".ui-dialog"),
+      body = $(document.body);
+    0 < dialogs.length && dialogs.position({ of: body, my: "center center", at: "center center", offset: "0 0" }) };
   UI._supressModalAnimations = !1;
-  UI.showModalContent = function(a, b) {
-    b || (b = {});
-    if (b.disableCheckForNotifications || "#notificationContent" == a) {
+  // Mở nội dung modal bằng simplemodal. options: close (cho phép đóng + nút X + ESC),
+  // sound/volume, onOpen/onClose, disableCheckForNotifications.
+  // Nếu còn notification đang chờ thì hiện notification trước rồi mới mở modal (đệ quy lại chính nó).
+  UI.showModalContent = function(contentSelector, options) {
+    options || (options = {});
+    if (options.disableCheckForNotifications || "#notificationContent" == contentSelector) {
       GameManager.pause(!0);
-      var d = !0 === b.close;
-      $(a).modal({
-        close: d,
-        onOpen: function(a) {
-          b.sound ? Sound.playSoundOnce(b.sound, b.volume) : UI._supressModalAnimations || Sound.playSoundOnce("popupOpen", 0.35);
-          if (d) {
-            var c =
+      var allowClose = !0 === options.close;
+      $(contentSelector).modal({
+        close: allowClose,
+        onOpen: function(modal) {
+          options.sound ? Sound.playSoundOnce(options.sound, options.volume) : UI._supressModalAnimations || Sound.playSoundOnce("popupOpen", 0.35);
+          if (allowClose) {
+            var closeButton =
               $(UI.closeButtonTemplate);
-            c.css("z-index", 5E3);
-            c.clickExcl(function() { Sound.click(); var a = $(".simplemodal-data").find(".selectionOverlayContainer");
-              0 < a.length && a.is(":visible") ? a.fadeOut("fast") : UI.closeModal() });
-            $(".simplemodal-container").append(c);
-            GDT.fire(a, GDT.eventKeys.ui.dialogOpen)
+            closeButton.css("z-index", 5E3);
+            // Nút X: nếu đang mở overlay chọn (picker) thì chỉ đóng overlay, không đóng modal
+            closeButton.clickExcl(function() { Sound.click(); var selectionOverlay = $(".simplemodal-data").find(".selectionOverlayContainer");
+              0 < selectionOverlay.length && selectionOverlay.is(":visible") ? selectionOverlay.fadeOut("fast") : UI.closeModal() });
+            $(".simplemodal-container").append(closeButton);
+            GDT.fire(modal, GDT.eventKeys.ui.dialogOpen)
           }
           UI._isModalContentOpen = !0;
-          UI._supressModalAnimations || a.container.addClass("windowStyleStartState");
-          a.overlay.show();
-          a.container.show();
-          a.data.show();
-          a.overlay.transit({ opacity: 0.2 }, UI._supressModalAnimations ? 0 :
+          UI._supressModalAnimations || modal.container.addClass("windowStyleStartState");
+          modal.overlay.show();
+          modal.container.show();
+          modal.data.show();
+          modal.overlay.transit({ opacity: 0.2 }, UI._supressModalAnimations ? 0 :
             200);
-          a.container.removeClass("windowStyleStartState");
-          a.container.addClass("windowStyleShowState");
-          $(".simplemodal-data").find(".windowTitle:first:visible");
+          modal.container.removeClass("windowStyleStartState");
+          modal.container.addClass("windowStyleShowState");
+          $(".simplemodal-data").find(".windowTitle:first:visible"); // quirk gốc: kết quả bị vứt
           UI.maxFont("bolder", $(".simplemodal-data").find(".windowTitle:first:visible"), 34);
-          if (b && b.onOpen) b.onOpen()
+          if (options && options.onOpen) options.onOpen()
         },
-        onClose: function(a) {
-          a.container.removeClass("windowStyleShowState");
-          UI._supressModalAnimations || (a.container.addClass("windowStyleHideState"), a.overlay.transit({ opacity: 0 }, 100));
-          var c = function() {
+        onClose: function(modal) {
+          modal.container.removeClass("windowStyleShowState");
+          UI._supressModalAnimations || (modal.container.addClass("windowStyleHideState"), modal.overlay.transit({ opacity: 0 }, 100));
+          // Phần kết thúc đóng modal: chạy ngay nếu tắt animation, không thì đợi 100ms
+          var finishClose = function() {
             UI.closeModal();
-            a.container.removeClass("windowStyleHideState");
+            modal.container.removeClass("windowStyleHideState");
             UI._isModalContentOpen = !1;
-            if (b && b.onClose) b.onClose();
+            if (options && options.onClose) options.onClose();
             UI.currentCloseCallback && (UI.currentCloseCallback(), UI.currentCloseCallback = null);
             GameManager.resume(!0)
           };
-          UI._supressModalAnimations ? c() : setTimeout(c, 100);
-          GDT.fire(a, GDT.eventKeys.ui.dialogClose)
+          UI._supressModalAnimations ? finishClose() : setTimeout(finishClose, 100);
+          GDT.fire(modal, GDT.eventKeys.ui.dialogClose)
         },
-        escClose: d,
+        escClose: allowClose,
         zIndex: 4500
       })
-    } else GameManager.showPendingNotifications(function() { PlatformShim.execUnsafeLocalFunction(function() { b.disableCheckForNotifications = !0;
-        UI.showModalContent(a, b) }) })
+    } else GameManager.showPendingNotifications(function() { PlatformShim.execUnsafeLocalFunction(function() { options.disableCheckForNotifications = !0;
+        UI.showModalContent(contentSelector, options) }) })
   };
   UI.currentCloseCallback = null;
-  UI.closeModal = function(a) {
+  // Đóng modal hiện tại; onClosed (nếu có) sẽ chạy sau khi modal đóng hẳn.
+  UI.closeModal = function(onClosed) {
+    // Còn notification chờ -> tắt animation để chuỗi popup nối nhau không giật
     UI._supressModalAnimations =
       0 < GameManager.company.activeNotifications.length;
-    if (null != UI.currentCloseCallback && a) throw "attempting to override existing callback";
-    a && (UI.currentCloseCallback = a);
+    if (null != UI.currentCloseCallback && onClosed) throw "attempting to override existing callback"; // quirk gốc: throw chuỗi
+    onClosed && (UI.currentCloseCallback = onClosed);
     PlatformShim.execUnsafeLocalFunction(function() { $.modal.close() })
   };
-  var a = !1;
+  // true trong lúc closeAllDialogs chạy — để gdDialog bỏ qua onClose của từng dialog
+  var suppressOnClose = !1;
+  // Đóng tất cả dialog/modal đang mở (dùng khi reset UI, load game…)
   UI.closeAllDialogs = function() {
     $("#newGameView").dialog("close");
     $("#loadView").dialog("close");
@@ -77,66 +97,74 @@
     $("#useKnowledgeFromPreviousGameDialog").dialog("close");
     $(document).find("#gamePausedOverlay").hide();
     UI.enableMainMenu();
-    for (var c = 0; c < b.length; c++) a = !0, b[c].dialog("close");
-    a = !1;
+    // Quirk gốc: handler close sẽ remove phần tử khỏi openGdDialogs ngay trong vòng lặp
+    // (mảng bị mutate khi đang duyệt — có thể bỏ sót dialog)
+    for (var i = 0; i < openGdDialogs.length; i++) suppressOnClose = !0, openGdDialogs[i].dialog("close");
+    suppressOnClose = !1;
     $.modal.impl.o && ($.modal.impl.o.onClose = null);
     PlatformShim.execUnsafeLocalFunction(function() { $.modal.close() });
     UI._isModalContentOpen = !1;
     UI.closeContextMenu()
   };
-  (function(a) {
-    var b = a.noop;
-    a.browser.msie && (b = function(b) {
-      b = a(b).parent(".ui-dialog");
-      var d = b.innerWidth();
-      d && b.css("width",
-        d)
+  // Vá jQuery UI dialog cho IE: dialog width "auto" bị tính sai -> ép width sau khi mở
+  (function(jq) {
+    var fixIEWidth = jq.noop;
+    jq.browser.msie && (fixIEWidth = function(element) {
+      element = jq(element).parent(".ui-dialog"); // tái sử dụng biến: nội dung -> khung dialog
+      var width = element.innerWidth();
+      width && element.css("width",
+        width)
     });
-    var d = a.ui.dialog.prototype._init;
-    a.ui.dialog.prototype._init = function() { if ("auto" == this.options.width) { var k = this.options.open;
-        this.options.open = function() { b(this);
-          k && k.apply(this) } } a.browser.msie && "drop" == this.options.hide && (this.options.hide = "fold"); return d.apply(this) }
+    var originalInit = jq.ui.dialog.prototype._init;
+    jq.ui.dialog.prototype._init = function() { if ("auto" == this.options.width) { var originalOpen = this.options.open;
+        this.options.open = function() { fixIEWidth(this);
+          originalOpen && originalOpen.apply(this) } } jq.browser.msie && "drop" == this.options.hide && (this.options.hide = "fold"); return originalInit.apply(this) }
   })(jQuery);
-  var b = [];
-  $.fn.gdDialog = function(c) {
-    c || (c = {});
-    void 0 == c.zIndex && (c.zIndex = 5E3);
-    var f, d, k;
-    this.hasClass("tallWindow") ? (f = 600, d = 650, k = "tallWindow") : this.hasClass("smallWindow") ? (f = 500, d = 350, k = "smallWindow") : this.hasClass("wideWindow") &&
-      (f = 800, d = 650, k = "wideWindow");
-    this.hasClass("windowBorder") && (k += " windowBorder");
-    var m = this;
-    b.push(m);
-    m.dialog({
+  // Danh sách gdDialog đã mở (isModalContentOpen/closeAllDialogs duyệt qua đây)
+  var openGdDialogs = [];
+  // Wrapper jQuery UI dialog theo style game. Kích thước theo class của phần tử:
+  // tallWindow 600x650, smallWindow 500x350, wideWindow 800x650, mặc định auto.
+  // options: close (cho phép đóng + nút X), zIndex (mặc định 5000), popout,
+  // onOpen/onClose, disableOverlayFix.
+  $.fn.gdDialog = function(options) {
+    options || (options = {});
+    void 0 == options.zIndex && (options.zIndex = 5E3);
+    var width, height, styleClass;
+    this.hasClass("tallWindow") ? (width = 600, height = 650, styleClass = "tallWindow") : this.hasClass("smallWindow") ? (width = 500, height = 350, styleClass = "smallWindow") : this.hasClass("wideWindow") &&
+      (width = 800, height = 650, styleClass = "wideWindow");
+    this.hasClass("windowBorder") && (styleClass += " windowBorder");
+    var dialogElement = this;
+    openGdDialogs.push(dialogElement);
+    dialogElement.dialog({
       close: !1,
-      closeOnEscape: c.close,
+      closeOnEscape: options.close,
       draggable: !1,
-      width: f ? f : "auto",
-      height: d ? d : "auto",
+      width: width ? width : "auto",
+      height: height ? height : "auto",
       modal: !0,
       resizable: !1,
       show: "fade",
-      zIndex: c.zIndex,
+      zIndex: options.zIndex,
       open: function() {
-        var a = $(this);
-        if (c.close) { var b = $(UI.closeButtonTemplate);
-          b.css("z-index", c.zIndex + 500);
-          b.clickExclOnce(function() { Sound.click();
-            m.dialog("close") });
-          a.parents(".ui-dialog:first").append(b) } c.popout && $("#gameContainerWrapper").addClass("popout-active");
-        a.siblings(".ui-dialog-titlebar").remove();
-        k && $(a).parents(".ui-dialog:first").addClass(k);
-        a.parents(".ui-dialog:first").removeClass("ui-widget-content");
-        if (c && c.onOpen) c.onOpen();
-        c.disableOverlayFix || ($(".ui-widget-overlay:last").css("z-index", c.zIndex - 50), a.parents(".ui-dialog:first").css("z-index", c.zIndex));
-        GDT.fire(a, GDT.eventKeys.ui.dialogOpen)
+        var contentElement = $(this);
+        if (options.close) { var closeButton = $(UI.closeButtonTemplate);
+          closeButton.css("z-index", options.zIndex + 500);
+          closeButton.clickExclOnce(function() { Sound.click();
+            dialogElement.dialog("close") });
+          contentElement.parents(".ui-dialog:first").append(closeButton) } options.popout && $("#gameContainerWrapper").addClass("popout-active");
+        contentElement.siblings(".ui-dialog-titlebar").remove();
+        styleClass && $(contentElement).parents(".ui-dialog:first").addClass(styleClass);
+        contentElement.parents(".ui-dialog:first").removeClass("ui-widget-content");
+        if (options && options.onOpen) options.onOpen();
+        options.disableOverlayFix || ($(".ui-widget-overlay:last").css("z-index", options.zIndex - 50), contentElement.parents(".ui-dialog:first").css("z-index", options.zIndex));
+        GDT.fire(contentElement, GDT.eventKeys.ui.dialogOpen)
       },
       close: function() {
-        c.popout && $("#gameContainerWrapper").removeClass("popout-active").addClass("popout-inactive");
+        options.popout && $("#gameContainerWrapper").removeClass("popout-active").addClass("popout-inactive");
         $(this).dialog("destroy");
         this.style.cssText =
-          "display:none;"; - 1 != b.indexOf(m) && b.remove(m);
-        if (c.onClose && !a) c.onClose();
+          "display:none;"; - 1 != openGdDialogs.indexOf(dialogElement) && openGdDialogs.remove(dialogElement);
+        if (options.onClose && !suppressOnClose) options.onClose();
         GDT.fire($(this), GDT.eventKeys.ui.dialogClose)
       }
     })
