@@ -1,49 +1,69 @@
+/**
+ * Missions — catalog mission phát triển game (3 stage x 3 mission: Engine,
+ * Gameplay, Story… với technologyFactor/designFactor/genreWeightings) +
+ * 4 chiến dịch marketing + preparation/BugFixing.
+ * Logic chính:
+ * - getGenreWeighting: trọng số mission theo genre (có override theo topic).
+ * - getRepeatMissionModifier: phạt lặp lại mission trong cùng game (0.7/0.3).
+ * - executePublishingMission: tính hype cộng thêm từ chiến dịch marketing
+ *   (tối ưu nhất khi tiến độ game ~70%).
+ */
 "use strict";
 var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800, BASE_ENGINE_DURATION: 1500, PREP_DURATION: 1E3, FINISH_DURATION: 1E3 };
 (function() {
-  Missions.getGeneralFactor = function(a, b) { var c = General.getMission(b.id); if ("preparation" === c.type || "BugFixing" === c.type) return 1; var f = LevelCalculator.getLevelBonusFactor(c.experience); return Missions.getGenreWeighting(c, a.currentGame, a.currentGame) * f };
-  Missions.getRepeatMissionModifier = function(a, b) { var c = 1,
-      f = 0,
-      f = a.currentGame;
-    f.featureLog && (f = f.featureLog.count(function(a) { return a.id === b.id }), 1 === f ? c = 0.7 : 2 <= f && (c = 0.3)); return c };
-  Missions.executePublishingMission = function(a, b) {
-    var c = a.currentGame,
-      f = General.getMission(b.id),
-      d = 1,
-      k = Missions.getRepeatMissionModifier(a, b),
-      d = d * k,
-      k = GameManager.getCurrentGameProgress(),
-      k = Math.abs(k - 0.7),
-      d = d - k / 2;
-    c.featureLog.count(function(a) { return "marketing" === a.type });
-    k = LevelCalculator.getMissionLevel(f);
-    d *= f.marketingFactor / 5 * k;
-    k = 100 * d * GameGenre.getGenreWeighting(c.topic.genreWeightings, c.genre, c.secondGenre);
-    k = Math.floor(0.9 * k + 0.1 * k * a.getRandom());
-    if (c.sequelTo) {
-      var m = 0.2 * k;
-      c.flags.sequelsTooClose && (m *= -1);
-      c.flags.usesSameEngineAsSequel ? m = 0 > m ? 2 * m : m / 2 : c.flags.hasBetterEngineThanSequel &&
-        (m = 0 > m ? -1 * m : 1.2 * m);
-      k += m
+  // Hệ số tổng quát của mission: trọng số genre x bonus theo level mission
+  Missions.getGeneralFactor = function(company, mission) { var missionDef = General.getMission(mission.id); if ("preparation" === missionDef.type || "BugFixing" === missionDef.type) return 1; var bonusFactor = LevelCalculator.getLevelBonusFactor(missionDef.experience);
+    // Quirk gốc: truyền currentGame 2 lần (tham số thứ 3 bị getGenreWeighting bỏ qua)
+    return Missions.getGenreWeighting(missionDef, company.currentGame, company.currentGame) * bonusFactor };
+  // Phạt khi lặp mission trong cùng game: lần 2 = 70%, lần 3+ = 30%
+  Missions.getRepeatMissionModifier = function(company, mission) { var modifier = 1,
+      repeats = 0,
+      game = company.currentGame;
+    game.featureLog && (repeats = game.featureLog.count(function(entry) { return entry.id === mission.id }), 1 === repeats ? modifier = 0.7 : 2 <= repeats && (modifier = 0.3)); return modifier };
+  // Chạy chiến dịch marketing: tính hype theo hệ số lặp, độ lệch khỏi tiến độ
+  // 70%, level mission, trọng số genre; sequel có thưởng/phạt riêng
+  Missions.executePublishingMission = function(company, mission) {
+    var game = company.currentGame,
+      missionDef = General.getMission(mission.id),
+      factor = 1,
+      repeatModifier = Missions.getRepeatMissionModifier(company, mission),
+      factor = factor * repeatModifier,
+      progressOffset = GameManager.getCurrentGameProgress(),
+      progressOffset = Math.abs(progressOffset - 0.7),
+      factor = factor - progressOffset / 2;
+    // Quirk gốc: dòng count() dưới đây không dùng kết quả — giữ nguyên
+    game.featureLog.count(function(entry) { return "marketing" === entry.type });
+    var missionLevel = LevelCalculator.getMissionLevel(missionDef);
+    factor *= missionDef.marketingFactor / 5 * missionLevel;
+    var hype = 100 * factor * GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre);
+    hype = Math.floor(0.9 * hype + 0.1 * hype * company.getRandom());
+    if (game.sequelTo) {
+      var sequelBonus = 0.2 * hype;
+      game.flags.sequelsTooClose && (sequelBonus *= -1);
+      game.flags.usesSameEngineAsSequel ? sequelBonus = 0 > sequelBonus ? 2 * sequelBonus : sequelBonus / 2 : game.flags.hasBetterEngineThanSequel &&
+        (sequelBonus = 0 > sequelBonus ? -1 * sequelBonus : 1.2 * sequelBonus);
+      hype += sequelBonus
     }
-    c.hypePoints += k;
-    c.costs += f.cost;
-    a.adjustCash(-f.cost, f.name);
-    "game hype: {0}. delta: {1}. factor contribution of mission: {2}".format(c.hypePoints, k, d).log();
-    c.featureLog.push(f)
+    game.hypePoints += hype;
+    game.costs += missionDef.cost;
+    company.adjustCash(-missionDef.cost, missionDef.name);
+    "game hype: {0}. delta: {1}. factor contribution of mission: {2}".format(game.hypePoints, hype, factor).log();
+    game.featureLog.push(missionDef)
   };
-  Missions.getTopicMissionOverrides = function(a, b) { if (b.missionOverrides) { var c = a;
-      c.genreWeightings || (c = Missions.getAllMissions().first(function(a) { return a.id === c.id })); var f = [],
-        d = Missions.DevMissions.indexOf(c); if (-1 != d)
-        for (var k = game.topic.missionOverrides, m = 0; m < k.length; m++) f.push(k[m][d]); return f } };
-  Missions.getGenreWeighting = function(a, b) { var c = b.genre,
-      f = b.secondGenre,
-      d = a;
-    d.genreWeightings || (d = Missions.getAllMissions().first(function(a) { return a.id === d.id })); var k = d.genreWeightings.slice(); if (b.topic.missionOverrides) { var m = Missions.DevMissions.indexOf(d); if (-1 != m)
-        for (var l = b.topic.missionOverrides, g = 0; g < l.length; g++) { var n = l[g][m];
-          n && (k[g] = n) } } return GameGenre.getGenreWeighting(k, c, f) };
-  Missions.getMissionWithId = function(a) { return Missions.getAllMissions().first(function(b) { return b.id === a }) };
+  // Quirk gốc: hàm này tham chiếu global `game` không tồn tại — có thể chưa
+  // từng được gọi; giữ nguyên để không đổi hành vi
+  Missions.getTopicMissionOverrides = function(mission, topic) { if (topic.missionOverrides) { var missionDef = mission;
+      missionDef.genreWeightings || (missionDef = Missions.getAllMissions().first(function(candidate) { return candidate.id === missionDef.id })); var overrides = [],
+        missionIndex = Missions.DevMissions.indexOf(missionDef); if (-1 != missionIndex)
+        for (var topicOverrides = game.topic.missionOverrides, i = 0; i < topicOverrides.length; i++) overrides.push(topicOverrides[i][missionIndex]); return overrides } };
+  // Trọng số genre của mission, có áp override theo topic của game (nếu có)
+  Missions.getGenreWeighting = function(mission, game) { var genre = game.genre,
+      secondGenre = game.secondGenre,
+      missionDef = mission;
+    missionDef.genreWeightings || (missionDef = Missions.getAllMissions().first(function(candidate) { return candidate.id === missionDef.id })); var weightings = missionDef.genreWeightings.slice(); if (game.topic.missionOverrides) { var missionIndex = Missions.DevMissions.indexOf(missionDef); if (-1 != missionIndex)
+        for (var overrides = game.topic.missionOverrides, i = 0; i < overrides.length; i++) { var override = overrides[i][missionIndex];
+          override && (weightings[i] = override) } } return GameGenre.getGenreWeighting(weightings, genre, secondGenre) };
+  Missions.getMissionWithId = function(id) { return Missions.getAllMissions().first(function(mission) { return mission.id === id }) };
   Missions.Stage1Missions = [{ id: "Engine", name: "Engine".localize(), description: "Improves the game engine.", technologyFactor: 0.8, designFactor: 0.2, genreWeightings: [1, 0.7, 0.7, 0.9, 0.9, 0.6], percentage: 100 / 3 }, { id: "Gameplay", name: "Gameplay".localize(), description: "Improves the gameplay.", technologyFactor: 0.2, designFactor: 0.8, genreWeightings: [0.9, 0.8, 0.9, 1, 1, 1], percentage: 100 / 3 }, {
     id: "Story/Quests",
     name: "Story/Quests".localize(),
@@ -89,21 +109,21 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
   }, { id: "Marketing CampaignXL", name: "Large Marketing Campaign".localize(), shortName: "Large Campaign".localize("short name"), description: "Start a global marketing campaign to promote the game far and wide. Organize exclusive reviews, behind the scenes reports, TV trailers and more.".localize(), marketingFactor: 2, cost: 2E6 }];
   Missions.PreparationMission = { id: "preparation", missionType: "preparation" };
   Missions.BugFixingMission = { id: "BugFixing", missionType: "BugFixing" };
-  Missions.Stage1Missions.forEach(function(a) {
-    a.missionType =
+  Missions.Stage1Missions.forEach(function(mission) {
+    mission.missionType =
       "dev";
-    a.level = 1;
-    a.experience = 0
+    mission.level = 1;
+    mission.experience = 0
   });
-  Missions.Stage2Missions.forEach(function(a) { a.missionType = "dev";
-    a.level = 1;
-    a.experience = 0 });
-  Missions.Stage3Missions.forEach(function(a) { a.missionType = "dev";
-    a.level = 1;
-    a.experience = 0 });
-  Missions.MarketingMissions.forEach(function(a) { a.missionType = "marketing";
-    a.level = 1;
-    a.experience = 0 });
+  Missions.Stage2Missions.forEach(function(mission) { mission.missionType = "dev";
+    mission.level = 1;
+    mission.experience = 0 });
+  Missions.Stage3Missions.forEach(function(mission) { mission.missionType = "dev";
+    mission.level = 1;
+    mission.experience = 0 });
+  Missions.MarketingMissions.forEach(function(mission) { mission.missionType = "marketing";
+    mission.level = 1;
+    mission.experience = 0 });
   Missions.getAllMissions = function() {
     return Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.MarketingMissions).concat([Missions.PreparationMission,
       Missions.BugFixingMission

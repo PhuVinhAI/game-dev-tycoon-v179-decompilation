@@ -1,28 +1,36 @@
+/**
+ * Menu Research / Training (dùng chung một dialog #researchMenu):
+ * - showResearchMenu: chọn đề tài nghiên cứu (lọc đề tài đang nghiên cứu dở).
+ * - showTrainingMenu: chọn khóa huấn luyện cho nhân viên đang chọn
+ *   (kèm panel thông số design/tech/speed/research của nhân viên).
+ * Mỗi item hiện chi phí RP (+ tiền nếu có); thiếu thì tô đỏ và khóa click.
+ * Item "Research Topic" mở picker topic riêng (UI.pickTopicClick).
+ */
 (function() {
-  UI.showResearchMenu = function(a, c) { b(a, !1, c) };
-  UI.showTrainingMenu = function(a, c) { b(a, !0, c) };
-  var a = !0,
-    b = function(b, d, f) {
-      a = d;
-      var m = GameManager.company.staff.first(function(a) { return a.id === GameManager.uiSettings.selectedChar });
+  UI.showResearchMenu = function(notification, onClosed) { showMenu(notification, !1, onClosed) };
+  UI.showTrainingMenu = function(notification, onClosed) { showMenu(notification, !0, onClosed) };
+  var isTrainingMode = !0,
+    showMenu = function(notification, trainingMode, onClosed) {
+      isTrainingMode = trainingMode;
+      var staffMember = GameManager.company.staff.first(function(person) { return person.id === GameManager.uiSettings.selectedChar });
       PlatformShim.execUnsafeLocalFunction(function() {
         $(".selectionOverlayContainer").hide();
-        k(m, a);
-        var b = $("#researchMenu");
-        b.find(".windowTitle").text(a ? "Training Options".localize("heading") : "What do you want to research?".localize());
-        var d = b.find(".staffInfoPanel");
-        a &&
-          d.empty().append(c(m));
-        var g = a ? "Start Training".localize("button") : "Start Research".localize("button");
+        renderItems(staffMember, isTrainingMode);
+        var dialog = $("#researchMenu");
+        dialog.find(".windowTitle").text(isTrainingMode ? "Training Options".localize("heading") : "What do you want to research?".localize());
+        var infoPanel = dialog.find(".staffInfoPanel");
+        isTrainingMode &&
+          infoPanel.empty().append(buildStaffInfo(staffMember));
+        var buttonLabel = isTrainingMode ? "Start Training".localize("button") : "Start Research".localize("button");
         UI.showModalContent("#researchMenu", {
           close: !0,
           disableCheckForNotifications: !0,
           onClose: function() { GameManager.company.activeNotifications.splice(0, 1);
-            f && f() },
+            onClosed && onClosed() },
           onOpen: function() {
-            a ? d.delay(200).queue(function() { $(this).removeClass("hidden").addClass("showState");
-              $(this).dequeue() }) : d.removeClass("showState").addClass("hidden");
-            UI.maxFont("bold", $(".simplemodal-data").find(".okButton"), 22, g);
+            isTrainingMode ? infoPanel.delay(200).queue(function() { $(this).removeClass("hidden").addClass("showState");
+              $(this).dequeue() }) : infoPanel.removeClass("showState").addClass("hidden");
+            UI.maxFont("bold", $(".simplemodal-data").find(".okButton"), 22, buttonLabel);
             UI.maxFont(void 0,
               $(".simplemodal-data").find(".trainingD .leftColumn"), 22, void 0, !0);
             UI.maxFont(void 0, $(".simplemodal-data").find(".trainingS .leftColumn"), 22, void 0, !0);
@@ -32,79 +40,85 @@
         })
       })
     },
-    c = function(a) {
-      var b = $("#trainingStaffInfo").clone(),
-        c = b.find(".name"),
-        d = 15,
-        f = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans";
+    // Panel thông số nhân viên (tên co giãn font cho lọt 195px)
+    buildStaffInfo = function(staffMember) {
+      var panel = $("#trainingStaffInfo").clone(),
+        nameElement = panel.find(".name"),
+        fontSize = 15,
+        fontFamily = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans";
       do {
-        var k = "{0} {1}pt {2}".format("bold", d, f),
-          k = new createjs.Text(a.name, k, "black");
-        d--
-      } while (195 < 1.1 * k.getMeasuredWidth() && 10 < d);
-      c.css({ font: "{0} {1}pt {2}".format("bold", d, f) }).text(a.name);
-      a.flags.expert && b.find(".expert").text("({0})".format(Missions.getMissionWithId(a.flags.expert).name));
-      b.find(".lvl").text(a.getLevel());
-      b.find(".design").text(a.getDesignSkillPoints());
-      b.find(".technology").text(a.getTechnologySkillPoints());
-      b.find(".speed").text(a.getSpeedSkillPoints());
-      b.find(".research").text(a.getResearchSkillPoints());
-      return b
+        var font = "{0} {1}pt {2}".format("bold", fontSize, fontFamily),
+          measured = new createjs.Text(staffMember.name, font, "black");
+        fontSize--
+      } while (195 < 1.1 * measured.getMeasuredWidth() && 10 < fontSize);
+      nameElement.css({ font: "{0} {1}pt {2}".format("bold", fontSize, fontFamily) }).text(staffMember.name);
+      staffMember.flags.expert && panel.find(".expert").text("({0})".format(Missions.getMissionWithId(staffMember.flags.expert).name));
+      panel.find(".lvl").text(staffMember.getLevel());
+      panel.find(".design").text(staffMember.getDesignSkillPoints());
+      panel.find(".technology").text(staffMember.getTechnologySkillPoints());
+      panel.find(".speed").text(staffMember.getSpeedSkillPoints());
+      panel.find(".research").text(staffMember.getResearchSkillPoints());
+      return panel
     },
-    f =
-    function() { var a = $(".simplemodal-data").find("#startResearchButton");
-      d && !a.hasClass("orangeButton") && (a.removeClass("disabledButton").addClass("orangeButton"), a.clickExcl(function() { m() })) },
-    d, k = function(a, b) {
-      var c = $("#researchButtonContainer"),
-        k;
-      k = b ? Training.getAvailableTraining(a) : GameManager.company.availableResearch.filter(function(a) { return "New Topic" === a.id || 0 === GameManager.currentResearches.filter(function(b) { return b.id === a.id }).length }).groupBy(function(a) { return a.category });
-      c.empty();
-      var m =
+    // Bật nút Start khi đã chọn một item
+    enableStartButton =
+    function() { var button = $(".simplemodal-data").find("#startResearchButton");
+      selectedItem && !button.hasClass("orangeButton") && (button.removeClass("disabledButton").addClass("orangeButton"), button.clickExcl(function() { startClick() })) },
+    selectedItem,
+    // Đổ danh sách item: training của nhân viên hoặc research khả dụng (nhóm theo category)
+    renderItems = function(staffMember, trainingMode) {
+      var container = $("#researchButtonContainer"),
+        items;
+      items = trainingMode ? Training.getAvailableTraining(staffMember) : GameManager.company.availableResearch.filter(function(item) { return "New Topic" === item.id || 0 === GameManager.currentResearches.filter(function(current) { return current.id === item.id }).length }).groupBy(function(item) { return item.category });
+      container.empty();
+      var currentCategory =
         null;
       $("#selectableGameFeatureItem");
-      d = null;
-      for (var s = function(a, b) { a.hasClass("selectedFeature") ? (a.removeClass("selectedFeature"), d = null) : ($(".simplemodal-data").find(".selectedFeature").removeClass("selectedFeature"), a.addClass("selectedFeature"), d = b);
-          f() }, u = 0; u < k.length; u++) {
-        var t = k[u],
-          r = Research.getPointsCost(t);
-        t.category != m && (c.append($('<div class="featureSelectionCategoryHeading">{0}</div>'.format(t.categoryDisplayName ? t.categoryDisplayName : t.category))), m = t.category);
-        var v = UI.generateFeatureElement(t);
-        v.find(".levelLabel").hide();
-        t.style && v.addClass(t.style);
-        t.isTraining && t.canUse && !t.canUse(a, GameManager.company) && v.addClass("disabled");
-        var A = t.name + ' (<span class="rpCost">{0} {1}</span>'.format(UI.getShortNumberString(r), "RP".localize("RP short for research points")),
-          z = Research.getResearchCost(t);
-        z && (A += ', <span class="crCost">{0} {1}</span>'.format(UI.getShortNumberString(z), "cr.".localize("cr. short for credits")));
-        A += ")";
-        v.find(".featureContent").html(A);
-        A = !0;
-        r > GameManager.company.researchPoints &&
-          (v.find(".rpCost").addClass("red"), A = !1);
-        GameManager.company.cash < z && (v.find(".crCost").addClass("red"), A = !1);
-        v.addClass("radioButton");
-        A || v.addClass("disabled").addClass("disabledButton").addClass("no-click").addClass("no-hover");
-        (function(b, c) {
-          var d = Research.getPointsCost(c);
-          b.clickExcl(function() {
-            if (!(d > GameManager.company.researchPoints || c.isTraining && c.canUse && !c.canUse(a, GameManager.company)))
-              if (s(b, c), c == Research.ResearchTopicItem) UI.pickTopicClick("research"), b.hasClass("selectedFeature") ||
-                s(b, c);
-              else { var f = Research.ResearchTopicItem.name + " ({0} ".format(UI.getShortNumberString(Research.getPointsCost(Research.ResearchTopicItem))) + "RP".localize("RP short for research points"),
-                  g = Research.getResearchCost(Research.ResearchTopicItem);
-                g && (f += ", {0} ".format(UI.getShortNumberString(g)) + "cr.".localize("cr. short for credits"));
-                f += ")";
-                $(".simplemodal-data").find(".pickTopicButton").text(f) }
+      selectedItem = null;
+      for (var toggleSelection = function(element, item) { element.hasClass("selectedFeature") ? (element.removeClass("selectedFeature"), selectedItem = null) : ($(".simplemodal-data").find(".selectedFeature").removeClass("selectedFeature"), element.addClass("selectedFeature"), selectedItem = item);
+          enableStartButton() }, i = 0; i < items.length; i++) {
+        var item = items[i],
+          pointsCost = Research.getPointsCost(item);
+        item.category != currentCategory && (container.append($('<div class="featureSelectionCategoryHeading">{0}</div>'.format(item.categoryDisplayName ? item.categoryDisplayName : item.category))), currentCategory = item.category);
+        var element = UI.generateFeatureElement(item);
+        element.find(".levelLabel").hide();
+        item.style && element.addClass(item.style);
+        item.isTraining && item.canUse && !item.canUse(staffMember, GameManager.company) && element.addClass("disabled");
+        var labelHtml = item.name + ' (<span class="rpCost">{0} {1}</span>'.format(UI.getShortNumberString(pointsCost), "RP".localize("RP short for research points")),
+          creditCost = Research.getResearchCost(item);
+        creditCost && (labelHtml += ', <span class="crCost">{0} {1}</span>'.format(UI.getShortNumberString(creditCost), "cr.".localize("cr. short for credits")));
+        labelHtml += ")";
+        element.find(".featureContent").html(labelHtml);
+        var affordable = !0;
+        pointsCost > GameManager.company.researchPoints &&
+          (element.find(".rpCost").addClass("red"), affordable = !1);
+        GameManager.company.cash < creditCost && (element.find(".crCost").addClass("red"), affordable = !1);
+        element.addClass("radioButton");
+        affordable || element.addClass("disabled").addClass("disabledButton").addClass("no-click").addClass("no-hover");
+        (function(itemElement, researchItem) {
+          var itemPointsCost = Research.getPointsCost(researchItem);
+          itemElement.clickExcl(function() {
+            if (!(itemPointsCost > GameManager.company.researchPoints || researchItem.isTraining && researchItem.canUse && !researchItem.canUse(staffMember, GameManager.company)))
+              // Item "Research Topic": mở picker topic; các item khác cập nhật nhãn nút topic
+              if (toggleSelection(itemElement, researchItem), researchItem == Research.ResearchTopicItem) UI.pickTopicClick("research"), itemElement.hasClass("selectedFeature") ||
+                toggleSelection(itemElement, researchItem);
+              else { var topicLabel = Research.ResearchTopicItem.name + " ({0} ".format(UI.getShortNumberString(Research.getPointsCost(Research.ResearchTopicItem))) + "RP".localize("RP short for research points"),
+                  topicCreditCost = Research.getResearchCost(Research.ResearchTopicItem);
+                topicCreditCost && (topicLabel += ", {0} ".format(UI.getShortNumberString(topicCreditCost)) + "cr.".localize("cr. short for credits"));
+                topicLabel += ")";
+                $(".simplemodal-data").find(".pickTopicButton").text(topicLabel) }
           })
-        })(v, t);
-        t == Research.ResearchTopicItem && v.addClass("pickTopicButton");
-        c.append(v)
+        })(element, item);
+        item == Research.ResearchTopicItem && element.addClass("pickTopicButton");
+        container.append(element)
       }
     },
-    m = function() {
+    // Bấm Start: topic thì researchTopic theo tên trên nút, còn lại research/training
+    startClick = function() {
       Sound.click();
-      if (d) { var b = $(".simplemodal-data"); if (d === Research.ResearchTopicItem) { var c = b.find(".pickTopicButton").get(0).innerText,
-            b = Topics.topics.first(function(a) { return a.name == c }); if (!b) return;
-          GameManager.researchTopic(b) } else GameManager.research(d, a ? "training" : "research");
+      if (selectedItem) { var modal = $(".simplemodal-data"); if (selectedItem === Research.ResearchTopicItem) { var topicName = modal.find(".pickTopicButton").get(0).innerText,
+            topic = Topics.topics.first(function(candidate) { return candidate.name == topicName }); if (!topic) return;
+          GameManager.researchTopic(topic) } else GameManager.research(selectedItem, isTrainingMode ? "training" : "research");
         UI.closeModal() }
     }
 })();
