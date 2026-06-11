@@ -1,199 +1,277 @@
+/**
+ * domain/simulation/knowledge.js — Hệ thống "tri thức" người chơi tích luỹ được.
+ * Định nghĩa global: Knowledge.
+ *
+ * Theo dõi những gì người chơi đã khám phá: combo topic+genre hay/dở,
+ * trọng số feature theo genre (mission weighting), độ hợp genre/audience
+ * của từng platform, audience của topic, và stats của các khoá training.
+ * Tri thức được lưu ở 2 nơi song song:
+ *   1. company.knowledge — nằm trong save game (format save, không đổi key).
+ *   2. playerKnowledge (biến module, gốc là `k`) — lưu xuyên-save qua
+ *      DataStore slot "knowledge" (load/save/merge ở cuối file).
+ * UI dùng các hàm get...Html/Hint để hiện gợi ý (+++/--, great/terrible...).
+ */
 var Knowledge = {};
 (function() {
-  Knowledge.hasComboKnowledge = function(a, b, c) { c || (c = a.knowledge); return c.combos ? c.combos.first(function(a) { return a.topicId == b.topic.id && a.genreId == b.genre.id && (!b.secondGenre || b.secondGenre.id == a.secondGenreId) }) : !1 };
-  Knowledge.setComboKnowledge = function(b, c) { a(b, c, b.knowledge);
-    a(b, c, k) };
-  var a = function(a, b, c) { c.combos || (c.combos = []);
-    Knowledge.hasComboKnowledge(a, b, c) || (a = { topicId: b.topic.id, genreId: b.genre.id }, b.secondGenre && (a.secondGenreId = b.secondGenre.id), c.combos.push(a)) };
+  // Đã biết combo topic+genre(+secondGenre) của game này chưa?
+  // Trả về entry combo (truthy) hoặc !1. store mặc định = company.knowledge.
+  Knowledge.hasComboKnowledge = function(company, game, store) { store || (store = company.knowledge); return store.combos ? store.combos.first(function(combo) { return combo.topicId == game.topic.id && combo.genreId == game.genre.id && (!game.secondGenre || game.secondGenre.id == combo.secondGenreId) }) : !1 };
+  // Ghi nhận combo vào cả tri thức của company lẫn tri thức xuyên-save.
+  Knowledge.setComboKnowledge = function(company, game) { addComboKnowledge(company, game, company.knowledge);
+    addComboKnowledge(company, game, playerKnowledge) };
+  // (gốc: var a) Thêm 1 entry combo vào store nếu chưa có.
+  // QUIRK gốc: tham số company bị tái sử dụng làm entry object mới.
+  var addComboKnowledge = function(company, game, store) { store.combos || (store.combos = []);
+    Knowledge.hasComboKnowledge(company, game, store) || (company = { topicId: game.topic.id, genreId: game.genre.id }, game.secondGenre && (company.secondGenreId = game.secondGenre.id), store.combos.push(company)) };
+  // Chuỗi gợi ý combo của game ("great"/"good"/...).
+  // QUIRK gốc: tham số game bị tái sử dụng làm trọng số (number).
   Knowledge.getComboHintText =
-    function(a) { a = GameGenre.getGenreWeighting(a.topic.genreWeightings, a.genre, a.secondGenre); return Knowledge.getFactorAdj(a, !0) };
-  Knowledge.getFactorAdj = function(a, b) { a = Math.round(10 * a) / 10; return 1 <= a ? b ? "great".localize() : "+++" : 0.9 <= a ? b ? "good".localize() : "++" : 0.8 <= a ? b ? "okay".localize() : "+" : 0.7 <= a ? b ? "bad".localize() : "--" : b ? "terrible".localize() : "---" };
-  Knowledge.getPlatformAudienceHintHtml = function(a, b) {
-    if (!a.canSetTargetAudience()) return "";
-    var c = Knowledge.getPlatformAudienceWeightingKnowledge(a, b);
-    return Knowledge.getAudienceHintHtml(c,
+    function(game) { game = GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre); return Knowledge.getFactorAdj(game, !0) };
+  // Đổi trọng số (0.6..1+) thành chữ (useWords=true: great/good/okay/bad/terrible)
+  // hoặc ký hiệu (+++/++/+/--/---). QUIRK: tham số factor bị ghi đè sau khi làm tròn.
+  Knowledge.getFactorAdj = function(factor, useWords) { factor = Math.round(10 * factor) / 10; return 1 <= factor ? useWords ? "great".localize() : "+++" : 0.9 <= factor ? useWords ? "good".localize() : "++" : 0.8 <= factor ? useWords ? "okay".localize() : "+" : 0.7 <= factor ? useWords ? "bad".localize() : "--" : useWords ? "terrible".localize() : "---" };
+  // HTML gợi ý audience của 1 platform (chỉ khi đã nghiên cứu Target Audience).
+  Knowledge.getPlatformAudienceHintHtml = function(company, platform) {
+    if (!company.canSetTargetAudience()) return "";
+    var weightings = Knowledge.getPlatformAudienceWeightingKnowledge(company, platform);
+    return Knowledge.getAudienceHintHtml(weightings,
       !0)
   };
-  Knowledge.getAudienceHintHtml = function(a, b) {
-    var c = "";
-    b && (c = '<span style="font-weight:bold">{0}</span>'.format("Audience match:".localize()));
-    if (!a || 0 === a.sum()) return c + ' <span style="font-style:italic">{0}</span>'.format("unknown".localize());
-    var d = function(a, b) {
-        if (!b || 0 == b) return '<span style="opacity=0.5;font-style:italic">{0}</span>'.format("{0}?").format(General.getShortAudienceLabel(a));
-        var c = Knowledge.getFactorAdj(b),
-          d = c.startsWith("+") ? "green" : "red";
-        return '<span class="{0}" style="font-weight:bold">{1}</span>'.format(d,
-          "{0}".format(General.getShortAudienceLabel(a) + c))
+  // Dựng HTML gợi ý audience từ mảng trọng số [young, everyone, mature].
+  // showLabel=true thì kèm tiêu đề "Audience match:".
+  Knowledge.getAudienceHintHtml = function(weightings, showLabel) {
+    var html = "";
+    showLabel && (html = '<span style="font-weight:bold">{0}</span>'.format("Audience match:".localize()));
+    if (!weightings || 0 === weightings.sum()) return html + ' <span style="font-style:italic">{0}</span>'.format("unknown".localize());
+    // (gốc: var d) Render 1 phân khúc audience; chưa biết thì hiện "Y?/E?/M?".
+    // QUIRK gốc giữ nguyên: style "opacity=0.5" sai cú pháp CSS (đúng phải là
+    // "opacity:0.5") nên trình duyệt bỏ qua; chuỗi "{0}?" được format lồng 2 lần.
+    var renderSegment = function(audience, weighting) {
+        if (!weighting || 0 == weighting) return '<span style="opacity=0.5;font-style:italic">{0}</span>'.format("{0}?").format(General.getShortAudienceLabel(audience));
+        var adj = Knowledge.getFactorAdj(weighting),
+          color = adj.startsWith("+") ? "green" : "red";
+        return '<span class="{0}" style="font-weight:bold">{1}</span>'.format(color,
+          "{0}".format(General.getShortAudienceLabel(audience) + adj))
       },
-      c = c + (" " + d("young", a[0])),
-      c = c + (" " + d("everyone", a[1]));
-    return c += " " + d("mature", a[2])
+      html = html + (" " + renderSegment("young", weightings[0])),
+      html = html + (" " + renderSegment("everyone", weightings[1]));
+    return html += " " + renderSegment("mature", weightings[2])
   };
-  Knowledge.getPlatformGenreHintHtml = function(a, b) {
-    var c = '<span style="font-weight:bold">{0}</span>'.format("Genre match:".localize()),
-      d = General.getAvailableGenres(a),
-      f = Knowledge.getPlatformGenreWeightingKnowledge(a, b);
-    if (!f || 0 === f.sum()) return c + ' <span style="font-style:italic">{0}</span>'.format("unknown".localize());
-    for (var k = 0, s = 0; s < d.length; s++) {
-      k++;
-      c += " ";
-      2 == k && (c += "<br/>");
-      var u;
-      u = d[s];
-      var t = f[s];
-      if (t && 0 != t) { var t = Knowledge.getFactorAdj(t),
-          r = t.startsWith("+") ? "green" : "red";
-        u = '<span class="{0}" style="font-weight:bold">{1}</span>'.format(r, "{0}".format(u.name + t)) } else u = '<span style="opacity=0.5;font-style:italic">{0}</span>'.format("{0}?").format(u.name);
-      c += u
+  // HTML gợi ý độ hợp genre của 1 platform (xuống dòng sau genre thứ 2).
+  Knowledge.getPlatformGenreHintHtml = function(company, platform) {
+    var html = '<span style="font-weight:bold">{0}</span>'.format("Genre match:".localize()),
+      genres = General.getAvailableGenres(company),
+      weightings = Knowledge.getPlatformGenreWeightingKnowledge(company, platform);
+    if (!weightings || 0 === weightings.sum()) return html + ' <span style="font-style:italic">{0}</span>'.format("unknown".localize());
+    for (var count = 0, i = 0; i < genres.length; i++) {
+      count++;
+      html += " ";
+      2 == count && (html += "<br/>");
+      // QUIRK gốc: segment (gốc: u) ban đầu là genre object, sau bị ghi đè thành chuỗi HTML;
+      // weighting (gốc: t) là số, sau bị khai báo lại thành chuỗi +++/--.
+      var segment;
+      segment = genres[i];
+      var weighting = weightings[i];
+      if (weighting && 0 != weighting) { var weighting = Knowledge.getFactorAdj(weighting),
+          color = weighting.startsWith("+") ? "green" : "red";
+        segment = '<span class="{0}" style="font-weight:bold">{1}</span>'.format(color, "{0}".format(segment.name + weighting)) } else segment = '<span style="opacity=0.5;font-style:italic">{0}</span>'.format("{0}?").format(segment.name);
+      html += segment
     }
-    return c
+    return html
   };
-  Knowledge.hasMissionWeightingKnowledge = function(a, b, c, d, f) {
-    f || (f = a.knowledge);
-    if (f.missionWeightings) return void 0 != f.missionWeightings.first(function(a) {
-      return a.missionId == b.id &&
-        (d || a.topicId == c.topic.id) && a.genreId == c.genre.id && (!c.secondGenre || c.secondGenre.id == a.secondGenreId)
+  // Đã biết trọng số của mission (feature) với combo của game này chưa?
+  // ignoreTopic=true: chấp nhận entry khác topic (chỉ cần đúng genre).
+  // QUIRK gốc: nếu store chưa có missionWeightings thì trả về undefined (falsy).
+  Knowledge.hasMissionWeightingKnowledge = function(company, mission, game, ignoreTopic, store) {
+    store || (store = company.knowledge);
+    if (store.missionWeightings) return void 0 != store.missionWeightings.first(function(entry) {
+      return entry.missionId == mission.id &&
+        (ignoreTopic || entry.topicId == game.topic.id) && entry.genreId == game.genre.id && (!game.secondGenre || game.secondGenre.id == entry.secondGenreId)
     })
   };
-  Knowledge.setMissionWeightingKnowledge = function(a, c, d) { b(a, c, d, a.knowledge);
-    b(a, c, d, k) };
-  var b = function(a, b, c, d) { d.missionWeightings || (d.missionWeightings = []);
-    Knowledge.hasMissionWeightingKnowledge(a, b, c, !1, d) || (a = { missionId: b.id, genreId: c.genre.id, topicId: c.topic.id }, c.secondGenre && (a.secondGenreId = c.secondGenre.id), d.missionWeightings.push(a)) };
-  Knowledge.getMissionWeightingDisplayText = function(a,
-    b) { a = Math.round(10 * a) / 10; var c; if (b) switch (a) {
+  // Ghi nhận trọng số mission vào cả company lẫn tri thức xuyên-save.
+  Knowledge.setMissionWeightingKnowledge = function(company, mission, game) { addMissionWeightingKnowledge(company, mission, game, company.knowledge);
+    addMissionWeightingKnowledge(company, mission, game, playerKnowledge) };
+  // (gốc: var b) Thêm entry trọng số mission nếu chưa có.
+  // QUIRK gốc: tham số company bị tái sử dụng làm entry object mới.
+  var addMissionWeightingKnowledge = function(company, mission, game, store) { store.missionWeightings || (store.missionWeightings = []);
+    Knowledge.hasMissionWeightingKnowledge(company, mission, game, !1, store) || (company = { missionId: mission.id, genreId: game.genre.id, topicId: game.topic.id }, game.secondGenre && (company.secondGenreId = game.secondGenre.id), store.missionWeightings.push(company)) };
+  // Đổi trọng số mission thành chữ/ký hiệu. QUIRK gốc: không có mức "+"
+  // (nhảy từ "-" lên "++"), và giá trị lạ sẽ trả về undefined.
+  Knowledge.getMissionWeightingDisplayText = function(weighting,
+    useWords) { weighting = Math.round(10 * weighting) / 10; var text; if (useWords) switch (weighting) {
       case 0.6:
-        c = "not at all important".localize(); break;
+        text = "not at all important".localize(); break;
       case 0.7:
-        c = "not important".localize(); break;
+        text = "not important".localize(); break;
       case 0.8:
-        c = "not very important".localize(); break;
+        text = "not very important".localize(); break;
       case 0.9:
-        c = "quite important".localize(); break;
+        text = "quite important".localize(); break;
       case 1:
-        c = "very important".localize() } else switch (a) {
+        text = "very important".localize() } else switch (weighting) {
       case 0.6:
-        c = "---"; break;
+        text = "---"; break;
       case 0.7:
-        c = "--"; break;
+        text = "--"; break;
       case 0.8:
-        c = "-"; break;
+        text = "-"; break;
       case 0.9:
-        c = "++"; break;
+        text = "++"; break;
       case 1:
-        c = "+++" }
-    return c };
-  Knowledge.getMissionWeightingHint = function(a, b) {
-    var c, d = !1;
+        text = "+++" }
+    return text };
+  // Gợi ý trọng số mission cho UI develop: ưu tiên tri thức đúng topic
+  // (exactMatch), nếu không có thì dùng tri thức cùng genre (ước lượng).
+  Knowledge.getMissionWeightingHint = function(mission, game) {
+    var weighting, exactMatch = !1;
     Knowledge.hasMissionWeightingKnowledge(GameManager.company,
-      a, b, !1) ? (d = !0, c = Missions.getGenreWeighting(a, b)) : Knowledge.hasMissionWeightingKnowledge(GameManager.company, a, b, !0) && (c = GameGenre.getGenreWeighting(a.genreWeightings, b.genre, b.secondGenre));
-    if (c) return { hint: Knowledge.getMissionWeightingDisplayText(c), exactMatch: d }
+      mission, game, !1) ? (exactMatch = !0, weighting = Missions.getGenreWeighting(mission, game)) : Knowledge.hasMissionWeightingKnowledge(GameManager.company, mission, game, !0) && (weighting = GameGenre.getGenreWeighting(mission.genreWeightings, game.genre, game.secondGenre));
+    if (weighting) return { hint: Knowledge.getMissionWeightingDisplayText(weighting), exactMatch: exactMatch }
   };
-  Knowledge.hasPlatformGenreWeightingKnowledge = function(a, b, c) { return (a = Knowledge.getPlatformGenreWeightingKnowledge(a, b)) ? 0 != a[GameGenre.getIndexOf(c)] : !1 };
-  Knowledge.getPlatformGenreWeightingKnowledge = function(a, b) {
-    var c = a.knowledge.platformKnowledge;
-    c || (c = a.knowledge.platformKnowledge = []);
-    if (c = c.first(function(a) { return a.id == b.id })) return c.genreWeightings
+  // Đã biết độ hợp genre của platform chưa? QUIRK gốc: tham số company
+  // bị tái sử dụng làm mảng trọng số.
+  Knowledge.hasPlatformGenreWeightingKnowledge = function(company, platform, genre) { return (company = Knowledge.getPlatformGenreWeightingKnowledge(company, platform)) ? 0 != company[GameGenre.getIndexOf(genre)] : !1 };
+  // Lấy mảng genreWeightings đã biết của platform (undefined nếu chưa có entry).
+  // QUIRK gốc: biến entries bị tái sử dụng làm entry tìm được.
+  Knowledge.getPlatformGenreWeightingKnowledge = function(company, platform) {
+    var entries = company.knowledge.platformKnowledge;
+    entries || (entries = company.knowledge.platformKnowledge = []);
+    if (entries = entries.first(function(entry) { return entry.id == platform.id })) return entries.genreWeightings
   };
-  Knowledge.setPlatformGenreWeightingKnowledge = function(a, b, d) { c(a, b, d, a.knowledge);
-    c(a, b, d, k) };
-  var c = function(a, b, c, d) { a = d.platformKnowledge;
-    a || (a = d.platformKnowledge = []);
-    d = a.first(function(a) { return a.id == b.id });
-    d || (d = { id: b.id }, a.push(d));
-    d.genreWeightings || (d.genreWeightings = [0, 0, 0, 0, 0, 0]);
-    a = GameGenre.getIndexOf(c);
-    GameGenre.getGenreWeighting(b.genreWeightings, c);
-    d.genreWeightings[a] = b.genreWeightings[a] };
-  Knowledge.hasPlatformAudienceWeightingKnowledge = function(a, b, c) { return (a = Knowledge.getPlatformAudienceWeightingKnowledge(a, b)) ? 0 != a[General.getAudienceWeightinIndex(c)] : !1 };
-  Knowledge.getPlatformAudienceWeightingKnowledge = function(a, b) { var c = a.knowledge.platformKnowledge;
-    c || (c = a.knowledge.platformKnowledge = []); if (c = c.first(function(a) { return a.id == b.id })) return c.audienceWeightings };
-  Knowledge.setPlatformAudienceWeightingKnowledge = function(a, b, c) { f(a, b, c, a.knowledge);
-    f(a, b, c, k) };
-  var f = function(a, b,
-    c, d) { a = d.platformKnowledge;
-    a || (a = d.platformKnowledge = []);
-    d = a.first(function(a) { return a.id == b.id });
-    d || (d = { id: b.id }, a.push(d));
-    d.audienceWeightings || (d.audienceWeightings = [0, 0, 0]);
-    a = Platforms.getAudienceWeighting([b], c, !0);
-    d.audienceWeightings[General.getAudienceWeightinIndex(c)] = a };
-  Knowledge.hasTopicAudienceWeightingKnowledge = function(a, b, c) { return (a = Knowledge.getTopicAudienceWeightingKnowledge(a, b)) ? c ? 0 != a[General.getAudienceWeightinIndex(c)] : 0 != a.sum() : !1 };
-  Knowledge.getTopicAudienceHtml = function(a,
-    b) { return Knowledge.getAudienceHintHtml(Knowledge.getTopicAudienceWeightingKnowledge(a, b), !1) };
-  Knowledge.getTopicAudienceWeightingKnowledge = function(a, b) { var c = a.knowledge.topicKnowledge;
-    c || (c = a.knowledge.topicKnowledge = []); if (c = c.first(function(a) { return a.id == b.id })) return c.audienceWeightings };
-  Knowledge.setTopicAudienceWeightingKnowledge = function(a, b, c) { d(a, b, c, a.knowledge);
-    d(a, b, c, k) };
-  var d = function(a, b, c, d) {
-    a = d.topicKnowledge;
-    a || (a = d.topicKnowledge = []);
-    d = a.first(function(a) { return a.id == b.id });
-    d || (d = { id: b.id }, a.push(d));
-    d.audienceWeightings || (d.audienceWeightings = [0, 0, 0]);
-    a = General.getAudienceWeighting(b.audienceWeightings, c);
-    d.audienceWeightings[General.getAudienceWeightinIndex(c)] = a
+  // Ghi nhận độ hợp genre của platform vào cả 2 store.
+  Knowledge.setPlatformGenreWeightingKnowledge = function(company, platform, genre) { addPlatformGenreKnowledge(company, platform, genre, company.knowledge);
+    addPlatformGenreKnowledge(company, platform, genre, playerKnowledge) };
+  // (gốc: var c) Ghi trọng số genre thật của platform vào đúng ô index.
+  // QUIRK gốc: company bị tái sử dụng làm mảng platformKnowledge rồi làm index;
+  // store bị tái sử dụng làm entry; kết quả GameGenre.getGenreWeighting bị bỏ.
+  var addPlatformGenreKnowledge = function(company, platform, genre, store) { company = store.platformKnowledge;
+    company || (company = store.platformKnowledge = []);
+    store = company.first(function(entry) { return entry.id == platform.id });
+    store || (store = { id: platform.id }, company.push(store));
+    store.genreWeightings || (store.genreWeightings = [0, 0, 0, 0, 0, 0]);
+    company = GameGenre.getIndexOf(genre);
+    GameGenre.getGenreWeighting(platform.genreWeightings, genre);
+    store.genreWeightings[company] = platform.genreWeightings[company] };
+  // Đã biết độ hợp audience của platform chưa? (company tái sử dụng làm mảng)
+  Knowledge.hasPlatformAudienceWeightingKnowledge = function(company, platform, audience) { return (company = Knowledge.getPlatformAudienceWeightingKnowledge(company, platform)) ? 0 != company[General.getAudienceWeightinIndex(audience)] : !1 };
+  // Lấy mảng audienceWeightings đã biết của platform (undefined nếu chưa có entry).
+  Knowledge.getPlatformAudienceWeightingKnowledge = function(company, platform) { var entries = company.knowledge.platformKnowledge;
+    entries || (entries = company.knowledge.platformKnowledge = []); if (entries = entries.first(function(entry) { return entry.id == platform.id })) return entries.audienceWeightings };
+  // Ghi nhận độ hợp audience của platform vào cả 2 store.
+  Knowledge.setPlatformAudienceWeightingKnowledge = function(company, platform, audience) { addPlatformAudienceKnowledge(company, platform, audience, company.knowledge);
+    addPlatformAudienceKnowledge(company, platform, audience, playerKnowledge) };
+  // (gốc: var f) Ghi trọng số audience thật (tính qua Platforms.getAudienceWeighting)
+  // vào entry platform. QUIRK gốc: company/store bị tái sử dụng như hàm genre ở trên.
+  var addPlatformAudienceKnowledge = function(company, platform,
+    audience, store) { company = store.platformKnowledge;
+    company || (company = store.platformKnowledge = []);
+    store = company.first(function(entry) { return entry.id == platform.id });
+    store || (store = { id: platform.id }, company.push(store));
+    store.audienceWeightings || (store.audienceWeightings = [0, 0, 0]);
+    company = Platforms.getAudienceWeighting([platform], audience, !0);
+    store.audienceWeightings[General.getAudienceWeightinIndex(audience)] = company };
+  // Đã biết audience của topic chưa? Không truyền audience thì kiểm tra "biết bất kỳ ô nào".
+  Knowledge.hasTopicAudienceWeightingKnowledge = function(company, topic, audience) { return (company = Knowledge.getTopicAudienceWeightingKnowledge(company, topic)) ? audience ? 0 != company[General.getAudienceWeightinIndex(audience)] : 0 != company.sum() : !1 };
+  // HTML gợi ý audience của topic (không kèm tiêu đề).
+  Knowledge.getTopicAudienceHtml = function(company,
+    topic) { return Knowledge.getAudienceHintHtml(Knowledge.getTopicAudienceWeightingKnowledge(company, topic), !1) };
+  // Lấy mảng audienceWeightings đã biết của topic (undefined nếu chưa có entry).
+  Knowledge.getTopicAudienceWeightingKnowledge = function(company, topic) { var entries = company.knowledge.topicKnowledge;
+    entries || (entries = company.knowledge.topicKnowledge = []); if (entries = entries.first(function(entry) { return entry.id == topic.id })) return entries.audienceWeightings };
+  // Ghi nhận audience của topic vào cả 2 store.
+  Knowledge.setTopicAudienceWeightingKnowledge = function(company, topic, audience) { addTopicAudienceKnowledge(company, topic, audience, company.knowledge);
+    addTopicAudienceKnowledge(company, topic, audience, playerKnowledge) };
+  // (gốc: var d) Ghi trọng số audience thật của topic vào entry.
+  // QUIRK gốc: company/store bị tái sử dụng (mảng -> giá trị, store -> entry).
+  var addTopicAudienceKnowledge = function(company, topic, audience, store) {
+    company = store.topicKnowledge;
+    company || (company = store.topicKnowledge = []);
+    store = company.first(function(entry) { return entry.id == topic.id });
+    store || (store = { id: topic.id }, company.push(store));
+    store.audienceWeightings || (store.audienceWeightings = [0, 0, 0]);
+    company = General.getAudienceWeighting(topic.audienceWeightings, audience);
+    store.audienceWeightings[General.getAudienceWeightinIndex(audience)] = company
   };
-  Knowledge.setTrainingKnowledge = function(a) { var b = GameManager.company,
-      c = b.knowledge.trainingKnowledge;
-    c || (c = b.knowledge.trainingKnowledge = []);
-    b = c.first(function(b) { return b.id == a.id });
-    b || (b = { id: a.id }, c.push(b)) };
-  Knowledge.hasTrainingKnowledge = function(a) {
-    var b = GameManager.company,
-      c = b.knowledge.trainingKnowledge;
-    c || (c = b.knowledge.trainingKnowledge = []);
-    return c.first(function(b) { return b.id == a.id })
+  // Ghi nhận đã biết stats của 1 khoá training. LƯU Ý: chỉ ghi vào
+  // company.knowledge (không ghi trực tiếp playerKnowledge như các setter khác);
+  // nhưng nếu company đang dùng usePlayerKnowledge thì 2 store là một (alias).
+  // QUIRK gốc: biến company bị tái sử dụng làm entry tìm được/entry mới.
+  Knowledge.setTrainingKnowledge = function(training) { var company = GameManager.company,
+      entries = company.knowledge.trainingKnowledge;
+    entries || (entries = company.knowledge.trainingKnowledge = []);
+    company = entries.first(function(entry) { return entry.id == training.id });
+    company || (company = { id: training.id }, entries.push(company)) };
+  // Đã biết stats của khoá training này chưa? (trả về entry hoặc undefined)
+  Knowledge.hasTrainingKnowledge = function(training) {
+    var company = GameManager.company,
+      entries = company.knowledge.trainingKnowledge;
+    entries || (entries = company.knowledge.trainingKnowledge = []);
+    return entries.first(function(entry) { return entry.id == training.id })
   };
-  Knowledge.getTrainingKnowledgeHtml = function(a) {
-    if (!Knowledge.hasTrainingKnowledge(a)) return '<span style="font-style:italic;opacity:0.5">{0}</span>'.format("unknown".localize());
-    var b = [{ key: "tF", name: "Technology".localize() }, { key: "dF", name: "Design".localize() }, { key: "rF", name: "Research".localize() }, { key: "sF", name: "Speed".localize() }],
-      c = "";
-    b.sort(function(b, c) { return a[c.key] - a[b.key] });
-    for (var d = 0; d < b.length; d++) {
-      var f =
-        b[d];
-      0 != a[f.key] && (c += ' <span class="green">{0}{1}</span>'.format(f.name, 1 <= a[f.key] ? "+++" : 0.5 <= a[f.key] ? "++" : "+"))
+  // HTML mô tả stats của khoá training (Technology++/Design+...), sắp xếp
+  // theo độ mạnh giảm dần, bỏ qua stat = 0. Chưa biết thì hiện "unknown".
+  Knowledge.getTrainingKnowledgeHtml = function(training) {
+    if (!Knowledge.hasTrainingKnowledge(training)) return '<span style="font-style:italic;opacity:0.5">{0}</span>'.format("unknown".localize());
+    var stats = [{ key: "tF", name: "Technology".localize() }, { key: "dF", name: "Design".localize() }, { key: "rF", name: "Research".localize() }, { key: "sF", name: "Speed".localize() }],
+      html = "";
+    stats.sort(function(statA, statB) { return training[statB.key] - training[statA.key] });
+    for (var i = 0; i < stats.length; i++) {
+      var stat =
+        stats[i];
+      0 != training[stat.key] && (html += ' <span class="green">{0}{1}</span>'.format(stat.name, 1 <= training[stat.key] ? "+++" : 0.5 <= training[stat.key] ? "++" : "+"))
     }
-    return c
+    return html
   };
-  var k = {};
-  Knowledge.loadPlayerKnowledge = function() { DataStore.loadSlotAsync("knowledge", function(a) { if (a) try { k = JSON.parse(a) } catch (b) { Logger.LogInfo("Could not load already gained knowledge", b) } }, function(a) {}) };
-  Knowledge.savePlayerKnowledge = function() { var a = JSON.stringify(k);
-    DataStore.saveToSlotAsync("knowledge", a, function() { DataStore.commit && DataStore.commit() }, function(a) {}) };
-  Knowledge.usePlayerKnowledge = function(a) { a.knowledge = k };
-  Knowledge.isPlayerKnowledgeAvailable = function() { return [k.combos, k.missionWeightings, k.platformKnowledge, k.topicKnowledge].some(function(a) { return a && 0 < a.length }) };
-  Knowledge.merge = function(a, b) {
-    if (a == b) return a;
-    var c = JSON.parse(a);
-    if (null == c) return b;
-    var d = JSON.parse(b);
-    if (null == d) return a;
-    c.combos ? d.combos && d.combos.forEach(function(a) {
-      void 0 == c.combos.first(function(b) {
-        return b.topicId == a.topicId && b.genreId == a.genreId && (!b.secondGenreId && !a.secondGenreId ||
-          b.secondGenreId == a.secondGenreId)
-      }) && c.combos.push(a)
-    }) : c.combos = d.combos;
-    c.missionWeightings ? d.missionWeightings && d.missionWeightings.forEach(function(a) { void 0 == c.missionWeightings.first(function(b) { return b.missionId == a.missionId && (!b.topicId && !a.topicId || b.topicId == a.topicId) && b.genreId == a.genreId && (!b.secondGenreId && !a.secondGenreId || b.secondGenreId == a.secondGenreId) }) && c.missionWeightings.push(a) }) : c.missionWeightings = d.missionWeightings;
-    c.platformKnowledge ? d.platformKnowledge && d.platformKnowledge.forEach(function(a) {
-        var b =
-          c.platformKnowledge.first(function(b) { return a.id == b.id });
-        if (void 0 == b) c.platformKnowledge.push(a);
-        else { if (void 0 == b.genreWeightings) b.genreWeightings = a.genreWeightings;
-          else if (void 0 != a.genreWeightings)
-            for (var d = 0; 6 > d; d++) 0 == b.genreWeightings[d] && (b.genreWeightings[d] = a.genreWeightings[d]); if (void 0 == b.audienceWeightings) b.audienceWeightings = a.audienceWeightings;
-          else if (void 0 != a.audienceWeightings)
-            for (d = 0; 3 > d; d++) 0 == b.audienceWeightings[d] && (b.audienceWeightings[d] = a.audienceWeightings[d]) }
-      }) : c.platformKnowledge =
-      d.platformKnowledge;
-    c.topicKnowledge ? d.topicKnowledge && d.topicKnowledge.forEach(function(a) { var b = c.topicKnowledge.first(function(b) { return b.id == a.id }); if (void 0 == b) c.topicKnowledge.push(a);
-      else if (void 0 == b.audienceWeightings) b.audienceWeightings = a.audienceWeightings;
-      else if (void 0 != a.audienceWeightings)
-        for (var d = 0; 3 > d; d++) 0 == b.audienceWeightings[d] && (b.audienceWeightings[d] = a.audienceWeightings[d]) }) : c.topicKnowledge = d.topicKnowledge;
-    c.trainingKnowledge ? d.trainingKnowledge && d.trainingKnowledge.forEach(function(a) {
+  // (gốc: var k) Tri thức xuyên-save của người chơi, lưu trong DataStore slot
+  // "knowledge". Mọi setter ở trên ghi song song vào đây.
+  var playerKnowledge = {};
+  // Nạp tri thức xuyên-save từ DataStore (lỗi parse thì chỉ log, giữ object rỗng).
+  Knowledge.loadPlayerKnowledge = function() { DataStore.loadSlotAsync("knowledge", function(data) { if (data) try { playerKnowledge = JSON.parse(data) } catch (error) { Logger.LogInfo("Could not load already gained knowledge", error) } }, function(error) {}) };
+  // Lưu tri thức xuyên-save xuống DataStore (commit ngay nếu backend hỗ trợ).
+  Knowledge.savePlayerKnowledge = function() { var json = JSON.stringify(playerKnowledge);
+    DataStore.saveToSlotAsync("knowledge", json, function() { DataStore.commit && DataStore.commit() }, function(error) {}) };
+  // Cho company mới dùng lại tri thức cũ (gán THAM CHIẾU trực tiếp —
+  // từ đó company.knowledge và playerKnowledge là cùng một object).
+  Knowledge.usePlayerKnowledge = function(company) { company.knowledge = playerKnowledge };
+  // Có tri thức xuyên-save nào không? (để hỏi "dùng lại tri thức?" khi tạo game mới)
+  // QUIRK gốc: không kiểm tra trainingKnowledge.
+  Knowledge.isPlayerKnowledgeAvailable = function() { return [playerKnowledge.combos, playerKnowledge.missionWeightings, playerKnowledge.platformKnowledge, playerKnowledge.topicKnowledge].some(function(list) { return list && 0 < list.length }) };
+  // Gộp 2 chuỗi JSON tri thức (dùng khi sync save cloud/local): lấy hợp của
+  // combos/missionWeightings/trainingKnowledge, còn platform/topicKnowledge
+  // thì điền các ô trọng số còn 0 bằng giá trị từ bản kia. Trả về chuỗi JSON.
+  Knowledge.merge = function(jsonA, jsonB) {
+    if (jsonA == jsonB) return jsonA;
+    var merged = JSON.parse(jsonA);
+    if (null == merged) return jsonB;
+    var other = JSON.parse(jsonB);
+    if (null == other) return jsonA;
+    merged.combos ? other.combos && other.combos.forEach(function(combo) {
+      void 0 == merged.combos.first(function(existing) {
+        return existing.topicId == combo.topicId && existing.genreId == combo.genreId && (!existing.secondGenreId && !combo.secondGenreId ||
+          existing.secondGenreId == combo.secondGenreId)
+      }) && merged.combos.push(combo)
+    }) : merged.combos = other.combos;
+    merged.missionWeightings ? other.missionWeightings && other.missionWeightings.forEach(function(entry) { void 0 == merged.missionWeightings.first(function(existing) { return existing.missionId == entry.missionId && (!existing.topicId && !entry.topicId || existing.topicId == entry.topicId) && existing.genreId == entry.genreId && (!existing.secondGenreId && !entry.secondGenreId || existing.secondGenreId == entry.secondGenreId) }) && merged.missionWeightings.push(entry) }) : merged.missionWeightings = other.missionWeightings;
+    merged.platformKnowledge ? other.platformKnowledge && other.platformKnowledge.forEach(function(entry) {
+        var existing =
+          merged.platformKnowledge.first(function(item) { return entry.id == item.id });
+        if (void 0 == existing) merged.platformKnowledge.push(entry);
+        else { if (void 0 == existing.genreWeightings) existing.genreWeightings = entry.genreWeightings;
+          else if (void 0 != entry.genreWeightings)
+            for (var i = 0; 6 > i; i++) 0 == existing.genreWeightings[i] && (existing.genreWeightings[i] = entry.genreWeightings[i]); if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
+          else if (void 0 != entry.audienceWeightings)
+            for (i = 0; 3 > i; i++) 0 == existing.audienceWeightings[i] && (existing.audienceWeightings[i] = entry.audienceWeightings[i]) }
+      }) : merged.platformKnowledge =
+      other.platformKnowledge;
+    merged.topicKnowledge ? other.topicKnowledge && other.topicKnowledge.forEach(function(entry) { var existing = merged.topicKnowledge.first(function(item) { return item.id == entry.id }); if (void 0 == existing) merged.topicKnowledge.push(entry);
+      else if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
+      else if (void 0 != entry.audienceWeightings)
+        for (var i = 0; 3 > i; i++) 0 == existing.audienceWeightings[i] && (existing.audienceWeightings[i] = entry.audienceWeightings[i]) }) : merged.topicKnowledge = other.topicKnowledge;
+    merged.trainingKnowledge ? other.trainingKnowledge && other.trainingKnowledge.forEach(function(entry) {
       void 0 ==
-        c.trainingKnowledge.first(function(b) { return b.id == a.id }) && c.trainingKnowledge.push(a)
-    }) : c.trainingKnowledge = d.trainingKnowledge;
-    return JSON.stringify(c)
+        merged.trainingKnowledge.first(function(existing) { return existing.id == entry.id }) && merged.trainingKnowledge.push(entry)
+    }) : merged.trainingKnowledge = other.trainingKnowledge;
+    return JSON.stringify(merged)
   }
 })();

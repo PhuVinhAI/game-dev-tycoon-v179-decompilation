@@ -1,3 +1,26 @@
+/**
+ * domain/simulation/sales.js — Mô phỏng doanh số bán game & console.
+ * Định nghĩa global: Sales.
+ *
+ * Luồng chính (mỗi tuần, gọi từ General.proceedOneWeek):
+ * - calculateSales: tính tổng tiềm năng tuần đầu khi game ra mắt (market size
+ *   từng platform x điểm review x hype x fan x DRM/piracy) -> totalSalesCash.
+ * - processSales: gộp expansion pack vào game gốc rồi gọi sellGame/sellConsole
+ *   cho mọi sản phẩm đang bán.
+ * - sellGame/sellConsole: mỗi tuần "rút" một phần totalSalesCash còn lại thành
+ *   nextSalesCash (cộng tiền tuần sau), cập nhật rank/fan/bảo trì MMO và vẽ
+ *   sales card trên UI (UI.addSalesCard/updateSalesCard/removeSalesCard).
+ * - spawnPirateStory/spawnDrmStory: thư người chơi gửi về than phiền (pirate mode).
+ *
+ * QUIRK gốc đáng chú ý (giữ nguyên):
+ * - Nhiều hàm tái sử dụng THAM SỐ làm biến khác (vd sellGame dùng lại `company`
+ *   làm tỉ lệ tiến độ, sellConsole dùng lại `company` làm anomaly) — chú thích tại chỗ.
+ * - getMMOIncome/getConsoleIncome: phép tính đầu trong câu var bị khai báo đè
+ *   ngay sau đó (kết quả vứt đi) — artifact của minifier.
+ * - getSalesLengthInWeek trả về undefined với gameSize lạ (không có default).
+ * - sellConsole: chuỗi "off the market" được format xong rồi VỨT ĐI (console
+ *   rời thị trường không có notification).
+ */
 var Sales = {};
 (function() {
   Sales.smallUnitPrice = 7;
@@ -5,20 +28,23 @@ var Sales = {};
   Sales.largeUnitPrice = 14;
   Sales.aaaUnitPrice = 18;
   Sales.consoleUnitPrice = 50;
-  var a = function(a, b) { var c = 0; switch (b.gameSize) {
+  // (gốc: var a) Hệ số market size theo cỡ game: small=1, medium=2, large=2.2,
+  // aaa=2.5. QUIRK gốc: tham số company không được dùng.
+  var getGameSizeMarketFactor = function(company, game) { var bonus = 0; switch (game.gameSize) {
       case "medium":
-        c = 1; break;
+        bonus = 1; break;
       case "large":
-        c = 1.2; break;
+        bonus = 1.2; break;
       case "aaa":
-        c = 1.5; break;
+        bonus = 1.5; break;
       default:
-        return 1 } return 1 + c };
+        return 1 } return 1 + bonus };
   Sales.MediumTargetFans = 1E5;
   Sales.LargeTargetFans = 25E4;
   Sales.AAATargetFans = 1E6;
-  Sales.getTargetFans = function(a, b) {
-    switch (b.gameSize) {
+  // Số fan "chuẩn" để cỡ game này bán tốt. QUIRK gốc: tham số company không dùng.
+  Sales.getTargetFans = function(company, game) {
+    switch (game.gameSize) {
       case "medium":
         return Sales.MediumTargetFans;
       case "large":
@@ -29,288 +55,382 @@ var Sales = {};
         return 1
     }
   };
-  var b = [0.95, 0.9, 0.85, 0.8, 0.75, 0.8, 0.85, 0.9, 0.9, 0.92],
-    c = [0.05, 0.05, 0.05, 0.1, 0.1, 0.15, 0.2, 0.25, 0.25, 0.3],
-    f = [2, 4, 6, 8, 10, 12];
-  Sales.calculatePiracyPenalty = function(a, g, d) {
-    if (!a.flags.pirateMode) return null;
-    var k = g.features.first(function(a) { return "DRM" == a.category }),
-      m = null != k && k.v;
-    d = Math.round(d).clamp(1, 10) - 1;
-    if (m) {
-      var s = a.getCurrentDate().year,
-        k = Math.floor(s / (5 / GameManager.flags.gameLengthModifier)).clamp(0, f.length - 1) - f.indexOf(k.v);
-      0 == k ? (k = c[d], g.flags.drmStrength = 1) : 0 < k ? (k = b[d] -
-        0.3, g.flags.drmStrength = -1) : (k = c[d] - 0.1, g.flags.drmStrength = 2)
-    } else k = b[d], g.flags.drmStrength = 0;
-    0 >= g.flags.drmStrength && (k -= 0.1 * a.getRandom());
-    k += 0.05 * a.getRandom() * Math.randomSign();
-    k = k.clamp(0, 0.98);
-    return { piracyFactor: k, hasDrm: m }
+  // Bảng tỉ lệ thất thoát vì crack theo (điểm-1): không DRM / DRM lỗi thời (gốc: var b)
+  var basePiracyByScore = [0.95, 0.9, 0.85, 0.8, 0.75, 0.8, 0.85, 0.9, 0.9, 0.92],
+    // ... khi có DRM hợp thời (gốc: var c)
+    drmPiracyByScore = [0.05, 0.05, 0.05, 0.1, 0.1, 0.15, 0.2, 0.25, 0.25, 0.3],
+    // Các "đời" DRM (giá trị v của feature DRM) theo từng giai đoạn game (gốc: var f)
+    drmTiers = [2, 4, 6, 8, 10, 12];
+  // Tính tỉ lệ thất thoát vì vi phạm bản quyền (chỉ trong pirate mode).
+  // drmStrength: 0 = không DRM, 1 = DRM hợp thời, -1 = lỗi thời, 2 = vượt thời đại.
+  // QUIRK gốc: biến drmFeature bị tái sử dụng (feature -> chênh lệch đời -> tỉ lệ);
+  // tham số score bị ghi đè thành chỉ số bảng (0..9); hasDrm thực chất giữ
+  // chính giá trị phiên bản DRM (truthy) chứ không phải boolean thuần.
+  Sales.calculatePiracyPenalty = function(company, game, score) {
+    if (!company.flags.pirateMode) return null;
+    var drmFeature = game.features.first(function(feature) { return "DRM" == feature.category }),
+      hasDrm = null != drmFeature && drmFeature.v;
+    score = Math.round(score).clamp(1, 10) - 1;
+    if (hasDrm) {
+      var year = company.getCurrentDate().year,
+        drmFeature = Math.floor(year / (5 / GameManager.flags.gameLengthModifier)).clamp(0, drmTiers.length - 1) - drmTiers.indexOf(drmFeature.v);
+      0 == drmFeature ? (drmFeature = drmPiracyByScore[score], game.flags.drmStrength = 1) : 0 < drmFeature ? (drmFeature = basePiracyByScore[score] -
+        0.3, game.flags.drmStrength = -1) : (drmFeature = drmPiracyByScore[score] - 0.1, game.flags.drmStrength = 2)
+    } else drmFeature = basePiracyByScore[score], game.flags.drmStrength = 0;
+    0 >= game.flags.drmStrength && (drmFeature -= 0.1 * company.getRandom());
+    drmFeature += 0.05 * company.getRandom() * Math.randomSign();
+    drmFeature = drmFeature.clamp(0, 0.98);
+    return { piracyFactor: drmFeature, hasDrm: hasDrm }
   };
-  Sales.calculateSales = function(b, g) {
-    g.flags.fansAtLaunch = b.fans;
-    var c = b.getCurrentDate().year,
-      d = g.score.clamp(1, 10);
-    GameFlags.G782 && 12 <= c && 0.75 >= b.getRandom() && (d = 1, b.notifications.push(new Notification("Sales Report", "Boss, it seems that while many players play our new game, they steal it by downloading a cracked version rather than buying it legally.\nIf players don't buy the games they like, we will sooner or later go bankrupt.",
-      ":-(", 3.3 + 2.8 * b.getRandom(), { type: NotificationType.AutoPopup })), g.flags.noSalesEvents = !0);
-    for (var f = d / 10, k = Math.min(15E5, b.fans) + Math.max(0, b.fans - 15E5) / 10, m = [0, 0, 0], t = 8, r = 0; r < g.platforms.length; r++) "PC" != g.platforms[r].id && (t = Math.min(t, g.platforms[r].techLevel));
-    for (r = 0; r < g.platforms.length; r++) {
-      var v = g.platforms[r].techLevel;
-      "PC" == g.platforms[r].id && (v = t);
-      var A = 1;
-      0 == r && 1 < g.platforms.length ? A = 0.7 : 1 == r ? A = 2 == g.platforms.length ? 0.55 : 0.4 : 2 == r && (A = 0.3);
-      m[r] += Platforms.getMarketSize(g.platforms[r], b) *
-        A * (1 / v) * t * a(b, g)
+  // Tính tổng tiềm năng bán hàng khi game vừa phát hành (chạy 1 lần/game).
+  // LƯU Ý: hàm gốc tái sử dụng biến rất mạnh — tmpC/tmpM/tmpT/tmpR/tmpV là
+  // "thanh ghi" đổi nghĩa theo giai đoạn (chú thích tại chỗ).
+  Sales.calculateSales = function(company, game) {
+    game.flags.fansAtLaunch = company.fans;
+    // tmpC = năm hiện tại (sau này: tỉ lệ hype -> kết quả piracy -> biến động fan).
+    var tmpC = company.getCurrentDate().year,
+      score = game.score.clamp(1, 10);
+    // G782 = cờ anti-piracy: bản crack từ năm 12 có 75% cơ hội doanh số sụp đổ.
+    GameFlags.G782 && 12 <= tmpC && 0.75 >= company.getRandom() && (score = 1, company.notifications.push(new Notification("Sales Report", "Boss, it seems that while many players play our new game, they steal it by downloading a cracked version rather than buying it legally.\nIf players don't buy the games they like, we will sooner or later go bankrupt.",
+      ":-(", 3.3 + 2.8 * company.getRandom(), { type: NotificationType.AutoPopup })), game.flags.noSalesEvents = !0);
+    // quality = điểm/10; fanBase = fan hiệu dụng (trên 1.5M chỉ tính 1/10);
+    // tmpM = market size từng platform; tmpT = techLevel chuẩn (min không tính PC).
+    for (var quality = score / 10, fanBase = Math.min(15E5, company.fans) + Math.max(0, company.fans - 15E5) / 10, tmpM = [0, 0, 0], tmpT = 8, tmpR = 0; tmpR < game.platforms.length; tmpR++) "PC" != game.platforms[tmpR].id && (tmpT = Math.min(tmpT, game.platforms[tmpR].techLevel));
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) {
+      var tmpV = game.platforms[tmpR].techLevel;
+      "PC" == game.platforms[tmpR].id && (tmpV = tmpT);
+      // shareFactor: phát hành đa nền tảng thì chia thị phần (70/55-40/30%).
+      var shareFactor = 1;
+      0 == tmpR && 1 < game.platforms.length ? shareFactor = 0.7 : 1 == tmpR ? shareFactor = 2 == game.platforms.length ? 0.55 : 0.4 : 2 == tmpR && (shareFactor = 0.3);
+      tmpM[tmpR] += Platforms.getMarketSize(game.platforms[tmpR], company) *
+        shareFactor * (1 / tmpV) * tmpT * getGameSizeMarketFactor(company, game)
     }
-    t = [0, 0, 0];
-    v = 0;
-    r = 1;
-    9 >= d ? (v = Math.pow(d, 3) / 100 * 0.2, 4 === b.currentLevel && (r = 1.25)) : (v = Math.pow(d, 3) / (100 - 35 * (d - 9)), r = 6 > c ? 0.65 : 4 === b.currentLevel ? 0.35 : 0.5);
-    v = v * r / 15 * 0.2 + 0.008;
-    v = [v, v, v];
-    for (r = 0; r < g.platforms.length; r++) v[r] *= Platforms.getAudienceWeighting([g.platforms[r]], g.targetAudience), t[r] += Math.floor(m[r] * v[r]);
-    if (g.hypePoints)
-      if (c = Math.min(500, g.hypePoints) / 500, r = 5 <= d, g.flags.interviewHyped && g.flags.interviewHyped.decision && (r = 8 <= d), r)
-        for (r = 0; r < g.platforms.length; r++) t[r] += Math.floor((d -
-          5) / 5 * m[r] * c * 0.05);
+    // tmpT giờ là mảng "reach" từng platform; tmpV = tỉ lệ chuyển đổi theo điểm
+    // (điểm >9 tăng phi mã); tmpR = hệ số điều chỉnh theo level/năm.
+    tmpT = [0, 0, 0];
+    tmpV = 0;
+    tmpR = 1;
+    9 >= score ? (tmpV = Math.pow(score, 3) / 100 * 0.2, 4 === company.currentLevel && (tmpR = 1.25)) : (tmpV = Math.pow(score, 3) / (100 - 35 * (score - 9)), tmpR = 6 > tmpC ? 0.65 : 4 === company.currentLevel ? 0.35 : 0.5);
+    tmpV = tmpV * tmpR / 15 * 0.2 + 0.008;
+    tmpV = [tmpV, tmpV, tmpV];
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpV[tmpR] *= Platforms.getAudienceWeighting([game.platforms[tmpR]], game.targetAudience), tmpT[tmpR] += Math.floor(tmpM[tmpR] * tmpV[tmpR]);
+    // Hype: điểm đủ cao (>=5, hoặc >=8 nếu đã trả lời phỏng vấn) thì hype tăng
+    // reach, ngược lại hype cao + game dở làm MẤT reach. tmpC = tỉ lệ hype (0..1).
+    if (game.hypePoints)
+      if (tmpC = Math.min(500, game.hypePoints) / 500, tmpR = 5 <= score, game.flags.interviewHyped && game.flags.interviewHyped.decision && (tmpR = 8 <= score), tmpR)
+        for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] += Math.floor((score -
+          5) / 5 * tmpM[tmpR] * tmpC * 0.05);
       else
-        for (r = 0; r < g.platforms.length; r++) t[r] -= Math.floor(d / 5 * v[r] * 0.25 * c * m[r]);
-    for (r = 0; r < g.platforms.length; r++) t[r] = Math.floor(Math.min(t[r], m[r]));
-    if (g.flags.royaltyRate)
-      for (t[0] += Math.max(0, Sales.getTargetFans(b, g) - k) * f, r = 0; r < g.platforms.length; r++) t[r] *= 10;
-    else t[0] += k * f;
-    LOGWEEKSALES || "market size {0}. total reach {1}. existing fans {2}".format(m.sum(function(a) { return a }), t.sum(function(a) { return a }), k).log();
-    m = Math.floor(0.8 * t.sum(function(a) { return a }) * f + 0.2 * t.sum(function(a) { return a }) *
-      b.getRandom());
-    g.unitPrice = Sales.getUnitPrice(g);
-    g.flags.mmo && "aaa" === g.gameSize && (m *= 1.45);
-    b.flags.pirateMode && (r = m, c = Sales.calculatePiracyPenalty(b, g, d)) && (0 < c.piracyFactor && (g.flags.pirated = !0), 0.3 >= b.getRandom() && (c.hasDrm ? 0.2 > b.getRandom() && Sales.spawnDrmStory(b, g) : 0 < c.piracyFactor && Sales.spawnPirateStory(b, g)), m -= Math.round(m * c.piracyFactor), r = Math.roundToDecimals(100 - 100 / r * m, 2), g.flags.piracyRate = r, c.hasDrm && (f = (d - 1).clamp(1, 10) / 10));
-    c = 0;
-    7 <= d && !g.flags.sequelsTooClose && (c += 0.05 * k + 0.05 * k * b.getRandom());
-    c = 5 <= d && !g.flags.sequelsTooClose ? g.flags.royaltyRate && 0 >= Sales.getTargetFans(b, g) - k ? c + Math.floor((0.005 * m * f + 0.005 * m * b.getRandom()) / 10) : c + Math.floor(0.005 * m * f + 0.005 * m * b.getRandom()) : -b.fans * (1 - f) * 0.25 * b.getRandom();
-    d = m * g.unitPrice;
-    LOGWEEKSALES || "units sold: {0}, sales: {1}$, fanMod{2}".format(m, d, c).log();
-    g.totalSalesCash || (g.totalSalesCash = 0);
-    g.totalSalesCash += d;
-    g.fansChangeTarget = c;
-    g.initialSalesRank = Sales.getInitialSalesRank(b, g);
-    g.topSalesRank = g.initialSalesRank;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.salesCalculated, { company: b, game: g })
+        for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] -= Math.floor(score / 5 * tmpV[tmpR] * 0.25 * tmpC * tmpM[tmpR]);
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] = Math.floor(Math.min(tmpT[tmpR], tmpM[tmpR]));
+    // Hợp đồng publisher: cộng phần fan còn thiếu so với chuẩn rồi x10 reach
+    // (publisher lo phân phối); game tự phát hành: cộng thẳng fan hiệu dụng.
+    if (game.flags.royaltyRate)
+      for (tmpT[0] += Math.max(0, Sales.getTargetFans(company, game) - fanBase) * quality, tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] *= 10;
+    else tmpT[0] += fanBase * quality;
+    LOGWEEKSALES || "market size {0}. total reach {1}. existing fans {2}".format(tmpM.sum(function(size) { return size }), tmpT.sum(function(reach) { return reach }), fanBase).log();
+    // tmpM giờ là TỔNG UNIT bán được (80% theo chất lượng + 20% may rủi).
+    tmpM = Math.floor(0.8 * tmpT.sum(function(reach) { return reach }) * quality + 0.2 * tmpT.sum(function(reach) { return reach }) *
+      company.getRandom());
+    game.unitPrice = Sales.getUnitPrice(game);
+    game.flags.mmo && "aaa" === game.gameSize && (tmpM *= 1.45);
+    // Pirate mode: trừ unit theo piracyFactor, ghi piracyRate (%), có thể spawn
+    // thư than phiền. tmpR = unit trước khi trừ -> tỉ lệ mất; tmpC = kết quả piracy.
+    // Có DRM thì quality giảm 1 bậc điểm (DRM gây khó chịu).
+    company.flags.pirateMode && (tmpR = tmpM, tmpC = Sales.calculatePiracyPenalty(company, game, score)) && (0 < tmpC.piracyFactor && (game.flags.pirated = !0), 0.3 >= company.getRandom() && (tmpC.hasDrm ? 0.2 > company.getRandom() && Sales.spawnDrmStory(company, game) : 0 < tmpC.piracyFactor && Sales.spawnPirateStory(company, game)), tmpM -= Math.round(tmpM * tmpC.piracyFactor), tmpR = Math.roundToDecimals(100 - 100 / tmpR * tmpM, 2), game.flags.piracyRate = tmpR, tmpC.hasDrm && (quality = (score - 1).clamp(1, 10) / 10));
+    // tmpC giờ là MỤC TIÊU biến động fan: điểm >=7 cộng % fan hiện có; điểm >=5
+    // cộng theo unit bán; điểm thấp thì MẤT fan theo chất lượng.
+    tmpC = 0;
+    7 <= score && !game.flags.sequelsTooClose && (tmpC += 0.05 * fanBase + 0.05 * fanBase * company.getRandom());
+    tmpC = 5 <= score && !game.flags.sequelsTooClose ? game.flags.royaltyRate && 0 >= Sales.getTargetFans(company, game) - fanBase ? tmpC + Math.floor((0.005 * tmpM * quality + 0.005 * tmpM * company.getRandom()) / 10) : tmpC + Math.floor(0.005 * tmpM * quality + 0.005 * tmpM * company.getRandom()) : -company.fans * (1 - quality) * 0.25 * company.getRandom();
+    // QUIRK gốc: score bị TÁI SỬ DỤNG làm tổng tiền bán (unit x đơn giá).
+    score = tmpM * game.unitPrice;
+    LOGWEEKSALES || "units sold: {0}, sales: {1}$, fanMod{2}".format(tmpM, score, tmpC).log();
+    game.totalSalesCash || (game.totalSalesCash = 0);
+    game.totalSalesCash += score;
+    game.fansChangeTarget = tmpC;
+    game.initialSalesRank = Sales.getInitialSalesRank(company, game);
+    game.topSalesRank = game.initialSalesRank;
+    GDT.fire(GameManager, GDT.eventKeys.gameplay.salesCalculated, { company: company, game: game })
   };
-  var d = function(a, b) { return ["Hey {0},".localize("email greeting, where {0} is company name").format(a.name), "Hi there,".localize("email greeting"), "Greetings,".localize("email greeting"), "Dear developers,".localize("email greeting"), "Hello {0},".localize("email greeting, where {0} is CEO name").format(a.staff[0].name)].pickRandom() },
-    k = function(a, b) {
+  // (gốc: var d) Chọn câu chào mở đầu thư. QUIRK gốc: tham số game không dùng.
+  var pickGreeting = function(company, game) { return ["Hey {0},".localize("email greeting, where {0} is company name").format(company.name), "Hi there,".localize("email greeting"), "Greetings,".localize("email greeting"), "Dear developers,".localize("email greeting"), "Hello {0},".localize("email greeting, where {0} is CEO name").format(company.staff[0].name)].pickRandom() },
+    // (gốc: var k) Chọn câu "tôi thích game {0}". QUIRK gốc: tham số company không dùng.
+    pickGameLikedText = function(company, game) {
       return ["I quite liked {0}".localize("{0} is game name, continues with piracy fragment 2"), "I really enjoyed your game {0}".localize("{0} is game name, continues with piracy fragment 2"),
         "{0} is really interesting".localize("{0} is game name, continues with piracy fragment 2"), "{0} is awesome".localize("{0} is game name, continues with piracy fragment 2")
-      ].pickRandom().format(b.title)
+      ].pickRandom().format(game.title)
     };
-  Sales.spawnPirateStory = function(a, b) {
-    var c = d(a, b),
-      f = k(a, b),
-      m = a.getCurrentDate().year,
-      s = ["but I've played more interesting {0} games before".localize("piracy fragment 2 - continue with piracy fragment 3, {0} is genre name").format(b.genre.name), "but other {0} are more innovative".localize("piracy fragment 2 - continue with piracy fragment 3, {0} is genre name").format(b.genre.name),
-        "but I've only played {0} hours of it".localize("piracy fragment 2 - continue with piracy fragment 3").format(Math.floor(12 + 300 * a.getRandom())), "but I hated the ending".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it really needs more features".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it needs more depth".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it could use more polish".localize("piracy fragment 2 - continue with piracy fragment 3"),
+  // Thư người chơi thú nhận đã crack game (pirate mode): ghép chào + khen +
+  // chê (lý do nguỵ biện) + "nên tôi đã ăn cắp nó" + câu phụ + tên + PS.
+  Sales.spawnPirateStory = function(company, game) {
+    // QUIRK gốc: message ban đầu giữ lời chào, cuối cùng mới là cả bức thư.
+    var message = pickGreeting(company, game),
+      likedText = pickGameLikedText(company, game),
+      year = company.getCurrentDate().year,
+      complaint = ["but I've played more interesting {0} games before".localize("piracy fragment 2 - continue with piracy fragment 3, {0} is genre name").format(game.genre.name), "but other {0} are more innovative".localize("piracy fragment 2 - continue with piracy fragment 3, {0} is genre name").format(game.genre.name),
+        "but I've only played {0} hours of it".localize("piracy fragment 2 - continue with piracy fragment 3").format(Math.floor(12 + 300 * company.getRandom())), "but I hated the ending".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it really needs more features".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it needs more depth".localize("piracy fragment 2 - continue with piracy fragment 3"), "but it could use more polish".localize("piracy fragment 2 - continue with piracy fragment 3"),
         "but it's not as good as other games".localize("piracy fragment 2 - continue with piracy fragment 3"), "but other games are better".localize("piracy fragment 2 - continue with piracy fragment 3"), "but I think it's too expensive".localize("piracy fragment 2 - continue with piracy fragment 3"), "but I think it needs to be at least 30% cheaper".localize("piracy fragment 2 - continue with piracy fragment 3"), "but I don't like you".localize("piracy fragment 2 - continue with piracy fragment 3"), "but I think parts of it should work differently".localize("piracy fragment 2 - continue with piracy fragment 3")
       ];
-    1 < a.staff.length && s.push("but I don't like that {0} works for you".localize("piracy fragment 2 - continue with piracy fragment 3").format(a.staff.skip(1).pickRandom().name));
-    15 <= m && (s.push("but I'm saving up for this new graphics card".localize("piracy fragment 2 - continue with piracy fragment 3")), s.push("but I think it's not really AAA quality".localize("piracy fragment 2 - continue with piracy fragment 3")), s.push("but it isn't AAA quality".localize("piracy fragment 2 - continue with piracy fragment 3")));
-    var s = s.pickRandom(),
-      u = ["so I stole it.".localize("piracy fragment 3"), "so I pirated it.".localize("piracy fragment 3"), "so I think you don't deserve my money.".localize("piracy fragment 3")];
-    14 <= m && (u.push("so I downloaded your game from a gamez website.".localize("piracy fragment 3")), 20 <= m && u.push("so I used a torrent.".localize("piracy fragment 3")));
-    m = u.pickRandom();
-    u = "";
-    0.5 > a.getRandom() && (u = ["Anyway, just make better games, okay?".localize(), "Anyway, you really should release more updates for it.".localize(),
+    1 < company.staff.length && complaint.push("but I don't like that {0} works for you".localize("piracy fragment 2 - continue with piracy fragment 3").format(company.staff.skip(1).pickRandom().name));
+    15 <= year && (complaint.push("but I'm saving up for this new graphics card".localize("piracy fragment 2 - continue with piracy fragment 3")), complaint.push("but I think it's not really AAA quality".localize("piracy fragment 2 - continue with piracy fragment 3")), complaint.push("but it isn't AAA quality".localize("piracy fragment 2 - continue with piracy fragment 3")));
+    // QUIRK gốc: complaint khai báo lại trong cùng scope (mảng -> câu đã chọn).
+    var complaint = complaint.pickRandom(),
+      stealPhrases = ["so I stole it.".localize("piracy fragment 3"), "so I pirated it.".localize("piracy fragment 3"), "so I think you don't deserve my money.".localize("piracy fragment 3")];
+    14 <= year && (stealPhrases.push("so I downloaded your game from a gamez website.".localize("piracy fragment 3")), 20 <= year && stealPhrases.push("so I used a torrent.".localize("piracy fragment 3")));
+    // QUIRK gốc: year bị tái sử dụng làm câu chốt; stealPhrases thành câu phụ.
+    year = stealPhrases.pickRandom();
+    stealPhrases = "";
+    0.5 > company.getRandom() && (stealPhrases = ["Anyway, just make better games, okay?".localize(), "Anyway, you really should release more updates for it.".localize(),
       "Looking forward to the sequel.".localize(), "You should give the game away for free.".localize(), "But hey, I've told my friends of the game so that's free publicity for you!".localize()
     ].pickRandom());
-    var t = 0.9 > a.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
-      r = ["PS: I want to work in the games industry. Do you have a job for me?".localize()];
-    a.isLaterOrEqualThan(18, 9, 1) && r.push("- Sent from my grPhone.".localize());
-    var v = "";
-    0.2 > a.getRandom() && (v = "\n\n" + r.pickRandom());
-    c = "{0}\n{1} {2} {3}\n{4}\n{5}{6}".format(c,
-      f, s, m, u, t, v);
-    a.notifications.push(new Notification("Mail".localize("header"), c, null, 2.5 + 7 * a.getRandom()))
+    var senderName = 0.9 > company.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
+      psPool = ["PS: I want to work in the games industry. Do you have a job for me?".localize()];
+    company.isLaterOrEqualThan(18, 9, 1) && psPool.push("- Sent from my grPhone.".localize());
+    var psText = "";
+    0.2 > company.getRandom() && (psText = "\n\n" + psPool.pickRandom());
+    message = "{0}\n{1} {2} {3}\n{4}\n{5}{6}".format(message,
+      likedText, complaint, year, stealPhrases, senderName, psText);
+    company.notifications.push(new Notification("Mail".localize("header"), message, null, 2.5 + 7 * company.getRandom()))
   };
-  Sales.spawnDrmStory = function(a, b) {
-    var c = b.features.first(function(a) { return "DRM" == a.category });
-    if (c && 6 >= c.v) {
-      var c = d(a, b),
-        f = k(a, b),
-        m = ["but your use of copy protection makes the game really slow.".localize("piracy fragment"), "but the included copy protection software is really inconvenient.".localize("piracy fragment"), "but the game stopped working saying that it wasn't a genuine copy! I swear I bought it and I'm very unhappy about this.".localize("piracy fragment"),
+  // Thư than phiền về DRM (chỉ với DRM đời cũ, v <= 6): khen game nhưng chê
+  // copy protection gây phiền.
+  Sales.spawnDrmStory = function(company, game) {
+    // QUIRK gốc: message ban đầu là feature DRM (để kiểm tra đời), sau khai báo
+    // lại thành lời chào rồi thành cả bức thư.
+    var message = game.features.first(function(feature) { return "DRM" == feature.category });
+    if (message && 6 >= message.v) {
+      var message = pickGreeting(company, game),
+        likedText = pickGameLikedText(company, game),
+        complaintText = ["but your use of copy protection makes the game really slow.".localize("piracy fragment"), "but the included copy protection software is really inconvenient.".localize("piracy fragment"), "but the game stopped working saying that it wasn't a genuine copy! I swear I bought it and I'm very unhappy about this.".localize("piracy fragment"),
           "but the copy protection in that game constantly crashes my system.".localize("piracy fragment"), "but I hate how inconvenient the copy protection is.".localize("piracy fragment")
         ].pickRandom(),
-        s = ["Can you please not use it in the future?".localize(), "A friend of mine pirated the game and he doesn't have any issues! This isn't fair!".localize(), "Thanks for your understanding.".localize(), "Please don't punish your fans for piracy!".localize(), "I will never buy anything from your company again!".localize(),
+        closingText = ["Can you please not use it in the future?".localize(), "A friend of mine pirated the game and he doesn't have any issues! This isn't fair!".localize(), "Thanks for your understanding.".localize(), "Please don't punish your fans for piracy!".localize(), "I will never buy anything from your company again!".localize(),
           "I will make sure to warn all of my friends about this.".localize()
         ].pickRandom(),
-        u = 0.5 > a.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
-        c = "{0}\n{1} {2}\n{3}\n{4}".format(c, f, m, s, u);
-      a.notifications.push(new Notification("Mail".localize("header"), c, null, 2.5 + 7 * a.getRandom()))
+        senderName = 0.5 > company.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
+        message = "{0}\n{1} {2}\n{3}\n{4}".format(message, likedText, complaintText, closingText, senderName);
+      company.notifications.push(new Notification("Mail".localize("header"), message, null, 2.5 + 7 * company.getRandom()))
     }
   };
-  Sales.getInitialSalesRank = function(a, b) {
-    var c = Math.floor(b.score);
-    GameGenre.getGenreWeighting(b.topic.genreWeightings, b.genre, b.secondGenre);
-    var d = -1;
-    if (10 === c) d = 1;
-    else if (9 === c) d = 5;
-    else if (8 === c) d = 10;
-    else if (7 === c) d = 20;
-    else if (6 === c) d = 40;
-    else if (5 === c) d = 60;
+  // Hạng ban đầu trên bảng xếp hạng bán chạy: điểm 10 -> #1, 9 -> ~#5...,
+  // dưới 5 -> không vào bảng (-1), cộng nhiễu ngẫu nhiên ±50%.
+  // QUIRK gốc: kết quả GameGenre.getGenreWeighting bị vứt; biến score được
+  // khai báo lại thành độ nhiễu (variation).
+  Sales.getInitialSalesRank = function(company, game) {
+    var score = Math.floor(game.score);
+    GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre);
+    var baseRank = -1;
+    if (10 === score) baseRank = 1;
+    else if (9 === score) baseRank = 5;
+    else if (8 === score) baseRank = 10;
+    else if (7 === score) baseRank = 20;
+    else if (6 === score) baseRank = 40;
+    else if (5 === score) baseRank = 60;
     else return -1;
-    var c = d * a.getRandom(),
-      c = c + 0.5 * d * a.getRandom() * Math.randomSign(),
-      f = Math.floor(d + c);
-    if (100 < f) return -1;
-    0 >= f && (f = 1);
-    LOGWEEKSALES || "rank = {0} ({1}(initial)+{2}(variation))".format(f, d, Math.floor(c)).log();
-    return f
+    var score = baseRank * company.getRandom(),
+      score = score + 0.5 * baseRank * company.getRandom() * Math.randomSign(),
+      rank = Math.floor(baseRank + score);
+    if (100 < rank) return -1;
+    0 >= rank && (rank = 1);
+    LOGWEEKSALES || "rank = {0} ({1}(initial)+{2}(variation))".format(rank, baseRank, Math.floor(score)).log();
+    return rank
   };
-  Sales.getSalesLengthInWeek = function(a) { if ("small" === a.gameSize) return 10; if ("medium" === a.gameSize) return 15; if ("large" === a.gameSize) return 20; if ("aaa" === a.gameSize) return 25 };
-  Sales.getUnitPrice = function(a) {
+  // Số tuần bán hàng theo cỡ game. QUIRK gốc: cỡ lạ -> undefined (không default).
+  Sales.getSalesLengthInWeek = function(game) { if ("small" === game.gameSize) return 10; if ("medium" === game.gameSize) return 15; if ("large" === game.gameSize) return 20; if ("aaa" === game.gameSize) return 25 };
+  Sales.getUnitPrice = function(game) {
     return "medium" ===
-      a.gameSize ? Sales.mediumUnitPrice : "large" === a.gameSize ? Sales.largeUnitPrice : "aaa" === a.gameSize ? Sales.aaaUnitPrice : Sales.smallUnitPrice
+      game.gameSize ? Sales.mediumUnitPrice : "large" === game.gameSize ? Sales.largeUnitPrice : "aaa" === game.gameSize ? Sales.aaaUnitPrice : Sales.smallUnitPrice
   };
-  Sales.getMMOIncome = function(a, b) { var c = b.totalSalesCash - b.currentSalesCash,
-      c = 1; "medium" === b.gameSize ? c = 0.75 : "large" === b.gameSize ? c = 0.65 : "aaa" === b.gameSize && (c = 0.5);
-    c = (b.totalSalesCash - b.currentSalesCash) * (0.05 * a.getRandom() * c + 0.05 * c);
-    b.totalSalesCash += c / 2;
-    1E4 > c && (c = 1E4, b.totalSalesCash += c); return c };
-  Sales.getIncome = function(a, b) {
-    var c = b.totalSalesCash - b.currentSalesCash,
-      d = 1;
-    "medium" === b.gameSize ? d = 0.75 : "large" === b.gameSize ? d = 0.65 : "aaa" === b.gameSize && (d = 0.5);
-    (b.totalSalesCash - b.currentSalesCash) / b.totalSalesCash < 0.1 * d ? (b.totalSalesCash - b.currentSalesCash) / b.totalSalesCash > 0.01 * d && (c = (b.totalSalesCash - b.currentSalesCash) * (0.4 * a.getRandom() * d + 0.4 * d)) : c = (b.totalSalesCash - b.currentSalesCash) * (0.2 * a.getRandom() * d + 0.2 * d);
-    return c
+  // Thu nhập tuần của game MMO: % phần "chưa bán" theo cỡ game, đồng thời TỰ
+  // TĂNG totalSalesCash (MMO bán mãi không hết); sàn 10k/tuần.
+  // QUIRK gốc: phép tính đầu bị khai báo đè (income = ... rồi income = 1 ngay);
+  // khi chạm sàn 10k thì totalSalesCash bị cộng THÊM lần nữa.
+  Sales.getMMOIncome = function(company, game) { var income = game.totalSalesCash - game.currentSalesCash,
+      income = 1; "medium" === game.gameSize ? income = 0.75 : "large" === game.gameSize ? income = 0.65 : "aaa" === game.gameSize && (income = 0.5);
+    income = (game.totalSalesCash - game.currentSalesCash) * (0.05 * company.getRandom() * income + 0.05 * income);
+    game.totalSalesCash += income / 2;
+    1E4 > income && (income = 1E4, game.totalSalesCash += income); return income };
+  // Thu nhập tuần của game thường: rút ~20-40% phần còn lại (game lớn rút chậm
+  // hơn); cuối vòng đời (<10% còn lại) rút nhanh ~40-80%; còn rất ít (<1%) thì
+  // trả NGUYÊN phần còn lại (bán hết).
+  Sales.getIncome = function(company, game) {
+    var income = game.totalSalesCash - game.currentSalesCash,
+      sizeFactor = 1;
+    "medium" === game.gameSize ? sizeFactor = 0.75 : "large" === game.gameSize ? sizeFactor = 0.65 : "aaa" === game.gameSize && (sizeFactor = 0.5);
+    (game.totalSalesCash - game.currentSalesCash) / game.totalSalesCash < 0.1 * sizeFactor ? (game.totalSalesCash - game.currentSalesCash) / game.totalSalesCash > 0.01 * sizeFactor && (income = (game.totalSalesCash - game.currentSalesCash) * (0.4 * company.getRandom() * sizeFactor + 0.4 * sizeFactor)) : income = (game.totalSalesCash - game.currentSalesCash) * (0.2 * company.getRandom() * sizeFactor + 0.2 * sizeFactor);
+    return income
   };
-  Sales.getGamesToSell = function(a) { var b = Math.floor(a.currentWeek); return a.gameLog.filter(function(a) { return b > a.releaseWeek && !a.soldOut && !a.flags.isExtensionPack }) };
-  Sales.getConsolesToSell = function(a) { var b = Math.floor(a.currentWeek); return a.licencedPlatforms.filter(function(a) { return !0 === a.isCustom && b > General.getWeekFromDateString(a.published) && !a.soldOut }) };
-  Sales.processSales = function(a) {
-    for (var b = Math.floor(a.currentWeek), c = a.gameLog.filter(function(a) { return b > a.releaseWeek && !a.soldOut && !0 === a.flags.isExtensionPack }), d = 0, f = c.length; d < f; d++) {
-      var k = c[d],
-        m = a.getGameById(k.sequelTo);
-      m ? (m.fansChangeTarget += k.fansChangeTarget, m.initialSalesRank = k.initialSalesRank,
-        m.packReleaseWeek = k.releaseWeek, m.totalSalesCash += Math.floor(0.1 * m.totalSalesCash + k.totalSalesCash), m.confAmount = k.totalSalesCash, k.soldOut = !0) : k.flags.isExtensionPack = !1
+  // Các game đang bán (đã phát hành, chưa hết hàng, không phải expansion pack).
+  Sales.getGamesToSell = function(company) { var week = Math.floor(company.currentWeek); return company.gameLog.filter(function(game) { return week > game.releaseWeek && !game.soldOut && !game.flags.isExtensionPack }) };
+  // Các console tự sản xuất đang bán.
+  Sales.getConsolesToSell = function(company) { var week = Math.floor(company.currentWeek); return company.licencedPlatforms.filter(function(platform) { return !0 === platform.isCustom && week > General.getWeekFromDateString(platform.published) && !platform.soldOut }) };
+  // Tick bán hàng mỗi tuần: gộp expansion pack vào game gốc (cộng dồn doanh số,
+  // pack tự "soldOut"; mồ côi thì bỏ cờ isExtensionPack), rồi bán game + console.
+  // QUIRK gốc: biến items được tái sử dụng cho 3 danh sách liên tiếp.
+  Sales.processSales = function(company) {
+    for (var week = Math.floor(company.currentWeek), items = company.gameLog.filter(function(game) { return week > game.releaseWeek && !game.soldOut && !0 === game.flags.isExtensionPack }), i = 0, count = items.length; i < count; i++) {
+      var pack = items[i],
+        parentGame = company.getGameById(pack.sequelTo);
+      parentGame ? (parentGame.fansChangeTarget += pack.fansChangeTarget, parentGame.initialSalesRank = pack.initialSalesRank,
+        parentGame.packReleaseWeek = pack.releaseWeek, parentGame.totalSalesCash += Math.floor(0.1 * parentGame.totalSalesCash + pack.totalSalesCash), parentGame.confAmount = pack.totalSalesCash, pack.soldOut = !0) : pack.flags.isExtensionPack = !1
     }
-    c = Sales.getGamesToSell(a);
-    d = 0;
-    for (f = c.length; d < f; d++) Sales.sellGame(a, c[d], b);
-    c = Sales.getConsolesToSell(a);
-    d = 0;
-    for (f = c.length; d < f; d++) Sales.sellConsole(a, c[d], b)
+    items = Sales.getGamesToSell(company);
+    i = 0;
+    for (count = items.length; i < count; i++) Sales.sellGame(company, items[i], week);
+    items = Sales.getConsolesToSell(company);
+    i = 0;
+    for (count = items.length; i < count; i++) Sales.sellConsole(company, items[i], week)
   };
-  Sales.sellGame = function(a, b, c) {
-    b.unitsSold || (b.unitsSold = 0);
-    b.revenue || (b.revenue = 0);
-    b.flags.saleCancelled && (b.totalSalesCash = b.currentSalesCash);
-    var d = Sales.getSalesLengthInWeek(b);
-    if (b.nextSalesCash) {
-      b.currentSalesRank = b.nextSalesRank;
-      b.fansChanged += b.nextfansChange;
-      b.flags.royaltyRate ? (b.currentSalesCash += b.nextSalesCash / b.flags.royaltyRate, b.unitsSold += Math.floor(b.nextSalesCash / b.flags.royaltyRate / b.unitPrice)) : (b.currentSalesCash += b.nextSalesCash, b.unitsSold += Math.floor(b.nextSalesCash / b.unitPrice));
-      0 != b.nextSalesCash && (a.adjustCash(b.nextSalesCash, "{0} sales".localize().format(b.title)), b.revenue += Math.floor(b.nextSalesCash));
-      b.nextMaintenance && 0 != b.nextMaintenance && (a.adjustCash(-b.nextMaintenance,
-        "{0} maintenance".localize().format(b.title)), b.costs += Math.floor(b.nextMaintenance));
-      b.flags.mmo && (b.flags.isProfitable = b.nextSalesCash >= b.nextMaintenance);
-      if (0 != b.nextfansChange) { var f = Math.floor(b.nextfansChange); if (0 === a.fans && 0 < f) { var k = "{0} was so successful that we now have {1} fans!".localize().format(b.title, UI.getLongNumberString(f)),
-            k = new Notification({ header: "Fans".localize("heading"), text: k, type: NotificationType.CompanyMilestones, weeksUntilFired: 0.2 });
-          a.notifications.push(k) } a.adjustFans(f) }
-      if (b.firstSales) {
+  // Bán 1 game trong 1 tuần: (1) hiện thực hoá nextSalesCash tuần trước thành
+  // tiền/fan/rank; (2) tính nextSalesCash tuần sau + cập nhật sales card UI;
+  // (3) hết hàng thì gỡ card + notification "off the market".
+  // LƯU Ý quirk gốc: tmpF/tmpK/tmpM là biến đa dụng; THAM SỐ company bị tái sử
+  // dụng làm tỉ lệ tiến độ bán, tham số week bị tái sử dụng làm rank mới.
+  Sales.sellGame = function(company, game, week) {
+    game.unitsSold || (game.unitsSold = 0);
+    game.revenue || (game.revenue = 0);
+    game.flags.saleCancelled && (game.totalSalesCash = game.currentSalesCash);
+    var salesWeeks = Sales.getSalesLengthInWeek(game);
+    if (game.nextSalesCash) {
+      game.currentSalesRank = game.nextSalesRank;
+      game.fansChanged += game.nextfansChange;
+      // Hợp đồng publisher: nextSalesCash là tiền royalty -> chia royaltyRate để
+      // ra doanh số gộp (currentSalesCash theo dõi doanh số gộp).
+      game.flags.royaltyRate ? (game.currentSalesCash += game.nextSalesCash / game.flags.royaltyRate, game.unitsSold += Math.floor(game.nextSalesCash / game.flags.royaltyRate / game.unitPrice)) : (game.currentSalesCash += game.nextSalesCash, game.unitsSold += Math.floor(game.nextSalesCash / game.unitPrice));
+      0 != game.nextSalesCash && (company.adjustCash(game.nextSalesCash, "{0} sales".localize().format(game.title)), game.revenue += Math.floor(game.nextSalesCash));
+      game.nextMaintenance && 0 != game.nextMaintenance && (company.adjustCash(-game.nextMaintenance,
+        "{0} maintenance".localize().format(game.title)), game.costs += Math.floor(game.nextMaintenance));
+      game.flags.mmo && (game.flags.isProfitable = game.nextSalesCash >= game.nextMaintenance);
+      // tmpF = số fan thay đổi; tmpK = nội dung/notification "có fan đầu tiên".
+      if (0 != game.nextfansChange) { var tmpF = Math.floor(game.nextfansChange); if (0 === company.fans && 0 < tmpF) { var tmpK = "{0} was so successful that we now have {1} fans!".localize().format(game.title, UI.getLongNumberString(tmpF)),
+            tmpK = new Notification({ header: "Fans".localize("heading"), text: tmpK, type: NotificationType.CompanyMilestones, weeksUntilFired: 0.2 });
+          company.notifications.push(tmpK) } company.adjustFans(tmpF) }
+      // Tuần bán đầu tiên: notification "first week" (2 game đầu hoặc vào top 10).
+      // tmpK = nội dung -> Notification; tmpF = rank hiện tại.
+      if (game.firstSales) {
         if (2 >
-          a.gameLog.length || 10 <= b.rank) k = "{0} sold {1} units in its first week on the market.".localize().format(b.title, UI.getLongNumberString(b.unitsSold)), f = b.currentSalesRank, 0 < f && (k += "\n" + "We made it in the charts at #{0}!".localize().format(f)), k = new Notification({ header: "First week of sales!".localize(), text: k, type: NotificationType.CompanyMilestones }), a.notifications.push(k), Tutorial.firstSales();
-        b.flags.mmo && Tutorial.mmoOnSale()
+          company.gameLog.length || 10 <= game.rank) tmpK = "{0} sold {1} units in its first week on the market.".localize().format(game.title, UI.getLongNumberString(game.unitsSold)), tmpF = game.currentSalesRank, 0 < tmpF && (tmpK += "\n" + "We made it in the charts at #{0}!".localize().format(tmpF)), tmpK = new Notification({ header: "First week of sales!".localize(), text: tmpK, type: NotificationType.CompanyMilestones }), company.notifications.push(tmpK), Tutorial.firstSales();
+        game.flags.mmo && Tutorial.mmoOnSale()
       }
-      b.nextfansChange = void 0;
-      b.nextSalesCash = void 0
+      game.nextfansChange = void 0;
+      game.nextSalesCash = void 0
     }
-    if (b.totalSalesCash > b.currentSalesCash ||
-      b.flags.mmo && !b.flags.saleCancelled) {
-      f = 0 === b.currentSalesCash;
-      k = 0;
-      if (!b.flags.mmo) { var m = b.getSalesAnomaly();
-        0 < m ? k = Math.floor(b.totalSalesCash * m * 0.3) : 0 > m && (k = Math.floor(b.totalSalesCash * m * 0.3)) } m = 0;
-      m = b.flags.mmo ? Sales.getMMOIncome(a, b) : Sales.getIncome(a, b);
-      b.nextfansChange = Math.floor(m / b.totalSalesCash * b.fansChangeTarget);
-      b.nextSalesCash = Math.floor(m + k / 2);
-      b.flags.royaltyRate && (b.nextSalesCash = Math.floor(b.nextSalesCash * b.flags.royaltyRate), k = Math.floor(k * b.flags.royaltyRate));
-      b.flags.mmo && (b.maintenanceLog ||
-        (b.maintenanceLog = []), b.nextMaintenance = Math.floor((b.currentSalesCash + b.nextSalesCash) / 100), b.nextMaintenance += Math.floor(b.nextSalesCash / (Math.pow(b.maintenanceLog.length, 3) + 3)));
-      0 >= b.nextSalesCash ? (b.nextSalesCash = void 0, b.nextMaintenance = void 0, b.totalSalesCash = b.currentSalesCash) : (b.flags.mmo && b.maintenanceLog.push(b.nextMaintenance), b.salesCashLog.push(b.nextSalesCash), b.totalSalesCash += Math.floor(k)); - 1 != b.initialSalesRank && (a = (c - b.releaseWeek) / d, b.packReleaseWeek && (a = (c - b.packReleaseWeek) /
-        d), c = Math.max(b.initialSalesRank, Math.floor(b.initialSalesRank + 2 * b.initialSalesRank * (a - 0.1))), c = GameManager.getUniqueSalesRank(c, b), b.nextSalesRank = 100 < c ? -1 : c);
-      f ? (b.firstSales = !0, UI.addSalesCard(b.id, b.title, b.currentSalesCash, b.totalSalesCash, b.unitsSold, b.currentSalesRank, b.salesCashLog, b.nextSalesCash, b.unitPrice, b.nextMaintenance, b.maintenanceLog, b.flags.royaltyRate)) : (b.firstSales = !1, UI.updateSalesCard(b.id, b.unitsSold, b.nextSalesCash, b.salesCashLog, b.unitPrice, b.currentSalesRank, b.nextMaintenance,
-        b.maintenanceLog, b.flags.royaltyRate))
-    } else b.soldOut = !0, b.currentSalesRank = -1, UI.removeSalesCard(b.id, !0), k = "{0} is now off the market. It sold {1} units generating {2} in sales.".localize().format(b.title, UI.getLongNumberString(b.unitsSold), UI.getLongNumberString(b.revenue)), k = new Notification({ header: "Game off the market.".localize("heading"), text: k, type: NotificationType.SalesReports }), a.notifications.push(k)
+    // Còn hàng để bán (hoặc MMO chưa huỷ) -> tính tuần kế tiếp.
+    if (game.totalSalesCash > game.currentSalesCash ||
+      game.flags.mmo && !game.flags.saleCancelled) {
+      // tmpF giờ là cờ "tuần đầu tiên"; tmpK = tiền thưởng/phạt từ sales event
+      // (anomaly: 30% tổng); tmpM = anomaly -> thu nhập tuần.
+      tmpF = 0 === game.currentSalesCash;
+      tmpK = 0;
+      if (!game.flags.mmo) { var tmpM = game.getSalesAnomaly();
+        0 < tmpM ? tmpK = Math.floor(game.totalSalesCash * tmpM * 0.3) : 0 > tmpM && (tmpK = Math.floor(game.totalSalesCash * tmpM * 0.3)) } tmpM = 0;
+      tmpM = game.flags.mmo ? Sales.getMMOIncome(company, game) : Sales.getIncome(company, game);
+      game.nextfansChange = Math.floor(tmpM / game.totalSalesCash * game.fansChangeTarget);
+      game.nextSalesCash = Math.floor(tmpM + tmpK / 2);
+      game.flags.royaltyRate && (game.nextSalesCash = Math.floor(game.nextSalesCash * game.flags.royaltyRate), tmpK = Math.floor(tmpK * game.flags.royaltyRate));
+      // MMO: phí bảo trì = 1% doanh số tích luỹ + phần giảm dần theo số tuần đã chạy.
+      game.flags.mmo && (game.maintenanceLog ||
+        (game.maintenanceLog = []), game.nextMaintenance = Math.floor((game.currentSalesCash + game.nextSalesCash) / 100), game.nextMaintenance += Math.floor(game.nextSalesCash / (Math.pow(game.maintenanceLog.length, 3) + 3)));
+      // QUIRK gốc: từ đây THAM SỐ company bị tái sử dụng làm tỉ lệ tiến độ bán,
+      // THAM SỐ week bị tái sử dụng làm rank tuần sau (rank tụt dần theo tiến độ).
+      0 >= game.nextSalesCash ? (game.nextSalesCash = void 0, game.nextMaintenance = void 0, game.totalSalesCash = game.currentSalesCash) : (game.flags.mmo && game.maintenanceLog.push(game.nextMaintenance), game.salesCashLog.push(game.nextSalesCash), game.totalSalesCash += Math.floor(tmpK)); - 1 != game.initialSalesRank && (company = (week - game.releaseWeek) / salesWeeks, game.packReleaseWeek && (company = (week - game.packReleaseWeek) /
+        salesWeeks), week = Math.max(game.initialSalesRank, Math.floor(game.initialSalesRank + 2 * game.initialSalesRank * (company - 0.1))), week = GameManager.getUniqueSalesRank(week, game), game.nextSalesRank = 100 < week ? -1 : week);
+      tmpF ? (game.firstSales = !0, UI.addSalesCard(game.id, game.title, game.currentSalesCash, game.totalSalesCash, game.unitsSold, game.currentSalesRank, game.salesCashLog, game.nextSalesCash, game.unitPrice, game.nextMaintenance, game.maintenanceLog, game.flags.royaltyRate)) : (game.firstSales = !1, UI.updateSalesCard(game.id, game.unitsSold, game.nextSalesCash, game.salesCashLog, game.unitPrice, game.currentSalesRank, game.nextMaintenance,
+        game.maintenanceLog, game.flags.royaltyRate))
+    } else game.soldOut = !0, game.currentSalesRank = -1, UI.removeSalesCard(game.id, !0), tmpK = "{0} is now off the market. It sold {1} units generating {2} in sales.".localize().format(game.title, UI.getLongNumberString(game.unitsSold), UI.getLongNumberString(game.revenue)), tmpK = new Notification({ header: "Game off the market.".localize("heading"), text: tmpK, type: NotificationType.SalesReports }), company.notifications.push(tmpK)
   };
-  Sales.getConsoleIncome = function(a, b) {
-    var c = 1E6 * b.unitsSold * Sales.consoleUnitPrice,
-      d =
-      c - b.currentSalesCash,
-      d = 0.1;
-    General.getWeekFromDateString(b.published) + 10 > a.currentWeek ? d = 0.2 : General.getWeekFromDateString(b.published) + 20 > a.currentWeek && (d = 0.13);
-    d = (c - b.currentSalesCash) * (a.getRandom() * d * 0.15 + 0.15 * d);
-    1E4 > d && (d = 5E3 + 5E3 * a.getRandom(), b.unitsSold = (c + d) / 1E6 / Sales.consoleUnitPrice);
-    return d
+  // Thu nhập tuần của console: rút % phần tiềm năng còn lại (1tr unit/đơn giá 50),
+  // tỉ lệ cao hơn trong 10-20 tuần đầu; sàn ~10k và khi chạm sàn thì unitsSold
+  // được tính ngược lại từ tiền. QUIRK gốc: phép tính đầu của income bị khai báo đè.
+  Sales.getConsoleIncome = function(company, consolePlatform) {
+    var totalPotential = 1E6 * consolePlatform.unitsSold * Sales.consoleUnitPrice,
+      income =
+      totalPotential - consolePlatform.currentSalesCash,
+      income = 0.1;
+    General.getWeekFromDateString(consolePlatform.published) + 10 > company.currentWeek ? income = 0.2 : General.getWeekFromDateString(consolePlatform.published) + 20 > company.currentWeek && (income = 0.13);
+    income = (totalPotential - consolePlatform.currentSalesCash) * (company.getRandom() * income * 0.15 + 0.15 * income);
+    1E4 > income && (income = 5E3 + 5E3 * company.getRandom(), consolePlatform.unitsSold = (totalPotential + income) / 1E6 / Sales.consoleUnitPrice);
+    return income
   };
-  Sales.getSalesAnomalyForConsole = function(a, b) {
-    for (var c = Math.floor(a.currentWeek), d = 0, f = a.gameLog.filter(function(a) {
-        return c > a.releaseWeek && !a.soldOut && 0 < a.platforms.filter(function(a) {
-          return a.id ===
-            b.id
-        }).length && 100 >= a.currentSalesRank && 0 < a.currentSalesRank
-      }), k = 0, m = f.length; k < m; k++) d = Math.max(d, (101 - f[k].currentSalesRank) / 100);
-    0 > b.satisFaction - 1 && (d += (b.satisFaction - 1).clamp(-0.5, 0));
-    return d
+  // Anomaly cho console: game đang bán chạy trên console này kéo doanh số lên
+  // (theo rank tốt nhất), độ hài lòng (satisFaction — typo gốc) thấp kéo xuống.
+  Sales.getSalesAnomalyForConsole = function(company, consolePlatform) {
+    for (var week = Math.floor(company.currentWeek), anomaly = 0, games = company.gameLog.filter(function(game) {
+        return week > game.releaseWeek && !game.soldOut && 0 < game.platforms.filter(function(platform) {
+          return platform.id ===
+            consolePlatform.id
+        }).length && 100 >= game.currentSalesRank && 0 < game.currentSalesRank
+      }), i = 0, count = games.length; i < count; i++) anomaly = Math.max(anomaly, (101 - games[i].currentSalesRank) / 100);
+    0 > consolePlatform.satisFaction - 1 && (anomaly += (consolePlatform.satisFaction - 1).clamp(-0.5, 0));
+    return anomaly
   };
-  Sales.sellConsole = function(a, b, c) {
-    b.saleCancelled && (b.unitsSold = b.currentSalesCash / Sales.consoleUnitPrice / 1E6, b.soldOut = !0);
-    var d = 1E6 * b.unitsSold * Sales.consoleUnitPrice;
-    b.currentSalesCash || (b.currentSalesCash = 0);
-    b.currentUnitsSold || (b.currentUnitsSold = 0);
-    b.salesCashLog || (b.salesCashLog = []);
-    b.nextSalesCash &&
-      (b.currentSalesCash += b.nextSalesCash, b.currentUnitsSold += Math.floor(b.nextSalesCash / Sales.consoleUnitPrice), 0 != b.nextSalesCash && a.adjustCash(b.nextSalesCash, "{0} sales".localize().format(b.name)), b.nextSalesCash = void 0);
-    if (Math.floor(d) > b.currentSalesCash) {
-      c > General.getWeekFromDateString(b.published) + 1 && Sales.generateMaintenancePoints(a, b, c);
-      c = 0 === b.currentSalesCash;
-      General.getWeekFromDateString(b.published);
-      var f = Sales.getConsoleIncome(a, b);
-      a = Sales.getSalesAnomalyForConsole(a, b);
-      var k = 0;
-      0 != a && (k =
-        Math.floor(f * a), b.unitsSold += k / Sales.consoleUnitPrice / 1E6);
-      b.nextSalesCash = Math.floor(f + k);
-      0 >= b.nextSalesCash ? (b.nextSalesCash = void 0, b.currentUnitsSold = b.currentSalesCash / Sales.consoleUnitPrice) : b.salesCashLog.push(b.nextSalesCash);
-      c ? (b.firstSales = !0, UI.addSalesCard(b.id, b.name, b.currentSalesCash, d, b.currentUnitsSold, -1, b.salesCashLog, b.nextSalesCash, Sales.consoleUnitPrice)) : (b.firstSales = !1, UI.updateSalesCard(b.id, b.currentUnitsSold, b.nextSalesCash, b.salesCashLog, Sales.consoleUnitPrice, -1))
-    } else UI.removeSalesCard(b.id,
-      !0), UI.removeMaintenanceCard(b, !1), "{0} is now off the market. It sold {1} units generating {2} in sales.".localize().format(b.name, UI.getLongNumberString(b.currentUnitsSold), UI.getLongNumberString(b.currentSalesCash))
+  // Bán console 1 tuần: hiện thực hoá nextSalesCash, sinh điểm bảo trì, tính
+  // tuần kế tiếp + cập nhật sales card. QUIRK gốc: THAM SỐ week bị tái sử dụng
+  // làm cờ "tuần đầu", THAM SỐ company bị tái sử dụng làm anomaly; lệnh
+  // General.getWeekFromDateString(consolePlatform.published); đứng một mình không dùng
+  // kết quả; chuỗi "off the market" cuối hàm bị format xong rồi VỨT ĐI.
+  Sales.sellConsole = function(company, consolePlatform, week) {
+    consolePlatform.saleCancelled && (consolePlatform.unitsSold = consolePlatform.currentSalesCash / Sales.consoleUnitPrice / 1E6, consolePlatform.soldOut = !0);
+    var totalPotential = 1E6 * consolePlatform.unitsSold * Sales.consoleUnitPrice;
+    consolePlatform.currentSalesCash || (consolePlatform.currentSalesCash = 0);
+    consolePlatform.currentUnitsSold || (consolePlatform.currentUnitsSold = 0);
+    consolePlatform.salesCashLog || (consolePlatform.salesCashLog = []);
+    consolePlatform.nextSalesCash &&
+      (consolePlatform.currentSalesCash += consolePlatform.nextSalesCash, consolePlatform.currentUnitsSold += Math.floor(consolePlatform.nextSalesCash / Sales.consoleUnitPrice), 0 != consolePlatform.nextSalesCash && company.adjustCash(consolePlatform.nextSalesCash, "{0} sales".localize().format(consolePlatform.name)), consolePlatform.nextSalesCash = void 0);
+    if (Math.floor(totalPotential) > consolePlatform.currentSalesCash) {
+      week > General.getWeekFromDateString(consolePlatform.published) + 1 && Sales.generateMaintenancePoints(company, consolePlatform, week);
+      week = 0 === consolePlatform.currentSalesCash;
+      General.getWeekFromDateString(consolePlatform.published);
+      var income = Sales.getConsoleIncome(company, consolePlatform);
+      company = Sales.getSalesAnomalyForConsole(company, consolePlatform);
+      var anomalyBonus = 0;
+      0 != company && (anomalyBonus =
+        Math.floor(income * company), consolePlatform.unitsSold += anomalyBonus / Sales.consoleUnitPrice / 1E6);
+      consolePlatform.nextSalesCash = Math.floor(income + anomalyBonus);
+      0 >= consolePlatform.nextSalesCash ? (consolePlatform.nextSalesCash = void 0, consolePlatform.currentUnitsSold = consolePlatform.currentSalesCash / Sales.consoleUnitPrice) : consolePlatform.salesCashLog.push(consolePlatform.nextSalesCash);
+      week ? (consolePlatform.firstSales = !0, UI.addSalesCard(consolePlatform.id, consolePlatform.name, consolePlatform.currentSalesCash, totalPotential, consolePlatform.currentUnitsSold, -1, consolePlatform.salesCashLog, consolePlatform.nextSalesCash, Sales.consoleUnitPrice)) : (consolePlatform.firstSales = !1, UI.updateSalesCard(consolePlatform.id, consolePlatform.currentUnitsSold, consolePlatform.nextSalesCash, consolePlatform.salesCashLog, Sales.consoleUnitPrice, -1))
+    } else UI.removeSalesCard(consolePlatform.id,
+      !0), UI.removeMaintenanceCard(consolePlatform, !1), "{0} is now off the market. It sold {1} units generating {2} in sales.".localize().format(consolePlatform.name, UI.getLongNumberString(consolePlatform.currentUnitsSold), UI.getLongNumberString(consolePlatform.currentSalesCash))
   };
-  var m = function(a) { for (var b = a.salesCashLog.length, c = 0, d = b - 1; d > Math.max(b - 5, 0); d--) c += a.salesCashLog[d]; return Math.floor(c / Sales.consoleUnitPrice) };
-  Sales.generateMaintenancePoints = function(a, b, c) {
-    void 0 === b.maintenancePoints && (b.repairPoints = 0, b.maintenancePoints = 0, b.maintenanceLog = []);
-    c = 1E6 * b.unitsSold;
-    c = Math.min(32.5 * m(b) / c * 10, 45);
-    a = Math.max(5, Math.floor(c - c * (0.4 * a.getRandom() + 0.6 * b.qF)));
-    b.maintenancePoints += a;
-    b.maintenanceLog.push(b.maintenancePoints);
-    UI.updateMaintenanceCard(b)
+  // (gốc: var m) Ước lượng unit bán/tuần gần đây của console: tổng 4 entry cuối
+  // của salesCashLog chia đơn giá.
+  var getRecentConsoleUnits = function(consolePlatform) { for (var length = consolePlatform.salesCashLog.length, sum = 0, i = length - 1; i > Math.max(length - 5, 0); i--) sum += consolePlatform.salesCashLog[i]; return Math.floor(sum / Sales.consoleUnitPrice) };
+  // Sinh điểm bảo trì console hằng tuần (cho minigame sửa lỗi phần cứng):
+  // nhiều unit bán ra -> nhiều điểm; chất lượng console (qF) cao -> ít điểm.
+  // QUIRK gốc: THAM SỐ week bị tái sử dụng làm tỉ lệ, THAM SỐ company bị tái
+  // sử dụng làm số điểm mới.
+  Sales.generateMaintenancePoints = function(company, consolePlatform, week) {
+    void 0 === consolePlatform.maintenancePoints && (consolePlatform.repairPoints = 0, consolePlatform.maintenancePoints = 0, consolePlatform.maintenanceLog = []);
+    week = 1E6 * consolePlatform.unitsSold;
+    week = Math.min(32.5 * getRecentConsoleUnits(consolePlatform) / week * 10, 45);
+    company = Math.max(5, Math.floor(week - week * (0.4 * company.getRandom() + 0.6 * consolePlatform.qF)));
+    consolePlatform.maintenancePoints += company;
+    consolePlatform.maintenanceLog.push(consolePlatform.maintenancePoints);
+    UI.updateMaintenanceCard(consolePlatform)
   };
-  Sales.sellSDKs = function(a) {
-    var b = a.engines.filter(function(a) { return -1 != a.parts.indexOf(Research.sdk) });
-    if (0 < b.length)
-      for (var b = b.sort(function(a, b) { return a.techLevel - b.techLevel }), c = 0; c < b.length; c++)
-        if (b[c].releaseWeek + 96 > a.currentWeek) {
-          var d = b[c].costs / 12,
-            f = Platforms.getPlatformsOnMarket(a).filter(function(a) { return !a.isCustom }).max(function(a) { return a.techLevel });
-          f && (d *= b[c].techLevel / f);
-          a.adjustCash(d, b[c].name + " SDK".localize("short for Software Development Kit"));
+  // Thu nhập SDK: engine mới nhất (trong 96 tuần) có part SDK đem lại tiền hằng
+  // tuần = chi phí engine/12, nhân tỉ lệ techLevel so với platform mạnh nhất.
+  Sales.sellSDKs = function(company) {
+    var sdkEngines = company.engines.filter(function(engine) { return -1 != engine.parts.indexOf(Research.sdk) });
+    if (0 < sdkEngines.length)
+      for (var sdkEngines = sdkEngines.sort(function(engineA, engineB) { return engineA.techLevel - engineB.techLevel }), i = 0; i < sdkEngines.length; i++)
+        if (sdkEngines[i].releaseWeek + 96 > company.currentWeek) {
+          var income = sdkEngines[i].costs / 12,
+            maxTechLevel = Platforms.getPlatformsOnMarket(company).filter(function(platform) { return !platform.isCustom }).max(function(platform) { return platform.techLevel });
+          maxTechLevel && (income *= sdkEngines[i].techLevel / maxTechLevel);
+          company.adjustCash(income, sdkEngines[i].name + " SDK".localize("short for Software Development Kit"));
           break
         }
   };
-  Sales.applyGridSales = function(a) {
-    if (a.flags.grid) {
-      for (var b = Platforms.getPlatformsOnMarket(a), c = Platforms.getMarketSizeForWeek(b.first(function(a) { return "PC" === a.id }), a.currentWeek, a, !0), d = "PC", f = b.filter(function(a) { return a.isCustom }), k = 0; k < f.length; k++) { var m = Platforms.getMarketSizeForWeek(f[k], a.currentWeek, a, !0);
-        m > c && (c = m, d = f[k].id) } b = b.first(function(a) { return a.id === d });
-      a.adjustCash(Platforms.getTotalMarketSizePercent(b,
+  // Thu nhập Grid (nền tảng phân phối số sau khi nghiên cứu): 2tr x % thị phần
+  // của platform lớn nhất (PC hoặc console tự làm có market size cao hơn).
+  // QUIRK gốc: biến platforms bị tái sử dụng làm platform được chọn.
+  Sales.applyGridSales = function(company) {
+    if (company.flags.grid) {
+      for (var platforms = Platforms.getPlatformsOnMarket(company), maxMarketSize = Platforms.getMarketSizeForWeek(platforms.first(function(platform) { return "PC" === platform.id }), company.currentWeek, company, !0), bestId = "PC", customPlatforms = platforms.filter(function(platform) { return platform.isCustom }), i = 0; i < customPlatforms.length; i++) { var size = Platforms.getMarketSizeForWeek(customPlatforms[i], company.currentWeek, company, !0);
+        size > maxMarketSize && (maxMarketSize = size, bestId = customPlatforms[i].id) } platforms = platforms.first(function(platform) { return platform.id === bestId });
+      company.adjustCash(Platforms.getTotalMarketSizePercent(platforms,
         GameManager.company) / 100 * 2E6, "Grid income".localize("heading"))
     }
   }

@@ -1,13 +1,37 @@
+/**
+ * domain/simulation/project-contracts.js — Hợp đồng thuê ngoài & hợp đồng publisher.
+ * Định nghĩa global: ProjectContracts.
+ *
+ * Hai "provider" đăng ký trong namespace (mọi property có .id được getAllContracts
+ * gom lại):
+ * - genericContracts: hợp đồng nhỏ/vừa/lớn (làm theo điểm Design/Tech trong vài
+ *   tuần). Danh sách sinh ngẫu nhiên theo seed lưu trong company.flags["contracts"+size]
+ *   (MersenneTwister — giữ nguyên danh sách khi load lại, làm mới sau ~24k tuần-giây).
+ * - publisherContracts: hợp đồng làm game cho publisher (topic/genre/platform/
+ *   audience chỉ định, điểm review tối thiểu, tiền thưởng + royalty, phạt nếu fail).
+ *
+ * QUIRK gốc đáng chú ý (giữ nguyên):
+ * - buildGenericContracts: dòng "m = contract = {...}" tạo IMPLICIT GLOBAL
+ *   `contract` (không var) — giữ nguyên hành vi monolith.
+ * - randomCount luôn trả về max-1 (floor(roll*max) <= max-1) nhưng vẫn tiêu thụ
+ *   1 số ngẫu nhiên của twister (giữ để không lệch chuỗi random).
+ * - Nhánh "12 == C" trong buildGenericContracts không bao giờ chạy (C là 11/30/100).
+ */
 var ProjectContracts = {};
 (function() {
-  var a = ProjectContracts;
-  a.getAvailable = function(b, c) { for (var d = [], g = a.getAllContracts().filter(function(a) { return (!a.type || a.type == c) && a.isAvailable && a.isAvailable(b) }), f = 0; f < g.length; f++) { var k = g[f].getContract(b);
-      k instanceof Array ? d.addRange(k) : d.push(k) } return d };
-  a.getAllContracts = function() { var b = [],
-      c; for (c in a)
-      if (a.hasOwnProperty(c)) { var d = a[c];
-        void 0 != d.id && b.push(d) } return b };
-  var b = [{
+  var contracts = ProjectContracts;
+  // Lấy danh sách hợp đồng khả dụng cho company theo loại (type: "generic"
+  // hoặc "gameContract"); provider có thể trả về 1 hợp đồng hoặc 1 mảng.
+  contracts.getAvailable = function(company, type) { for (var available = [], providers = contracts.getAllContracts().filter(function(provider) { return (!provider.type || provider.type == type) && provider.isAvailable && provider.isAvailable(company) }), i = 0; i < providers.length; i++) { var contract = providers[i].getContract(company);
+      contract instanceof Array ? available.addRange(contract) : available.push(contract) } return available };
+  // Gom mọi provider đã đăng ký trong namespace ProjectContracts (kể cả mod thêm vào).
+  contracts.getAllContracts = function() { var all = [],
+      key; for (key in contracts)
+      if (contracts.hasOwnProperty(key)) { var member = contracts[key];
+        void 0 != member.id && all.push(member) } return all };
+  // Template hợp đồng NHỎ (gốc: var b) — tF/dF: tỉ lệ điểm Tech/Design yêu cầu,
+  // rF: hệ số điểm Research thưởng khi hoàn thành.
+  var smallTemplates = [{
       name: "Logo Animation".localize("heading"),
       description: "Create an animation for an existing logo.".localize(),
       tF: 1,
@@ -19,7 +43,8 @@ var ProjectContracts = {};
       tF: 2,
       dF: 0.2
     }, { name: "Spritesheet Software".localize("heading"), description: "Our staff needs to be taught how to use these modern technologies.".localize(), tF: 3, dF: 2 }, { name: "Library Software".localize("heading"), description: "Develop a simple library management system".localize(), tF: 5, dF: 1 }],
-    c = [{ name: "Usability Study".localize("heading"), description: "Perform a detailed usability study.".localize(), tF: 5, dF: 6.5 }, {
+    // Template hợp đồng VỪA (gốc: var c)
+    mediumTemplates = [{ name: "Usability Study".localize("heading"), description: "Perform a detailed usability study.".localize(), tF: 5, dF: 6.5 }, {
       name: "Review Game Concept".localize("heading"),
       description: "Review a game concept using your expertise.".localize(),
       tF: 3,
@@ -37,7 +62,8 @@ var ProjectContracts = {};
       tF: 2,
       rF: 1.5
     }, { name: "Vacuum Robot".localize("heading"), description: "Create a revolutionary AI for a vacuum robot".localize(), tF: 2, dF: 1.4 }, { name: "Website".localize("heading"), description: "We just heard of this thing called internet. We want to have one.".localize(), tF: 2, dF: 1.3 }],
-    f = [{ name: "Game Port".localize("heading"), description: "Port a game to a different platform.".localize(), tF: 3.2, dF: 1.7, rF: 1.2 }, {
+    // Template hợp đồng LỚN (gốc: var f)
+    largeTemplates = [{ name: "Game Port".localize("heading"), description: "Port a game to a different platform.".localize(), tF: 3.2, dF: 1.7, rF: 1.2 }, {
       name: "Cut Scenes".localize("heading"),
       description: "Deliver professional cut scenes for a game.".localize(),
       tF: 1,
@@ -50,166 +76,215 @@ var ProjectContracts = {};
       dF: 1,
       rF: 1.5
     }];
-  a.genericContracts = {
+  // Provider hợp đồng thuê ngoài thường (mở khoá medium/large qua company.flags).
+  contracts.genericContracts = {
     id: "genericContracts",
     type: "generic",
-    isAvailable: function(a) { return !0 },
-    getContract: function(a) { var d = n(a, "small"),
-        g = k(d),
-        g = new MersenneTwister(g),
-        d = m(d, b, "small", 4);
-      a.flags.mediumContractsEnabled && d.addRange(m(n(a, "medium"), c, "medium", 3));
-      a.flags.largeContractsEnabled && d.addRange(m(n(a, "large"), f, "large", 2)); return d.shuffle(g).filter(function(a) { return !a.skip }) },
-    complete: function(a, b, c) {
-      n(a, c.size).contractsDone.push(c.index);
-      b ? a.notifications.push(l(c)) : a.notifications.push(g(c));
-      GameManager.contractFinished(b)
+    isAvailable: function(company) { return !0 },
+    // Sinh danh sách: tối đa 4 small + 3 medium + 2 large (randomCount luôn trả
+    // max-1 — xem QUIRK đầu file), xáo trộn bằng twister theo seed của nhóm small.
+    // QUIRK gốc: biến settings bị tái sử dụng làm danh sách kết quả.
+    getContract: function(company) { var settings = getSettings(company, "small"),
+        shuffleRng = ensureSeed(settings),
+        shuffleRng = new MersenneTwister(shuffleRng),
+        settings = buildGenericContracts(settings, smallTemplates, "small", 4);
+      company.flags.mediumContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "medium"), mediumTemplates, "medium", 3));
+      company.flags.largeContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "large"), largeTemplates, "large", 2)); return settings.shuffle(shuffleRng).filter(function(contract) { return !contract.skip }) },
+    // Kết thúc hợp đồng: ghi index vào contractsDone (để không sinh lại),
+    // đẩy notification thành công/thất bại rồi báo GameManager.
+    complete: function(company, success, contract) {
+      getSettings(company, contract.size).contractsDone.push(contract.index);
+      success ? company.notifications.push(buildSuccessNotification(contract)) : company.notifications.push(buildFailureNotification(contract));
+      GameManager.contractFinished(success)
     }
   };
-  var d = function(a) { a.seed = Math.floor(65535 * Math.random());
-      a.expireBy = GameManager.gameTime + 24E3 * GameManager.SECONDS_PER_WEEK;
-      a.contractsDone = [] },
-    k = function(a) { a.seed ? a.expireBy <= GameManager.gameTime && (d(a), a.initialSettings = !1) : (d(a), a.initialSettings = !0); return a.seed },
-    m = function(a, b, c, d) {
-      var g = k(a),
-        g = new MersenneTwister(g),
-        f = [];
-      b = b.slice();
-      d = q(g, d);
-      a.initialSettings && (d = Math.max(1, d));
-      for (var l = 0; l < d && 0 < b.length; l++) {
-        var m = b.pickRandom(g);
-        b.remove(m);
-        var n = c,
-          p = g,
-          s = p.random();
-        0.8 < p.random() && (s += p.random());
-        var C = 11;
-        "medium" == n ? C = 30 : "large" == n && (C = 100);
-        12 == C && 2 < GameManager.company.staff.length && (C += 6);
-        var J = GameManager.company.getCurrentDate().year / 25,
-          C = C + C * J,
-          J = C + C * s,
-          C = J / (m.dF + m.tF),
-          s = C * m.dF,
-          C = C * m.tF,
-          s = s + 0.2 * s * p.random() * p.randomSign(),
-          C = C + 0.2 * C * p.random() * p.randomSign(),
-          s = Math.floor(s),
-          C = Math.floor(C),
-          J = 1E3 * J,
-          J = J / 1E3,
-          J = 1E3 * Math.floor(J),
-          K = Math.floor(3 + 7 * p.random());
-        "small" === n && (K = Math.floor(3 + 3 * p.random()));
-        p = 0.2 * J + 0.3 * J * p.random();
-        p /= 1E3;
-        p = 1E3 * Math.floor(p);
-        m = contract = { name: m.name, description: m.description, requiredD: s, requiredT: C, spawnedD: 0, spawnedT: 0, payment: J, penalty: -p, weeksToFinish: K, rF: m.rF, isGeneric: !0, size: n };
-        m.id = "genericContracts";
-        m.index = l;
-        a.contractsDone && -1 != a.contractsDone.indexOf(l) && (m.skip = !0);
-        f.push(m)
+  // (gốc: var d) Làm mới settings của 1 nhóm hợp đồng: seed mới + hạn mới + xoá
+  // danh sách đã hoàn thành.
+  var resetSettings = function(settings) { settings.seed = Math.floor(65535 * Math.random());
+      settings.expireBy = GameManager.gameTime + 24E3 * GameManager.SECONDS_PER_WEEK;
+      settings.contractsDone = [] },
+    // (gốc: var k) Bảo đảm settings có seed còn hạn; trả về seed.
+    // initialSettings = true nếu đây là lần sinh đầu tiên của nhóm này.
+    ensureSeed = function(settings) { settings.seed ? settings.expireBy <= GameManager.gameTime && (resetSettings(settings), settings.initialSettings = !1) : (resetSettings(settings), settings.initialSettings = !0); return settings.seed },
+    // (gốc: var m) Sinh danh sách hợp đồng generic từ template theo seed.
+    // Công thức điểm: base (11/30/100) tăng theo năm hiện tại (+year/25) và độ
+    // khó ngẫu nhiên, chia cho (dF+tF) rồi nhân lại từng hệ số, jitter ±20%.
+    buildGenericContracts = function(settings, templates, size, maxCount) {
+      var seed = ensureSeed(settings),
+        seed = new MersenneTwister(seed),
+        result = [];
+      templates = templates.slice();
+      maxCount = randomCount(seed, maxCount);
+      settings.initialSettings && (maxCount = Math.max(1, maxCount));
+      for (var i = 0; i < maxCount && 0 < templates.length; i++) {
+        var template = templates.pickRandom(seed);
+        templates.remove(template);
+        // sizeName/rng là alias (gốc: n, p); difficulty: 20% cơ hội cộng thêm 1 roll nữa.
+        var sizeName = size,
+          rng = seed,
+          difficulty = rng.random();
+        0.8 < rng.random() && (difficulty += rng.random());
+        var basePoints = 11;
+        "medium" == sizeName ? basePoints = 30 : "large" == sizeName && (basePoints = 100);
+        // QUIRK gốc: basePoints không bao giờ bằng 12 (11/30/100) — nhánh chết.
+        12 == basePoints && 2 < GameManager.company.staff.length && (basePoints += 6);
+        // payment (gốc: J) lần lượt là: hệ số năm -> tổng điểm -> tiền thưởng;
+        // basePoints (gốc: C) -> điểm/đơn-vị -> điểm Tech; difficulty (gốc: s) -> điểm Design.
+        var payment = GameManager.company.getCurrentDate().year / 25,
+          basePoints = basePoints + basePoints * payment,
+          payment = basePoints + basePoints * difficulty,
+          basePoints = payment / (template.dF + template.tF),
+          difficulty = basePoints * template.dF,
+          basePoints = basePoints * template.tF,
+          difficulty = difficulty + 0.2 * difficulty * rng.random() * rng.randomSign(),
+          basePoints = basePoints + 0.2 * basePoints * rng.random() * rng.randomSign(),
+          difficulty = Math.floor(difficulty),
+          basePoints = Math.floor(basePoints),
+          payment = 1E3 * payment,
+          payment = payment / 1E3,
+          payment = 1E3 * Math.floor(payment),
+          weeksToFinish = Math.floor(3 + 7 * rng.random());
+        "small" === sizeName && (weeksToFinish = Math.floor(3 + 3 * rng.random()));
+        // rng bị TÁI SỬ DỤNG làm tiền phạt (quirk gốc): 20-50% tiền thưởng, tròn nghìn.
+        rng = 0.2 * payment + 0.3 * payment * rng.random();
+        rng /= 1E3;
+        rng = 1E3 * Math.floor(rng);
+        // QUIRK gốc: "template = contract = {...}" — `contract` là IMPLICIT GLOBAL
+        // (không var), giữ nguyên; template bị tái sử dụng làm object hợp đồng.
+        template = contract = { name: template.name, description: template.description, requiredD: difficulty, requiredT: basePoints, spawnedD: 0, spawnedT: 0, payment: payment, penalty: -rng, weeksToFinish: weeksToFinish, rF: template.rF, isGeneric: !0, size: sizeName };
+        template.id = "genericContracts";
+        template.index = i;
+        settings.contractsDone && -1 != settings.contractsDone.indexOf(i) && (template.skip = !0);
+        result.push(template)
       }
-      return f
+      return result
     },
-    l = function(a) {
-      var b = ["Thank you for taking care of this for us.".localize(), "Well done.".localize(), "Just what we wanted.".localize(), "Excellent work.".localize(), "Thank you for the quick work.".localize(), "Would hire again.".localize(),
+    // (gốc: var l) Notification hoàn thành hợp đồng + cộng tiền.
+    // QUIRK gốc: biến messages bị khai báo lại thành Notification trong cùng câu var.
+    buildSuccessNotification = function(contract) {
+      var messages = ["Thank you for taking care of this for us.".localize(), "Well done.".localize(), "Just what we wanted.".localize(), "Excellent work.".localize(), "Thank you for the quick work.".localize(), "Would hire again.".localize(),
           "Nice job.".localize(), "Success!".localize()
         ],
-        b = new Notification({ header: "Contract Successful".localize("heading"), text: b.pickRandom() + "\n" + "We will transfer {0} to your account.".localize().format(UI.getShortNumberString(a.payment)), weeksUntilFired: 0.2, previewImage: "./images/notificationIcons/icon_notification_new_money.png" });
-      b.adjustCash(a.payment, "contract payment".localize("heading"));
-      return b
+        messages = new Notification({ header: "Contract Successful".localize("heading"), text: messages.pickRandom() + "\n" + "We will transfer {0} to your account.".localize().format(UI.getShortNumberString(contract.payment)), weeksUntilFired: 0.2, previewImage: "./images/notificationIcons/icon_notification_new_money.png" });
+      messages.adjustCash(contract.payment, "contract payment".localize("heading"));
+      return messages
     },
-    g = function(a) {
-      var b = ["This is very disappointing.".localize(), "You didn't complete the contract on time".localize(),
+    // (gốc: var g) Notification thất bại hợp đồng + trừ tiền phạt.
+    // QUIRK gốc: tham số contract bị tái sử dụng làm số tiền phạt.
+    buildFailureNotification = function(contract) {
+      var messages = ["This is very disappointing.".localize(), "You didn't complete the contract on time".localize(),
         "Hope you can make it next time.".localize(), "Seems like this was too big of a job for you.".localize(), "Unfortunately the deadline is here.".localize()
       ];
-      a = a.penalty;
-      b = new Notification({ header: "Contract Failed".localize("heading"), text: b.pickRandom() + "\n" + "A penalty of {0} will be applied to your account.".localize().format(UI.getShortNumberString(a)), weeksUntilFired: 0.2, previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png", type: NotificationType.AutoPopup });
-      b.adjustCash(a,
+      contract = contract.penalty;
+      messages = new Notification({ header: "Contract Failed".localize("heading"), text: messages.pickRandom() + "\n" + "A penalty of {0} will be applied to your account.".localize().format(UI.getShortNumberString(contract)), weeksUntilFired: 0.2, previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png", type: NotificationType.AutoPopup });
+      messages.adjustCash(contract,
         "contract penalty".localize("heading"));
-      return b
+      return messages
     },
-    n = function(a, b) { var c = "contracts" + b,
-        d = a.flags[c];
-      d || (d = { id: c }, a.flags[c] = d); return d };
-  a.publisherContracts = {
+    // (gốc: var n) Lấy/tạo object settings của nhóm hợp đồng trong company.flags
+    // (key: "contractssmall"/"contractsmedium"/"contractslarge"/"contractspublisher").
+    getSettings = function(company, sizeKey) { var key = "contracts" + sizeKey,
+        settings = company.flags[key];
+      settings || (settings = { id: key }, company.flags[key] = settings); return settings };
+  // Provider hợp đồng publisher (làm game theo yêu cầu, mở ở level 2+ qua UI).
+  contracts.publisherContracts = {
     id: "publisherContracts",
     type: "gameContract",
-    isAvailable: function(a) { return !0 },
-    getContract: function(a) { var b = n(a, "publisher"); return s(a, b, 5).filter(function(a) { return !a.skip }) },
-    complete: function(a, b, c) {
-      var d;
-      d = b ? ["The game meets the required ratings. We are looking forward to future business.".localize()].pickRandom() : ["The game doesn't live up to expectations.\nAs per contract a penalty will be applied to your account.".localize()].pickRandom();
-      d = new Notification({ header: "Publisher".localize("heading"), text: c.publisher + ": " + d, weeksUntilFired: 2 + 2 * a.getRandom(), previewImage: "./images/notificationIcons/icon_notification_new_money.png" });
-      b || (d.adjustCash(-c.penalty, "contract penalty".localize("heading")), d.previewImage = "./images/notificationIcons/icon_notification_new_money_penalty.png", d.type = NotificationType.AutoPopup);
-      a.notifications.push(d)
+    isAvailable: function(company) { return !0 },
+    getContract: function(company) { var settings = getSettings(company, "publisher"); return buildPublisherContracts(company, settings, 5).filter(function(contract) { return !contract.skip }) },
+    // Kết thúc hợp đồng publisher: khen nếu đạt minScore, phạt tiền nếu không.
+    // QUIRK gốc: biến message bị tái sử dụng làm Notification.
+    complete: function(company, success, contract) {
+      var message;
+      message = success ? ["The game meets the required ratings. We are looking forward to future business.".localize()].pickRandom() : ["The game doesn't live up to expectations.\nAs per contract a penalty will be applied to your account.".localize()].pickRandom();
+      message = new Notification({ header: "Publisher".localize("heading"), text: contract.publisher + ": " + message, weeksUntilFired: 2 + 2 * company.getRandom(), previewImage: "./images/notificationIcons/icon_notification_new_money.png" });
+      success || (message.adjustCash(-contract.penalty, "contract penalty".localize("heading")), message.previewImage = "./images/notificationIcons/icon_notification_new_money_penalty.png", message.type = NotificationType.AutoPopup);
+      company.notifications.push(message)
     }
   };
-  var q = function(a, b) { var c = a.random(); return Math.max(b - 1, Math.floor(c * b)) },
-    p = [{
+  // (gốc: var q) Xem QUIRK đầu file: luôn trả về max-1 nhưng vẫn tiêu thụ 1 roll.
+  var randomCount = function(rng, max) { var roll = rng.random(); return Math.max(max - 1, Math.floor(roll * max)) },
+    // (gốc: var p) Tên các publisher hư cấu (nhại Activision, EA, Capcom...).
+    publisherNames = [{
       id: "ActiveVisionaries",
       name: "Active Visionaries"
     }, { id: "ea", name: "Electronic Mass Productions" }, { id: "RockvilleSoftworks", name: "Rockville Softworks" }, { id: "BlueBitGames", name: "Blue Bit Games" }, { id: "CapeCom", name: "CapeCom" }, { id: "Codemeisters", name: "Codemeisters" }, { id: "DeepPlatinum", name: "Deep Platinum" }, { id: "InfroGames", name: "InfroGames" }, { id: "LoWoodProductions", name: "LoWood Productions" }, { id: "TGQ", name: "TGQ" }, { id: "\u00dcberSoft", name: "\u00dcberSoft" }],
-    s = function(a, b, c) {
-      var d = [],
-        g = b.seed,
-        f = new MersenneTwister(k(b));
-      b.seed !=
-        g && (b.topics = void 0, b.researchedTopics = void 0, b.excludes = void 0, b.platforms = void 0);
-      var l, m;
-      if (b.topics && b.researchedTopics && b.platforms) { g = b.topics.map(function(a) { return Topics.topics.first(function(b) { return b.id === a }) });
-        l = b.researchedTopics.map(function(a) { return Topics.topics.first(function(b) { return b.id === a }) }); var n = Platforms.getPlatforms(a, !0);
-        m = b.platforms.map(function(a) { return n.first(function(b) { return b.id === a }) }) } else {
-        g = a.topics.slice();
-        g.addRange(General.getTopicsAvailableForResearch(a));
-        b.topics = g.map(function(a) { return a.id });
-        l = a.topics.map(function(a) { return a.id });
-        b.researchedTopics = l;
-        m = Platforms.getPlatformsOnMarket(a).filter(function(a) { return !a.isCustom && Platforms.doesPlatformSupportGameSize(a, "medium") });
-        b.platforms = m.map(function(a) { return a.id });
-        b.excludes = [];
-        var s = a.gameLog.last();
-        s && b.excludes.push({ genre: s.genre.id, topic: s.topic.id })
+    // (gốc: var s) Sinh danh sách hợp đồng publisher theo seed. Cache topic/
+    // platform khả dụng vào settings để danh sách ổn định giữa các lần mở UI;
+    // seed đổi (hết hạn) thì xoá cache.
+    buildPublisherContracts = function(company, settings, maxCount) {
+      // QUIRK gốc: biến topics ban đầu giữ seed CŨ để phát hiện seed vừa bị reset.
+      var result = [],
+        topics = settings.seed,
+        rng = new MersenneTwister(ensureSeed(settings));
+      settings.seed !=
+        topics && (settings.topics = void 0, settings.researchedTopics = void 0, settings.excludes = void 0, settings.platforms = void 0);
+      var researchedTopics, platformPool;
+      if (settings.topics && settings.researchedTopics && settings.platforms) { topics = settings.topics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) });
+        researchedTopics = settings.researchedTopics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) }); var allPlatforms = Platforms.getPlatforms(company, !0);
+        platformPool = settings.platforms.map(function(id) { return allPlatforms.first(function(platform) { return platform.id === id }) }) } else {
+        topics = company.topics.slice();
+        topics.addRange(General.getTopicsAvailableForResearch(company));
+        settings.topics = topics.map(function(topic) { return topic.id });
+        // QUIRK gốc: ở nhánh else này researchedTopics là mảng ID (chuỗi) trong khi
+        // nhánh cache ở trên là mảng object topic -> topics.except(researchedTopics)
+        // bên dưới không loại được gì ở lần sinh đầu tiên (hành vi không nhất quán).
+        researchedTopics = company.topics.map(function(topic) { return topic.id });
+        settings.researchedTopics = researchedTopics;
+        platformPool = Platforms.getPlatformsOnMarket(company).filter(function(platform) { return !platform.isCustom && Platforms.doesPlatformSupportGameSize(platform, "medium") });
+        settings.platforms = platformPool.map(function(platform) { return platform.id });
+        settings.excludes = [];
+        // excludes (gốc: s) tạm giữ game mới nhất để loại combo vừa phát hành.
+        var excludes = company.gameLog.last();
+        excludes && settings.excludes.push({ genre: excludes.genre.id, topic: excludes.topic.id })
       }
-      s = b.excludes.slice();
-      c = q(f, c);
-      b.initialSettings && (c = Math.max(1, c));
-      b = ["medium"];
-      a.canDevelopLargeGames() && b.addRange(["large", "large", "large"]);
-      for (var F = ["young", "everyone", "mature"], C = { medium: 15E4, large: 75E4 }, J = 0; J < c; J++) {
-        var K = 0,
-          L = void 0,
-          H = void 0;
-        0.7 >= f.random() && (L = General.getAvailableGenres(a).pickRandom(f), K += 0.1);
-        if (0.7 >= f.random()) { do
-            if (H = 0.7 >= f.random() ? g.except(l).pickRandom(f) : g.pickRandom(f), void 0 === H) break; while (s.some(function(a) { return (void 0 === L || a.genre === L.id) && a.topic === H.id }));
-          void 0 != H && (K += 0.1) }(L || H) && s.push({ genre: L ? L.id : void 0, topic: H ? H.id : void 0 });
-        var G = void 0;
-        0.7 >= f.random() && (G = m.pickRandom(f));
-        var I = void 0;
-        a.canSetTargetAudience() && 0.2 >= f.random() && (I = F.pickRandom(f));
-        var K = K + 0.8 * f.random(),
-          N = 4 + Math.floor(5 * K),
-          O;
-        do O = b.pickRandom(f); while (void 0 != G && !Platforms.doesPlatformSupportGameSize(G, O));
-        var M = N / 10 * C[O],
-          M = M / 5E3,
-          M = 5E3 * Math.max(1, Math.floor(M)),
-          R = 1.2 * M + 1.8 * M * f.random(),
-          R = R / 5E3,
-          R = 5E3 * Math.floor(R),
-          S;
-        S = G && G.company && 0.2 >= f.random() ? G.company : p.pickRandom(f).name;
-        var K = Math.floor(7 + 8 * K) / 100,
-          Q = H ? H.name : "Any Topic".localize(),
-          Q = Q + (" / " + (L ? L.name : "Any Genre".localize()));
-        !G || Platforms.getPlatformsOnMarket(a).first(function(a) {
-          return a.id ===
-            G.id
-        }) ? d.push({ id: "publisherContracts", refNumber: Math.floor(65535 * Math.random()), type: "gameContract", name: Q, description: "Publisher: {0}".localize().format(S), publisher: S, topic: H ? H.id : H, genre: L ? L.id : L, platform: G ? G.id : void 0, gameSize: O, gameAudience: I, minScore: N, payment: M, penalty: R, royaltyRate: K }) : c++
+      excludes = settings.excludes.slice();
+      maxCount = randomCount(rng, maxCount);
+      settings.initialSettings && (maxCount = Math.max(1, maxCount));
+      // QUIRK gốc: biến settings bị TÁI SỬ DỤNG làm danh sách cỡ game có thể yêu cầu
+      // (large lặp 3 lần để tăng xác suất khi đã mở khoá).
+      settings = ["medium"];
+      company.canDevelopLargeGames() && settings.addRange(["large", "large", "large"]);
+      for (var audiences = ["young", "everyone", "mature"], paymentBySize = { medium: 15E4, large: 75E4 }, i = 0; i < maxCount; i++) {
+        // quality (gốc: K) tích luỹ độ "chặt" của yêu cầu -> quyết định minScore và royalty.
+        var quality = 0,
+          genre = void 0,
+          topic = void 0;
+        0.7 >= rng.random() && (genre = General.getAvailableGenres(company).pickRandom(rng), quality += 0.1);
+        // 70% cơ hội chỉ định topic (ưu tiên topic chưa nghiên cứu), tránh trùng excludes.
+        if (0.7 >= rng.random()) { do
+            if (topic = 0.7 >= rng.random() ? topics.except(researchedTopics).pickRandom(rng) : topics.pickRandom(rng), void 0 === topic) break; while (excludes.some(function(exclude) { return (void 0 === genre || exclude.genre === genre.id) && exclude.topic === topic.id }));
+          void 0 != topic && (quality += 0.1) }(genre || topic) && excludes.push({ genre: genre ? genre.id : void 0, topic: topic ? topic.id : void 0 });
+        var platform = void 0;
+        0.7 >= rng.random() && (platform = platformPool.pickRandom(rng));
+        var audience = void 0;
+        company.canSetTargetAudience() && 0.2 >= rng.random() && (audience = audiences.pickRandom(rng));
+        // minScore 4..9 theo quality; chọn cỡ game mà platform chỉ định hỗ trợ.
+        var quality = quality + 0.8 * rng.random(),
+          minScore = 4 + Math.floor(5 * quality),
+          gameSize;
+        do gameSize = settings.pickRandom(rng); while (void 0 != platform && !Platforms.doesPlatformSupportGameSize(platform, gameSize));
+        // Tiền thưởng theo minScore & cỡ game (tròn 5k); phạt 1.2x-3x thưởng (tròn 5k).
+        var payment = minScore / 10 * paymentBySize[gameSize],
+          payment = payment / 5E3,
+          payment = 5E3 * Math.max(1, Math.floor(payment)),
+          penalty = 1.2 * payment + 1.8 * payment * rng.random(),
+          penalty = penalty / 5E3,
+          penalty = 5E3 * Math.floor(penalty),
+          publisher;
+        // Platform của hãng khác: 20% cơ hội chính hãng đó là publisher.
+        publisher = platform && platform.company && 0.2 >= rng.random() ? platform.company : publisherNames.pickRandom(rng).name;
+        // quality bị TÁI SỬ DỤNG làm royalty rate (7%..15%).
+        var quality = Math.floor(7 + 8 * quality) / 100,
+          contractName = topic ? topic.name : "Any Topic".localize(),
+          contractName = contractName + (" / " + (genre ? genre.name : "Any Genre".localize()));
+        // Platform đã rời thị trường -> bỏ qua nhưng tăng maxCount để sinh bù (quirk gốc).
+        // refNumber dùng Math.random thường (không theo seed) — quirk gốc.
+        !platform || Platforms.getPlatformsOnMarket(company).first(function(candidate) {
+          return candidate.id ===
+            platform.id
+        }) ? result.push({ id: "publisherContracts", refNumber: Math.floor(65535 * Math.random()), type: "gameContract", name: contractName, description: "Publisher: {0}".localize().format(publisher), publisher: publisher, topic: topic ? topic.id : topic, genre: genre ? genre.id : genre, platform: platform ? platform.id : void 0, gameSize: gameSize, gameAudience: audience, minScore: minScore, payment: payment, penalty: penalty, royaltyRate: quality }) : maxCount++
       }
-      return d
+      return result
     }
 })();

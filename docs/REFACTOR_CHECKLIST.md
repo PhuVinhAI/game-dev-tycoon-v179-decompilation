@@ -90,14 +90,14 @@
 | domain/simulation/general.js | 302 | ⬜ | Tick tuần — quan trọng nhất |
 | domain/simulation/media.js | 544 | ⬜ | LỚN |
 | domain/simulation/missions.js | 113 | ✅ | Quirk: getTopicMissionOverrides tham chiếu global `game` không tồn tại — giữ |
-| domain/simulation/reviews.js | 228 | ⬜ | |
-| domain/simulation/sales.js | 317 | ⬜ | |
+| domain/simulation/reviews.js | 228 | ✅ | Engine chấm điểm. Biến "thanh ghi" tmpR/V/A/B/W (minifier tái sử dụng cực mạnh) — chú thích từng giai đoạn. Quirk: `Reviews.topScore` không tồn tại (log undefined); vòng tìm platform min/max không cập nhật mốc; "use strict" ngoài IIFE |
+| domain/simulation/sales.js | 317 | ✅ | Quirk: sellGame/sellConsole/generateMaintenancePoints tái sử dụng THAM SỐ company/week làm biến khác; getMMOIncome/getConsoleIncome có phép tính bị khai báo đè; chuỗi "off the market" của console bị vứt (không có notification); tham số console đặt tên `consolePlatform` (tránh shadow global console) |
 | domain/simulation/sales-events.js | 133 | ✅ | Quirk: getSources concat() bỏ kết quả (TV/blog không được thêm) — giữ |
-| domain/simulation/project-contracts.js | 215 | ⬜ | |
-| domain/simulation/knowledge.js | 199 | ⬜ | |
+| domain/simulation/project-contracts.js | 215 | ✅ | Quirk: `contract` là IMPLICIT GLOBAL (m = contract = {...}); randomCount luôn trả max-1; nhánh `12 == basePoints` là dead code; researchedTopics lần sinh đầu là mảng ID nên except() không loại gì |
+| domain/simulation/knowledge.js | 199 | ✅ | 5 helper ẩn danh a/b/c/f/d → add*Knowledge; `k` → playerKnowledge (DataStore "knowledge"). Quirk: style "opacity=0.5" sai cú pháp CSS; setTrainingKnowledge chỉ ghi company.knowledge; usePlayerKnowledge gán THAM CHIẾU |
 | domain/simulation/media-trigger-notifications.js | 49 | ✅ | |
 | domain/simulation/tutorial.js | 132 | ✅ | Đã-hiện lưu 2 nơi: settings máy + save company. Quirk: createSequel là hàm rỗng |
-| domain/simulation/achievements.js | 288 | ⬜ | |
+| domain/simulation/achievements.js | 288 | ✅ | Quirk: tên hàm public sai chính tả getWidthId / checkForAchievmentsNotCompletedOnSteam — GIỮ; lvl3Poster2/lvl4Poster3 có vế `\|\|` ngoài `&&` (TypeError tiềm ẩn nếu gameLog rỗng); perfectGame/11 isAchieved có side-effect + chung cờ pGAEarned; key fanBoy nhưng id "fanboy" |
 | domain/simulation/level-calculator.js | 26 | ✅ | Pilot Layer 3 — xong |
 | domain/content/company-names.js | 2 | ✅ | Data + FRAGMENT (kết thúc bằng dấu phẩy) |
 
@@ -152,7 +152,7 @@
 | ui/company/maintenance.js | 195 | ⬜ | |
 | ui/company/boost-ui.js | 79 | ✅ | Quirk case 5 không gán màu — giữ |
 | ui/feedback/reviews.js | 137 | ✅ | Quirk giữ: typo css("opactity") vô tác dụng; tween tick thủ công qua addTickListener |
-| ui/feedback/sales-cards.js | 111 | 🔶 | HOÃN: bug gốc tham chiếu `stageObject` chưa khai báo + 12 tham số — làm cùng đợt sales.js để đặt tên theo call site |
+| ui/feedback/sales-cards.js | 111 | ✅ | Tên 12/9 tham số đặt theo call site trong sales.js. BUG GỐC GIỮ NGUYÊN: rebuildCard nhánh cắt log >=40 tham chiếu `stageObject` không tồn tại (ReferenceError khi load save có game bán >=40 tuần — monolith y hệt). Quirk: updateSalesCard ghi đè tham số nextMaintenance làm card; removeSalesCard bỏ tham số animate; tick listener nhận thừa tham số |
 | ui/feedback/game-history.js | 98 | ✅ | Quirk sort bỏ kết quả — giữ |
 | ui/feedback/achievements-panel.js | 90 | ✅ | |
 | ui/feedback/high-score-panel.js | 28 | ✅ | |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 84 · ➖ 4 · 🔶 1 · ⬜ 38 _(cập nhật: đợt 6 — toàn bộ content data: 8 decisions + topics, platforms, training, research items/big-projects; **sửa 2 bug scope do tách file** (scam1 `d`, interviewQ2 `f` — xác minh ngược monolith); thêm tools/check-free-vars.mjs + tools/diff-strings.mjs)_
+**Tổng: 127 file** — ✅ 90 · ➖ 4 · ⬜ 33 _(cập nhật: đợt 7 — lõi mô phỏng kinh tế: knowledge, reviews (engine chấm điểm), project-contracts, achievements + cặp hoãn sales.js/sales-cards.js (đặt tên 12 tham số theo call site; bug gốc `stageObject` giữ nguyên 1:1, đã ghi chú). Đợt này thêm bước so khớp **multiset số literal** với git HEAD cho từng file)_
 
 ## Công cụ verify (Layer 3)
 
