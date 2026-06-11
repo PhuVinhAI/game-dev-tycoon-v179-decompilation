@@ -171,8 +171,8 @@
 | visuals/point-colors.js | 5 | ✅ | |
 | visuals/canvas-manager.js | 239 | ✅ | 3 IIFE: (1) CanvasManager — 3 màn × 3-4 lớp canvas, frame-skip; (2) GameManager lab-projects — start/finish/cancel, finishCustomConsole (chuỗi tmpK/M/G/L/D tái sử dụng dày đặc), trọng số genre/audience; (3) GameManager contracts — thư Jason, start/finish/cancel hợp đồng. Quirk giữ: `maxW/maxH` IMPLICIT GLOBAL trong updateCanvasSizes; `return zone = ...` trong getLabCostPerMonth; tick listener tái sử dụng tham số elapsedMs làm notification |
 | visuals/visuals-manager.js | 601 | ✅ | Sân khấu chính: nền theo level, máy tính theo slot, CharacterOverlay, nút Finish/thuê người, scroll 3 zone; IIFE 2: thẻ dự án + 13 worker × 2 lab. Quirk giữ: `diff` IMPLICIT GLOBAL (wipeMove); typo `heigth` ×2; style `opacity=0` sai cú pháp; 3 lệnh toScreenCoordinates vứt kết quả; guard scrollToZone so `offset().left != tmpD` (dương) vs left=-tmpD — gần như luôn đúng; nhánh `3===slot`/`4<slot` dead-code trong addCharacterOverlayToStage; getLabSign tái sử dụng cả 5 tham số; jQuery `.live()`; updateProjectCard được gọi 2 đối số nhưng chỉ nhận 1 |
-| visuals/bitmap-animation-factory.js | 159 | ⬜ | |
-| visuals/composite-bitmap-animation.js | 82 | ⬜ | |
+| visuals/bitmap-animation-factory.js | 159 | ✅ | 3 thành phần: BitmapAnimationFactory (lắp 5 lớp chair→pants→hand→body→head; quần + tay chọn theo chỉ số HEAD — nguyên bản) + BitmapAnimationX (storyboard, tick theo gameTime, baseImage cache; khai báo CHUNG 1 câu var với factory) + CharacterNameVisual (IMPLICIT GLOBAL — giữ). Quirk: createScreenAnimation trả undefined ngoài NW/level 1-4; draw đệ quy tối đa 10 lần chờ spriteSheet; onFire nhân đôi tốc độ; `textBaseline = "alphabetical"`; thanh ghi tmpA/B/C/D/F |
+| visuals/composite-bitmap-animation.js | 82 | ✅ | Bó nhiều BitmapAnimationX thành 1: lệnh phát cho từng lớp, vẽ ghép vào canvas cache đồng bộ theo LỚP 0 + chèn desk/keyboard/pc của overlay giữa các lớp. Quirk: tham số constructor không dùng; throw CHUỖI khi speedFactor lệch; mọi lớp chia sẻ CHUNG tham chiếu mảng storyboard (mỗi lớp tự splice — vẫn đúng vì draw chép frame/_animation từ lớp 0); draw return sớm nếu lớp 0 thiếu baseImage |
 | visuals/game-status-bar.js | 164 | ✅ | Bảng trạng thái dự án (tên + D/T/Bugs/Remaining/Hype). Quirk: `bugs.x = this.x - 120` (this.x luôn 0); endDevelopment ghi thẳng GameManager.spawnedPoints = 0; tham số pointType tái sử dụng làm bóng điểm tra được; tmpA constructor (font family → toạ độ y) |
 | visuals/level-overlay.js | 74 | ✅ | Key save "hwLabTVnimation" (typo) — giữ |
 | visuals/points-display-visual.js | 78 | ✅ | |
@@ -182,7 +182,7 @@
 | visuals/hype-points-visual.js | 26 | ✅ | |
 | visuals/circular-progress-visual.js | 27 | ✅ | |
 | visuals/sprite-sheets/sprite-sheet-x.js | 4 | ✅ | |
-| visuals/sprite-sheets/animation-sprite-sheets.js | 5 | ⬜ | CẢNH BÁO: fragment IIFE mở — đóng ở cuối hires.js |
+| visuals/sprite-sheets/animation-sprite-sheets.js | 5 | ✅ | FRAGMENT mở IIFE + `if (ISLOWRES) {` (đóng ở cuối hires.js). Alias `a` GIỮ NGUYÊN — 2 file data lowres/hires gán `a.*` trong cùng IIFE. Quirk: getAllImages trả mảng rỗng (ảnh animation không preload). Verify: 3 diff tool (tokenizer chịu fragment) + bundle build; node --check bỏ qua |
 | visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 780 | ➖ | Data sprite + nằm trong if của file trước |
 | visuals/sprite-sheets/animation-sprite-sheets-hires.js | 646 | ➖ | Data sprite + FRAGMENT (`} else {` mở đầu) |
 
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 105 · ➖ 4 · ⬜ 18 _(cập nhật: đợt 12 — nhóm visuals: character-overlay (368 dòng, bug gốc mới: save key `pong` / load key `pongAnimation`) + project-worker-visual (kèm IsometricCompanyNameVisual implicit global) + game-status-bar. Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 108 · ➖ 4 · ⬜ 15 _(cập nhật: đợt 13 — hạ tầng animation: bitmap-animation-factory (factory 5 lớp + BitmapAnimationX + CharacterNameVisual implicit global) + composite-bitmap-animation + animation-sprite-sheets.js (FRAGMENT đầu tiên được refactor — alias `a` giữ nguyên, verify qua tokenizer + bundle). Quy trình verify mỗi file: node --check (trừ fragment) + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 

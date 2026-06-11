@@ -1,82 +1,113 @@
-var CompositeBitmapAnimation = function(a) { this._internalAnimations = [] };
+/**
+ * CompositeBitmapAnimation — bó nhiều BitmapAnimationX (chair/pants/hand/body/head)
+ * thành một animation: mọi lệnh điều khiển (gotoAndPlay/stop/storyboard/pause/alpha)
+ * phát cho từng lớp, còn vẽ thì ghép tất cả vào MỘT canvas cache (kích thước theo
+ * baseImage của lớp 0, chỉ vẽ lại khi đổi frame) — chèn ảnh bàn/bàn phím/PC của
+ * this.overlay vào giữa các lớp (che chân nhân vật).
+ * Trạng thái đọc từ lớp 0 (saveState) và bơm cho mọi lớp (loadState — tên animation/
+ * storyboard không còn tồn tại trong spriteSheet được thay bằng "loop").
+ *
+ * QUIRK GIỮ NGUYÊN:
+ * - Tham số constructor không được dùng (call site đều gọi new không đối số).
+ * - addAnimation throw CHUỖI khi speedFactor lệch (các lớp phải tick cùng nhịp).
+ * - playStoryBoard/loadState gán cùng THAM CHIẾU mảng storyboard cho mọi lớp; mỗi lớp
+ *   tự splice khi animation của nó kết thúc — hình ảnh vẫn đúng vì draw() luôn chép
+ *   frame/_animation của lớp 0 sang mọi lớp trước khi vẽ.
+ * - draw() return sớm nếu lớp 0 không có baseImage (composite bắt buộc lớp 0 có nền).
+ */
+var CompositeBitmapAnimation = function(unused) { this._internalAnimations = [] };
 (function() {
   CompositeBitmapAnimation.prototype = new createjs.DisplayObject;
-  var a = CompositeBitmapAnimation.prototype;
-  a.isVisible = function() { return 0 < this._internalAnimations[0].alpha };
-  a.addAnimation = function(a) { if (0 < this._internalAnimations.length) { if (this._internalAnimations[0].speedFactor != a.speedFactor) throw "invalid speedFactor for CompositeBitmapAnimation"; } else { var c = this;
-      a.onAnimationEnded = function(a, b) { c.onAnimationEnd(a, b) } } this._internalAnimations.push(a) };
-  a.setAlpha = function(a) {
-    for (var c =
-        0; c < this._internalAnimations.length; c++) this._internalAnimations[c].setAlpha(a)
+  var proto = CompositeBitmapAnimation.prototype;
+  // Hiện khi lớp đầu tiên (chair) có alpha > 0.
+  proto.isVisible = function() { return 0 < this._internalAnimations[0].alpha };
+  // Thêm một lớp; lớp ĐẦU TIÊN nhận onAnimationEnded để chuyển tiếp về composite.
+  proto.addAnimation = function(animation) { if (0 < this._internalAnimations.length) { if (this._internalAnimations[0].speedFactor != animation.speedFactor) throw "invalid speedFactor for CompositeBitmapAnimation"; } else { var self = this;
+      animation.onAnimationEnded = function(animation, endedName) { self.onAnimationEnd(animation, endedName) } } this._internalAnimations.push(animation) };
+  proto.setAlpha = function(alpha) {
+    for (var i =
+        0; i < this._internalAnimations.length; i++) this._internalAnimations[i].setAlpha(alpha)
   };
-  a.isAllLoaded = function() {
-    for (var a = 0, c = this._internalAnimations.length; a < c; a++)
-      if (this._internalAnimations[a].baseImage && !this._internalAnimations[a].baseImage.complete || !this._internalAnimations[a].spriteSheet.complete) return !1;
+  // Mọi lớp (baseImage + spriteSheet) và ảnh overlay (bàn/bàn phím/PC) đã nạp xong chưa.
+  proto.isAllLoaded = function() {
+    for (var i = 0, count = this._internalAnimations.length; i < count; i++)
+      if (this._internalAnimations[i].baseImage && !this._internalAnimations[i].baseImage.complete || !this._internalAnimations[i].spriteSheet.complete) return !1;
     return this.overlay && (this.overlay.deskImage && !this.overlay.deskImage.complete || this.overlay.keyBoardImage && !this.overlay.keyBoardImage.complete || this.overlay.pcImage && !this.overlay.pcImage.complete) ?
       !1 : !0
   };
-  a.setPaused = function(a) { this.paused = a; for (var c = 0; c < this._internalAnimations.length; c++) this._internalAnimations[c].setPaused(a) };
-  a.saveState = function() { var a = {};
-    a.currentFrame = this._internalAnimations[0].currentAnimationFrame;
-    a.currentAnimation = this._internalAnimations[0].currentAnimation;
-    a.storyBoard = this._internalAnimations[0].currentStoryBoard;
-    a.paused = this._internalAnimations[0].paused;
-    a.alpha = this._internalAnimations[0].alpha; return a };
-  a.loadState = function(a) {
-    if (a)
-      for (var c = 0; c < this._internalAnimations.length; c++) {
-        this._internalAnimations[c].currentStoryBoard =
-          a.storyBoard;
-        this._internalAnimations[c].currentAnimationFrame = a.currentFrame;
-        var f = this._internalAnimations[c].spriteSheet.getAnimation(a.currentAnimation);
-        this._internalAnimations[c]._animation = f;
-        this._internalAnimations[c].currentAnimation = a.currentAnimation;
-        if (this._internalAnimations[c].currentStoryBoard)
-          for (var d = this._internalAnimations[c].currentStoryBoard, k = 0; k < d.length; k++)(f = this._internalAnimations[c].spriteSheet._animations.first(function(a) { return a === d[k] })) || (d[k] = "loop");
-        if (this._internalAnimations[c].currentAnimation) {
-          var m =
-            this._internalAnimations[c].currentAnimation,
-            f = this._internalAnimations[c].spriteSheet._animations.first(function(a) { return a === m });
-          f || (this._internalAnimations[c].currentAnimation = "loop", this._internalAnimations[c]._animation = this._internalAnimations[c].spriteSheet.getAnimation(this._internalAnimations[c].currentAnimation), this._internalAnimations[c].currentAnimationFrame = 0)
+  proto.setPaused = function(paused) { this.paused = paused; for (var i = 0; i < this._internalAnimations.length; i++) this._internalAnimations[i].setPaused(paused) };
+  // Trạng thái phát đọc từ LỚP 0 (các lớp luôn đồng bộ) — key = format save.
+  proto.saveState = function() { var state = {};
+    state.currentFrame = this._internalAnimations[0].currentAnimationFrame;
+    state.currentAnimation = this._internalAnimations[0].currentAnimation;
+    state.storyBoard = this._internalAnimations[0].currentStoryBoard;
+    state.paused = this._internalAnimations[0].paused;
+    state.alpha = this._internalAnimations[0].alpha; return state };
+  // Bơm trạng thái cho MỌI lớp; tên animation/storyboard không có trong spriteSheet
+  // (save từ bản cũ/mod) được thay bằng "loop" cho an toàn.
+  // tmpF: object animation tra theo tên → (bên dưới) tên hợp lệ tìm thấy trong _animations.
+  proto.loadState = function(state) {
+    if (state)
+      for (var i = 0; i < this._internalAnimations.length; i++) {
+        this._internalAnimations[i].currentStoryBoard =
+          state.storyBoard;
+        this._internalAnimations[i].currentAnimationFrame = state.currentFrame;
+        var tmpF = this._internalAnimations[i].spriteSheet.getAnimation(state.currentAnimation);
+        this._internalAnimations[i]._animation = tmpF;
+        this._internalAnimations[i].currentAnimation = state.currentAnimation;
+        if (this._internalAnimations[i].currentStoryBoard)
+          for (var storyBoard = this._internalAnimations[i].currentStoryBoard, j = 0; j < storyBoard.length; j++)(tmpF = this._internalAnimations[i].spriteSheet._animations.first(function(name) { return name === storyBoard[j] })) || (storyBoard[j] = "loop");
+        if (this._internalAnimations[i].currentAnimation) {
+          var animName =
+            this._internalAnimations[i].currentAnimation,
+            tmpF = this._internalAnimations[i].spriteSheet._animations.first(function(name) { return name === animName });
+          tmpF || (this._internalAnimations[i].currentAnimation = "loop", this._internalAnimations[i]._animation = this._internalAnimations[i].spriteSheet.getAnimation(this._internalAnimations[i].currentAnimation), this._internalAnimations[i].currentAnimationFrame = 0)
         }
-        this._internalAnimations[c]._normalizeFrame();
-        this._internalAnimations[c].paused = a.paused;
-        this._internalAnimations[c].alpha =
-          a.alpha
+        this._internalAnimations[i]._normalizeFrame();
+        this._internalAnimations[i].paused = state.paused;
+        this._internalAnimations[i].alpha =
+          state.alpha
       }
   };
-  a.stop = function() { for (var a = 0; a < this._internalAnimations.length; a++) this._internalAnimations[a].stop() };
-  a.gotoAndPlay = function(a) { for (var c = 0; c < this._internalAnimations.length; c++) this._internalAnimations[c].gotoAndPlay(a) };
-  a.gotoAndStop = function(a) { for (var c = 0; c < this._internalAnimations.length; c++) this._internalAnimations[c].gotoAndStop(a) };
-  a.playStoryBoard = function(a) {
-    for (var c = 0; c < this._internalAnimations.length; c++)
-      if ((this._internalAnimations[c].currentStoryBoard = a) && a.length) {
-        var f =
-          a[0];
-        "#stop" == f ? this._internalAnimations[c]._stopAnimation() : this._internalAnimations[c].gotoAndPlay(f)
-      } else this._internalAnimations[c].stop()
+  proto.stop = function() { for (var i = 0; i < this._internalAnimations.length; i++) this._internalAnimations[i].stop() };
+  proto.gotoAndPlay = function(animationName) { for (var i = 0; i < this._internalAnimations.length; i++) this._internalAnimations[i].gotoAndPlay(animationName) };
+  proto.gotoAndStop = function(animationName) { for (var i = 0; i < this._internalAnimations.length; i++) this._internalAnimations[i].gotoAndStop(animationName) };
+  // Phát chuỗi storyboard: gán CÙNG tham chiếu mảng cho từng lớp rồi chạy entry đầu.
+  proto.playStoryBoard = function(storyBoard) {
+    for (var i = 0; i < this._internalAnimations.length; i++)
+      if ((this._internalAnimations[i].currentStoryBoard = storyBoard) && storyBoard.length) {
+        var firstEntry =
+          storyBoard[0];
+        "#stop" == firstEntry ? this._internalAnimations[i]._stopAnimation() : this._internalAnimations[i].gotoAndPlay(firstEntry)
+      } else this._internalAnimations[i].stop()
   };
-  a._stopAnimation = function() { for (var a = 0; a < this._internalAnimations.length; a++) { var c = this._internalAnimations[a]._animation.frames.last();
-      this._internalAnimations[a].gotoAndStop(c) } };
-  a.onAnimationEnd = function(a, c) {
-    if (this.onAnimationEnded && (0 == a.currentStoryBoard.length || 1 == a.currentStoryBoard.length && "#stop" === a.currentStoryBoard[0])) this.onAnimationEnded(a,
-      c)
+  // Mọi lớp đứng yên ở frame cuối của animation hiện tại.
+  proto._stopAnimation = function() { for (var i = 0; i < this._internalAnimations.length; i++) { var lastFrame = this._internalAnimations[i]._animation.frames.last();
+      this._internalAnimations[i].gotoAndStop(lastFrame) } };
+  // Lớp 0 chuyển tiếp về đây; khi storyboard cạn (hoặc chỉ còn "#stop") báo tiếp
+  // onAnimationEnded của composite (CharacterOverlay.endedAnimation).
+  proto.onAnimationEnd = function(animation, endedName) {
+    if (this.onAnimationEnded && (0 == animation.currentStoryBoard.length || 1 == animation.currentStoryBoard.length && "#stop" === animation.currentStoryBoard[0])) this.onAnimationEnded(animation,
+      endedName)
   };
-  a._tick = function() { for (var a = 0; a < this._internalAnimations.length; a++) this._internalAnimations[a]._tick() };
-  a.draw = function(a, c) {
-    var f = this._internalAnimations[0].currentFrame;
+  proto._tick = function() { for (var i = 0; i < this._internalAnimations.length; i++) this._internalAnimations[i]._tick() };
+  // Ghép mọi lớp vào canvas cache (chỉ khi đổi frame): đồng bộ frame/_animation của
+  // từng lớp theo LỚP 0 rồi vẽ chồng; ảnh bàn + bàn phím chèn sau lớp quần (index 1
+  // khi >2 lớp; sau lớp 0 khi đúng 2 lớp; sau lớp duy nhất khi 1 lớp), PC vẽ trên cùng.
+  proto.draw = function(ctx, ignoreCache) {
+    var frameNr = this._internalAnimations[0].currentFrame;
     if (!this.isAllLoaded() || void 0 === this._internalAnimations[0].baseImage) return !0;
     this.cachedFrame || (this.cachedFrame = document.createElement("canvas"), this.cachedFrame.width = this._internalAnimations[0].baseImage.naturalWidth, this.cachedFrame.height = this._internalAnimations[0].baseImage.naturalHeight);
     if (this.cachedFrame.frameNr !==
-      f) {
-      var d = this.cachedFrame.getContext("2d");
-      d.clearRect(0, 0, this.cachedFrame.width, this.cachedFrame.height);
-      for (var k = 0, m = this._internalAnimations.length; k < m; k++) this._internalAnimations[k].currentFrame = this._internalAnimations[0].currentFrame, this._internalAnimations[k].currentAnimationFrame = this._internalAnimations[0].currentAnimationFrame, this._internalAnimations[k]._animation = this._internalAnimations[0]._animation, this._internalAnimations[k].draw(d, c, void 0), (1 === k && 2 < m || 1 === m || 0 === k && 2 === m) &&
-        this.overlay && (this.overlay.deskImage && d.drawImage(this.overlay.deskImage, 0, 0), this.overlay.keyBoardImage && d.drawImage(this.overlay.keyBoardImage, 0, 0));
-      this.overlay && this.overlay.pcImage && d.drawImage(this.overlay.pcImage, 0, 0);
-      this.cachedFrame.frameNr = f
+      frameNr) {
+      var cacheContext = this.cachedFrame.getContext("2d");
+      cacheContext.clearRect(0, 0, this.cachedFrame.width, this.cachedFrame.height);
+      for (var i = 0, count = this._internalAnimations.length; i < count; i++) this._internalAnimations[i].currentFrame = this._internalAnimations[0].currentFrame, this._internalAnimations[i].currentAnimationFrame = this._internalAnimations[0].currentAnimationFrame, this._internalAnimations[i]._animation = this._internalAnimations[0]._animation, this._internalAnimations[i].draw(cacheContext, ignoreCache, void 0), (1 === i && 2 < count || 1 === count || 0 === i && 2 === count) &&
+        this.overlay && (this.overlay.deskImage && cacheContext.drawImage(this.overlay.deskImage, 0, 0), this.overlay.keyBoardImage && cacheContext.drawImage(this.overlay.keyBoardImage, 0, 0));
+      this.overlay && this.overlay.pcImage && cacheContext.drawImage(this.overlay.pcImage, 0, 0);
+      this.cachedFrame.frameNr = frameNr
     }
-    this.cachedFrame && 0 < this.cachedFrame.width && 0 < this.cachedFrame.height && a.drawImage(this.cachedFrame, this.x, this.y);
+    this.cachedFrame && 0 < this.cachedFrame.width && 0 < this.cachedFrame.height && ctx.drawImage(this.cachedFrame, this.x, this.y);
     return !0
   }
 })();
