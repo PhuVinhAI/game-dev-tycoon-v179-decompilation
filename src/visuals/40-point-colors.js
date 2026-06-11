@@ -1,0 +1,5 @@
+var DESIGN_POINTS_COLOR = "orange",
+  TECHNOLOGY_POINTS_COLOR = "#00BFFF",
+  RESEARCH_POINTS_COLOR = "#006AFF",
+  BUGS_COLOR = "#FF6A00",
+  VisualsManager = {};

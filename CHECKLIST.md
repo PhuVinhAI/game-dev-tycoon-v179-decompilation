@@ -50,4 +50,6 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | split-phase3b | | + 17–22 models (Booth, Company, Game, Genre…) |
 | 2026-06-11 | split-phase3c | | + 23–31 gameplay (Trends, Sales, Platforms, Topics…) |
 | 2026-06-11 | split-phase3d | | + 32–37 (DecisionNotif, Contracts, Knowledge, Settings…) |
+| 2026-06-11 | split-phase4 | | + 38–46 (UI, VisualsManager, Research, Training…) |
+| 2026-06-11 | split-complete | | + 47–73 (animations, serializers, Greenworks); remainder empty |
 | | | | |

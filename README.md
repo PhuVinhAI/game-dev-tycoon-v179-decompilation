@@ -16,13 +16,9 @@ Skip mod deploy: `node build.mjs --no-deploy`
 
 Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
 
-### Split build (Phase 2+)
+### Split build (complete)
 
-When `src/_monolith/remainder.js` exists, `npm run build` concatenates:
-
-```
-00-header.js → 01-game-flags.js → 02-polyfills.js → remainder.js
-```
+`npm run build` concatenates **74 parts** (`00-header` … `73-greenworks` + empty remainder stub) into `../compressed/codeNw.js`.
 
 First-time setup after pulling splits:
 
@@ -52,8 +48,12 @@ gdt-core/
 │   ├── _monolith/
 │   │   ├── codeNw.source.js   # frozen vanilla snapshot
 │   │   └── beautified.js      # generated
-│   ├── core/                  # Phase 2+ splits
-│   └── 99-bootstrap.js
+│   ├── core/                  # boot, platform, analytics
+│   ├── models/                # Company, Game, Genre…
+│   ├── gameplay/              # Sales, Research, UI-adjacent logic
+│   ├── ui/                    # UI (38-ui.js, ~275 KB)
+│   ├── visuals/               # VisualsManager, animations
+│   └── persistence/           # serializers, migrator
 ├── docs/
 ├── tools/
 ├── build.mjs
