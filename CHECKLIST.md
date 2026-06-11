@@ -49,4 +49,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-11 | split-phase3a | OK | + 11–16 (ResourceKeys, Splash, Sound, Canvas…) |
 | 2026-06-11 | split-phase3b | | + 17–22 models (Booth, Company, Game, Genre…) |
 | 2026-06-11 | split-phase3c | | + 23–31 gameplay (Trends, Sales, Platforms, Topics…) |
+| 2026-06-11 | split-phase3d | | + 32–37 (DecisionNotif, Contracts, Knowledge, Settings…) |
 | | | | |

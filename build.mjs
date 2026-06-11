@@ -49,6 +49,12 @@ const SPLIT_PARTS = [
   'src/gameplay/29-reviews.js',
   'src/gameplay/30-sales.js',
   'src/gameplay/31-sales-events.js',
+  'src/gameplay/32-decision-notifications.js',
+  'src/gameplay/33-project-contracts.js',
+  'src/gameplay/34-flipping-counter.js',
+  'src/gameplay/35-knowledge.js',
+  'src/gameplay/36-company-names.js',
+  'src/gameplay/37-settings-gameplay.js',
   'src/_monolith/remainder.js',
 ];
 
