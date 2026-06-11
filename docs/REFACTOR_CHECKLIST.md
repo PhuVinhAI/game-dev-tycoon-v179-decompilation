@@ -179,8 +179,8 @@
 | visuals/circular-progress-visual.js | 27 | ✅ | |
 | visuals/sprite-sheets/sprite-sheet-x.js | 4 | ✅ | |
 | visuals/sprite-sheets/animation-sprite-sheets.js | 16 | ✅ | Namespace + getAllImages. Không còn fragment; lowres/hires tự bọc IIFE riêng. Quirk: getAllImages trả mảng rỗng (ảnh animation không preload) |
-| visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 788 | ➖ | Data sprite low-res; tự parse độc lập, guard `!PlatformShim.ISLOWRES` return sớm |
-| visuals/sprite-sheets/animation-sprite-sheets-hires.js | 651 | ➖ | Data sprite high-res; tự parse độc lập, guard `PlatformShim.ISLOWRES` return sớm |
+| visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 788 | ✅ | Data sprite low-res; alias cục bộ `a` → `spriteSheets`, key/property sprite giữ nguyên; guard `!PlatformShim.ISLOWRES` return sớm |
+| visuals/sprite-sheets/animation-sprite-sheets-hires.js | 651 | ✅ | Data sprite high-res; alias cục bộ `a` → `spriteSheets`, key/property sprite giữ nguyên; guard `PlatformShim.ISLOWRES` return sớm |
 
 ## persistence/ (12 file)
 
@@ -205,7 +205,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 123 · ➖ 4 · ⬜ 0 _(cập nhật: đợt 18 — xoá hết FRAGMENT/IIFE vắt qua file: company-names/settings-gameplay và animation-sprite-sheets lowres/hires đều tự node --check được. Verify: node --check 5 file + bundle, sprite key parity lowres=true/false, token literal parity strings/numbers, check-free-vars chỉ còn quirk gốc `e` trong greenworks.js, build --no-deploy + npm test xanh)_
+**Tổng: 127 file** — ✅ 125 · ➖ 2 · ⬜ 0 _(cập nhật: đợt 19 — refactor Layer 3 cho animation-sprite-sheets-lowres/hires: đổi alias namespace cục bộ `a` thành `spriteSheets`, không đổi key/property sprite. Verify: node --check 2 file, diff-strings/diff-numbers, sprite key parity lowres=true/false, build --no-deploy + node --check bundle + npm test xanh)_
 
 ## Công cụ verify (Layer 3)
 
