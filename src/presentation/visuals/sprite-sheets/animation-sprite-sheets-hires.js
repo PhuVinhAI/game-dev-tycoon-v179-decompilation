@@ -1,4 +1,9 @@
-  } else {
+/**
+ * High-res animation sprite sheet data. Tự parse độc lập; chỉ nạp khi không ở low-res.
+ */
+(function() {
+  if (PlatformShim.ISLOWRES) return;
+  var a = AnimationSpriteSheets;
 a.typingScreenL1 = {
       images: ["./animations/typingScreenL1.png"],
       frames: { regY: 0, height: 60, regX: 0, width: 44, count: 46 },
@@ -642,6 +647,4 @@ a.typingScreenL1 = {
       targetFPS: { loop: 30 },
       baseImage: "./animations/superb/printer_base.png"
     }, a.rndPrinterLeftScreen = { images: ["./animations/superb/rndPrinterLeftScreen.png"], frames: { height: 133, width: 187, count: 90, regX: -19, regY: -68 }, animations: { loop: [0, 89] }, targetFPS: { loop: 30 }, baseImage: "./animations/superb/rndPrinterLeftScreen_base.png"     }, a.rndPrinterRightScreen = { images: ["./animations/superb/rndPrinterRightScreen.png"], frames: { height: 181, width: 186, count: 90, regX: -42, regY: -16 }, animations: { loop: [0, 89] }, targetFPS: { loop: 30 }, baseImage: "./animations/superb/rndPrinterRightScreen_base.png" }
-
-  }
 })();

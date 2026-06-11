@@ -19,13 +19,9 @@
 4. Tên biến mới bằng **tiếng Anh** mô tả vai trò (`weeklySales`, `dialogElement`…), không trùng tên global đang dùng trong cùng scope.
 5. Sau mỗi file: `node --check <file>`. Sau mỗi đợt: `node build.mjs --no-deploy` + `node --check ../compressed/codeNw.js` + `npm test` xanh.
 6. Cập nhật trạng thái vào bảng dưới ngay sau khi xong file.
-7. **FRAGMENT — 3 file không tự parse một mình được** (câu lệnh/IIFE vắt qua nhiều file,
-   chỉ verify được qua bundle):
-   - `domain/content/company-names.js` — kết thúc bằng dấu phẩy; câu `var` chạy tiếp
-     sang `core/settings-gameplay.js` (declarator `SettingsGameplay = {}` không có `var`).
-   - `visuals/sprite-sheets/animation-sprite-sheets.js` — mở `if (ISLOWRES) {` không đóng.
-   - `visuals/sprite-sheets/animation-sprite-sheets-hires.js` — mở đầu bằng `} else {`,
-     đóng IIFE chung. (`-lowres.js` parse được một mình nhưng nằm trong if đó.)
+7. **Không còn FRAGMENT/IIFE vắt qua file**: mọi file trong `src/` tự `node --check` được (trừ data-only/stub không cần sửa logic). Các chỗ cũ đã tách:
+   - `domain/content/company-names.js` kết thúc bằng `;`; `core/settings-gameplay.js` khai báo `var SettingsGameplay = {}` riêng.
+   - `visuals/sprite-sheets/animation-sprite-sheets.js` chỉ khai báo namespace/API; `-lowres.js` và `-hires.js` tự bọc IIFE + guard `PlatformShim.ISLOWRES`.
 
 ## boot/ (4 file)
 
@@ -50,7 +46,7 @@
 | core/resource-keys.js | 79 | ✅ | Quirk `throw new "..."` — giữ |
 | core/sound.js | 116 | ✅ | `preload` là implicit global — giữ |
 | core/resource-manager.js | 18 | ✅ | `rm`/`i`/`length` là implicit global — giữ nguyên |
-| core/settings-gameplay.js | 27 | ✅ | FRAGMENT: declarator cuối của `var` từ company-names.js |
+| core/settings-gameplay.js | 37 | ✅ | Tự parse độc lập; khai báo `var SettingsGameplay = {}` riêng thay vì là declarator vắt từ company-names.js |
 | core/analytics.js | 24 | ✅ | Giữ nguyên tên `ghg4`/`ghg5` |
 | core/update-checker.js | 31 | ✅ | Quirk gốc: so version với chuỗi "1.7.8" |
 
@@ -99,7 +95,7 @@
 | domain/simulation/tutorial.js | 132 | ✅ | Đã-hiện lưu 2 nơi: settings máy + save company. Quirk: createSequel là hàm rỗng |
 | domain/simulation/achievements.js | 288 | ✅ | Quirk: tên hàm public sai chính tả getWidthId / checkForAchievmentsNotCompletedOnSteam — GIỮ; lvl3Poster2/lvl4Poster3 có vế `\|\|` ngoài `&&` (TypeError tiềm ẩn nếu gameLog rỗng); perfectGame/11 isAchieved có side-effect + chung cờ pGAEarned; key fanBoy nhưng id "fanboy" |
 | domain/simulation/level-calculator.js | 26 | ✅ | Pilot Layer 3 — xong |
-| domain/content/company-names.js | 2 | ✅ | Data + FRAGMENT (kết thúc bằng dấu phẩy) |
+| domain/content/company-names.js | 9 | ✅ | Data tên công ty; tự parse độc lập, kết thúc bằng `;` |
 
 ## domain/content/ (15 file)
 
@@ -182,9 +178,9 @@
 | visuals/hype-points-visual.js | 26 | ✅ | |
 | visuals/circular-progress-visual.js | 27 | ✅ | |
 | visuals/sprite-sheets/sprite-sheet-x.js | 4 | ✅ | |
-| visuals/sprite-sheets/animation-sprite-sheets.js | 5 | ✅ | FRAGMENT mở IIFE + `if (ISLOWRES) {` (đóng ở cuối hires.js). Alias `a` GIỮ NGUYÊN — 2 file data lowres/hires gán `a.*` trong cùng IIFE. Quirk: getAllImages trả mảng rỗng (ảnh animation không preload). Verify: 3 diff tool (tokenizer chịu fragment) + bundle build; node --check bỏ qua |
-| visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 780 | ➖ | Data sprite + nằm trong if của file trước |
-| visuals/sprite-sheets/animation-sprite-sheets-hires.js | 646 | ➖ | Data sprite + FRAGMENT (`} else {` mở đầu) |
+| visuals/sprite-sheets/animation-sprite-sheets.js | 16 | ✅ | Namespace + getAllImages. Không còn fragment; lowres/hires tự bọc IIFE riêng. Quirk: getAllImages trả mảng rỗng (ảnh animation không preload) |
+| visuals/sprite-sheets/animation-sprite-sheets-lowres.js | 788 | ➖ | Data sprite low-res; tự parse độc lập, guard `!PlatformShim.ISLOWRES` return sớm |
+| visuals/sprite-sheets/animation-sprite-sheets-hires.js | 651 | ➖ | Data sprite high-res; tự parse độc lập, guard `PlatformShim.ISLOWRES` return sớm |
 
 ## persistence/ (12 file)
 
@@ -209,13 +205,13 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 123 · ➖ 4 · ⬜ 0 _(cập nhật: đợt 17 — hoàn tất 5 file cuối: greenworks.js + new-game-load-save/cloud-save/greenworks-workshop/game-end-trial. Verify: node --check từng file + diff-strings + diff-numbers + diff-structure; toàn repo check-free-vars chỉ còn quirk gốc `e` trong greenworks.js; build --no-deploy + node --check bundle + npm test xanh)_
+**Tổng: 127 file** — ✅ 123 · ➖ 4 · ⬜ 0 _(cập nhật: đợt 18 — xoá hết FRAGMENT/IIFE vắt qua file: company-names/settings-gameplay và animation-sprite-sheets lowres/hires đều tự node --check được. Verify: node --check 5 file + bundle, sprite key parity lowres=true/false, token literal parity strings/numbers, check-free-vars chỉ còn quirk gốc `e` trong greenworks.js, build --no-deploy + npm test xanh)_
 
 ## Công cụ verify (Layer 3)
 
 - `node tools/check-free-vars.mjs` — quét biến tự do đáng ngờ (phát hiện scope vỡ do tách IIFE).
 - `node tools/diff-strings.mjs <file...>` — so multiset string literal với git HEAD (chuỗi = key localize/DataStore, không được lệch).
 - `node tools/diff-numbers.mjs <file...>` — so multiset SỐ literal với git HEAD (hằng số cân bằng game không được lệch).
-- `node tools/diff-structure.mjs <file...>` — so CHUỖI token với git HEAD sau khi chuẩn hoá tên biến thành `ID` (giữ nguyên tên thuộc tính sau dấu chấm, keyword, toán tử, literal) — bắt lỗi gõ nhầm tên method/property, thiếu/thừa câu lệnh khi chép tay.
+- `node tools/diff-structure.mjs <file...>` — so CHUỖI token với git HEAD sau khi chuẩn hoá tên biến thành `ID` (giữ nguyên tên thuộc tính sau dấu chấm, keyword, toán tử, literal) — bắt lỗi gõ nhầm tên method/property, thiếu/thừa câu lệnh khi chép tay. Với file vừa được tách khỏi fragment, dùng thêm tokenizer parity/sprite key parity vì HEAD cũ không parse độc lập.
 - Quirk gốc đã xác minh ngược monolith (KHÔNG phải lỗi split): `h/x/y` implicit global trong ui/init.js;
   `e` chưa khai báo ở error-path greenworks.js; `genre` trong throw của platforms.js; `msg` trong interviews-finance.js.

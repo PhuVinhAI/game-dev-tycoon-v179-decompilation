@@ -2,11 +2,10 @@
  * SettingsGameplay — cài đặt gameplay: chế độ tutorial + chất lượng animation.
  * Đọc/ghi qua DataStore.settings. tutorialMode: "always" | "onlyNew" | "never".
  * animationMode: "quality" | "performance".
- * LƯU Ý FRAGMENT: dòng `SettingsGameplay = {}` KHÔNG có `var` vì nó là declarator
- * cuối của câu lệnh `var` bắt đầu ở company-names.js (file đứng trước trong
- * parts.json, kết thúc bằng dấu phẩy). Giữ nguyên, không thêm `var`.
+ * Tự parse độc lập; trước đây file này là declarator cuối của câu `var` bắt đầu
+ * ở company-names.js, nhưng đã được tách để không còn IIFE/câu lệnh vắt qua file.
  */
-  SettingsGameplay = {};
+var SettingsGameplay = {};
 (function() {
   var settings = SettingsGameplay;
   settings.tutorialMode = DataStore.settings.tutorialMode ? DataStore.settings.tutorialMode : "onlyNew";

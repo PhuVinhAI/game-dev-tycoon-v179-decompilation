@@ -1,3 +1,9 @@
+/**
+ * Low-res animation sprite sheet data. Tự parse độc lập; chỉ nạp khi PlatformShim.ISLOWRES.
+ */
+(function() {
+  if (!PlatformShim.ISLOWRES) return;
+  var a = AnimationSpriteSheets;
 a.typingScreenL1 = { images: ["./animations1366/typingScreenL1.png"], frames: { regY: 0, height: 32, regX: 0, width: 23.4782, count: 46 }, animations: { loop: [0, 45] }, targetFPS: { loop: 7 } }, a.typingScreenL2 = { images: ["./animations1366/superb/typingScreenL2.png"], frames: { regY: -14, height: 25, regX: -9, width: 22, count: 18 }, animations: { loop: [0, 17] }, targetFPS: { loop: 10 }, baseImage: "./animations1366/superb/typingScreenL2_base.png" }, a.typingScreenL3 = { images: ["./animations1366/superb/typingScreenL3.png"], frames: { regY: -10, height: 34, regX: -18, width: 28, count: 19 }, animations: { loop: [0, 18] }, targetFPS: { loop: 5 }, baseImage: "./animations1366/superb/typingScreenL3_base.png" }, a.typingScreenL4 = { images: ["./animations1366/superb/typingScreenL4.png"], frames: { height: 48, width: 39, count: 84, regX: 0, regY: 0 }, animations: { loop: [0, 83] }, targetFPS: { loop: 5 }, baseImage: "./animations1366/superb/typingScreenL4_base.png" }, a.hwLabScreenWall = {
       images: ["./animations1366/superb/hwLabScreenWall.png"],
       frames: { height: 217, width: 292, count: 30, regX: -11, regY: -66 },
@@ -778,3 +784,4 @@ a.typingScreenL1 = { images: ["./animations1366/typingScreenL1.png"], frames: { 
       targetFPS: { loop: 10 },
       baseImage: "./animations1366/superb/rndPrinterLeftScreen_base.png"
     }, a.rndPrinterRightScreen = { images: ["./animations1366/superb/rndPrinterRightScreen.png"], frames: { height: 97, width: 100, count: 30, regX: -22, regY: -9 }, animations: { loop: [0, 29] }, targetFPS: { loop: 10 }, baseImage: "./animations1366/superb/rndPrinterRightScreen_base.png" }
+})();
