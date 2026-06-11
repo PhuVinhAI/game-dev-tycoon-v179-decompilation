@@ -1,282 +1,298 @@
+/**
+ * Greenworks — đồng bộ, cài đặt và publish Steam Workshop mod qua raw Steam.api.
+ *
+ * Chỉ tồn tại trong bản Steam desktop. Module này thao tác trực tiếp filesystem
+ * của NW.js: tải archive workshop vào `ugc`, giải nén tạm, chuyển sang `mods_ws`,
+ * tạo thumbnail và gọi API UGC publish/update. API public: Greenworks.*.
+ */
 if (GameFlags.IS_STEAM && Steam && Steam.isAvailable()) {
   var Greenworks = {};
   (function() {
-    function a(a, b) { b ? setTimeout(function() { $("#greenworksLoadingProgress").html(a) }, b) : $("#greenworksLoadingProgress").html(a) }
+    function updateLoadingProgress(message, delayMs) { delayMs ? setTimeout(function() { $("#greenworksLoadingProgress").html(message) }, delayMs) : $("#greenworksLoadingProgress").html(message) }
 
-    function b(b, c) { a(b);
-      console.log(b);!0 === c && r() }
+    function reportError(message, shouldFinishSync) { updateLoadingProgress(message);
+      console.log(message);!0 === shouldFinishSync && finishSynchronization() }
 
-    function c(a) {
-      var c = [];
-      if ("undefined" == typeof G) return c;
-      for (var d = G.readdirSync(a), f = 0; f < d.length; f++) {
-        var g = d[f];
-        0 <= g.lastIndexOf("/") && g.substring(g.lastIndexOf("/") + 1);
-        g = F ? F.resolve(a + "/" + g) : a + "/" + g;
-        try { G.statSync(g).isFile() || c.push(g) } catch (k) {
-          b(k,
+    function getSubFolders(folderPath) {
+      var folders = [];
+      if ("undefined" == typeof fsModule) return folders;
+      for (var entries = fsModule.readdirSync(folderPath), entryIndex = 0; entryIndex < entries.length; entryIndex++) {
+        var entryPath = entries[entryIndex];
+        0 <= entryPath.lastIndexOf("/") && entryPath.substring(entryPath.lastIndexOf("/") + 1);
+        entryPath = pathModule ? pathModule.resolve(folderPath + "/" + entryPath) : folderPath + "/" + entryPath;
+        try { fsModule.statSync(entryPath).isFile() || folders.push(entryPath) } catch (error) {
+          reportError(error,
             !1)
         }
       }
-      return c
+      return folders
     }
 
-    function f(a, b) { if (b) { var c = F ? F.resolve(a + "/package.json") : a + "/package.json"; return G.writeFileSync(c, JSON.stringify(b, null, 4)) } }
+    function writePackageJson(folderPath, packageJson) { if (packageJson) { var packagePath = pathModule ? pathModule.resolve(folderPath + "/package.json") : folderPath + "/package.json"; return fsModule.writeFileSync(packagePath, JSON.stringify(packageJson, null, 4)) } }
 
-    function d(a) { a = a.replaceAll("\\", "/"); return a.substr(a.lastIndexOf("/") + 1) }
+    function getBaseName(filePath) { filePath = filePath.replaceAll("\\", "/"); return filePath.substr(filePath.lastIndexOf("/") + 1) }
 
-    function k(a) { a = d(a); return 0 <= a.lastIndexOf(".") ? a.substr(0, a.lastIndexOf(".")) : a }
+    function getNameWithoutExtension(filePath) { filePath = getBaseName(filePath); return 0 <= filePath.lastIndexOf(".") ? filePath.substr(0, filePath.lastIndexOf(".")) : filePath }
 
-    function m(a) { var b = F ? F.resolve(a) : a; return 0 <= b.lastIndexOf("/") ? a.substr(b.lastIndexOf("/") + 1) : a.substr(b.lastIndexOf("\\") + 1) }
+    function getFolderName(folderPath) { var resolvedPath = pathModule ? pathModule.resolve(folderPath) : folderPath; return 0 <= resolvedPath.lastIndexOf("/") ? folderPath.substr(resolvedPath.lastIndexOf("/") + 1) : folderPath.substr(resolvedPath.lastIndexOf("\\") + 1) }
 
-    function l(a) { "file:///" != a.substring(0, 8) && (a = "file:///" + a); return a }
+    function toFileUri(filePath) { "file:///" != filePath.substring(0, 8) && (filePath = "file:///" + filePath); return filePath }
 
-    function g(a) {
-      w.onGoing = !0;
-      if (G.existsSync(a)) {
-        G.readdirSync(a).forEach(function(c, d) { w.onGoing = !0; var f = a + "/" + c;
-          G.lstatSync(f).isDirectory() ? g(f) : G.unlinkSync(f, function(a) { a && b(a, !1) }) });
-        var c = 0,
-          d = function(f) {
-            try { w.onGoing = !0, G.rmdirSync(f) } catch (g) {
-              w.onGoing = !0, G.rmdir(f, function(g) {
-                if (g) {
-                  if (("EBUSY" === g.code || "ENOTEMPTY" === g.code) && c < E) return c++, setTimeout(function() { d(a) }, 1E3);
-                  "EBUSY" === g.code || "ENOTEMPTY" === g.code ? console.log("Warning: Could not remove the folder " + f + ", because it is currently locked by GDT. Don't worry, this folder will be deleted on the next start. You can ignore this warning.") :
-                    b(g, !1)
+    function deleteFolderRecursive(folderPath) {
+      greenworks.onGoing = !0;
+      if (fsModule.existsSync(folderPath)) {
+        fsModule.readdirSync(folderPath).forEach(function(entryName, unusedIndex) { greenworks.onGoing = !0; var entryPath = folderPath + "/" + entryName;
+          fsModule.lstatSync(entryPath).isDirectory() ? deleteFolderRecursive(entryPath) : fsModule.unlinkSync(entryPath, function(error) { error && reportError(error, !1) }) });
+        var retryCount = 0,
+          removeFolder = function(pathToRemove) {
+            try { greenworks.onGoing = !0, fsModule.rmdirSync(pathToRemove) } catch (syncError) {
+              greenworks.onGoing = !0, fsModule.rmdir(pathToRemove, function(asyncError) {
+                if (asyncError) {
+                  if (("EBUSY" === asyncError.code || "ENOTEMPTY" === asyncError.code) && retryCount < MAX_DELETE_RETRIES) return retryCount++, setTimeout(function() { removeFolder(folderPath) }, 1E3);
+                  "EBUSY" === asyncError.code || "ENOTEMPTY" === asyncError.code ? console.log("Warning: Could not remove the folder " + pathToRemove + ", because it is currently locked by GDT. Don't worry, this folder will be deleted on the next start. You can ignore this warning.") :
+                    reportError(asyncError, !1)
                 }
               })
             }
           };
-        a !== H && d(a)
+        folderPath !== tempFolder && removeFolder(folderPath)
       }
     }
 
-    function n(a) { G.existsSync(a) && G.unlink(a, function(a) { a && b(a, !1) }) }
+    function deleteFile(filePath) { fsModule.existsSync(filePath) && fsModule.unlink(filePath, function(error) { error && reportError(error, !1) }) }
 
-    function q(b, c) { if (c >= b.length) r();
-      else { w.onGoing = !0; var f = b[c],
-          g = K + "/" + d(f.fileName);
-        G.existsSync(g) || (N.push(f), q(c + 1)); var l = k(g),
-          m = F ? F.join(H, l) : H + "/" + l;
-        G.existsSync(m) || mkdirP.sync(m);
-        a("Preparing " + b[c].title + " " + Math.round((c + 1) / b.length / 2 * 100 + 50) + "%");
-        I.Utils.extractArchive(g, m, "", function() { w.onGoing = !0;
-          p(g, L, m, b, c) }, function(a) { w.onGoing = !0;
-          N.push(f);
-          q(b, c + 1) }) } }
+    function extractDownloadedItems(workshopItems, itemIndex) { if (itemIndex >= workshopItems.length) finishSynchronization();
+      else { greenworks.onGoing = !0; var item = workshopItems[itemIndex],
+          archivePath = ugcFolder + "/" + getBaseName(item.fileName);
+        fsModule.existsSync(archivePath) || (missingItems.push(item), extractDownloadedItems(itemIndex + 1)); var archiveBaseName = getNameWithoutExtension(archivePath),
+          extractFolder = pathModule ? pathModule.join(tempFolder, archiveBaseName) : tempFolder + "/" + archiveBaseName;
+        fsModule.existsSync(extractFolder) || mkdirP.sync(extractFolder);
+        updateLoadingProgress("Preparing " + workshopItems[itemIndex].title + " " + Math.round((itemIndex + 1) / workshopItems.length / 2 * 100 + 50) + "%");
+        steamApi.Utils.extractArchive(archivePath, extractFolder, "", function() { greenworks.onGoing = !0;
+          installExtractedArchive(archivePath, modsFolder, extractFolder, workshopItems, itemIndex) }, function(error) { greenworks.onGoing = !0;
+          missingItems.push(item);
+          extractDownloadedItems(workshopItems, itemIndex + 1) }) } }
 
-    function p(a, b, d, f, l) {
-      w.onGoing = !0;
-      var n = c(d),
-        n = m(n[0]);
-      d = F ? F.join(d, n) : d + "/" + n;
-      var p = F ? F.join(b, n) : b + "/" + n;
-      a = k(a);
-      a = a.substr(0, a.indexOf("_"));
-      p = n.substr(0, a.length + 1) != a + "_" ? F ? F.join(b, a + "_" + n) : b + "/" + a + "_" + n : F ? F.join(b, n) : b + "/" + n;
-      (f[l].hasChanged || f[l].isNew) && g(p);
-      null == I.Utils.move && (I.Utils.move = function(a, b, c, d) { G.rename(a, b, function(a) { a ? d && d(a) : c && c() }) });
-      I.Utils.move(d, p);
-      q(f, l + 1)
+    function installExtractedArchive(archivePath, targetModsFolder, extractFolder, workshopItems, itemIndex) {
+      greenworks.onGoing = !0;
+      var extractedFolders = getSubFolders(extractFolder),
+        extractedFolderName = getFolderName(extractedFolders[0]);
+      extractFolder = pathModule ? pathModule.join(extractFolder, extractedFolderName) : extractFolder + "/" + extractedFolderName;
+      var targetFolder = pathModule ? pathModule.join(targetModsFolder, extractedFolderName) : targetModsFolder + "/" + extractedFolderName;
+      archivePath = getNameWithoutExtension(archivePath);
+      archivePath = archivePath.substr(0, archivePath.indexOf("_"));
+      targetFolder = extractedFolderName.substr(0, archivePath.length + 1) != archivePath + "_" ? pathModule ? pathModule.join(targetModsFolder, archivePath + "_" + extractedFolderName) : targetModsFolder + "/" + archivePath + "_" + extractedFolderName : pathModule ? pathModule.join(targetModsFolder, extractedFolderName) : targetModsFolder + "/" + extractedFolderName;
+      (workshopItems[itemIndex].hasChanged || workshopItems[itemIndex].isNew) && deleteFolderRecursive(targetFolder);
+      null == steamApi.Utils.move && (steamApi.Utils.move = function(sourcePath, targetPath, onSuccess, onError) { fsModule.rename(sourcePath, targetPath, function(error) { error ? onError && onError(error) : onSuccess && onSuccess() }) });
+      steamApi.Utils.move(extractFolder, targetFolder);
+      extractDownloadedItems(workshopItems, itemIndex + 1)
     }
 
-    function s(a) {
-      var b = [];
-      a && (b = a.items ? a.items : a);
-      if (a = b) {
-        for (var f = c(L + "/"), l = [], p = "", s = 0; s < f.length; s++) {
-          p = m(f[s]);
-          if (0 < a.length)
-            for (var u = 0; u <
-              a.length; u++)
-              if (k(a[u].fileName).toLowerCase() == p.toLowerCase()) { p = ""; break } 0 < p.length && l.push(d(p))
+    function synchronizeItems(response) {
+      var workshopItems = [];
+      response && (workshopItems = response.items ? response.items : response);
+      if (response = workshopItems) {
+        for (var installedFolders = getSubFolders(modsFolder + "/"), staleFolders = [], folderName = "", folderIndex = 0; folderIndex < installedFolders.length; folderIndex++) {
+          folderName = getFolderName(installedFolders[folderIndex]);
+          if (0 < response.length)
+            for (var itemIndex = 0; itemIndex <
+              response.length; itemIndex++)
+              if (getNameWithoutExtension(response[itemIndex].fileName).toLowerCase() == folderName.toLowerCase()) { folderName = ""; break } 0 < folderName.length && staleFolders.push(getBaseName(folderName))
         }
-        a = l
-      } else a = [];
-      if (0 < a.length)
-        for (l = l = "", f = 0; f < a.length; f++) { w.onGoing = !0;
-          l = K + "/" + a[f] + ".zip";
-          n(l); if (l = w.readPackageJsonAsObject(L + "/" + a[f])) ModSupport.disableMod({ id: l.id, active: !0 }), DataStore.commit && DataStore.commit();
-          l = L + "/" + a[f];
-          l = F ? F.resolve(l) : l;
-          g(l) } 0 < b.length ? q(b, 0) : r()
+        response = staleFolders
+      } else response = [];
+      if (0 < response.length)
+        for (staleFolders = staleFolders = "", installedFolders = 0; installedFolders < response.length; installedFolders++) { greenworks.onGoing = !0;
+          staleFolders = ugcFolder + "/" + response[installedFolders] + ".zip";
+          deleteFile(staleFolders); if (staleFolders = greenworks.readPackageJsonAsObject(modsFolder + "/" + response[installedFolders])) ModSupport.disableMod({ id: staleFolders.id, active: !0 }), DataStore.commit && DataStore.commit();
+          staleFolders = modsFolder + "/" + response[installedFolders];
+          staleFolders = pathModule ? pathModule.resolve(staleFolders) : staleFolders;
+          deleteFolderRecursive(staleFolders) } 0 < workshopItems.length ? extractDownloadedItems(workshopItems, 0) : finishSynchronization()
     }
 
-    function u(a) { b(a, !0) }
+    function finishWithError(message) { reportError(message, !0) }
 
-    function t(b) {
-      var c = "";
-      b && (b.reason && (c += "(" + b.reason + ") "), c += b.value && "undefined" != b.value ? Math.round(b.value /
+    function updateSynchronizeProgress(progress) {
+      var percentText = "";
+      progress && (progress.reason && (percentText += "(" + progress.reason + ") "), percentText += progress.value && "undefined" != progress.value ? Math.round(progress.value /
         2) + "%" : "0%");
-      a(c);
-      w.onGoing = !0
+      updateLoadingProgress(percentText);
+      greenworks.onGoing = !0
     }
 
-    function r() { if (!w.skipped && !w.finished) { ModSupport.init();
-        w.onGoing = !0; if (0 < N.length) { for (var a = "The following workshop mods could not be found, extracted or loaded:".localize() + "<br><br>", b = 0; b < N.length; b++) a += N[b].title + "<br>" + N[b].fileName + "<br><br>";
-          CustomAlert.warn(a) } w.finished = !0;
+    function finishSynchronization() { if (!greenworks.skipped && !greenworks.finished) { ModSupport.init();
+        greenworks.onGoing = !0; if (0 < missingItems.length) { for (var message = "The following workshop mods could not be found, extracted or loaded:".localize() + "<br><br>", itemIndex = 0; itemIndex < missingItems.length; itemIndex++) message += missingItems[itemIndex].title + "<br>" + missingItems[itemIndex].fileName + "<br><br>";
+          CustomAlert.warn(message) } greenworks.finished = !0;
         $("#greenworksLoading").remove();
-        g(H) } }
+        deleteFolderRecursive(tempFolder) } }
 
-    function v() { try { w.onGoing = !0, G.existsSync(K) || mkdirP.sync(K), G.existsSync(L) || mkdirP.sync(L), G.existsSync(H) || mkdirP.sync(H) } catch (a) { b(a, !1) } }
+    function ensureFolders() { try { greenworks.onGoing = !0, fsModule.existsSync(ugcFolder) || mkdirP.sync(ugcFolder), fsModule.existsSync(modsFolder) || mkdirP.sync(modsFolder), fsModule.existsSync(tempFolder) || mkdirP.sync(tempFolder) } catch (error) { reportError(error, !1) } }
 
-    function A(a, b, c, d) {
-      var f = l(a),
-        g = k(a),
-        m = new Image;
-      m.onload = function() {
-        var a = document.createElement("canvas"),
-          f = a.getContext("2d");
-        a.width = 120;
-        a.height = 120;
-        f.fillStyle = "#000000";
-        f.globalAlpha = 0;
-        f.fillRect(0, 0, 120, 120);
-        f.globalAlpha = 1;
-        var k = document.createElement("canvas"),
-          l = k.getContext("2d");
-        k.width = this.width;
-        k.height = this.height;
-        var n = this.height / this.width * 120;
-        l.drawImage(m, 0, 0);
-        z(k, this.width, this.height, 120, n);
-        f.drawImage(k, 0.5 * a.width - 0.5 * k.width, 0.5 * a.height - 0.5 * k.height);
-        var a = a.toDataURL("image/png"),
-          a = a.replace("data:image/png;base64,", ""),
-          a = new Buffer(a, "base64"),
-          p = b + "/" + g + "-Thumbnail.png";
-        G.writeFile(p, a, function(a) { a ? d && d(a) : c && c(p) })
+    function createThumbnail(imagePath, outputFolder, onSuccess, onError) {
+      var imageUri = toFileUri(imagePath),
+        imageBaseName = getNameWithoutExtension(imagePath),
+        imageElement = new Image;
+      imageElement.onload = function() {
+        var thumbCanvas = document.createElement("canvas"),
+          thumbContext = thumbCanvas.getContext("2d");
+        thumbCanvas.width = 120;
+        thumbCanvas.height = 120;
+        thumbContext.fillStyle = "#000000";
+        thumbContext.globalAlpha = 0;
+        thumbContext.fillRect(0, 0, 120, 120);
+        thumbContext.globalAlpha = 1;
+        var sourceCanvas = document.createElement("canvas"),
+          sourceContext = sourceCanvas.getContext("2d");
+        sourceCanvas.width = this.width;
+        sourceCanvas.height = this.height;
+        var scaledHeight = this.height / this.width * 120;
+        sourceContext.drawImage(imageElement, 0, 0);
+        resizeCanvasHermite(sourceCanvas, this.width, this.height, 120, scaledHeight);
+        thumbContext.drawImage(sourceCanvas, 0.5 * thumbCanvas.width - 0.5 * sourceCanvas.width, 0.5 * thumbCanvas.height - 0.5 * sourceCanvas.height);
+        var pngData = thumbCanvas.toDataURL("image/png"),
+          pngData = pngData.replace("data:image/png;base64,", ""),
+          pngData = new Buffer(pngData, "base64"),
+          thumbnailPath = outputFolder + "/" + imageBaseName + "-Thumbnail.png";
+        fsModule.writeFile(thumbnailPath, pngData, function(error) { error ? onError && onError(error) : onSuccess && onSuccess(thumbnailPath) })
       };
-      m.src = f
+      imageElement.src = imageUri
     }
 
-    function z(a, b, c, d, f) {
+    function resizeCanvasHermite(canvas, sourceWidth, sourceHeight, targetWidth, targetHeight) {
       Date.now();
-      for (var g = a.getContext("2d").getImageData(0, 0, b, c), k = a.getContext("2d").getImageData(0, 0, d, f), g = g.data, l = k.data, m = b / d, n = c / f, p = Math.ceil(m / 2), r = Math.ceil(n / 2), q = 0; q < f; q++)
-        for (var s = 0; s < d; s++) {
-          for (var u = 4 * (s + q * d), t = 0, v = 0, w = 0, z = 0, A = 0, B = 0, C = 0, E = (q + 0.5) * n, D = Math.floor(q * n); D < (q + 1) * n; D++)
-            for (var F = (s + 0.5) * m, G = Math.abs(E - (D +
-                0.5)) / r, G = G * G, I = Math.floor(s * m); I < (s + 1) * m; I++) { var H = Math.abs(F - (I + 0.5)) / p,
-                t = Math.sqrt(G + H * H); - 1 <= t && 1 >= t && (t = 2 * t * t * t - 3 * t * t + 1, 0 < t && (H = 4 * (I + D * b), C += t * g[H + 3], w += t, 255 > g[H + 3] && (t = t * g[H + 3] / 250), z += t * g[H], A += t * g[H + 1], B += t * g[H + 2], v += t)) } l[u] = z / v;
-          l[u + 1] = A / v;
-          l[u + 2] = B / v;
-          l[u + 3] = C / w
+      for (var sourceImage = canvas.getContext("2d").getImageData(0, 0, sourceWidth, sourceHeight), targetImage = canvas.getContext("2d").getImageData(0, 0, targetWidth, targetHeight), sourceData = sourceImage.data, targetData = targetImage.data, scaleX = sourceWidth / targetWidth, scaleY = sourceHeight / targetHeight, radiusX = Math.ceil(scaleX / 2), radiusY = Math.ceil(scaleY / 2), targetY = 0; targetY < targetHeight; targetY++)
+        for (var targetX = 0; targetX < targetWidth; targetX++) {
+          for (var targetOffset = 4 * (targetX + targetY * targetWidth), sampleWeight = 0, colorWeight = 0, alphaWeight = 0, red = 0, green = 0, blue = 0, alpha = 0, centerY = (targetY + 0.5) * scaleY, sourceY = Math.floor(targetY * scaleY); sourceY < (targetY + 1) * scaleY; sourceY++)
+            for (var centerX = (targetX + 0.5) * scaleX, distanceY = Math.abs(centerY - (sourceY +
+                0.5)) / radiusY, distanceY = distanceY * distanceY, sourceX = Math.floor(targetX * scaleX); sourceX < (targetX + 1) * scaleX; sourceX++) { var distanceX = Math.abs(centerX - (sourceX + 0.5)) / radiusX,
+                sampleWeight = Math.sqrt(distanceY + distanceX * distanceX); - 1 <= sampleWeight && 1 >= sampleWeight && (sampleWeight = 2 * sampleWeight * sampleWeight * sampleWeight - 3 * sampleWeight * sampleWeight + 1, 0 < sampleWeight && (distanceX = 4 * (sourceX + sourceY * sourceWidth), alpha += sampleWeight * sourceData[distanceX + 3], alphaWeight += sampleWeight, 255 > sourceData[distanceX + 3] && (sampleWeight = sampleWeight * sourceData[distanceX + 3] / 250), red += sampleWeight * sourceData[distanceX], green += sampleWeight * sourceData[distanceX + 1], blue += sampleWeight * sourceData[distanceX + 2], colorWeight += sampleWeight)) } targetData[targetOffset] = red / colorWeight;
+          targetData[targetOffset + 1] = green / colorWeight;
+          targetData[targetOffset + 2] = blue / colorWeight;
+          targetData[targetOffset + 3] = alpha / alphaWeight
         }
-      a.getContext("2d").clearRect(0, 0, Math.max(b, d), Math.max(c, f));
-      a.width = d;
-      a.height = f;
-      a.getContext("2d").putImageData(k, 0, 0)
+      canvas.getContext("2d").clearRect(0, 0, Math.max(sourceWidth, targetWidth), Math.max(sourceHeight, targetHeight));
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      canvas.getContext("2d").putImageData(targetImage, 0, 0)
     }
 
-    function B(a, c, d) {
-      a = $.extend({ outputFile: "", folder: "", name: "", image: "", desc: "" }, a);
-      I.Utils.createArchive(a.outputFile,
-        a.folder, "", 9,
-        function() { I.ugcPublish(a.outputFile, a.name, a.desc, a.image, function(a) { d && d(a) }, function(a) { c && c(a) }, function(a) { c && c("Please wait...".localize()) }) },
-        function(a) { c && c(e);
-          b(a, !1) })
+    function createArchiveAndPublish(options, onProgress, onSuccess) {
+      options = $.extend({ outputFile: "", folder: "", name: "", image: "", desc: "" }, options);
+      steamApi.Utils.createArchive(options.outputFile,
+        options.folder, "", 9,
+        function() { steamApi.ugcPublish(options.outputFile, options.name, options.desc, options.image, function(result) { onSuccess && onSuccess(result) }, function(message) { onProgress && onProgress(message) }, function(message) { onProgress && onProgress("Please wait...".localize()) }) },
+        function(error) { onProgress && onProgress(e);
+          reportError(error, !1) })
     }
 
-    function D(a, c, d) {
-      a = $.extend({ name: "", desc: "", image: "", folder: "", publishedFileId: 0, outputFile: "" }, a);
-      var f = function(b) { I.ugcPublishUpdate(a.publishedFileId, b, a.name, a.desc, a.image, function(a) { d && d() }, function(a) { c && c(a) }, function(a) { c && c("Please wait...".localize()) }) };
-      "" != a.folder.trim() ? I.Utils.createArchive(a.outputFile,
-        a.folder, "", 9,
-        function() { f(a.outputFile) },
-        function(a) { c && c(a);
-          b(a, !1) }) : f("")
+    function createArchiveAndPublishUpdate(options, onProgress, onSuccess) {
+      options = $.extend({ name: "", desc: "", image: "", folder: "", publishedFileId: 0, outputFile: "" }, options);
+      var publishUpdate = function(archivePath) { steamApi.ugcPublishUpdate(options.publishedFileId, archivePath, options.name, options.desc, options.image, function(result) { onSuccess && onSuccess() }, function(message) { onProgress && onProgress(message) }, function(message) { onProgress && onProgress("Please wait...".localize()) }) };
+      "" != options.folder.trim() ? steamApi.Utils.createArchive(options.outputFile,
+        options.folder, "", 9,
+        function() { publishUpdate(options.outputFile) },
+        function(error) { onProgress && onProgress(error);
+          reportError(error, !1) }) : publishUpdate("")
     }
-    var E = 10,
-      w = Greenworks,
-      F = require("path"),
-      C = F ? F.dirname(process.execPath) : "",
-      J = "/Contents/Frameworks/node-webkit"; - 1 < C.lastIndexOf(J) ? C = C.substr(0, C.lastIndexOf(J)) + "/Contents/Resources/app.nw" : (J = "/Contents/Frameworks/nwjs Framework.framework", -1 < C.lastIndexOf(J) && (C = C.substr(0, C.lastIndexOf(J)) + "/Contents/Resources/app.nw"));
-    var K = F ? F.resolve(C + "/ugc/") : "./ugc/",
-      L = F ? F.resolve(C + "/mods_ws/") : "./mods_ws/",
-      H = F ? F.resolve(C +
+    var MAX_DELETE_RETRIES = 10,
+      greenworks = Greenworks,
+      pathModule = require("path"),
+      appRoot = pathModule ? pathModule.dirname(process.execPath) : "",
+      osxFrameworkSuffix = "/Contents/Frameworks/node-webkit"; - 1 < appRoot.lastIndexOf(osxFrameworkSuffix) ? appRoot = appRoot.substr(0, appRoot.lastIndexOf(osxFrameworkSuffix)) + "/Contents/Resources/app.nw" : (osxFrameworkSuffix = "/Contents/Frameworks/nwjs Framework.framework", -1 < appRoot.lastIndexOf(osxFrameworkSuffix) && (appRoot = appRoot.substr(0, appRoot.lastIndexOf(osxFrameworkSuffix)) + "/Contents/Resources/app.nw"));
+    var ugcFolder = pathModule ? pathModule.resolve(appRoot + "/ugc/") : "./ugc/",
+      modsFolder = pathModule ? pathModule.resolve(appRoot + "/mods_ws/") : "./mods_ws/",
+      tempFolder = pathModule ? pathModule.resolve(appRoot +
         "/temp/") : "./temp/",
-      G = require("fs"),
-      I = Steam.api,
-      N = [];
-    w.extractFilename = function(a, b) { return b ? k(a) : d(a) };
-    w.showOverlay = function() { w.available && (0 < arguments.length ? I.ugcShowOverlay(arguments[0]) : I.ugcShowOverlay()) };
-    w.createArchiveAndPublish = function(a, c, g) {
-      if (w.available) {
-        a = $.extend({ name: "", desc: "", image: "", folder: "", createImage: !0, updateJson: !0 }, a);
-        var k = I.getSteamId(),
-          l = m(a.folder),
-          n = "" + k.accountId,
-          l = k.isValid ? l.substr(0, n.length + 1) != n + "_" ? F.join(H, (k.isValid ? n + "_" : "") + m(a.folder) + ".zip") : F.join(H,
-            m(a.folder) + ".zip") : F.join(H, +m(a.folder) + ".zip"),
-          p = F ? F.resolve(l) : l,
-          q = F ? F.resolve(a.folder) : a.folder,
-          r = "undefined" !== typeof w.readPackageJsonAsObject(q) ? w.readPackageJsonAsObject(q) : void 0;
-        a.updateJson = a.updateJson && "undefined" !== typeof r;
-        !0 === a.updateJson && (r.name = a.name, r.description = a.desc);
-        v();
-        !0 === a.createImage && a.image && "" != a.image.trim() ? A(a.image, q, function(b) {!0 === a.updateJson && (r.image = d(b), f(q, r));
-          B({ outputFile: p, folder: q, name: a.name, desc: a.desc, image: a.image }, c, g) }, function(a) {
-          c && c(e);
-          b(a, !1)
-        }) : (!0 === a.updateJson && f(q, r), B({ outputFile: p, folder: q, name: a.name, desc: a.desc, image: a.image }, c, g))
+      fsModule = require("fs"),
+      steamApi = Steam.api,
+      missingItems = [];
+    // Lấy tên file workshop; `stripExtension` trả tên không có đuôi.
+    greenworks.extractFilename = function(filePath, stripExtension) { return stripExtension ? getNameWithoutExtension(filePath) : getBaseName(filePath) };
+    // Mở overlay Steam Workshop, có thể truyền publishedFileId để mở item cụ thể.
+    greenworks.showOverlay = function() { greenworks.available && (0 < arguments.length ? steamApi.ugcShowOverlay(arguments[0]) : steamApi.ugcShowOverlay()) };
+    // Đóng gói folder mod và publish item Workshop mới.
+    greenworks.createArchiveAndPublish = function(options, onProgress, onSuccess) {
+      if (greenworks.available) {
+        options = $.extend({ name: "", desc: "", image: "", folder: "", createImage: !0, updateJson: !0 }, options);
+        var steamId = steamApi.getSteamId(),
+          folderName = getFolderName(options.folder),
+          accountId = "" + steamId.accountId,
+          archivePath = steamId.isValid ? folderName.substr(0, accountId.length + 1) != accountId + "_" ? pathModule.join(tempFolder, (steamId.isValid ? accountId + "_" : "") + getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder,
+            getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, +getFolderName(options.folder) + ".zip"),
+          outputFile = pathModule ? pathModule.resolve(archivePath) : archivePath,
+          sourceFolder = pathModule ? pathModule.resolve(options.folder) : options.folder,
+          packageJson = "undefined" !== typeof greenworks.readPackageJsonAsObject(sourceFolder) ? greenworks.readPackageJsonAsObject(sourceFolder) : void 0;
+        options.updateJson = options.updateJson && "undefined" !== typeof packageJson;
+        !0 === options.updateJson && (packageJson.name = options.name, packageJson.description = options.desc);
+        ensureFolders();
+        !0 === options.createImage && options.image && "" != options.image.trim() ? createThumbnail(options.image, sourceFolder, function(thumbnailPath) {!0 === options.updateJson && (packageJson.image = getBaseName(thumbnailPath), writePackageJson(sourceFolder, packageJson));
+          createArchiveAndPublish({ outputFile: outputFile, folder: sourceFolder, name: options.name, desc: options.desc, image: options.image }, onProgress, onSuccess) }, function(error) {
+          onProgress && onProgress(e);
+          reportError(error, !1)
+        }) : (!0 === options.updateJson && writePackageJson(sourceFolder, packageJson), createArchiveAndPublish({ outputFile: outputFile, folder: sourceFolder, name: options.name, desc: options.desc, image: options.image }, onProgress, onSuccess))
       }
     };
-    w.createArchiveAndPublishUpdate = function(a, c, g) {
-      if (w.available) {
-        a = $.extend({ name: "", desc: "", image: "", pid: "", folder: "", createImage: !0, updateJson: !0 }, a);
-        var k = I.getSteamId(),
-          l = "" + k.accountId,
-          n = "",
-          p = "",
-          q = "";
-        "" != a.folder.trim() && (n = m(a.folder), n = k.isValid ? n.substr(0, l.length + 1) != l + "_" ? F.join(H, (k.isValid ? l + "_" : "") + m(a.folder) + ".zip") : F.join(H, m(a.folder) + ".zip") : F.join(H, +m(a.folder) + ".zip"), p =
-          F ? F.resolve(n) : n, q = F ? F.resolve(a.folder) : a.folder);
-        var r = "undefined" !== typeof w.readPackageJsonAsObject(q) ? w.readPackageJsonAsObject(q) : void 0;
-        a.updateJson = a.updateJson && "undefined" !== typeof r;
-        !0 === a.updateJson && (r.name = a.name, r.description = a.desc);
-        v();
-        !0 === a.createImage && "" != a.image.trim() && "" != a.folder.trim() ? A(a.image, q, function(b) {!0 === a.updateJson && (r.image = d(b), f(q, r));
-          D({ name: a.name, desc: a.desc, image: a.image, folder: q, publishedFileId: a.pid, outputFile: p }, c, g) }, function(a) { c && c(e);
-          b(a, !1) }) : (!0 ===
-          a.updateJson && f(q, r), D({ name: a.name, desc: a.desc, image: a.image, folder: q, publishedFileId: a.pid, outputFile: p }, c, g))
+    // Đóng gói folder mod và cập nhật item Workshop đã publish.
+    greenworks.createArchiveAndPublishUpdate = function(options, onProgress, onSuccess) {
+      if (greenworks.available) {
+        options = $.extend({ name: "", desc: "", image: "", pid: "", folder: "", createImage: !0, updateJson: !0 }, options);
+        var steamId = steamApi.getSteamId(),
+          accountId = "" + steamId.accountId,
+          archivePath = "",
+          outputFile = "",
+          sourceFolder = "";
+        "" != options.folder.trim() && (archivePath = getFolderName(options.folder), archivePath = steamId.isValid ? archivePath.substr(0, accountId.length + 1) != accountId + "_" ? pathModule.join(tempFolder, (steamId.isValid ? accountId + "_" : "") + getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, +getFolderName(options.folder) + ".zip"), outputFile =
+          pathModule ? pathModule.resolve(archivePath) : archivePath, sourceFolder = pathModule ? pathModule.resolve(options.folder) : options.folder);
+        var packageJson = "undefined" !== typeof greenworks.readPackageJsonAsObject(sourceFolder) ? greenworks.readPackageJsonAsObject(sourceFolder) : void 0;
+        options.updateJson = options.updateJson && "undefined" !== typeof packageJson;
+        !0 === options.updateJson && (packageJson.name = options.name, packageJson.description = options.desc);
+        ensureFolders();
+        !0 === options.createImage && "" != options.image.trim() && "" != options.folder.trim() ? createThumbnail(options.image, sourceFolder, function(thumbnailPath) {!0 === options.updateJson && (packageJson.image = getBaseName(thumbnailPath), writePackageJson(sourceFolder, packageJson));
+          createArchiveAndPublishUpdate({ name: options.name, desc: options.desc, image: options.image, folder: sourceFolder, publishedFileId: options.pid, outputFile: outputFile }, onProgress, onSuccess) }, function(error) { onProgress && onProgress(e);
+          reportError(error, !1) }) : (!0 ===
+          options.updateJson && writePackageJson(sourceFolder, packageJson), createArchiveAndPublishUpdate({ name: options.name, desc: options.desc, image: options.image, folder: sourceFolder, publishedFileId: options.pid, outputFile: outputFile }, onProgress, onSuccess))
       }
     };
-    w.getPublishedItems = function(a) { w.available && I.ugcGetUserItems(0, 0, 3, function(b) { a && a(b.items) }, function(a) {}, function(a) {}) };
-    w.onGoing = !1;
-    w.finished = !1;
-    w.skipped = !1;
-    w.skipVisible = !1;
-    w.skipSync = function() { r();
-      w.skipped = !0 };
-    w.checkIfOngoing = function() {
-      if (!w.finished) {
-        if (w.onGoing) w.onGoing = !1;
-        else if (!w.skipVisible) {
-          var a = $("#skipSyncButton");
-          a && (a.show().removeClass("hidden").addClass("show"),
-            w.skipVisible = !0)
+    // Danh sách item Workshop đã publish bởi user hiện tại.
+    greenworks.getPublishedItems = function(onSuccess) { greenworks.available && steamApi.ugcGetUserItems(0, 0, 3, function(result) { onSuccess && onSuccess(result.items) }, function(error) {}, function(progress) {}) };
+    greenworks.onGoing = !1;
+    greenworks.finished = !1;
+    greenworks.skipped = !1;
+    greenworks.skipVisible = !1;
+    // Bỏ qua đồng bộ Workshop và khởi tạo ModSupport ngay.
+    greenworks.skipSync = function() { finishSynchronization();
+      greenworks.skipped = !0 };
+    // Watchdog hiển thị nút skip nếu đồng bộ không còn báo tiến độ.
+    greenworks.checkIfOngoing = function() {
+      if (!greenworks.finished) {
+        if (greenworks.onGoing) greenworks.onGoing = !1;
+        else if (!greenworks.skipVisible) {
+          var skipButton = $("#skipSyncButton");
+          skipButton && (skipButton.show().removeClass("hidden").addClass("show"),
+            greenworks.skipVisible = !0)
         }
-        setTimeout(w.checkIfOngoing, 2E3)
+        setTimeout(greenworks.checkIfOngoing, 2E3)
       }
     };
-    w.synchronize = function() { try { setTimeout(w.checkIfOngoing, 2E3), N = [], g(H), v(), w.available ? I.ugcSynchronizeItems(K, s, u, t) : r() } catch (a) { b(a, !0) } };
-    w.unsubscribe = function(a, b, c) { w.available && I.ugcUnsubscribe(a, function(a) { b(a) }, function(a) { c(a) }) };
-    w.readPackageJsonAsObject = function(a) {
-      a = F ? F.resolve(a + "/package.json") : a + "/package.json";
-      if (G.existsSync(a)) {
-        var b = G.readFileSync(a, "utf8"),
-          b = b.replace(/^\uFEFF/, "");
-        try { return JSON.parse(b) } catch (c) {
-          b = G.readFileSync(a,
-            "utf16le"), b = b.replace(/^\uFEFF/, "")
+    // Điểm vào lúc splash: xoá temp, tạo folder và gọi Steam sync UGC.
+    greenworks.synchronize = function() { try { setTimeout(greenworks.checkIfOngoing, 2E3), missingItems = [], deleteFolderRecursive(tempFolder), ensureFolders(), greenworks.available ? steamApi.ugcSynchronizeItems(ugcFolder, synchronizeItems, finishWithError, updateSynchronizeProgress) : finishSynchronization() } catch (error) { reportError(error, !0) } };
+    // Hủy subscribe Workshop item.
+    greenworks.unsubscribe = function(itemId, onSuccess, onError) { greenworks.available && steamApi.ugcUnsubscribe(itemId, function(result) { onSuccess(result) }, function(error) { onError(error) }) };
+    // Đọc package.json của mod; thử UTF-8, UTF-16LE rồi ASCII để chịu các file user tạo thủ công.
+    greenworks.readPackageJsonAsObject = function(folderPath) {
+      folderPath = pathModule ? pathModule.resolve(folderPath + "/package.json") : folderPath + "/package.json";
+      if (fsModule.existsSync(folderPath)) {
+        var packageText = fsModule.readFileSync(folderPath, "utf8"),
+          packageText = packageText.replace(/^\uFEFF/, "");
+        try { return JSON.parse(packageText) } catch (utf8Error) {
+          packageText = fsModule.readFileSync(folderPath,
+            "utf16le"), packageText = packageText.replace(/^\uFEFF/, "")
         }
-        try { return JSON.parse(b) } catch (d) { b = G.readFileSync(a, "ascii") }
-        try { return JSON.parse(b) } catch (f) { console.log("Could not parse JSON at " + a + ". The system reported: " + f) }
+        try { return JSON.parse(packageText) } catch (utf16Error) { packageText = fsModule.readFileSync(folderPath, "ascii") }
+        try { return JSON.parse(packageText) } catch (asciiError) { console.log("Could not parse JSON at " + folderPath + ". The system reported: " + asciiError) }
       }
     };
-    w.available = !1;
-    F && G && mkdirP && I ? w.available = I.initAPI() : b("Greenworks requirements missing!".localize(), !0)
+    greenworks.available = !1;
+    pathModule && fsModule && mkdirP && steamApi ? greenworks.available = steamApi.initAPI() : reportError("Greenworks requirements missing!".localize(), !0)
   })()
 };
-

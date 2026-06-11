@@ -61,7 +61,7 @@
 | platform/steam.js | 29 | ✅ | Quirk gốc: catch gọi exception thay vì callback — giữ |
 | platform/windows-integration.js | 138 | ✅ | Chỉ chạy trên Win8. Bug gốc giữ: tile text luôn ra "Bestseller: undefined" |
 | platform/support-packs.js | 14 | ✅ | |
-| platform/greenworks.js | 261 | ⬜ | |
+| platform/greenworks.js | 298 | ✅ | Steam Workshop sync/publish/update. Quirk gốc giữ nguyên: error-path gọi `onProgress(e)` với `e` chưa khai báo; xoá folder temp retry EBUSY/ENOTEMPTY; thumbnail resize Hermite giữ cấu trúc token |
 
 ## framework/ (1 file)
 
@@ -132,10 +132,10 @@
 | ui/shell/main-menu-banner.js | 71 | ✅ | `showConfirmDismissBanner` là implicit global — giữ |
 | ui/shell/newsletter-signup.js | 46 | ✅ | `showing` là implicit global — giữ |
 | ui/shell/support-us.js | 43 | ✅ | |
-| ui/shell/new-game-load-save.js | 315 | ⬜ | |
-| ui/shell/cloud-save.js | 280 | ⬜ | |
-| ui/shell/greenworks-workshop.js | 187 | ⬜ | |
-| ui/shell/game-end-trial.js | 317 | ⬜ | |
+| ui/shell/new-game-load-save.js | 327 | ✅ | Màn tạo game mới + preview nhân vật + load/save slot. Property save header/mod metadata giữ nguyên; showSaveView tự lưu ngay khi gặp slot trống |
+| ui/shell/cloud-save.js | 288 | ✅ | Upload/download share code; zip `saveHeader`/`saveFile`/`L1`-`L4`; convert mobile/desktop. Quirk: DOM preview replace vẫn dùng register `s` theo cấu trúc gốc, không thành free var |
+| ui/shell/greenworks-workshop.js | 193 | ✅ | Panel publish/update Steam Workshop trong Mods dialog; đọc package.json, fill form, lock field khi publish/update. Giữ typo class `modsPanelWorkshopButtoDisabled` |
+| ui/shell/game-end-trial.js | 323 | ✅ | End-game score animation + trial/full purchase dialog. `purchaseGame` implicit global giữ nguyên API cũ; quirk sort-array compare bằng `0 < array` giữ nguyên |
 | ui/shell/update-notifications.js | 34 | ✅ | Quirk gốc: `if (!Steam)` luôn false |
 | ui/develop/game-definition.js | 304 | ✅ | Dialog Game Concept 2 màn; nơi định nghĩa UI.maxFont + _updateFeatureListContainer dùng chung. tmpF 7 phase trong closeGameDefinition. Quirk giữ: updateComboHint GÁN topic/genre/secondGenre vào currentGame (side effect trong hàm hint); game.features nhận THAM CHIẾU mảng module-level selectedFeatures; achievement writersBlock (focus ô tên 60s); maxFont tại file này gọi ĐÚNG thứ tự đối số (khác features.js) |
 | ui/develop/features.js | 240 | ✅ | BUG GỐC GIỮ NGUYÊN: 5 lời gọi UI.maxFont trong onOpen đảo thứ tự đối số (find("bolder"/void 0, …) → jQuery rỗng, element = số) → guard chặn, cả 5 NO-OP; updateWorkloads tham chiếu global `workloads` không tồn tại trong nhánh ternary chết (beautified 9162). Quirk: selector ".staffName," dấu phẩy thừa; ghi đè method jQuery .width bằng chuỗi; DOM write gom theo tick (pendingDomWrites) |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 118 · ➖ 4 · ⬜ 5 _(cập nhật: đợt 16 — game-definition (dialog Game Concept, nơi định nghĩa maxFont/_updateFeatureListContainer) + notifications-dialog (dispatcher 19 case) + jquery-typewrite (plugin typewriter + post-mortem; 3 bug gốc mới: lời gọi vứt kết quả + 2 điều kiện always-true khiến bộ đếm knowledge không lọc genre/audience). Lưu ý: tổng đợt 15 ghi "114/9" là đếm nhầm — đếm lại theo bảng: trước đợt 16 thực là 115 ✅ / 8 ⬜. Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 123 · ➖ 4 · ⬜ 0 _(cập nhật: đợt 17 — hoàn tất 5 file cuối: greenworks.js + new-game-load-save/cloud-save/greenworks-workshop/game-end-trial. Verify: node --check từng file + diff-strings + diff-numbers + diff-structure; toàn repo check-free-vars chỉ còn quirk gốc `e` trong greenworks.js; build --no-deploy + node --check bundle + npm test xanh)_
 
 ## Công cụ verify (Layer 3)
 

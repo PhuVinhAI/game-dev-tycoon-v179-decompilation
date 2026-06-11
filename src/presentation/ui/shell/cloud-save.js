@@ -1,280 +1,288 @@
+/**
+ * Cloud save sharing — upload save lên Greenheart backend và import bằng share code.
+ *
+ * Luồng upload đóng gói header/save/backup L1-L4 vào zip mobile-format. Luồng download
+ * lấy zip theo mã GDT-xxxx, convert ngược sang desktop save rồi ghi vào slot đã chọn.
+ */
 (function() {
-  if (!PlatformShim.ISWIN8) { var a = require("./libs/bluebird");
-    JSZip.external.Promise = a }
-  var b = function(a) { return "https://greenback.azurewebsites.net/api/{0}?code=aXxCQxF1HOwaElXscdr9hJ1/hTRfSPJaaQn5cexlXSjLOO71bGlFhQ==".format(a) };
-  UI.uploadToCloud = function(a) {
-    var b = $("#createShareCodeWindow").clone();
-    d(b);
-    var c = !1,
-      g = b.find(".checkbox.legal");
-    g.clickExcl(function(a) {
+  if (!PlatformShim.ISWIN8) { var bluebirdPromise = require("./libs/bluebird");
+    JSZip.external.Promise = bluebirdPromise }
+  var getApiUrl = function(endpoint) { return "https://greenback.azurewebsites.net/api/{0}?code=aXxCQxF1HOwaElXscdr9hJ1/hTRfSPJaaQn5cexlXSjLOO71bGlFhQ==".format(endpoint) };
+  // Dialog upload save hiện tại lên server để nhận share code.
+  UI.uploadToCloud = function(slotId) {
+    var dialog = $("#createShareCodeWindow").clone();
+    appendLegalLabel(dialog);
+    var hasAcceptedPolicy = !1,
+      legalCheckbox = dialog.find(".checkbox.legal");
+    legalCheckbox.clickExcl(function(event) {
       Sound.click();
-      c = !c;
-      g.toggleClass("icon-check-empty", !c);
-      g.toggleClass("icon-check", c);
-      b.find(".uploadToCloudButton").toggleClass("disabled",
-        !c)
+      hasAcceptedPolicy = !hasAcceptedPolicy;
+      legalCheckbox.toggleClass("icon-check-empty", !hasAcceptedPolicy);
+      legalCheckbox.toggleClass("icon-check", hasAcceptedPolicy);
+      dialog.find(".uploadToCloudButton").toggleClass("disabled",
+        !hasAcceptedPolicy)
     });
-    b.find(".description").text("Upload your game to our servers and receive a short save-code which you can then use to continue playing on a different device.".localize());
-    b.find(".page1").show();
-    b.find(".legalCheck").show();
-    b.find(".page2").hide();
-    b.find(".page3").hide();
-    b.find(".uploadToCloudButton").clickExcl(function() {
+    dialog.find(".description").text("Upload your game to our servers and receive a short save-code which you can then use to continue playing on a different device.".localize());
+    dialog.find(".page1").show();
+    dialog.find(".legalCheck").show();
+    dialog.find(".page2").hide();
+    dialog.find(".page3").hide();
+    dialog.find(".uploadToCloudButton").clickExcl(function() {
       Sound.click();
-      $(this).hasClass("disabled") ? g.parent().effect("shake", { times: 2, distance: 5 }, 50) : ($(this).unbind("click"), b.find(".page1").hide(), b.find(".legalCheck").hide(),
-        b.find(".uploadToCloudButton").toggleClass("disabled", !0), b.find(".page2").show(), b.find(".description").text(""), b.find(".topPart").height("160px"), f(a, function(a) {
-          a = a.substring(4);
-          b.find(".page2").hide();
-          b.find(".page3").show();
-          b.find(".topPart").height("auto");
-          b.find(".description").text("Hooray! The servers have generated this beautiful save-code for you.".localize());
-          a = "GDT-" + a;
-          b.find(".sharecodeInput").val(a).focus().select();
-          var c = !1;
+      $(this).hasClass("disabled") ? legalCheckbox.parent().effect("shake", { times: 2, distance: 5 }, 50) : ($(this).unbind("click"), dialog.find(".page1").hide(), dialog.find(".legalCheck").hide(),
+        dialog.find(".uploadToCloudButton").toggleClass("disabled", !0), dialog.find(".page2").show(), dialog.find(".description").text(""), dialog.find(".topPart").height("160px"), uploadSlot(slotId, function(shareCode) {
+          shareCode = shareCode.substring(4);
+          dialog.find(".page2").hide();
+          dialog.find(".page3").show();
+          dialog.find(".topPart").height("auto");
+          dialog.find(".description").text("Hooray! The servers have generated this beautiful save-code for you.".localize());
+          shareCode = "GDT-" + shareCode;
+          dialog.find(".sharecodeInput").val(shareCode).focus().select();
+          var copied = !1;
           try {
             if (PlatformShim.ISWIN8) {
-              var d = new Windows.ApplicationModel.DataTransfer.DataPackage;
-              d.setText(a);
-              Windows.ApplicationModel.DataTransfer.Clipboard.setContent(d);
-              c = !0
-            } else document.execCommand("copy") && (c = !0)
-          } catch (f) {} c ? b.find(".copiedNotice").text("The save-code was copied to your clipboard.".localize()) : b.find(".copiedNotice").text("Please copy the save-code to your clipboard.".localize());
-          b.find(".sharecodeInput").width("290px");
-          b.find(".prefix").hide();
-          b.find(".uploadToCloudButton").toggleClass("disabled", !1).text("Close".localize()).clickExclOnce(function() {
+              var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage;
+              dataPackage.setText(shareCode);
+              Windows.ApplicationModel.DataTransfer.Clipboard.setContent(dataPackage);
+              copied = !0
+            } else document.execCommand("copy") && (copied = !0)
+          } catch (copyError) {} copied ? dialog.find(".copiedNotice").text("The save-code was copied to your clipboard.".localize()) : dialog.find(".copiedNotice").text("Please copy the save-code to your clipboard.".localize());
+          dialog.find(".sharecodeInput").width("290px");
+          dialog.find(".prefix").hide();
+          dialog.find(".uploadToCloudButton").toggleClass("disabled", !1).text("Close".localize()).clickExclOnce(function() {
             Sound.click();
-            b.dialog("close");
+            dialog.dialog("close");
             UI.closeContextMenu()
           })
-        }, function(a) { var b = a;
-          a.errorStatus && (b = a.errorStatus);
-          PlatformShim.alert(b, "Error".localize());
+        }, function(error) { var message = error;
+          error.errorStatus && (message = error.errorStatus);
+          PlatformShim.alert(message, "Error".localize());
           UI.closeAllLoadSaveViews() }))
     }).addClass("disabled");
-    b.find(".externalLink").clickExcl(function() { Sound.click(); var a = $(this).attr("href");
-      a.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(a) });
-    var k = b.find(".saveContainer"),
-      l = GameManager.getSaveGames().first(function(b) { return null != b && b.slot == a }),
-      l = UI._getElementForSaveGame(l, new Company("X"));
-    l.find(".saveSlotOptions").hide();
-    l.addClass("disabled");
-    k.append(l);
-    b.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
+    dialog.find(".externalLink").clickExcl(function() { Sound.click(); var href = $(this).attr("href");
+      href.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(href) });
+    var saveContainer = dialog.find(".saveContainer"),
+      saveHeader = GameManager.getSaveGames().first(function(saveGame) { return null != saveGame && saveGame.slot == slotId }),
+      saveHeader = UI._getElementForSaveGame(saveHeader, new Company("X"));
+    saveHeader.find(".saveSlotOptions").hide();
+    saveHeader.addClass("disabled");
+    saveContainer.append(saveHeader);
+    dialog.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
   };
-  var c = function(a, b, d, f, g) {
-      var k = {};
-      if ("auto" == a) DataStore.loadSlotAsync(a, function(a) { a = JSON.parse(a).slot; "auto" == a ? g("not supported") : c(a, b, d, f, g) }, g);
+  var loadBackupSaves = function(slotId, companyUid, mismatchStrategy, onSuccess, onError) {
+      var backups = {};
+      if ("auto" == slotId) DataStore.loadSlotAsync(slotId, function(saveData) { saveData = JSON.parse(saveData).slot; "auto" == saveData ? onError("not supported") : loadBackupSaves(saveData, companyUid, mismatchStrategy, onSuccess, onError) }, onError);
       else {
-        var l = d;
-        l || (l = SaveMismatchStrategy.UseLocal);
-        var m = function(b) { 5 <= b ? f(k) : n(a + "L" + b, b, l) },
-          n = function(a, c, d) {
-            DataStore.loadSlotAsync(a, function(a) {
-              if (a) { var d = JSON.parse(a); if (!d || !d.company || d.company.uid != b) { m(++c); return } } a && "" != a && (k["L" + c.toString()] =
-                a);
-              m(++c)
-            }, function() { m(++c) }, { mismatchStrategy: d })
+        var strategy = mismatchStrategy;
+        strategy || (strategy = SaveMismatchStrategy.UseLocal);
+        var loadNextBackup = function(backupIndex) { 5 <= backupIndex ? onSuccess(backups) : loadBackup(slotId + "L" + backupIndex, backupIndex, strategy) },
+          loadBackup = function(backupSlotId, backupIndex, strategy) {
+            DataStore.loadSlotAsync(backupSlotId, function(saveData) {
+              if (saveData) { var parsedSave = JSON.parse(saveData); if (!parsedSave || !parsedSave.company || parsedSave.company.uid != companyUid) { loadNextBackup(++backupIndex); return } } saveData && "" != saveData && (backups["L" + backupIndex.toString()] =
+                saveData);
+              loadNextBackup(++backupIndex)
+            }, function() { loadNextBackup(++backupIndex) }, { mismatchStrategy: strategy })
           };
-        m(1)
+        loadNextBackup(1)
       }
     },
-    f = function(a, d, f) {
-      var g = {};
-      DataStore.loadSlotAsync(a, function(k) {
-        var m = JSON.parse(k),
-          n = null;
-        m ? (m.company && m.company.uid && (n = m.company.uid), c(a, n, g.chosenMismatchStrategy, function(c) {
-          var g = new JSZip,
-            m = l(DataStore.getValue(a), k);
-          g.file("saveHeader", m);
-          g.file("saveFile", q(k));
-          for (var n in c) g.file(n, q(c[n]));
-          g.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 9 } }).then(function(a) {
-            a = new Blob([a], { type: "application/octet-stream" });
-            var c = new FormData;
-            c.append("saveFile", a);
-            $.ajax({ type: "POST", url: b("saves/share/gdt"), data: c, processData: !1, contentType: !1, success: d, error: f })
-          }, f)
-        }, f)) : f("save not found")
-      }, function(a) { f("failed to load save file:\n" + a) }, g)
+    uploadSlot = function(slotId, onSuccess, onError) {
+      var loadOptions = {};
+      DataStore.loadSlotAsync(slotId, function(saveData) {
+        var parsedSave = JSON.parse(saveData),
+          companyUid = null;
+        parsedSave ? (parsedSave.company && parsedSave.company.uid && (companyUid = parsedSave.company.uid), loadBackupSaves(slotId, companyUid, loadOptions.chosenMismatchStrategy, function(backups) {
+          var zip = new JSZip,
+            headerJson = toCloudHeaderJson(DataStore.getValue(slotId), saveData);
+          zip.file("saveHeader", headerJson);
+          zip.file("saveFile", toMobileSaveJson(saveData));
+          for (var backupKey in backups) zip.file(backupKey, toMobileSaveJson(backups[backupKey]));
+          zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 9 } }).then(function(zipBytes) {
+            zipBytes = new Blob([zipBytes], { type: "application/octet-stream" });
+            var formData = new FormData;
+            formData.append("saveFile", zipBytes);
+            $.ajax({ type: "POST", url: getApiUrl("saves/share/gdt"), data: formData, processData: !1, contentType: !1, success: onSuccess, error: onError })
+          }, onError)
+        }, onError)) : onError("save not found")
+      }, function(error) { onError("failed to load save file:\n" + error) }, loadOptions)
     };
-  UI.showSaveSlotContextMenu = function(a, b, c) {
-    var d = [];
-    c && d.push({ label: "Upload".localize("menu item"), icon: "./images/context menu icons/icon_cloud_up.svg", action: function() { Sound.click();
-        UI.uploadToCloud(b) } });
-    "auto" != b && d.push({
+  UI.showSaveSlotContextMenu = function(event, slotId, saveHeader) {
+    var items = [];
+    saveHeader && items.push({ label: "Upload".localize("menu item"), icon: "./images/context menu icons/icon_cloud_up.svg", action: function() { Sound.click();
+        UI.uploadToCloud(slotId) } });
+    "auto" != slotId && items.push({
       label: "Download".localize("menu item"),
       icon: "./images/context menu icons/icon_cloud_down.svg",
       action: function() { Sound.click();
-        UI.downloadFromCloud(b) }
+        UI.downloadFromCloud(slotId) }
     });
-    c && "auto" != b && d.push({ label: "Delete".localize("menu item"), icon: "./images/context menu icons/icon_save_delete.svg", action: function() { Sound.click();
-        UI.deleteSaveSlot(b) } });
-    UI.showContextMenu(d, { x: a.clientX, y: a.clientY }, { position: "rightStack" })
+    saveHeader && "auto" != slotId && items.push({ label: "Delete".localize("menu item"), icon: "./images/context menu icons/icon_save_delete.svg", action: function() { Sound.click();
+        UI.deleteSaveSlot(slotId) } });
+    UI.showContextMenu(items, { x: event.clientX, y: event.clientY }, { position: "rightStack" })
   };
-  var d = function(a) {
-    var b = "<span>I agree to the {0}</span>".localize("where parameter is save sharing policy").format('<a class="externalLink" href="https://www.greenheartgames.com/legal/game-data-policy">Game Data Policy</a>');
-    a.find(".legal.label").append($(b))
+  var appendLegalLabel = function(dialog) {
+    var labelHtml = "<span>I agree to the {0}</span>".localize("where parameter is save sharing policy").format('<a class="externalLink" href="https://www.greenheartgames.com/legal/game-data-policy">Game Data Policy</a>');
+    dialog.find(".legal.label").append($(labelHtml))
   };
-  UI.downloadFromCloud = function(a, b) {
-    var c = $("#createShareCodeWindow").clone();
-    d(c);
-    var f = c.find(".sharecodeInput");
-    f.attr("maxlength", 12);
-    var l, n = function() { var a = q && l;
-      c.find(".uploadToCloudButton").toggleClass("disabled", !a) };
-    f.on("input", function() { var a = f.val().trim();
-      a ? (a.startsWith("GDT-") && (a = a.substring(4), f.val(a)), l = 8 == a.length ? !0 : !1) : l = !1;
-      n() });
-    var q = !1,
-      z = c.find(".checkbox");
-    z.clickExcl(function(a) {
+  // Dialog nhập share code và import save vào slot đã chọn.
+  UI.downloadFromCloud = function(slotId, onImported) {
+    var dialog = $("#createShareCodeWindow").clone();
+    appendLegalLabel(dialog);
+    var codeInput = dialog.find(".sharecodeInput");
+    codeInput.attr("maxlength", 12);
+    var hasValidCode, updateDownloadButton = function() { var canDownload = hasAcceptedPolicy && hasValidCode;
+      dialog.find(".uploadToCloudButton").toggleClass("disabled", !canDownload) };
+    codeInput.on("input", function() { var value = codeInput.val().trim();
+      value ? (value.startsWith("GDT-") && (value = value.substring(4), codeInput.val(value)), hasValidCode = 8 == value.length ? !0 : !1) : hasValidCode = !1;
+      updateDownloadButton() });
+    var hasAcceptedPolicy = !1,
+      legalCheckbox = dialog.find(".checkbox");
+    legalCheckbox.clickExcl(function(event) {
       Sound.click();
-      q = !q;
-      z.toggleClass("icon-check-empty", !q);
-      z.toggleClass("icon-check", q);
-      n()
+      hasAcceptedPolicy = !hasAcceptedPolicy;
+      legalCheckbox.toggleClass("icon-check-empty", !hasAcceptedPolicy);
+      legalCheckbox.toggleClass("icon-check", hasAcceptedPolicy);
+      updateDownloadButton()
     });
-    c.find(".description").text("Enter a save-code to download the corresponding game into the selected save slot.".localize());
-    c.find(".page1").hide();
-    c.find(".legalCheck").show();
-    c.find(".page2").hide();
-    c.find(".page3").show();
-    c.find(".copiedNotice").hide();
-    c.find(".uploadToCloudButton").text("Download".localize());
-    c.find(".windowTitle").text("Download".localize());
-    var B = function(a) {
-      a && a.responseText && (a = a.responseText);
-      PlatformShim.alert(a.toString(), "Error".localize());
-      c.dialog("close");
+    dialog.find(".description").text("Enter a save-code to download the corresponding game into the selected save slot.".localize());
+    dialog.find(".page1").hide();
+    dialog.find(".legalCheck").show();
+    dialog.find(".page2").hide();
+    dialog.find(".page3").show();
+    dialog.find(".copiedNotice").hide();
+    dialog.find(".uploadToCloudButton").text("Download".localize());
+    dialog.find(".windowTitle").text("Download".localize());
+    var showError = function(error) {
+      error && error.responseText && (error = error.responseText);
+      PlatformShim.alert(error.toString(), "Error".localize());
+      dialog.dialog("close");
       UI.closeContextMenu()
     };
-    c.find(".uploadToCloudButton").clickExcl(function() {
+    dialog.find(".uploadToCloudButton").clickExcl(function() {
       Sound.click();
-      if ($(this).hasClass("disabled")) q ? f.parent().effect("shake", { times: 2, distance: 5 }, 50) : z.parent().effect("shake", { times: 2, distance: 5 }, 50);
+      if ($(this).hasClass("disabled")) hasAcceptedPolicy ? codeInput.parent().effect("shake", { times: 2, distance: 5 }, 50) : legalCheckbox.parent().effect("shake", { times: 2, distance: 5 }, 50);
       else {
         $(this).unbind("click");
-        c.find(".page3").hide();
-        c.find(".page2").show();
-        c.find(".legalCheck").hide();
-        c.find(".description").text("");
-        c.find(".uploadToCloudButton").toggleClass("disabled", !0);
-        var b = "GDT-" + f.val().trim(),
-          d = c.find(".checkbox.achievement"),
-          l = !0;
-        d.clickExcl(function() { l = !l;
-          z.toggleClass("icon-check-empty", !l);
-          z.toggleClass("icon-check", l) });
-        k(b, function(b, f, k) {
+        dialog.find(".page3").hide();
+        dialog.find(".page2").show();
+        dialog.find(".legalCheck").hide();
+        dialog.find(".description").text("");
+        dialog.find(".uploadToCloudButton").toggleClass("disabled", !0);
+        var shareCode = "GDT-" + codeInput.val().trim(),
+          achievementCheckbox = dialog.find(".checkbox.achievement"),
+          keepAchievements = !0;
+        achievementCheckbox.clickExcl(function() { keepAchievements = !keepAchievements;
+          legalCheckbox.toggleClass("icon-check-empty", !keepAchievements);
+          legalCheckbox.toggleClass("icon-check", keepAchievements) });
+        downloadShareCode(shareCode, function(saveJson, headerJson, backups) {
           try {
-            f = g(f);
-            c.find(".page2").hide();
-            c.find(".legalCheck").hide();
-            c.find(".topPart").height("50px");
-            d.parent().show();
-            c.find(".uploadToCloudButton").removeClass("disabled").text("Import and load game".localize()).clickExclOnce(function() { Sound.click();
-              m(a, b, f, k, !l, function() { GameManager.reload(a, function() { Sound.playBackgroundMusic() }) }, B) });
-            var n = c.find(".saveContainer");
-            c.find(".flipContainer").height("130px");
-            var q = DataStore.getValue(a);
-            null != q && (q = SaveGameData.parseFromHeaderData(a, q), null != q && (c.find(".uploadToCloudButton").text("Replace and load game".localize()), n.append('<div class="saveReplaceLabel">{0}</div>'.format("Existing".localize())), s = UI._getElementForSaveGame(q, new Company("X")), s.addClass("disabled"), s.find(".saveSlotOptions").hide(), n.append(s), c.find(".flipContainer").height("300px"), n.append('<div class="saveReplaceLabel">{0}</div>'.format("New".localize()))));
-            var r = SaveGameData.parseFromHeaderData(a,
-                f),
-              s = UI._getElementForSaveGame(r, new Company("X"));
+            headerJson = fromCloudHeaderJson(headerJson);
+            dialog.find(".page2").hide();
+            dialog.find(".legalCheck").hide();
+            dialog.find(".topPart").height("50px");
+            achievementCheckbox.parent().show();
+            dialog.find(".uploadToCloudButton").removeClass("disabled").text("Import and load game".localize()).clickExclOnce(function() { Sound.click();
+              importDownloadedSave(slotId, saveJson, headerJson, backups, !keepAchievements, function() { GameManager.reload(slotId, function() { Sound.playBackgroundMusic() }) }, showError) });
+            var saveContainer = dialog.find(".saveContainer");
+            dialog.find(".flipContainer").height("130px");
+            var existingHeader = DataStore.getValue(slotId);
+            null != existingHeader && (existingHeader = SaveGameData.parseFromHeaderData(slotId, existingHeader), null != existingHeader && (dialog.find(".uploadToCloudButton").text("Replace and load game".localize()), saveContainer.append('<div class="saveReplaceLabel">{0}</div>'.format("Existing".localize())), s = UI._getElementForSaveGame(existingHeader, new Company("X")), s.addClass("disabled"), s.find(".saveSlotOptions").hide(), saveContainer.append(s), dialog.find(".flipContainer").height("300px"), saveContainer.append('<div class="saveReplaceLabel">{0}</div>'.format("New".localize()))));
+            var newHeader = SaveGameData.parseFromHeaderData(slotId,
+                headerJson),
+              s = UI._getElementForSaveGame(newHeader, new Company("X"));
             s.addClass("disabled");
             s.find(".saveSlotOptions").hide();
-            n.append(s);
-            c.find(".page1").show()
-          } catch (t) { B(t) }
-        }, B)
+            saveContainer.append(s);
+            dialog.find(".page1").show()
+          } catch (error) { showError(error) }
+        }, showError)
       }
     }).addClass("disabled");
-    c.find(".externalLink").clickExcl(function() { Sound.click(); var a = $(this).attr("href");
-      a.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(a) });
-    c.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
+    dialog.find(".externalLink").clickExcl(function() { Sound.click(); var href = $(this).attr("href");
+      href.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(href) });
+    dialog.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
   };
-  var k = function(a, c, d) {
-      var f = new FormData;
-      f.append("id", a);
+  var downloadShareCode = function(shareCode, onSuccess, onError) {
+      var formData = new FormData;
+      formData.append("id", shareCode);
       $.ajax({
         type: "POST",
-        url: b("saves/load/gdt"),
-        data: f,
+        url: getApiUrl("saves/load/gdt"),
+        data: formData,
         processData: !1,
         contentType: !1,
-        success: function(a) {
-          PlatformShim.ISWIN8 || (a = a.replace("https://", "http://"));
-          var b = new XMLHttpRequest;
-          b.open("GET", a, !0);
-          b.responseType = "arraybuffer";
-          b.onload = function(a) {
-            a = new Uint8Array(b.response);
-            (new JSZip).loadAsync(a).then(function(a) {
-              a.file("saveFile").async("string").then(function(b) {
-                a.file("saveHeader").async("string").then(function(d) {
-                  var f = {},
-                    g = function(k) {
-                      if (5 == k) c(b, d, f);
+        success: function(downloadUrl) {
+          PlatformShim.ISWIN8 || (downloadUrl = downloadUrl.replace("https://", "http://"));
+          var xhr = new XMLHttpRequest;
+          xhr.open("GET", downloadUrl, !0);
+          xhr.responseType = "arraybuffer";
+          xhr.onload = function(event) {
+            event = new Uint8Array(xhr.response);
+            (new JSZip).loadAsync(event).then(function(zip) {
+              zip.file("saveFile").async("string").then(function(saveJson) {
+                zip.file("saveHeader").async("string").then(function(headerJson) {
+                  var backups = {},
+                    readBackup = function(backupIndex) {
+                      if (5 == backupIndex) onSuccess(saveJson, headerJson, backups);
                       else {
-                        var l = "L" + k.toString(),
-                          m = a.file(l);
-                        m ? m.async("string").then(function(a) {
-                          f[l] =
-                            a;
-                          g(++k)
-                        }, function() { g(++k) }) : g(++k)
+                        var backupKey = "L" + backupIndex.toString(),
+                          backupFile = zip.file(backupKey);
+                        backupFile ? backupFile.async("string").then(function(backupJson) {
+                          backups[backupKey] =
+                            backupJson;
+                          readBackup(++backupIndex)
+                        }, function() { readBackup(++backupIndex) }) : readBackup(++backupIndex)
                       }
                     };
-                  g(1)
-                }, d)
+                  readBackup(1)
+                }, onError)
               })
-            }, d)
+            }, onError)
           };
-          b.onerror = function(a) { d(a) };
-          b.send()
+          xhr.onerror = function(event) { onError(event) };
+          xhr.send()
         },
-        error: d
+        error: onError
       })
     },
-    m = function(a, b, c, d, f, g, k) { try { var l = JSON.parse(c);
-        l.slot = a;
-        b = n(b, a, f); for (var m in d) d[m] = n(d[m], a, f); var q = function(b) { if (5 == b) DataStore.commit && DataStore.commit(), g();
-          else { var c = "L" + b.toString(),
-              f = "";
-            d[c] && (f = d[c]);
-            DataStore.saveToSlotAsync(a + c, f, function() { q(++b) }, k) } };
-        DataStore.setValue(a, JSON.stringify(l));
-        DataStore.saveToSlotAsync(a, b, function() { q(1) }, k) } catch (E) { k(E) } },
-    l = function(a, b) {
-      var c =
-        JSON.parse(a);
-      c.companyName = c.name;
-      delete c.name;
-      c.saveTime = c.date;
-      c.saveTimeIso = c.date;
-      delete c.date;
-      var d = JSON.parse(b);
-      c.level = d.company.currentLevel;
-      return JSON.stringify(c)
+    importDownloadedSave = function(slotId, saveJson, headerJson, backups, disableAchievements, onSuccess, onError) { try { var header = JSON.parse(headerJson);
+        header.slot = slotId;
+        saveJson = fromMobileSaveJson(saveJson, slotId, disableAchievements); for (var backupKey in backups) backups[backupKey] = fromMobileSaveJson(backups[backupKey], slotId, disableAchievements); var saveBackup = function(backupIndex) { if (5 == backupIndex) DataStore.commit && DataStore.commit(), onSuccess();
+          else { var backupKey = "L" + backupIndex.toString(),
+              backupJson = "";
+            backups[backupKey] && (backupJson = backups[backupKey]);
+            DataStore.saveToSlotAsync(slotId + backupKey, backupJson, function() { saveBackup(++backupIndex) }, onError) } };
+        DataStore.setValue(slotId, JSON.stringify(header));
+        DataStore.saveToSlotAsync(slotId, saveJson, function() { saveBackup(1) }, onError) } catch (error) { onError(error) } },
+    toCloudHeaderJson = function(headerJson, saveJson) {
+      var header =
+        JSON.parse(headerJson);
+      header.companyName = header.name;
+      delete header.name;
+      header.saveTime = header.date;
+      header.saveTimeIso = header.date;
+      delete header.date;
+      var save = JSON.parse(saveJson);
+      header.level = save.company.currentLevel;
+      return JSON.stringify(header)
     },
-    g = function(a) { a = JSON.parse(a);
-      a.name = a.companyName;
-      delete a.companyName;
-      a.date = a.saveTimeIso;
-      delete a.saveTime;
-      delete a.saveTimeIso;
-      delete a.level; return JSON.stringify(a) },
-    n = function(a, b, c) {
-      a = JSON.parse(a);
-      SavegameConverter.fromMobileFormat(a);
-      a.slot = b;
-      a.company.slot = b;
-      a.flags || (a.flags = {});
-      a.flags.achievementsDisabled =
-        c;
-      return JSON.stringify(a)
+    fromCloudHeaderJson = function(headerJson) { headerJson = JSON.parse(headerJson);
+      headerJson.name = headerJson.companyName;
+      delete headerJson.companyName;
+      headerJson.date = headerJson.saveTimeIso;
+      delete headerJson.saveTime;
+      delete headerJson.saveTimeIso;
+      delete headerJson.level; return JSON.stringify(headerJson) },
+    fromMobileSaveJson = function(saveJson, slotId, disableAchievements) {
+      saveJson = JSON.parse(saveJson);
+      SavegameConverter.fromMobileFormat(saveJson);
+      saveJson.slot = slotId;
+      saveJson.company.slot = slotId;
+      saveJson.flags || (saveJson.flags = {});
+      saveJson.flags.achievementsDisabled =
+        disableAchievements;
+      return JSON.stringify(saveJson)
     },
-    q = function(a) { a = JSON.parse(a);
-      a = SavegameConverter.toMobileFormat(a); return JSON.stringify(a) }
+    toMobileSaveJson = function(saveJson) { saveJson = JSON.parse(saveJson);
+      saveJson = SavegameConverter.toMobileFormat(saveJson); return JSON.stringify(saveJson) }
 })();
