@@ -18,7 +18,7 @@ Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
 
 ### Split build (complete)
 
-`npm run build` concatenates **74 parts** (`00-header` … `73-greenworks` + empty remainder stub) into `../compressed/codeNw.js`.
+`npm run build` concatenates **~120 parts** (core, models, gameplay, UI×35, decision-notifications×9, visuals, persistence, framework) into `../compressed/codeNw.js`.
 
 First-time setup after pulling splits:
 
@@ -39,6 +39,8 @@ Fallback: `npm run build -- --passthrough` copies vanilla monolith.
 | `npm run beautify` | `src/_monolith/beautified.js` |
 | `npm run index` | `docs/MODULE_INDEX.md` |
 | `npm run validate-assets` | Check image/audio paths exist |
+| `npm run split-phase7` | Re-run taxonomy splits (character, missions, etc.) |
+| `npm run split-ui` | Re-split UI monolith from beautified |
 
 ## Layout
 
@@ -49,8 +51,9 @@ gdt-core/
 │   │   ├── codeNw.source.js   # frozen vanilla snapshot
 │   │   └── beautified.js      # generated
 │   ├── core/                  # boot, platform, analytics
-│   ├── models/                # Company, Game, Genre…
-│   ├── gameplay/              # Sales, Research, UI-adjacent logic
+│   ├── models/                # Company, Game, Character, Genre…
+│   ├── gameplay/              # General, Missions, Sales, Research…
+│   ├── gameplay/decision-notifications/  # 9 event groups
 │   ├── ui/                    # UI split into ~35 IIFE files (38-ui-01 … 38-ui-35)
 │   ├── framework/             # FeatureRegistry extension point
 │   ├── visuals/               # VisualsManager, animations

@@ -1,5 +1,4 @@
-var GameManager = { VERSION: 8 },
-  State = { GameStarting: "GameStarting", Idle: "Idle", CreateGame: "CreateGame", GameDefinition: "GameDefinition", PickWorkItems: "PickWorkItems", ExecuteWorkItems: "ExecuteWorkItems", ReleaseGame: "ReleaseGame" };
+var GameManager = { VERSION: 8 };
 (function() {
   function a(a, g, l) {
     try {

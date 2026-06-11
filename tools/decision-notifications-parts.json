@@ -1,0 +1,11 @@
+[
+  "src/gameplay/decision-notifications/32-01-core.js",
+  "src/gameplay/decision-notifications/32-02-early-game.js",
+  "src/gameplay/decision-notifications/32-03-milestones.js",
+  "src/gameplay/decision-notifications/32-04-staff-security.js",
+  "src/gameplay/decision-notifications/32-05-random-events.js",
+  "src/gameplay/decision-notifications/32-06-piracy-legal.js",
+  "src/gameplay/decision-notifications/32-07-office-upgrades.js",
+  "src/gameplay/decision-notifications/32-08-console-endgame.js",
+  "src/gameplay/decision-notifications/32-09-interviews-finance.js"
+]
