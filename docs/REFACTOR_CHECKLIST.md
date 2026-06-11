@@ -144,12 +144,12 @@
 | ui/develop/develop-console.js | 116 | ✅ | |
 | ui/develop/release-game.js | 231 | ⬜ | |
 | ui/develop/generic-project.js | 28 | ✅ | |
-| ui/company/staff.js | 233 | ⬜ | |
+| ui/company/staff.js | 233 | ✅ | 7 register tmpX trong _generateJobApplicants (tmpP 4 phase). Quirk giữ: `selectedTests.first()` no-op; `(tmpD /= 1)` trong công thức chi phí; `card[0].id = void 0`; talentRange +0.2 vĩnh viễn khi roll ≥0.95; experience theo level lẻ còn qualityF floor bậc 1/5 |
 | ui/company/contracts.js | 80 | ✅ | |
 | ui/company/marketing.js | 32 | ✅ | |
 | ui/company/research-training.js | 110 | ✅ | |
-| ui/company/conference.js | 198 | ⬜ | |
-| ui/company/maintenance.js | 195 | ⬜ | |
+| ui/company/conference.js | 198 | ✅ | Quirk giữ: notification.buttonText chứa SỐ KHÁCH; guard `if (booth)` đứng sau khi đã dùng booth.id; createCrowdSprite không dùng tham số height, booth 3 đảo vùng sprite trái/phải; click window tăng tốc tween 0.9→1.4 |
+| ui/company/maintenance.js | 195 | ✅ | BUG GỐC GIỮ NGUYÊN (beautified 8020/8028/7942): clearMaintenanceCards truyền id vào hàm mong object → remove không làm gì (vô hại vì empty() ngay sau); nhánh satisfaction `122 <` chết sau `99 <`; maintenanceShapes gán rỗng không bao giờ đổ. Quirk: tick listener khai 2 tham số nhưng chỉ được gọi 1 — `!unused` check 2 lần; removeMaintenanceCard bỏ tham số 2 |
 | ui/company/boost-ui.js | 79 | ✅ | Quirk case 5 không gán màu — giữ |
 | ui/feedback/reviews.js | 137 | ✅ | Quirk giữ: typo css("opactity") vô tác dụng; tween tick thủ công qua addTickListener |
 | ui/feedback/sales-cards.js | 111 | ✅ | Tên 12/9 tham số đặt theo call site trong sales.js. BUG GỐC GIỮ NGUYÊN: rebuildCard nhánh cắt log >=40 tham chiếu `stageObject` không tồn tại (ReferenceError khi load save có game bán >=40 tuần — monolith y hệt). Quirk: updateSalesCard ghi đè tham số nextMaintenance làm card; removeSalesCard bỏ tham số animate; tick listener nhận thừa tham số |
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 108 · ➖ 4 · ⬜ 15 _(cập nhật: đợt 13 — hạ tầng animation: bitmap-animation-factory (factory 5 lớp + BitmapAnimationX + CharacterNameVisual implicit global) + composite-bitmap-animation + animation-sprite-sheets.js (FRAGMENT đầu tiên được refactor — alias `a` giữ nguyên, verify qua tokenizer + bundle). Quy trình verify mỗi file: node --check (trừ fragment) + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 111 · ➖ 4 · ⬜ 12 _(cập nhật: đợt 14 — trọn nhóm ui/company: staff (tìm/thuê nhân viên, 7 register trong sinh ứng viên) + conference (booth picker + animation hội chợ) + maintenance (card bảo trì console custom — 3 bug gốc mới ghi nhận). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 

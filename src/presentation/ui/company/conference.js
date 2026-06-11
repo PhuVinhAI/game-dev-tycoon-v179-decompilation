@@ -1,198 +1,255 @@
+/**
+ * Conference — hội chợ game (G3 hoặc convention riêng ở booth 4): hộp thoại chọn gian
+ * hàng (royalSlider, chỉ hiện booth có description) và animation hội chợ — bảng flip
+ * đếm khách chạy 10 nhịp 1.2s, đám đông (sprite) hiện dần theo số khách, tên công ty/
+ * tên game (text co chữ) + icon platform đặt theo layout từng booth. Hiệu ứng kinh tế
+ * CHỐT khi ĐÓNG dialog: cộng hypePoints game đang dev, nhân doanh số game đang bán
+ * (hoặc cộng theo confAmount), cộng unitsSold console custom, cộng fan, ghi conferenceHype.
+ *
+ * QUIRK GIỮ NGUYÊN:
+ * - notification.buttonText chứa SỐ KHÁCH (number), không phải nhãn nút.
+ * - _showGameConferenceAnimation: dòng windowTitle dùng booth.id TRƯỚC, `if (booth)`
+ *   đứng SAU — guard vô dụng (booth undefined thì đã throw ở dòng trên).
+ * - createGameTitleText: title khai báo 2 lần trong cùng câu var (`= ""` rồi gán thật).
+ * - createCrowdSprite: tham số height nhận vào nhưng KHÔNG dùng; booth 3 đảo hai phía
+ *   (x lớn hơn ngưỡng phải → sprite nhìn TRÁI, vượt ngưỡng trái → nhìn PHẢI).
+ * - Click trên window trong lúc animation tăng tốc tween 0.9 → 1.4 (không hạ lại khi
+ *   nhả chuột — chỉ reset ở tween kết thúc).
+ */
 (function() {
-  var a = ["./images/superb/conf1f.png", "./images/superb/conf2f.png", "./images/superb/conf3f.png"],
-    b = "./images/superb/conff1r.png ./images/superb/conff2r.png ./images/superb/conff3r.png ./images/superb/conff4r.png ./images/superb/confm1r.png ./images/superb/confm2r.png ./images/superb/confm3r.png ./images/superb/confm4r.png".split(" "),
-    c = "./images/superb/conff1l.png ./images/superb/conff2l.png ./images/superb/conff3l.png ./images/superb/conff4l.png ./images/superb/confm1l.png ./images/superb/confm2l.png ./images/superb/confm3l.png ./images/superb/confm4l.png".split(" ");
-  UI.showConferenceBoothList = function(a, b) {
-    var c = GameManager.company.booths;
+  // Ảnh đám đông: nhìn thẳng (…f) / nhìn phải (…r) / nhìn trái (…l).
+  var crowdFrontImages = ["./images/superb/conf1f.png", "./images/superb/conf2f.png", "./images/superb/conf3f.png"],
+    crowdRightImages = "./images/superb/conff1r.png ./images/superb/conff2r.png ./images/superb/conff3r.png ./images/superb/conff4r.png ./images/superb/confm1r.png ./images/superb/confm2r.png ./images/superb/confm3r.png ./images/superb/confm4r.png".split(" "),
+    crowdLeftImages = "./images/superb/conff1l.png ./images/superb/conff2l.png ./images/superb/conff3l.png ./images/superb/conff4l.png ./images/superb/confm1l.png ./images/superb/confm2l.png ./images/superb/confm3l.png ./images/superb/confm4l.png".split(" ");
+  // Hộp thoại chọn gian hàng 4 tuần trước hội chợ; OK trừ tiền + ghi conferenceStandFactor
+  // (thiếu tiền: lắc nút). Đóng dialog là gỡ notification + resume game.
+  // tmpG: (1) container slider trong dialog → (2) template #genericBoothTemplate.
+  UI.showConferenceBoothList = function(notification, onClosed) {
+    var booths = GameManager.company.booths;
     GameManager.company.conferenceStandFactor = null;
     $(".selectionOverlayContainer").hide();
-    var d = $("#conferenceBoothPicker"),
-      f = { disableCheckForNotifications: !0, close: !0, onClose: function() { GameManager.removeFromActiveNotifications(a);
+    var dialog = $("#conferenceBoothPicker"),
+      options = { disableCheckForNotifications: !0, close: !0, onClose: function() { GameManager.removeFromActiveNotifications(notification);
           GameManager.resume(!0);
-          b && b() } };
-    d.find(".conferenceBoothPickerText").text("The big game convention will take place in four weeks time. Do you want to participate?".localize());
-    var g = d.find(".conferenceBoothSliderContainer");
-    g.empty();
-    var k = $('<div class="conferenceBoothVariationContainer royalSlider rsDefaultInv"></div>');
-    g.append(k);
-    for (var g = $("#genericBoothTemplate"), l = 0; l < c.length; l++) { var m = c[l]; if ("" !== m.description) { var q = g.clone();
-        q.find(".boothTitle").text(m.name);
-        q.find(".boothDescription").text(m.description);
-        q.find(".boothCashCost").text("Costs: {0}".localize().format(UI.getShortNumberString(m.cost)));
-        k.append(q) } } PlatformShim.ISWIN8 ? k.gdSlider() : f.onOpen = function() { k.gdSlider() };
-    d.find(".okButton").clickExcl(function() {
+          onClosed && onClosed() } };
+    dialog.find(".conferenceBoothPickerText").text("The big game convention will take place in four weeks time. Do you want to participate?".localize());
+    var tmpG = dialog.find(".conferenceBoothSliderContainer");
+    tmpG.empty();
+    var slider = $('<div class="conferenceBoothVariationContainer royalSlider rsDefaultInv"></div>');
+    tmpG.append(slider);
+    for (var tmpG = $("#genericBoothTemplate"), i = 0; i < booths.length; i++) { var booth = booths[i]; if ("" !== booth.description) { var card = tmpG.clone();
+        card.find(".boothTitle").text(booth.name);
+        card.find(".boothDescription").text(booth.description);
+        card.find(".boothCashCost").text("Costs: {0}".localize().format(UI.getShortNumberString(booth.cost)));
+        slider.append(card) } } PlatformShim.ISWIN8 ? slider.gdSlider() : options.onOpen = function() { slider.gdSlider() };
+    dialog.find(".okButton").clickExcl(function() {
       Sound.click();
-      var a = d.find(".rsActiveSlide").find(".boothTitle").text(),
-        b = GameManager.company.booths.first(function(b) { return b.name == a });
-      GameManager.company.cash >= b.cost ? (GameManager.company.conferenceStandFactor = b.standFactor, GameManager.company.adjustCash(-b.cost, b.name), UI.closeModal()) : d.find(".centeredButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50)
+      var selectedTitle = dialog.find(".rsActiveSlide").find(".boothTitle").text(),
+        booth = GameManager.company.booths.first(function(candidate) { return candidate.name == selectedTitle });
+      GameManager.company.cash >= booth.cost ? (GameManager.company.conferenceStandFactor = booth.standFactor, GameManager.company.adjustCash(-booth.cost, booth.name), UI.closeModal()) : dialog.find(".centeredButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50)
     });
-    UI.showModalContent("#conferenceBoothPicker", f)
+    UI.showModalContent("#conferenceBoothPicker", options)
   };
-  var f = function(a, b) {
-      var c = "",
-        c = GameManager.company.currentGame ? b ? GameManager.company.gameLog.last().title :
-        GameManager.company.currentGame.title : b ? GameManager.company.gameLog[GameManager.company.gameLog.length - 2].title : GameManager.company.gameLog.last().title,
-        d = 150,
-        f = 50,
-        g = 378,
-        l = 369;
-      2 === a ? b ? (d = 90, f = 25, g = 385, l = 392) : (d = 140, f = 15, g = 387, l = 274) : 3 === a ? (d = 245, f = 33, g = 372, l = 234) : 4 === a && (b ? (d = 176, f = 40, g = 379, l = 304) : (d = 150, f = 15, g = 378, l = 252));
-      return k(c, d, f, g, l)
+  // Tên game trên booth: usePrevious lấy game TRƯỚC game mới nhất (đang dev → gameLog
+  // cuối; không dev → lùi thêm 1 trong gameLog). Khung mặc định 150×50 tại (378,369),
+  // override theo booth id.
+  var createGameTitleText = function(boothId, usePrevious) {
+      var title = "",
+        title = GameManager.company.currentGame ? usePrevious ? GameManager.company.gameLog.last().title :
+        GameManager.company.currentGame.title : usePrevious ? GameManager.company.gameLog[GameManager.company.gameLog.length - 2].title : GameManager.company.gameLog.last().title,
+        maxWidth = 150,
+        maxHeight = 50,
+        x = 378,
+        y = 369;
+      2 === boothId ? usePrevious ? (maxWidth = 90, maxHeight = 25, x = 385, y = 392) : (maxWidth = 140, maxHeight = 15, x = 387, y = 274) : 3 === boothId ? (maxWidth = 245, maxHeight = 33, x = 372, y = 234) : 4 === boothId && (usePrevious ? (maxWidth = 176, maxHeight = 40, x = 379, y = 304) : (maxWidth = 150, maxHeight = 15, x = 378, y = 252));
+      return createFittedText(title, maxWidth, maxHeight, x, y)
     },
-    d = function(a, b) {
-      var c = GameManager.company.name,
-        d = 180,
-        f = 30,
-        g = 381,
-        l = 256;
-      2 === a ? (d = 255, f = 35, g = 382, l = 237) : 3 === a ? (d = 300, f = 35, g = 373, l = 180, b && (d = 127, f = 15, g = 376, l = 331)) :
-        4 === a && (d = 290, f = 29, g = 378, l = 348);
-      return k(c, d, f, g, l)
+    // Tên công ty trên booth; booth 3 có vị trí phụ (useAltPosition) cho bảng thứ hai.
+    createCompanyNameText = function(boothId, useAltPosition) {
+      var companyName = GameManager.company.name,
+        maxWidth = 180,
+        maxHeight = 30,
+        x = 381,
+        y = 256;
+      2 === boothId ? (maxWidth = 255, maxHeight = 35, x = 382, y = 237) : 3 === boothId ? (maxWidth = 300, maxHeight = 35, x = 373, y = 180, useAltPosition && (maxWidth = 127, maxHeight = 15, x = 376, y = 331)) :
+        4 === boothId && (maxWidth = 290, maxHeight = 29, x = 378, y = 348);
+      return createFittedText(companyName, maxWidth, maxHeight, x, y)
     },
-    k = function(a, b, c, d, f) { var g = new createjs.Container;
-      g.x = d;
-      g.y = f;
-      d = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans";
-      f = 32;
-      do { var k = "bold {0}pt {1}".format(f, d),
-          k = new createjs.Text(a, k, "black");
-        f -= 1 } while ((k.getMeasuredWidth() > b || k.getMeasuredLineHeight() > c) && 1 < f);
-      b = f / 32;
-      c = createjs.Graphics.getHSL(0, 0, 24);
-      k = new createjs.Text(a, "bold 32pt {0}".format(d), c);
-      k.textAlign = "center";
-      k.textBaseline = "middle";
-      g.scaleX = b;
-      g.scaleY = b;
-      g.addChild(k); return g },
-    m = function(a,
-      b) {
-      var c = "",
-        d = !1;
-      GameManager.currentHwProject && GameManager.currentHwProject.announced ? (c = GameManager.currentHwProject.iconUri, d = !0) : (c = GameManager.company.licencedPlatforms.last(function(a) { return a.isCustom })) ? (c = c.iconUri, d = !0) : c = GameManager.company.currentGame ? Platforms.getPlatformImage(GameManager.company.currentGame.platforms[0], GameManager.company.currentWeek) : Platforms.getPlatformImage(GameManager.company.gameLog.last().platforms[0], GameManager.company.currentWeek);
-      if (b && !d)
-        for (d = GameManager.company.gameLog.length -
-          1; 0 < d; d--) { var f = Platforms.getPlatformImage(GameManager.company.gameLog[d].platforms[0], GameManager.company.currentWeek); if (f != c) { c = f; break } } c = new createjs.Bitmap(c);
-      d = new createjs.Container;
-      d.scaleX = 0.2;
-      d.scaleY = 0.2;
-      3 === a ? (d.x = 356, d.y = 350) : 2 === a ? (d.y = 315, d.x = b ? 265 : 460) : 4 === a && (d.scaleX = 0.08, d.scaleY = 0.08, d.y = 300, d.x = b ? 236 : 509);
-      d.addChild(c);
-      return d
+    // Text co chữ vừa khung: do-while giảm cỡ từ 32pt, vẽ thật ở 32pt rồi bù scale
+    // (cùng pattern CharacterNameVisual); màu HSL xám 24, căn giữa.
+    // tmpB (tham số): (1) bề rộng tối đa → (2) tỉ lệ scale (cỡ vừa / 32).
+    // tmpC (tham số): (1) chiều cao tối đa → (2) màu chữ.
+    // tmpD (tham số): (1) toạ độ x → (2) font family.
+    // tmpF (tham số): (1) toạ độ y → (2) cỡ chữ đang dò.
+    // tmpK: (1) chuỗi font → (2) Text đo thử → (3) Text vẽ thật.
+    createFittedText = function(text, tmpB, tmpC, tmpD, tmpF) { var container = new createjs.Container;
+      container.x = tmpD;
+      container.y = tmpF;
+      tmpD = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans";
+      tmpF = 32;
+      do { var tmpK = "bold {0}pt {1}".format(tmpF, tmpD),
+          tmpK = new createjs.Text(text, tmpK, "black");
+        tmpF -= 1 } while ((tmpK.getMeasuredWidth() > tmpB || tmpK.getMeasuredLineHeight() > tmpC) && 1 < tmpF);
+      tmpB = tmpF / 32;
+      tmpC = createjs.Graphics.getHSL(0, 0, 24);
+      tmpK = new createjs.Text(text, "bold 32pt {0}".format(tmpD), tmpC);
+      tmpK.textAlign = "center";
+      tmpK.textBaseline = "middle";
+      container.scaleX = tmpB;
+      container.scaleY = tmpB;
+      container.addChild(tmpK); return container },
+    // Icon platform trên booth: ưu tiên console đang phát triển (đã announce) → console
+    // custom đã sở hữu → platform của game hiện tại / game gần nhất. useSecond (chỉ khi
+    // không phải console custom): lùi gameLog từ cuối tìm icon platform KHÁC icon thứ nhất.
+    // tmpC: (1) "" → (2) platform custom (nhánh giữa) → (3) uri icon → (4) Bitmap.
+    // tmpD: (1) cờ "icon là console custom" → (2) chỉ số lùi gameLog → (3) Container.
+    createPlatformIcon = function(boothId,
+      useSecond) {
+      var tmpC = "",
+        tmpD = !1;
+      GameManager.currentHwProject && GameManager.currentHwProject.announced ? (tmpC = GameManager.currentHwProject.iconUri, tmpD = !0) : (tmpC = GameManager.company.licencedPlatforms.last(function(platform) { return platform.isCustom })) ? (tmpC = tmpC.iconUri, tmpD = !0) : tmpC = GameManager.company.currentGame ? Platforms.getPlatformImage(GameManager.company.currentGame.platforms[0], GameManager.company.currentWeek) : Platforms.getPlatformImage(GameManager.company.gameLog.last().platforms[0], GameManager.company.currentWeek);
+      if (useSecond && !tmpD)
+        for (tmpD = GameManager.company.gameLog.length -
+          1; 0 < tmpD; tmpD--) { var candidateImage = Platforms.getPlatformImage(GameManager.company.gameLog[tmpD].platforms[0], GameManager.company.currentWeek); if (candidateImage != tmpC) { tmpC = candidateImage; break } } tmpC = new createjs.Bitmap(tmpC);
+      tmpD = new createjs.Container;
+      tmpD.scaleX = 0.2;
+      tmpD.scaleY = 0.2;
+      3 === boothId ? (tmpD.x = 356, tmpD.y = 350) : 2 === boothId ? (tmpD.y = 315, tmpD.x = useSecond ? 265 : 460) : 4 === boothId && (tmpD.scaleX = 0.08, tmpD.scaleY = 0.08, tmpD.y = 300, tmpD.x = useSecond ? 236 : 509);
+      tmpD.addChild(tmpC);
+      return tmpD
     };
-  UI._showGameConferenceAnimation = function(a, b) {
-    var c = $("#gameConferenceAnimationDialog"),
-      g = GameManager.company.booths.first(function(a) {
-        return a.standFactor ==
+  // Dialog animation hội chợ: ảnh nền/sàn/tiền cảnh theo booth, stage createjs đặt
+  // bảng flip 8 ô + text + icon (booth 3: thêm tên công ty phụ + 1 icon; booth 2/4:
+  // thêm tên game trước + 2 icon). Nút OK ẩn tới khi animation chạy xong.
+  // tmpB (onOpen): (1) #animationLayer (jQuery) → (2) Container bảng đếm flip.
+  // tmpD (onClose): (1) hệ số doanh số (1 + 10% mỗi 1M khách) → (2) số fan cộng thêm.
+  // tmpG (onClose): (1) danh sách game đang bán → (2) danh sách console đang bán.
+  UI._showGameConferenceAnimation = function(notification, onClosed) {
+    var dialog = $("#gameConferenceAnimationDialog"),
+      booth = GameManager.company.booths.first(function(candidate) {
+        return candidate.standFactor ==
           GameManager.company.conferenceStandFactor
       });
-    c.find(".windowTitle").text(4 != g.id ? "Game Convention: G3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
-    if (g) { c.find(".conventionImageFloor").attr("src", g.floorImage);
-      c.find(".conventionImageBg").attr("src", g.bgImage); var k = c.find(".conventionImageFg");
-      g.fgImage ? (k.show(), k.attr("src", g.fgImage)) : k.hide() } c.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
-    var l = this;
+    // QUIRK: dùng booth.id trước, if (booth) sau — guard vô dụng, giữ nguyên.
+    dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: G3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
+    if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
+      dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
+      booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
+    var self = this;
     UI.showModalContent("#gameConferenceAnimationDialog", {
       disableCheckForNotifications: !0,
       onOpen: function() {
-        var b = c.find("#animationLayer");
-        b.empty();
-        l.stage = new createjs.Stage(b[0]);
-        l.stage.canvas.height = l.stage.canvas.clientHeight;
-        l.stage.canvas.width = l.stage.canvas.clientWidth;
-        l.flippingBox = new FlippingCounter.FlippingBox(8, 6);
-        l.flippingBox.init();
-        l.flippingBox.fill("00000000");
-        l.flippingBox.container.x = 41;
-        l.flippingBox.container.y = 41;
-        b = new createjs.Container;
-        b.addChild(FlippingCounter.panel);
-        b.addChild(l.flippingBox.container);
-        b.x = 190;
-        b.scaleX = 0.4;
-        b.scaleY = 0.4;
-        l.stage.addChild(b);
-        l.stage.addChild(d(g.id));
-        l.stage.addChild(f(g.id));
-        if (3 === g.id) l.stage.addChild(d(g.id, !0)), l.stage.addChild(m(g.id));
-        else if (2 === g.id || 4 === g.id) l.stage.addChild(f(g.id, !0)), l.stage.addChild(m(g.id)), l.stage.addChild(m(g.id, !0));
-        UI._startGameConferenceAnimations(a.buttonText, g.id)
+        var tmpB = dialog.find("#animationLayer");
+        tmpB.empty();
+        self.stage = new createjs.Stage(tmpB[0]);
+        self.stage.canvas.height = self.stage.canvas.clientHeight;
+        self.stage.canvas.width = self.stage.canvas.clientWidth;
+        self.flippingBox = new FlippingCounter.FlippingBox(8, 6);
+        self.flippingBox.init();
+        self.flippingBox.fill("00000000");
+        self.flippingBox.container.x = 41;
+        self.flippingBox.container.y = 41;
+        tmpB = new createjs.Container;
+        tmpB.addChild(FlippingCounter.panel);
+        tmpB.addChild(self.flippingBox.container);
+        tmpB.x = 190;
+        tmpB.scaleX = 0.4;
+        tmpB.scaleY = 0.4;
+        self.stage.addChild(tmpB);
+        self.stage.addChild(createCompanyNameText(booth.id));
+        self.stage.addChild(createGameTitleText(booth.id));
+        if (3 === booth.id) self.stage.addChild(createCompanyNameText(booth.id, !0)), self.stage.addChild(createPlatformIcon(booth.id));
+        else if (2 === booth.id || 4 === booth.id) self.stage.addChild(createGameTitleText(booth.id, !0)), self.stage.addChild(createPlatformIcon(booth.id)), self.stage.addChild(createPlatformIcon(booth.id, !0));
+        UI._startGameConferenceAnimations(notification.buttonText, booth.id)
       },
       onClose: function() {
-        GameManager.removeFromActiveNotifications(a);
-        var c = a.buttonText,
-          d = c / 1E6 * 0.1 + 1,
-          f = GameManager.company;
-        f.currentGame && (f.currentGame.hypePoints += Math.min(200, Math.floor(c /
+        GameManager.removeFromActiveNotifications(notification);
+        var visitors = notification.buttonText,
+          tmpD = visitors / 1E6 * 0.1 + 1,
+          company = GameManager.company;
+        company.currentGame && (company.currentGame.hypePoints += Math.min(200, Math.floor(visitors /
           1E6 * 200)));
-        for (var g = Sales.getGamesToSell(f), k = 0; k < g.length; k++) void 0 === g[k].confAmount ? g[k].totalSalesCash *= d : 0 < g[k].confAmount && (g[k].totalSalesCash += g[k].confAmount * (d - 1)), g[k].confAmount = 0;
-        g = Sales.getConsolesToSell(f);
-        for (k = 0; k < g.length; k++) g[k].unitsSold += 1.5 / Sales.consoleUnitPrice * (c / 1E6);
-        d = Math.floor(f.fans * (d - Math.floor(d)) / 10);
-        0 < d && f.adjustFans(d);
-        f.conferenceHype = Math.min(200, Math.floor(c / 1E6 * 200));
-        b && b()
+        for (var tmpG = Sales.getGamesToSell(company), i = 0; i < tmpG.length; i++) void 0 === tmpG[i].confAmount ? tmpG[i].totalSalesCash *= tmpD : 0 < tmpG[i].confAmount && (tmpG[i].totalSalesCash += tmpG[i].confAmount * (tmpD - 1)), tmpG[i].confAmount = 0;
+        tmpG = Sales.getConsolesToSell(company);
+        for (i = 0; i < tmpG.length; i++) tmpG[i].unitsSold += 1.5 / Sales.consoleUnitPrice * (visitors / 1E6);
+        tmpD = Math.floor(company.fans * (tmpD - Math.floor(tmpD)) / 10);
+        0 < tmpD && company.adjustFans(tmpD);
+        company.conferenceHype = Math.min(200, Math.floor(visitors / 1E6 * 200));
+        onClosed && onClosed()
       },
       close: !1
     })
   };
   UI.closeConferenceAnimationDialog = function() { UI.closeModal() };
-  var l = [],
-    g = 0.9;
-  GameManager.addTickListener(function(a) { if (l && 0 < l.length) { a *= g; for (var b = 0; b < l.length; b++) l[b].tick(a, !1);
+  // Tween hội chợ tick TAY theo gameTime (không dùng Ticker createjs) — nhân hệ số tốc độ.
+  var activeTweens = [],
+    tweenSpeedFactor = 0.9;
+  GameManager.addTickListener(function(elapsedMs) { if (activeTweens && 0 < activeTweens.length) { elapsedMs *= tweenSpeedFactor; for (var i = 0; i < activeTweens.length; i++) activeTweens[i].tick(elapsedMs, !1);
       UI.stage.update() } });
-  var n = function() { g = 1.4 },
-    q = [],
-    p = [],
-    s = [];
-  UI._startGameConferenceAnimations = function(d, f) {
-    if (0 === q.length) { for (var k = 0; k < a.length; k++) q.push(new createjs.Bitmap(a[k])); for (k = 0; k < c.length; k++) s.push(new createjs.Bitmap(c[k])); for (k = 0; k < b.length; k++) p.push(new createjs.Bitmap(b[k])) }
-    var m = $(".simplemodal-data"),
-      z = m.find(".animationLayer");
-    l = [];
+  var speedUpAnimations = function() { tweenSpeedFactor = 1.4 },
+    crowdFrontBitmaps = [],
+    crowdRightBitmaps = [],
+    crowdLeftBitmaps = [];
+  // Chạy animation: bảng flip đếm dần (10 mốc chia 20→1.2 của tổng khách), mỗi 5000
+  // khách (booth 3: 2500, booth 4: 2000) thả một tốp sprite fade-in alpha 0.15;
+  // tween cuối hiện nút OK + gỡ click tăng tốc.
+  // tmpB: (1) nhịp bảng flip (1200ms) → (2) mốc thời gian xuất hiện từng tốp khách.
+  // tmpK: (1) biến đếm các vòng for → (2) tween kết thúc.
+  UI._startGameConferenceAnimations = function(visitors, boothId) {
+    if (0 === crowdFrontBitmaps.length) { for (var tmpK = 0; tmpK < crowdFrontImages.length; tmpK++) crowdFrontBitmaps.push(new createjs.Bitmap(crowdFrontImages[tmpK])); for (tmpK = 0; tmpK < crowdLeftImages.length; tmpK++) crowdLeftBitmaps.push(new createjs.Bitmap(crowdLeftImages[tmpK])); for (tmpK = 0; tmpK < crowdRightImages.length; tmpK++) crowdRightBitmaps.push(new createjs.Bitmap(crowdRightImages[tmpK])) }
+    var modalData = $(".simplemodal-data"),
+      animationLayer = modalData.find(".animationLayer");
+    activeTweens = [];
     FlippingCounter._activeUITweens =
-      l;
-    g = 0.9;
-    $(window).on("click", n);
-    var B = 1200;
-    l.push(createjs.Tween.get(z).wait(0).call(function() { UI.flippingBox.fill(0) }));
-    l.push(createjs.Tween.get(z).wait(B).call(function() { UI.flippingBox.fill(Math.round(d / 20)) }));
-    l.push(createjs.Tween.get(z).wait(2 * B).call(function() { UI.flippingBox.fill(Math.round(d / 15)) }));
-    l.push(createjs.Tween.get(z).wait(3 * B).call(function() { UI.flippingBox.fill(Math.round(d / 10)) }));
-    l.push(createjs.Tween.get(z).wait(4 * B).call(function() { UI.flippingBox.fill(Math.round(d / 9)) }));
-    l.push(createjs.Tween.get(z).wait(5 * B).call(function() { UI.flippingBox.fill(Math.round(d / 6)) }));
-    l.push(createjs.Tween.get(z).wait(6 * B).call(function() { UI.flippingBox.fill(Math.round(d / 4)) }));
-    l.push(createjs.Tween.get(z).wait(7 * B).call(function() { UI.flippingBox.fill(Math.round(d / 2.2)) }));
-    l.push(createjs.Tween.get(z).wait(8 * B).call(function() { UI.flippingBox.fill(Math.round(d / 1.8)) }));
-    l.push(createjs.Tween.get(z).wait(9 * B).call(function() { UI.flippingBox.fill(Math.round(d / 1.2)) }));
-    l.push(createjs.Tween.get(z).wait(10 *
-      B).call(function() { UI.flippingBox.fill(d) }));
-    var D = UI.stage.canvas.width,
-      E = UI.stage.canvas.height,
-      w = 5E3,
-      F = 6E4 * B / d;
-    3 === f ? (w /= 2, F /= 2) : 4 === f && (w /= 2.5, F /= 2.5);
-    B = F;
-    for (k = 0; k <= d; k += w) { var B = B + F,
-        C = u(D, E, f);
-      UI.stage.addChild(C);
-      l.push(createjs.Tween.get(C).wait(B).to({ alpha: 0.15 }, 500)) } k = createjs.Tween.get(z).wait(B).call(function() { m.find(".okButton").slideDown("fast");
-      $(window).off("click", n);
-      l = [];
-      FlippingCounter._activeUITweens = l;
-      g = 0.9 });
-    l.push(k)
+      activeTweens;
+    tweenSpeedFactor = 0.9;
+    $(window).on("click", speedUpAnimations);
+    var tmpB = 1200;
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(0).call(function() { UI.flippingBox.fill(0) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 20)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(2 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 15)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(3 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 10)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(4 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 9)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(5 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 6)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(6 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 4)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(7 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 2.2)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(8 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 1.8)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(9 * tmpB).call(function() { UI.flippingBox.fill(Math.round(visitors / 1.2)) }));
+    activeTweens.push(createjs.Tween.get(animationLayer).wait(10 *
+      tmpB).call(function() { UI.flippingBox.fill(visitors) }));
+    var canvasWidth = UI.stage.canvas.width,
+      canvasHeight = UI.stage.canvas.height,
+      visitorsPerStep = 5E3,
+      stepIntervalMs = 6E4 * tmpB / visitors;
+    3 === boothId ? (visitorsPerStep /= 2, stepIntervalMs /= 2) : 4 === boothId && (visitorsPerStep /= 2.5, stepIntervalMs /= 2.5);
+    tmpB = stepIntervalMs;
+    for (tmpK = 0; tmpK <= visitors; tmpK += visitorsPerStep) { var tmpB = tmpB + stepIntervalMs,
+        sprite = createCrowdSprite(canvasWidth, canvasHeight, boothId);
+      UI.stage.addChild(sprite);
+      activeTweens.push(createjs.Tween.get(sprite).wait(tmpB).to({ alpha: 0.15 }, 500)) } tmpK = createjs.Tween.get(animationLayer).wait(tmpB).call(function() { modalData.find(".okButton").slideDown("fast");
+      $(window).off("click", speedUpAnimations);
+      activeTweens = [];
+      FlippingCounter._activeUITweens = activeTweens;
+      tweenSpeedFactor = 0.9 });
+    activeTweens.push(tmpK)
   };
-  var u = function(a, b, c) {
-    var d, f, g, k, l;
-    1 === c ? (l = 1, d = 130 +
-      Math.random() * (a - 260 - 62 * l), f = 35 * Math.random() + 415 - 176 * l, g = 283, k = 474) : 2 === c ? (l = 0.625, d = 100 + Math.random() * (a - 200 - 62 * l), f = 30 * Math.random() + 420 - 176 * l, g = 233, k = 531) : 3 === c ? (l = 0.075, f = Math.random(), d = 113 + f * (a - 205 - 62 * l), l *= 4 * Math.abs(0.46 - f) + 1, f = 412 - 176 * l, g = 338, k = 413) : 4 === c && (l = 0.15, f = Math.random(), l *= 4 * Math.abs(0 - f) + 1, d = Math.random() * (a - 62 * l), f = 85 * f + 365 - 176 * l, g = 283, k = 476);
-    a = void 0;
-    a = 3 > c && d < g || 4 === c && d < g || 3 === c && d > k ? s.pickRandom().clone() : 3 > c && d > k || 4 === c && d > k || 3 === c && d > g ? p.pickRandom().clone() : q.pickRandom().clone();
-    a.alpha = 0;
-    a.x = d;
-    a.y = f;
-    a.scaleX = l;
-    a.scaleY = l;
-    return a
+  // Một sprite khách: vị trí ngẫu nhiên theo layout booth, scale theo booth (booth 3/4
+  // phóng to khi lệch xa tâm — giả phối cảnh), chọn hình nhìn trái/phải/thẳng theo
+  // vùng x so với hai ngưỡng.
+  // tmpA (tham số): (1) bề rộng canvas → (2) Bitmap khách (clone từ cache).
+  // unusedHeight (tham số): KHÔNG dùng — giữ.
+  // tmpF: (1) roll vị trí (booth 3/4) → (2) toạ độ y.
+  var createCrowdSprite = function(tmpA, unusedHeight, boothId) {
+    var x, tmpF, leftBound, rightBound, scale;
+    1 === boothId ? (scale = 1, x = 130 +
+      Math.random() * (tmpA - 260 - 62 * scale), tmpF = 35 * Math.random() + 415 - 176 * scale, leftBound = 283, rightBound = 474) : 2 === boothId ? (scale = 0.625, x = 100 + Math.random() * (tmpA - 200 - 62 * scale), tmpF = 30 * Math.random() + 420 - 176 * scale, leftBound = 233, rightBound = 531) : 3 === boothId ? (scale = 0.075, tmpF = Math.random(), x = 113 + tmpF * (tmpA - 205 - 62 * scale), scale *= 4 * Math.abs(0.46 - tmpF) + 1, tmpF = 412 - 176 * scale, leftBound = 338, rightBound = 413) : 4 === boothId && (scale = 0.15, tmpF = Math.random(), scale *= 4 * Math.abs(0 - tmpF) + 1, x = Math.random() * (tmpA - 62 * scale), tmpF = 85 * tmpF + 365 - 176 * scale, leftBound = 283, rightBound = 476);
+    tmpA = void 0;
+    tmpA = 3 > boothId && x < leftBound || 4 === boothId && x < leftBound || 3 === boothId && x > rightBound ? crowdLeftBitmaps.pickRandom().clone() : 3 > boothId && x > rightBound || 4 === boothId && x > rightBound || 3 === boothId && x > leftBound ? crowdRightBitmaps.pickRandom().clone() : crowdFrontBitmaps.pickRandom().clone();
+    tmpA.alpha = 0;
+    tmpA.x = x;
+    tmpA.y = tmpF;
+    tmpA.scaleX = scale;
+    tmpA.scaleY = scale;
+    return tmpA
   }
 })();
