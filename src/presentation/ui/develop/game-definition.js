@@ -1,257 +1,374 @@
+/* ============================================================
+ * UI/DEVELOP — GAME DEFINITION (dialog "Game Concept" #gameDefinition)
+ * ------------------------------------------------------------
+ * Dialog định nghĩa game mới, 2 màn hình:
+ *   - Màn 1: tên game, Topic / Genre / Genre phụ, nền tảng, engine,
+ *     cỡ game (small-medium-large-AAA), đối tượng (Y/E/M), cờ MMO.
+ *   - Màn 2: chọn feature theo category (radio theo group) + chi phí.
+ * Định nghĩa luôn 2 widget dùng chung toàn UI: UI.maxFont (co chữ vừa
+ * khung) và UI._updateFeatureListContainer (features.js màn dev cũng gọi).
+ *
+ * Điểm hành vi đáng chú ý (giữ nguyên 1:1):
+ *   - updateComboHint GÁN topic/genre/secondGenre vào currentGame ngay khi
+ *     đổi lựa chọn — side effect ẩn trong hàm "chỉ hiển thị hint".
+ *   - Ô tên game giữ focus liên tục 60 giây → achievement writersBlock.
+ *   - closeGameDefinition gán game.features = THAM CHIẾU mảng module-level
+ *     selectedFeatures (không copy).
+ *   - Các lời gọi UI.maxFont trong file này ĐÚNG thứ tự đối số (khác 5 lời
+ *     gọi đảo đối số thành no-op bên features.js).
+ * ============================================================ */
 (function() {
-  var a = !1,
-    b;
-  UI._showGameDefinition = function(b, d, f) {
-    if (!f && GameManager.flags.selectGameActive) {
-      var g = GameManager.gameId;
+  // definitionConfirmed: !0 khi người chơi bấm OK chốt định nghĩa — onClose
+  // dựa vào cờ này để biết có phải hủy giữa chừng (gameDefinitionCancelled).
+  // initialGameTitle: tên game tại lúc mở dialog — so sánh lúc đóng để set
+  // cờ hasCustomName.
+  var definitionConfirmed = !1,
+    initialGameTitle;
+  /* Wrapper mở dialog từ notification "bắt đầu game mới".
+   * notification: notification đang active; onClosed: callback chuyển tiếp
+   * (chỉ truyền lại khi gọi đệ quy, thân hàm không dùng trực tiếp);
+   * skipSequelPicker: !0 = bỏ qua bước chọn game gốc làm sequel (nhánh đệ
+   * quy sau khi người chơi đã chọn xong từ lịch sử game). */
+  UI._showGameDefinition = function(notification, onClosed, skipSequelPicker) {
+    if (!skipSequelPicker && GameManager.flags.selectGameActive) {
+      // Luồng sequel/expansion pack: mở lịch sử game cho người chơi chọn
+      // game gốc; gameIdAtOpen chống race khi load game khác giữa chừng.
+      var gameIdAtOpen = GameManager.gameId;
       UI.showGameHistory(function() {
-        if (g == GameManager.gameId)
+        if (gameIdAtOpen == GameManager.gameId)
           if (GameManager.flags.selectGameActive = !1, GameManager.flags.selectedGameId) {
-            var a = GameManager.flags.selectedGameId,
-              c = GameManager.company.currentGame,
-              f = GameManager.company.getGameById(a);
-            c.sequelTo = a;
-            c.genre = f.genre;
-            c.secondGenre = f.secondGenre;
-            c.topic = f.topic;
-            c.targetAudience = f.targetAudience;
-            c.gameSize = f.gameSize;
+            var sequelGameId = GameManager.flags.selectedGameId,
+              currentGame = GameManager.company.currentGame,
+              sequelSource = GameManager.company.getGameById(sequelGameId);
+            currentGame.sequelTo = sequelGameId;
+            currentGame.genre = sequelSource.genre;
+            currentGame.secondGenre = sequelSource.secondGenre;
+            currentGame.topic = sequelSource.topic;
+            currentGame.targetAudience = sequelSource.targetAudience;
+            currentGame.gameSize = sequelSource.gameSize;
+            // Expansion pack: khoá topic/genre/platform/đối tượng/MMO theo game gốc.
             GameManager.flags.createPack &&
-              (c.flags.lockedSettings || (c.flags.lockedSettings = {}), c.flags.lockedSettings.topic = !0, c.flags.lockedSettings.genre = !0, c.flags.lockedSettings.platform = !0, c.flags.lockedSettings.targetAudience = !0, c.secondGenre && (c.flags.lockedSettings.secondGenre = !0), c.flags.lockedSettings.mmo = !0, c.flags.mmo = !0, c.platforms = f.platforms.slice());
+              (currentGame.flags.lockedSettings || (currentGame.flags.lockedSettings = {}), currentGame.flags.lockedSettings.topic = !0, currentGame.flags.lockedSettings.genre = !0, currentGame.flags.lockedSettings.platform = !0, currentGame.flags.lockedSettings.targetAudience = !0, currentGame.secondGenre && (currentGame.flags.lockedSettings.secondGenre = !0), currentGame.flags.lockedSettings.mmo = !0, currentGame.flags.mmo = !0, currentGame.platforms = sequelSource.platforms.slice());
             GameManager.flags.selectedGameId = null;
-            UI._showGameDefinition(b, d, !0)
-          } else GameManager.removeFromActiveNotifications(b), GameManager.gameDefinitionCancelled()
+            UI._showGameDefinition(notification, onClosed, !0)
+          } else GameManager.removeFromActiveNotifications(notification), GameManager.gameDefinitionCancelled()
       }, !0)
     } else UI.showGameDefinition(GameManager.company, {
       close: !0,
       disableCheckForNotifications: !0,
       onOpen: function() {
-        var a = GameManager.company.currentGame;
-        a.topic && UI._selectTopic(a.topic.name);
-        var b = a.secondGenre;
-        a.genre ? UI._selectGenre(a.genre.name) : a.secondGenre || $(".simplemodal-data").find("#pickSecondGenreButton").addClass("selectorButtonInactive windowStepActionButtonDisabled").removeClass("selectorButton windowStepActionButton");
-        b && UI._selectGenre(b.name, 2);
-        UI._updatePickPlatformButtonStates(a);
-        if (a.targetAudience) {
-          var c = a.targetAudience,
-            b = $(".simplemodal-data");
-          b.find(".rating").removeClass("selected");
-          c = b.find("young" === c ? ".ratingY" : "mature" === c ? ".ratingM" : ".ratingE");
-          c.addClass("selected");
-          c.hasClass("rating") && b.find(".ratingLabel").text(p(c))
+        // Khôi phục các lựa chọn đã có sẵn trên currentGame lên dialog
+        // (mở lại giữa chừng / sequel đã copy sẵn lựa chọn).
+        // tmpA: (1) currentGame → (2) cờ mmo.
+        // tmpB: (1) genre phụ → (2) modalData → (3) chuỗi cỡ game → (4) nút MMO.
+        // tmpC: (1) chuỗi đối tượng → (2) element rating khớp → (3) modalData.
+        var tmpA = GameManager.company.currentGame;
+        tmpA.topic && UI._selectTopic(tmpA.topic.name);
+        var tmpB = tmpA.secondGenre;
+        tmpA.genre ? UI._selectGenre(tmpA.genre.name) : tmpA.secondGenre || $(".simplemodal-data").find("#pickSecondGenreButton").addClass("selectorButtonInactive windowStepActionButtonDisabled").removeClass("selectorButton windowStepActionButton");
+        tmpB && UI._selectGenre(tmpB.name, 2);
+        UI._updatePickPlatformButtonStates(tmpA);
+        if (tmpA.targetAudience) {
+          var tmpC = tmpA.targetAudience,
+            tmpB = $(".simplemodal-data");
+          tmpB.find(".rating").removeClass("selected");
+          tmpC = tmpB.find("young" === tmpC ? ".ratingY" : "mature" === tmpC ? ".ratingM" : ".ratingE");
+          tmpC.addClass("selected");
+          tmpC.hasClass("rating") && tmpB.find(".ratingLabel").text(getRatingLabel(tmpC))
         }
-        a.gameSize && (b = a.gameSize, c = $(".simplemodal-data"), c.find(".gameSizeButton").removeClass("selected"), c.find("small" === b ? ".gameSizeSmall" : "medium" === b ? ".gameSizeMedium" : "large" === b ? ".gameSizeLarge" : ".gameSizeAAA").addClass("selected"));
-        a.flags.mmo && (a = a.flags.mmo, b = $(".simplemodal-data").find(".gameGenreMMO"), b.removeClass("selected"),
-          a && b.addClass("selected"));
+        tmpA.gameSize && (tmpB = tmpA.gameSize, tmpC = $(".simplemodal-data"), tmpC.find(".gameSizeButton").removeClass("selected"), tmpC.find("small" === tmpB ? ".gameSizeSmall" : "medium" === tmpB ? ".gameSizeMedium" : "large" === tmpB ? ".gameSizeLarge" : ".gameSizeAAA").addClass("selected"));
+        // QUIRK: đã vào nhánh này thì flags.mmo truthy nên "tmpA &&" cuối luôn
+        // đúng — cặp removeClass + addClass luôn chạy đủ.
+        tmpA.flags.mmo && (tmpA = tmpA.flags.mmo, tmpB = $(".simplemodal-data").find(".gameGenreMMO"), tmpB.removeClass("selected"),
+          tmpA && tmpB.addClass("selected"));
         UI._updateGameDefinitionCost();
         UI._updateGameDefinitionNextButtonEnabled()
       },
-      onClose: function() { c && (clearInterval(c), c = void 0);
-        a ? GameManager.removeFromActiveNotifications(b) : (GameManager.removeFromActiveNotifications(b), GameManager.gameDefinitionCancelled()) }
+      // QUIRK: cả 2 nhánh đều removeFromActiveNotifications — chỉ khác nhánh
+      // hủy gọi thêm gameDefinitionCancelled.
+      onClose: function() { writersBlockTimer && (clearInterval(writersBlockTimer), writersBlockTimer = void 0);
+        definitionConfirmed ? GameManager.removeFromActiveNotifications(notification) : (GameManager.removeFromActiveNotifications(notification), GameManager.gameDefinitionCancelled()) }
     })
   };
-  var c = 0,
-    f = function(a) {
-      var b;
-      a.focus(function() {
-        c && clearInterval(c);
-        b = Date.now();
-        c = setInterval(function() { b && 6E4 <= Date.now() - b && (Achievements.activate(Achievements.writersBlock), GameManager.checkAchievements(), clearInterval(c)) },
+  // writersBlockTimer: id setInterval theo dõi achievement writersBlock
+  // (0 / void 0 = không chạy). attachWritersBlockWatch: gắn vào ô tên game —
+  // giữ focus liên tục từ 60 giây (6E4 ms, check mỗi giây) thì mở achievement.
+  var writersBlockTimer = 0,
+    attachWritersBlockWatch = function(titleField) {
+      var focusedAt;
+      titleField.focus(function() {
+        writersBlockTimer && clearInterval(writersBlockTimer);
+        focusedAt = Date.now();
+        writersBlockTimer = setInterval(function() { focusedAt && 6E4 <= Date.now() - focusedAt && (Achievements.activate(Achievements.writersBlock), GameManager.checkAchievements(), clearInterval(writersBlockTimer)) },
           1E3)
       });
-      a.blur(function() { clearInterval(c);
-        c = 0 })
+      titleField.blur(function() { clearInterval(writersBlockTimer);
+        writersBlockTimer = 0 })
     };
-  UI.showGameDefinition = function(c, d) {
-    var g = c.currentGame;
+  /* Dựng nội dung màn 1 của #gameDefinition rồi mở modal.
+   * company: công ty hiện tại; options: option chuyển cho showModalContent
+   * (close / onOpen / onClose... — _showGameDefinition truyền vào). */
+  UI.showGameDefinition = function(company, options) {
+    var currentGame = company.currentGame;
     $(".selectionOverlayContainer").hide();
-    var k = $(".gameDefinitionContent");
-    k.empty();
-    var l = $("#gameDefinitionContentTemplate").clone();
-    l.find("#gameTitle").attr("value", c.currentGame.title);
-    b = c.currentGame.title;
-    f(l.find("#gameTitle"));
-    l.find(".pickTopicButton").clickExcl(function() { UI.pickTopicClick() });
-    l.find("#pickGenreButton").clickExcl(function() { UI.pickGenreClick() });
-    l.find("#pickSecondGenreButton").clickExcl(function() { UI.pickSecondGenreClick() });
-    l.find(".pickPlatformButton").clickExcl(function() { UI.pickPlatformClick($(this)) });
-    l.find(".pickEngineButton").clickExcl(function() { UI.pickEngineClick() });
-    c.canDevelopMediumGames() ? (c.canDevelopLargeGames() || l.find(".gameSizeLarge").hide(), c.canDevelopAAAGames() || l.find(".gameSizeAAA").hide()) : l.find("#gameSizeGroup").hide();
-    c.canDevelopMMOGames() || l.find(".gameGenreMMO").hide();
-    c.canUseMultiGenre() ? (l.find("#pickSecondGenreButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width",
-      "145px"), l.find("#pickGenreButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width", "145px")) : l.find("#pickSecondGenreButton").hide();
-    c.canDevelopMultiPlatform() ? l.find(".pickPlatformButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width", "145px") : l.find(".pickPlatformButton").slice(1).hide();
-    c.canSetTargetAudience() || l.find("#targetRating").hide();
-    l.find(".gameDefSelection").clickExcl(function() {
+    var contentContainer = $(".gameDefinitionContent");
+    contentContainer.empty();
+    var content = $("#gameDefinitionContentTemplate").clone();
+    content.find("#gameTitle").attr("value", company.currentGame.title);
+    initialGameTitle = company.currentGame.title;
+    attachWritersBlockWatch(content.find("#gameTitle"));
+    content.find(".pickTopicButton").clickExcl(function() { UI.pickTopicClick() });
+    content.find("#pickGenreButton").clickExcl(function() { UI.pickGenreClick() });
+    content.find("#pickSecondGenreButton").clickExcl(function() { UI.pickSecondGenreClick() });
+    content.find(".pickPlatformButton").clickExcl(function() { UI.pickPlatformClick($(this)) });
+    content.find(".pickEngineButton").clickExcl(function() { UI.pickEngineClick() });
+    // Ẩn các lựa chọn chưa mở khóa theo tiến trình công ty.
+    company.canDevelopMediumGames() ? (company.canDevelopLargeGames() || content.find(".gameSizeLarge").hide(), company.canDevelopAAAGames() || content.find(".gameSizeAAA").hide()) : content.find("#gameSizeGroup").hide();
+    company.canDevelopMMOGames() || content.find(".gameGenreMMO").hide();
+    company.canUseMultiGenre() ? (content.find("#pickSecondGenreButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width",
+      "145px"), content.find("#pickGenreButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width", "145px")) : content.find("#pickSecondGenreButton").hide();
+    company.canDevelopMultiPlatform() ? content.find(".pickPlatformButton").css("margin-left", "2.5px").css("margin-right", "2.5px").css("width", "145px") : content.find(".pickPlatformButton").slice(1).hide();
+    company.canSetTargetAudience() || content.find("#targetRating").hide();
+    // Click chung cho các nút chọn phẳng (rating / cỡ game / MMO) — tôn trọng
+    // lockedSettings của expansion pack; MMO là toggle, còn lại chọn-một.
+    content.find(".gameDefSelection").clickExcl(function() {
       Sound.click();
-      var a = $(this);
-      if (!(a.hasClass("rating") && g.flags.lockedSettings &&
-          g.flags.lockedSettings.targetAudience || a.hasClass("gameSizeButton") && g.flags.lockedSettings && g.flags.lockedSettings.gameSize)) {
-        if (a.hasClass("gameGenreMMO")) { if (g.flags.lockedSettings && g.flags.lockedSettings.mmo) return;
-          a.hasClass("selected") ? a.removeClass("selected") : a.addClass("selected") } else a.parent().find(".gameDefSelection").removeClass("selected"), a.addClass("selected"), a.hasClass("rating") ? l.find(".ratingLabel").text(p(a)) : a.hasClass("gameSizeButton") && (g.gameSize = u(l.find(".gameSizeButton.selected")));
+      var clicked = $(this);
+      if (!(clicked.hasClass("rating") && currentGame.flags.lockedSettings &&
+          currentGame.flags.lockedSettings.targetAudience || clicked.hasClass("gameSizeButton") && currentGame.flags.lockedSettings && currentGame.flags.lockedSettings.gameSize)) {
+        if (clicked.hasClass("gameGenreMMO")) { if (currentGame.flags.lockedSettings && currentGame.flags.lockedSettings.mmo) return;
+          clicked.hasClass("selected") ? clicked.removeClass("selected") : clicked.addClass("selected") } else clicked.parent().find(".gameDefSelection").removeClass("selected"), clicked.addClass("selected"), clicked.hasClass("rating") ? content.find(".ratingLabel").text(getRatingLabel(clicked)) : clicked.hasClass("gameSizeButton") && (currentGame.gameSize = getGameSizeFromButton(content.find(".gameSizeButton.selected")));
         UI._updateGameDefinitionCost();
         UI._updateGameDefinitionNextButtonEnabled()
       }
     });
-    l.find(".windowCostLabel").hide();
-    0 === c.engines.length ? l.find(".pickEngineButtonWrapper").hide() : l.find(".pickEngineButtonWrapper").show();
-    var m = null != GameManager.company.currentGame.sequelTo,
-      n = $("#gameDefinition").find(".dialogScreen1Title");
-    m ? (m = GameManager.company.getGameById(GameManager.company.currentGame.sequelTo), null === m ? (GameManager.company.currentGame.sequelTo = null, n.removeClass("smallerWindowTitle").text("Game Concept".localize())) :
-      n.addClass("smallerWindowTitle").text("Sequel to {0}".localize().format(m.title))) : n.removeClass("smallerWindowTitle").text("Game Concept".localize());
+    content.find(".windowCostLabel").hide();
+    0 === company.engines.length ? content.find(".pickEngineButtonWrapper").hide() : content.find(".pickEngineButtonWrapper").show();
+    // tmpM: (1) cờ "đang làm sequel" → (2) game gốc của sequel. Nếu game gốc
+    // không còn (null) thì gỡ sequelTo và trả tiêu đề về "Game Concept".
+    var tmpM = null != GameManager.company.currentGame.sequelTo,
+      screenTitle = $("#gameDefinition").find(".dialogScreen1Title");
+    tmpM ? (tmpM = GameManager.company.getGameById(GameManager.company.currentGame.sequelTo), null === tmpM ? (GameManager.company.currentGame.sequelTo = null, screenTitle.removeClass("smallerWindowTitle").text("Game Concept".localize())) :
+      screenTitle.addClass("smallerWindowTitle").text("Sequel to {0}".localize().format(tmpM.title))) : screenTitle.removeClass("smallerWindowTitle").text("Game Concept".localize());
+    // Nút Next mặc định chỉ rung (chưa hợp lệ); _updateGameDefinitionNextButtonEnabled
+    // sẽ rebind handler thật khi đủ điều kiện.
     $("#gameDefinition").find(".dialogNextButton").clickExcl(function() { $("#gameDefinition").find(".dialogNextButton").effect("shake", { times: 2, distance: 5 }, 50) });
-    var q = Research.getAllItems().filter(function(a) { return "graphic-type" === a.group }).map(function(a) { return a.id });
+    var graphicTypeIds = Research.getAllItems().filter(function(item) { return "graphic-type" === item.group }).map(function(item) { return item.id });
+    // Back từ màn 2: chỉ persist lựa chọn graphic-type rồi trượt về màn 1.
     $("#gameDefinition").find(".dialogBackButton").clickExcl(function() {
       Sound.click();
-      UI._saveSelectedGameFeatureSettings(function(a) { return -1 != q.indexOf(a) });
+      UI._saveSelectedGameFeatureSettings(function(featureId) { return -1 != graphicTypeIds.indexOf(featureId) });
       $("#gameDefinition").find(".dialogScreen1").transition({ "margin-left": 0 });
       $("#gameDefinition").find(".dialogScreen2").transition({ "margin-left": "100%" })
     });
-    a = !1;
+    definitionConfirmed = !1;
+    // execUnsafeLocalFunction: WinJS cho phép chèn HTML động. Sau khi gắn
+    // content, co chữ 8 nút lựa chọn về tối đa 18pt (thứ tự đối số ĐÚNG).
     PlatformShim.execUnsafeLocalFunction(function() {
-      k.append(l);
-      var a = k.find(".gameSizeSmall");
-      UI.maxFont(void 0, a, 18);
-      a = k.find(".gameSizeMedium");
-      UI.maxFont(void 0, a, 18);
-      a = k.find(".gameSizeLarge");
-      UI.maxFont(void 0, a, 18);
-      a = k.find(".gameSizeAAA");
-      UI.maxFont(void 0, a, 18);
-      a =
-        k.find("#pickSecondGenreButton");
-      UI.maxFont(void 0, a, 18);
-      a = k.find("#pickGenreButton");
-      UI.maxFont(void 0, a, 18);
-      a = k.find(".pickEngineButton");
-      UI.maxFont(void 0, a, 18);
-      a = k.find(".pickTopicButton");
-      UI.maxFont(void 0, a, 18);
-      UI.showModalContent("#gameDefinition", d)
+      contentContainer.append(content);
+      var fitTarget = contentContainer.find(".gameSizeSmall");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find(".gameSizeMedium");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find(".gameSizeLarge");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find(".gameSizeAAA");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget =
+        contentContainer.find("#pickSecondGenreButton");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find("#pickGenreButton");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find(".pickEngineButton");
+      UI.maxFont(void 0, fitTarget, 18);
+      fitTarget = contentContainer.find(".pickTopicButton");
+      UI.maxFont(void 0, fitTarget, 18);
+      UI.showModalContent("#gameDefinition", options)
     })
   };
-  var d = function() { var a = $(".simplemodal-data").find(".pickTopicButton").text();
-      a && (a = a.trim()); return GameManager.company.topics.first(function(b) { return b.name == a }) },
-    k = function() {
-      var a = $(".simplemodal-data").find("#pickGenreButton").text();
-      return GameGenre.getAll().first(function(b) { return b.name == a })
+  // Đọc lựa chọn hiện tại từ TEXT các nút trên dialog (nguồn sự thật là DOM,
+  // không phải state) rồi tra ngược về object tương ứng.
+  var getSelectedTopic = function() { var text = $(".simplemodal-data").find(".pickTopicButton").text();
+      text && (text = text.trim()); return GameManager.company.topics.first(function(topic) { return topic.name == text }) },
+    getSelectedGenre = function() {
+      var text = $(".simplemodal-data").find("#pickGenreButton").text();
+      return GameGenre.getAll().first(function(genre) { return genre.name == text })
     },
-    m = function() { var a = $(".simplemodal-data").find("#pickSecondGenreButton").text(); return GameGenre.getAll().first(function(b) { return b.name == a }) },
-    l = function() { var a = $(".simplemodal-data").find(".pickEngineButton").get(0).innerText; return GameManager.company.engines.first(function(b) { return b.name ? b.name.trim() == a.trim() : !1 }) };
+    getSelectedSecondGenre = function() { var text = $(".simplemodal-data").find("#pickSecondGenreButton").text(); return GameGenre.getAll().first(function(genre) { return genre.name == text }) },
+    getSelectedEngine = function() { var text = $(".simplemodal-data").find(".pickEngineButton").get(0).innerText; return GameManager.company.engines.first(function(engine) { return engine.name ? engine.name.trim() == text.trim() : !1 }) };
+  /* Tính + hiển thị chi phí phát triển dự kiến; trả về số tiền
+   * (closeGameDefinition dùng làm game.costs). Công thức: giá nền theo cỡ
+   * game + tổng developmentCosts các platform × hệ số đa nền tảng + chi phí
+   * feature mới; chọn MMO thì nhân 4. */
   UI._updateGameDefinitionCost = function() {
-    var a = $(".simplemodal-data"),
-      b = GameManager.company.currentGame,
-      c;
-    c = 0 + s(u(a.find(".gameSizeButton.selected")));
-    b && 0 < b.platforms.length && (c += b.platforms.sum(function(a) { return a ? a.developmentCosts : 0 }), c *= General.getMultiPlatformCostFactor(b), c += UI._getGameFeatureCosts());
-    a.find(".gameGenreMMO").hasClass("selected") && (c *= 4);
-    a = a.find(".windowCostLabel");
-    UI.maxFont(void 0, a, 20, "Cost: {0}".localize().format(UI.getShortNumberString(c)));
-    a.fadeIn();
-    return c
+    // tmpA: (1) modalData → (2) label chi phí .windowCostLabel.
+    var tmpA = $(".simplemodal-data"),
+      currentGame = GameManager.company.currentGame,
+      cost;
+    cost = 0 + getGameSizeBaseCost(getGameSizeFromButton(tmpA.find(".gameSizeButton.selected")));
+    currentGame && 0 < currentGame.platforms.length && (cost += currentGame.platforms.sum(function(platform) { return platform ? platform.developmentCosts : 0 }), cost *= General.getMultiPlatformCostFactor(currentGame), cost += UI._getGameFeatureCosts());
+    tmpA.find(".gameGenreMMO").hasClass("selected") && (cost *= 4);
+    tmpA = tmpA.find(".windowCostLabel");
+    UI.maxFont(void 0, tmpA, 20, "Cost: {0}".localize().format(UI.getShortNumberString(cost)));
+    tmpA.fadeIn();
+    return cost
   };
-  var g = function(a) {
-    a || (a = $(".simplemodal-data"));
-    if (d() && k()) {
-      var b = GameManager.company.currentGame;
-      b.topic = d();
-      b.genre = k();
-      b.secondGenre = m();
+  /* Cập nhật hint combo topic+genre (khi bật hint và đã có knowledge).
+   * QUIRK: hàm "hiển thị hint" nhưng GÁN LUÔN topic / genre / genre phụ đang
+   * chọn vào currentGame — state đổi ngay mỗi lần đổi lựa chọn trên màn 1. */
+  var updateComboHint = function(tmpA) {
+    // tmpA: (1) modalData (tự tra nếu không truyền) → (2) element .comboHint.
+    tmpA || (tmpA = $(".simplemodal-data"));
+    if (getSelectedTopic() && getSelectedGenre()) {
+      var currentGame = GameManager.company.currentGame;
+      currentGame.topic = getSelectedTopic();
+      currentGame.genre = getSelectedGenre();
+      currentGame.secondGenre = getSelectedSecondGenre();
       GameManager.areHintsEnabled() &&
-        Knowledge.hasComboKnowledge(GameManager.company, b) ? (a = a.find(".comboHint"), a.text("{0} combo".localize().format(Knowledge.getComboHintText(b))), UI.maxFont(void 0, a, 14)) : a.find(".comboHint").text("")
+        Knowledge.hasComboKnowledge(GameManager.company, currentGame) ? (tmpA = tmpA.find(".comboHint"), tmpA.text("{0} combo".localize().format(Knowledge.getComboHintText(currentGame))), UI.maxFont(void 0, tmpA, 14)) : tmpA.find(".comboHint").text("")
     }
   };
+  /* Bật/tắt nút Next màn 1 + hiện cảnh báo (platform không hỗ trợ cỡ game,
+   * MMO phải từ large, engine thiếu mmoSupport). Hợp lệ = topic + genre +
+   * ít nhất 1 platform và không có cảnh báo; khi hợp lệ thì preload luôn
+   * màn 2 (showFeatureScreen) ngoài việc rebind nút Next. */
   UI._updateGameDefinitionNextButtonEnabled = function() {
-    var a = $(".simplemodal-data"),
-      b = a.find(".dialogNextButton");
-    UI.maxFont(void 0, a.find(".windowMainActionButton"), 22);
-    if (0 !== b.length) {
-      var c = GameManager.company.currentGame,
-        f = d() && 0 < c.platforms.length && k();
-      g(a);
-      var m = "",
-        n = u(a.find(".gameSizeButton.selected"));
-      n && "small" != n && (c = c.platforms.filter(function(a) { return !Platforms.doesPlatformSupportGameSize(a, n) }), 0 < c.length && (m = c.first(), m = "{0} does not support {1} games!".localize("{0} platform, {1} game size").format(m.name, General.getGameSizeLabel(n))));
-      a.find(".gameGenreMMO").hasClass("selected") && "large" != n && "aaa" != n && (m = "MMO's cannot be small or medium.".localize());
-      0 == m.length && (c = l()) && a.find(".gameGenreMMO").hasClass("selected") && !c.parts.some(function(a) { return "mmoSupport" === a.id }) && (m = "Engine does not support MMO.".localize());
-      a = a.find(".gameDefinitionWarningText");
-      0 < m.length ? (f = UI._getMaxFontSize("{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 16, 8, 380, 40, [m]), a.css("font-size", f + "pt"), a.text(m).fadeIn().effect("pulsate", { times: 3 }), f = !1) : a.fadeOut();
-      f ? (b.clickExcl(function() { Sound.click();
-          PlatformShim.execUnsafeLocalFunction(function() { q() });
+    // tmpA: (1) modalData → (2) element cảnh báo .gameDefinitionWarningText.
+    // tmpC: (1) currentGame → (2) ds platform không hỗ trợ cỡ đã chọn → (3) engine đã chọn.
+    // tmpF: (1) cờ đủ-điều-kiện → (2) cỡ chữ cảnh báo, rồi !1 để chặn Next.
+    // tmpM: (1) chuỗi cảnh báo "" → (2) platform vi phạm đầu tiên → (3) chuỗi cảnh báo.
+    var tmpA = $(".simplemodal-data"),
+      nextButton = tmpA.find(".dialogNextButton");
+    UI.maxFont(void 0, tmpA.find(".windowMainActionButton"), 22);
+    if (0 !== nextButton.length) {
+      var tmpC = GameManager.company.currentGame,
+        tmpF = getSelectedTopic() && 0 < tmpC.platforms.length && getSelectedGenre();
+      updateComboHint(tmpA);
+      var tmpM = "",
+        selectedSize = getGameSizeFromButton(tmpA.find(".gameSizeButton.selected"));
+      selectedSize && "small" != selectedSize && (tmpC = tmpC.platforms.filter(function(platform) { return !Platforms.doesPlatformSupportGameSize(platform, selectedSize) }), 0 < tmpC.length && (tmpM = tmpC.first(), tmpM = "{0} does not support {1} games!".localize("{0} platform, {1} game size").format(tmpM.name, General.getGameSizeLabel(selectedSize))));
+      tmpA.find(".gameGenreMMO").hasClass("selected") && "large" != selectedSize && "aaa" != selectedSize && (tmpM = "MMO's cannot be small or medium.".localize());
+      // Check engine-thiếu-mmoSupport chỉ chạy khi chưa có cảnh báo nào khác.
+      0 == tmpM.length && (tmpC = getSelectedEngine()) && tmpA.find(".gameGenreMMO").hasClass("selected") && !tmpC.parts.some(function(part) { return "mmoSupport" === part.id }) && (tmpM = "Engine does not support MMO.".localize());
+      tmpA = tmpA.find(".gameDefinitionWarningText");
+      0 < tmpM.length ? (tmpF = UI._getMaxFontSize("{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 16, 8, 380, 40, [tmpM]), tmpA.css("font-size", tmpF + "pt"), tmpA.text(tmpM).fadeIn().effect("pulsate", { times: 3 }), tmpF = !1) : tmpA.fadeOut();
+      tmpF ? (nextButton.clickExcl(function() { Sound.click();
+          PlatformShim.execUnsafeLocalFunction(function() { showFeatureScreen() });
           $("#gameDefinition").find(".dialogScreen1").transition({ "margin-left": "-200%" });
-          $("#gameDefinition").find(".dialogScreen2").transition({ "margin-left": 0 }) }), b.removeClass("baseButton").addClass("selectorButton").addClass("orangeButton"),
-        PlatformShim.execUnsafeLocalFunction(function() { q() })) : b.removeClass("selectorButton").removeClass("orangeButton").addClass("baseButton").addClass("disabledButton").clickExcl(function() { b.effect("shake", { times: 2, distance: 5 }, 50) })
+          $("#gameDefinition").find(".dialogScreen2").transition({ "margin-left": 0 }) }), nextButton.removeClass("baseButton").addClass("selectorButton").addClass("orangeButton"),
+        PlatformShim.execUnsafeLocalFunction(function() { showFeatureScreen() })) : nextButton.removeClass("selectorButton").removeClass("orangeButton").addClass("baseButton").addClass("disabledButton").clickExcl(function() { nextButton.effect("shake", { times: 2, distance: 5 }, 50) })
     }
   };
-  var n = [];
-  UI._getSelectedFeatures = function() { return n };
-  UI._getGameFeatureCosts = function() { if (!n || 0 == n.length) return 0; var a = GameManager.company.currentGame.features; return (a ? n.except(a) : n).sum(function(a) { return Research.getDevCost(a, GameManager.company.currentGame) }) };
-  UI.generateFeatureElement = function(a, b) { var c = $("#selectableGameFeatureItem").clone();
-    c.attr("feature-id", a.id);
-    GameManager.areHintsEnabled() && a.isSkillTraining && c.append($('<div style="font-size:12pt;"><span>{0}</span>{1}</div>'.format("Effect: ".localize(), Knowledge.getTrainingKnowledgeHtml(a))));
-    c.enableActiveClassOnClick(); return c };
-  var q = function() {
-    UI._updateFeatureListContainer({ filter: function(a) { return void 0 != a.techLevel || "Special Items" === a.category || "DRM" == a.category } }, !0);
+  // selectedFeatures: feature đang chọn trên màn 2 — mảng module-level dùng
+  // chung; closeGameDefinition gán THẲNG tham chiếu này vào game.features.
+  var selectedFeatures = [];
+  UI._getSelectedFeatures = function() { return selectedFeatures };
+  // Chi phí feature: chỉ tính feature CHƯA có sẵn trong game — sequel /
+  // expansion pack mang theo feature cũ thì không tính lại tiền.
+  UI._getGameFeatureCosts = function() { if (!selectedFeatures || 0 == selectedFeatures.length) return 0; var existingFeatures = GameManager.company.currentGame.features; return (existingFeatures ? selectedFeatures.except(existingFeatures) : selectedFeatures).sum(function(feature) { return Research.getDevCost(feature, GameManager.company.currentGame) }) };
+  // Tạo element 1 feature trong danh sách chọn (kèm hint hiệu ứng nếu là
+  // skill training). unusedCategory được truyền (chuỗi category) nhưng thân
+  // hàm không dùng.
+  UI.generateFeatureElement = function(feature, unusedCategory) { var el = $("#selectableGameFeatureItem").clone();
+    el.attr("feature-id", feature.id);
+    GameManager.areHintsEnabled() && feature.isSkillTraining && el.append($('<div style="font-size:12pt;"><span>{0}</span>{1}</div>'.format("Effect: ".localize(), Knowledge.getTrainingKnowledgeHtml(feature))));
+    el.enableActiveClassOnClick(); return el };
+  // Chuẩn bị màn 2: đổ danh sách feature (lọc: có techLevel hoặc thuộc
+  // "Special Items" / "DRM", sắp theo techLevel) + cập nhật chi phí, rồi
+  // trượt panel feature ra.
+  var showFeatureScreen = function() {
+    UI._updateFeatureListContainer({ filter: function(feature) { return void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category } }, !0);
     UI._updateGameDefinitionCost();
-    var a = $(".simplemodal-data").find(".featureSelectionPanel");
-    a.hasClass("featureSelectionPanelHiddenState") && (a.removeClass("featureSelectionPanelHiddenState"), a.addClass("featureSelectionShowState"))
+    var panel = $(".simplemodal-data").find(".featureSelectionPanel");
+    panel.hasClass("featureSelectionPanelHiddenState") && (panel.removeClass("featureSelectionPanelHiddenState"), panel.addClass("featureSelectionShowState"))
   };
-  UI.maxFont = function(a, b, c, d, f) {
-    void 0 != b && 0 < b.length && (d = d ? d : b[0].innerText, void 0 != d && 0 < d.length && (d = d.trim(), a = UI._getMaxFontSize(a ? a + " {0}pt {1}" : "{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", c, 4, f ? b.width() : b.width() - 11, f ? b.height() : b.height() - 11, [d]), c = $("<span>{0}</span>".format(d)),
-      c.css("font-size", a + "pt"), b.empty().append(c)))
+  /* Co chữ trong element về cỡ lớn nhất vừa khung rồi thay nội dung bằng
+   * <span> đã set font-size — API public dùng khắp UI.
+   *   tmpA: (1) font weight tiền tố ("bolder"...) → (2) cỡ chữ tính được (pt).
+   *   element: jQuery đích.
+   *   tmpC: (1) cỡ chữ tối đa → (2) thẻ <span> kết quả.
+   *   text: chuỗi cần fit (mặc định innerText hiện tại của element).
+   *   useFullSize: !0 = đo theo width/height đầy đủ; mặc định trừ 11px đệm.
+   * Guard đầu hàm (element rỗng / text rỗng → no-op) chính là lý do 5 lời
+   * gọi đảo đối số bên features.js không lỗi mà chỉ lặng lẽ không làm gì. */
+  UI.maxFont = function(tmpA, element, tmpC, text, useFullSize) {
+    void 0 != element && 0 < element.length && (text = text ? text : element[0].innerText, void 0 != text && 0 < text.length && (text = text.trim(), tmpA = UI._getMaxFontSize(tmpA ? tmpA + " {0}pt {1}" : "{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", tmpC, 4, useFullSize ? element.width() : element.width() - 11, useFullSize ? element.height() : element.height() - 11, [text]), tmpC = $("<span>{0}</span>".format(text)),
+      tmpC.css("font-size", tmpA + "pt"), element.empty().append(tmpC)))
   };
-  UI._updateFeatureListContainer = function(a, b) {
-    var c = a;
-    c || (c = { readOnly: !1 });
-    var d = c.onChange;
-    d || (d = function() { UI._updateGameDefinitionCost() });
-    var f = $(".simplemodal-data");
-    UI.maxFont("bolder", f.find(".dialogScreen1Title"), 34);
-    UI.maxFont("bolder", f.find(".dialogScreen2Title"), 34);
-    var g = f.find(".featureSelectionContainer"),
-      k = GameManager.company.currentGame,
-      f = GameManager.getAvailableGameFeatures(k.engine).filter(function(a) { return !a.canUse || a.canUse(k) }).groupBy(function(a) { return a.category });
-    g.empty();
-    n = [];
-    var l = null,
-      m = [],
-      p = function(a, b) { if (a.hasClass("selectedFeature")) "graphic-type" !== b.group && (a.removeClass("selectedFeature"), n.remove(b), d());
-        else { if (b.group) { var c = ".radioButton" + m.indexOf(b.group);
-            g.find(c).removeClass("selectedFeature"); for (var c = n.filter(function(a) { return a.group === b.group }), f = 0; f < c.length; f++) n.remove(c[f]) } a.addClass("selectedFeature");
-          n.push(b);
-          d() } };
-    c.categories && 0 < c.categories.length && (f = f.filter(function(a) { return -1 != c.categories.indexOf(a.category) }));
-    c.filter &&
-      (f = f.filter(c.filter));
-    var q = $("#featureCategoryHeading");
-    b && (f = f.slice().sort(function(a, b) { return a.techLevel - b.techLevel }));
-    for (var s = 0; s < f.length; s++) {
-      var t = f[s];
-      if (t.category != l) { l = q.clone();
-        l.removeAttr("id"); var u = Missions.getMissionWithId(t.category);
-        u && l.attr("mission-id", u.id);
-        l.text(u ? u.name : t.categoryDisplayName);
-        g.append(l);
-        l = t.category }
-      var u = UI.generateFeatureElement(t, l),
-        G = GameManager.company.currentGame.features,
-        G = (G = G && -1 != G.indexOf(t) ? 0 : Research.getDevCost(t, GameManager.company.currentGame)) ?
-        "{0} ({1})".format(t.name, UI.getShortNumberString(G)) : t.name;
-      u.find(".featureContent").text(G);
-      t.group && (-1 == m.indexOf(t.group) && m.push(t.group), G = "radioButton" + m.indexOf(t.group), u.addClass(G));
-      c.readOnly || function(a, b) { a.clickExcl(function() { Sound.click();
-          p(a, b) }) }(u, t);
-      g.append(u); - 1 != GameManager.uiSettings.selectedGameFeatures.indexOf(t.id) ? p(u, t) : "graphic-type" !== t.group || n.some(function(a) { return "graphic-type" === a.group }) || p(u, t)
+  /* Đổ danh sách feature vào .featureSelectionContainer (màn 2 dialog này
+   * VÀ dialog chọn feature theo stage bên features.js đều gọi).
+   * options: { readOnly, categories, filter, onChange }; sortByTechLevel:
+   * !0 = sắp theo techLevel tăng dần. Trả về số feature đã hiển thị.
+   * Feature cùng .group là radio (chọn cái này bỏ cái kia); graphic-type
+   * không thể bỏ chọn — luôn phải có đúng 1. */
+  UI._updateFeatureListContainer = function(options, sortByTechLevel) {
+    var opts = options;
+    opts || (opts = { readOnly: !1 });
+    var onChange = opts.onChange;
+    onChange || (onChange = function() { UI._updateGameDefinitionCost() });
+    // tmpF: (1) modalData → (2) danh sách feature khả dụng đã lọc.
+    var tmpF = $(".simplemodal-data");
+    UI.maxFont("bolder", tmpF.find(".dialogScreen1Title"), 34);
+    UI.maxFont("bolder", tmpF.find(".dialogScreen2Title"), 34);
+    var featureContainer = tmpF.find(".featureSelectionContainer"),
+      currentGame = GameManager.company.currentGame,
+      tmpF = GameManager.getAvailableGameFeatures(currentGame.engine).filter(function(feature) { return !feature.canUse || feature.canUse(currentGame) }).groupBy(function(feature) { return feature.category });
+    featureContainer.empty();
+    selectedFeatures = [];
+    // tmpL: (1) category cuối đã render (null) → (2) heading clone → (3) chuỗi category.
+    // toggleFeature(el, feature): chọn/bỏ chọn — trong đó
+    //   tmpC: (1) selector class radio cùng group → (2) ds feature cùng group đang chọn.
+    var tmpL = null,
+      radioGroups = [],
+      toggleFeature = function(el, feature) { if (el.hasClass("selectedFeature")) "graphic-type" !== feature.group && (el.removeClass("selectedFeature"), selectedFeatures.remove(feature), onChange());
+        else { if (feature.group) { var tmpC = ".radioButton" + radioGroups.indexOf(feature.group);
+            featureContainer.find(tmpC).removeClass("selectedFeature"); for (var tmpC = selectedFeatures.filter(function(chosenFeature) { return chosenFeature.group === feature.group }), i = 0; i < tmpC.length; i++) selectedFeatures.remove(tmpC[i]) } el.addClass("selectedFeature");
+          selectedFeatures.push(feature);
+          onChange() } };
+    opts.categories && 0 < opts.categories.length && (tmpF = tmpF.filter(function(feature) { return -1 != opts.categories.indexOf(feature.category) }));
+    opts.filter &&
+      (tmpF = tmpF.filter(opts.filter));
+    var headingTemplate = $("#featureCategoryHeading");
+    sortByTechLevel && (tmpF = tmpF.slice().sort(function(left, right) { return left.techLevel - right.techLevel }));
+    for (var i = 0; i < tmpF.length; i++) {
+      var feature = tmpF[i];
+      // Sang category mới → chèn heading (ưu tiên tên mission trùng id category).
+      if (feature.category != tmpL) { tmpL = headingTemplate.clone();
+        tmpL.removeAttr("id"); var tmpU = Missions.getMissionWithId(feature.category);
+        tmpU && tmpL.attr("mission-id", tmpU.id);
+        tmpL.text(tmpU ? tmpU.name : feature.categoryDisplayName);
+        featureContainer.append(tmpL);
+        tmpL = feature.category }
+      // tmpU: (1) mission của category → (2) element feature vừa tạo.
+      // tmpG: (1) ds feature có sẵn của game → (2) chi phí dev (0 nếu đã có,
+      //       nhãn không kèm giá) → (3) nhãn hiển thị → (4) tên class radio.
+      var tmpU = UI.generateFeatureElement(feature, tmpL),
+        tmpG = GameManager.company.currentGame.features,
+        tmpG = (tmpG = tmpG && -1 != tmpG.indexOf(feature) ? 0 : Research.getDevCost(feature, GameManager.company.currentGame)) ?
+        "{0} ({1})".format(feature.name, UI.getShortNumberString(tmpG)) : feature.name;
+      tmpU.find(".featureContent").text(tmpG);
+      feature.group && (-1 == radioGroups.indexOf(feature.group) && radioGroups.push(feature.group), tmpG = "radioButton" + radioGroups.indexOf(feature.group), tmpU.addClass(tmpG));
+      opts.readOnly || function(el, clickedFeature) { el.clickExcl(function() { Sound.click();
+          toggleFeature(el, clickedFeature) }) }(tmpU, feature);
+      // Tự chọn lại: feature nằm trong uiSettings.selectedGameFeatures
+      // (persist từ game trước), hoặc graphic-type ĐẦU TIÊN khi chưa có
+      // graphic-type nào được chọn.
+      featureContainer.append(tmpU); -1 != GameManager.uiSettings.selectedGameFeatures.indexOf(feature.id) ? toggleFeature(tmpU, feature) : "graphic-type" !== feature.group || selectedFeatures.some(function(chosenFeature) { return "graphic-type" === chosenFeature.group }) || toggleFeature(tmpU, feature)
     }
-    UI.createDraggable(g);
-    return f.length
+    UI.createDraggable(featureContainer);
+    return tmpF.length
   };
+  /* Persist các feature đang chọn vào uiSettings.selectedGameFeatures —
+   * chỉ những id thỏa predicate (vd nút Back chỉ lưu graphic-type). Gọi
+   * không có predicate là lỗi lập trình (chỉ throw khi bật cờ ghg6). */
   UI._saveSelectedGameFeatureSettings =
-    function(a) { if (a) { var b = GameManager.uiSettings.selectedGameFeatures.filter(function(b) { return !a(b) });
-        GameManager.uiSettings.selectedGameFeatures = b.concat(n.map(function(a) { return a.id }).filter(function(b) { return a(b) })) } else if (GameFlags.ghg6) throw "unexpected method call"; };
-  var p = function(a) { var b = null;
-      a.hasClass("ratingY") ? b = "Young".localize("audience category") : a.hasClass("ratingE") ? b = "Everyone".localize("audience category") : a.hasClass("ratingM") && (b = "Mature".localize("audience category")); return b },
-    s = function(a) { switch (a) {
+    function(predicate) { if (predicate) { var keptIds = GameManager.uiSettings.selectedGameFeatures.filter(function(featureId) { return !predicate(featureId) });
+        GameManager.uiSettings.selectedGameFeatures = keptIds.concat(selectedFeatures.map(function(feature) { return feature.id }).filter(function(featureId) { return predicate(featureId) })) } else if (GameFlags.ghg6) throw "unexpected method call"; };
+  // Đổi element rating đang chọn → nhãn localized (null nếu không khớp).
+  var getRatingLabel = function(ratingEl) { var label = null;
+      ratingEl.hasClass("ratingY") ? label = "Young".localize("audience category") : ratingEl.hasClass("ratingE") ? label = "Everyone".localize("audience category") : ratingEl.hasClass("ratingM") && (label = "Mature".localize("audience category")); return label },
+    // Giá nền theo cỡ game (small = 0).
+    getGameSizeBaseCost = function(gameSize) { switch (gameSize) {
         case "aaa":
           return 1E7;
         case "large":
@@ -260,42 +377,56 @@
           return 15E4;
         default:
           return 0 } },
-    u = function(a) { var b = null;
-      a.hasClass("gameSizeSmall") ? b = "small" : a.hasClass("gameSizeMedium") ? b = "medium" : a.hasClass("gameSizeLarge") ? b = "large" : a.hasClass("gameSizeAAA") && (b = "aaa"); return b },
-    t = function() {
-      var a = GameManager.company,
-        c = a.currentGame,
-        d = null;
-      c.sequelTo && (d = a.getGameById(c.sequelTo));
-      a = a.gameLog.concat(a.trashedGames);
-      c.engine && (c.flags.isNewBetterEngine = !a.some(function(a) {
-        return a.engine &&
-          a.engine.techLevel >= c.engine.techLevel
+    // Đổi nút cỡ game đang chọn → chuỗi cỡ (null nếu không có).
+    getGameSizeFromButton = function(buttonEl) { var size = null;
+      buttonEl.hasClass("gameSizeSmall") ? size = "small" : buttonEl.hasClass("gameSizeMedium") ? size = "medium" : buttonEl.hasClass("gameSizeLarge") ? size = "large" : buttonEl.hasClass("gameSizeAAA") && (size = "aaa"); return size },
+    /* Chốt các cờ khái niệm khi bấm OK: isNewBetterEngine (engine tech cao
+     * hơn mọi game cũ), isNewCombination + researchFactor (bộ topic + genre
+     * + genre phụ chưa từng làm), isNewTopic, usesSameEngineAsSequel /
+     * hasBetterEngineThanSequel, hasCustomName (tên khác lúc mở dialog),
+     * isExtensionPack. Xét trên cả gameLog lẫn trashedGames. */
+    applyConceptFlags = function() {
+      // tmpA: (1) company → (2) toàn bộ game cũ (gameLog + trashedGames) → (3) cờ isNewTopic.
+      var tmpA = GameManager.company,
+        currentGame = tmpA.currentGame,
+        sequelSource = null;
+      currentGame.sequelTo && (sequelSource = tmpA.getGameById(currentGame.sequelTo));
+      tmpA = tmpA.gameLog.concat(tmpA.trashedGames);
+      currentGame.engine && (currentGame.flags.isNewBetterEngine = !tmpA.some(function(pastGame) {
+        return pastGame.engine &&
+          pastGame.engine.techLevel >= currentGame.engine.techLevel
       }));
-      a.some(function(a) { return a.secondGenre === c.secondGenre && a.genre === c.genre && a.topic === c.topic }) || (c.researchFactor = Research.FACTOR_FOR_NEW_COMBINATIONS, c.flags.isNewCombination = !0);
-      a = !a.some(function(a) { return a.topic.id === c.topic.id });
-      c.flags.isNewTopic = a;
-      d && (d.engine && c.engine && d.engine.id === c.engine.id ? c.flags.usesSameEngineAsSequel = !0 : c.engine && (!d.engine || c.engine.techLevel > d.engine.techLevel) && (c.flags.hasBetterEngineThanSequel = !0));
-      c.flags.hasCustomName =
-        c.title != b;
-      !0 === GameManager.flags.createPack && (c.flags.isExtensionPack = !0)
+      tmpA.some(function(pastGame) { return pastGame.secondGenre === currentGame.secondGenre && pastGame.genre === currentGame.genre && pastGame.topic === currentGame.topic }) || (currentGame.researchFactor = Research.FACTOR_FOR_NEW_COMBINATIONS, currentGame.flags.isNewCombination = !0);
+      tmpA = !tmpA.some(function(pastGame) { return pastGame.topic.id === currentGame.topic.id });
+      currentGame.flags.isNewTopic = tmpA;
+      sequelSource && (sequelSource.engine && currentGame.engine && sequelSource.engine.id === currentGame.engine.id ? currentGame.flags.usesSameEngineAsSequel = !0 : currentGame.engine && (!sequelSource.engine || currentGame.engine.techLevel > sequelSource.engine.techLevel) && (currentGame.flags.hasBetterEngineThanSequel = !0));
+      currentGame.flags.hasCustomName =
+        currentGame.title != initialGameTitle;
+      !0 === GameManager.flags.createPack && (currentGame.flags.isExtensionPack = !0)
     };
+  /* OK màn 2: ghi mọi lựa chọn vào currentGame rồi đóng modal. Chỉ đóng khi
+   * đủ topic + genre + ít nhất 1 platform; thiếu thì hàm kết thúc im lặng
+   * (modal vẫn mở). */
   UI.closeGameDefinition = function() {
     Sound.click();
-    var b = GameManager.company.currentGame,
-      c = $(".simplemodal-data"),
-      f = c.find("#gameTitle")[0].value;
-    b.title = f;
-    f = c.find(".rating.selected");
-    b.targetAudience = f.hasClass("ratingY") ? "young" : !f.hasClass("ratingE") && f.hasClass("ratingM") ? "mature" : "everyone";
-    f = u(c.find(".gameSizeButton.selected"));
-    b.gameSize = f;
-    if (f = d())
-      if (b.topic = f, f = k()) {
-        b.genre = f;
-        if (f = m()) b.secondGenre = f;
-        0 != b.platforms.length &&
-          (f = l(), b.engine = f, b.costs = UI._updateGameDefinitionCost(), b.features = n, b.flags.techLevel = b.features.filter(function(a) { return void 0 != a.techLevel }).average(function(a) { return a.techLevel }), c.find(".gameGenreMMO").hasClass("selected") && (b.flags.mmo = !0), t(), a = !0, UI.closeModal(function() { VisualsManager.gameStatusBar.updateGameName();
+    // tmpF: 7 nghĩa nối tiếp — (1) giá trị ô tên → (2) element rating chọn →
+    // (3) chuỗi cỡ game → (4) topic → (5) genre → (6) genre phụ → (7) engine.
+    var currentGame = GameManager.company.currentGame,
+      modalData = $(".simplemodal-data"),
+      tmpF = modalData.find("#gameTitle")[0].value;
+    currentGame.title = tmpF;
+    tmpF = modalData.find(".rating.selected");
+    currentGame.targetAudience = tmpF.hasClass("ratingY") ? "young" : !tmpF.hasClass("ratingE") && tmpF.hasClass("ratingM") ? "mature" : "everyone";
+    tmpF = getGameSizeFromButton(modalData.find(".gameSizeButton.selected"));
+    currentGame.gameSize = tmpF;
+    if (tmpF = getSelectedTopic())
+      if (currentGame.topic = tmpF, tmpF = getSelectedGenre()) {
+        currentGame.genre = tmpF;
+        if (tmpF = getSelectedSecondGenre()) currentGame.secondGenre = tmpF;
+        // game.features nhận THAM CHIẾU mảng selectedFeatures (không copy);
+        // flags.techLevel = trung bình techLevel các feature có techLevel.
+        0 != currentGame.platforms.length &&
+          (tmpF = getSelectedEngine(), currentGame.engine = tmpF, currentGame.costs = UI._updateGameDefinitionCost(), currentGame.features = selectedFeatures, currentGame.flags.techLevel = currentGame.features.filter(function(feature) { return void 0 != feature.techLevel }).average(function(feature) { return feature.techLevel }), modalData.find(".gameGenreMMO").hasClass("selected") && (currentGame.flags.mmo = !0), applyConceptFlags(), definitionConfirmed = !0, UI.closeModal(function() { VisualsManager.gameStatusBar.updateGameName();
             VisualsManager.gameStatusBar.updatePoints();
             VisualsManager.gameStatusBar.progressBar.alpha = 0;
             GameManager.notifyIdleState() }))

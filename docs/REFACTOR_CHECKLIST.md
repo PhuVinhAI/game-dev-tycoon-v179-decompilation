@@ -137,7 +137,7 @@
 | ui/shell/greenworks-workshop.js | 187 | ⬜ | |
 | ui/shell/game-end-trial.js | 317 | ⬜ | |
 | ui/shell/update-notifications.js | 34 | ✅ | Quirk gốc: `if (!Steam)` luôn false |
-| ui/develop/game-definition.js | 304 | ⬜ | |
+| ui/develop/game-definition.js | 304 | ✅ | Dialog Game Concept 2 màn; nơi định nghĩa UI.maxFont + _updateFeatureListContainer dùng chung. tmpF 7 phase trong closeGameDefinition. Quirk giữ: updateComboHint GÁN topic/genre/secondGenre vào currentGame (side effect trong hàm hint); game.features nhận THAM CHIẾU mảng module-level selectedFeatures; achievement writersBlock (focus ô tên 60s); maxFont tại file này gọi ĐÚNG thứ tự đối số (khác features.js) |
 | ui/develop/features.js | 240 | ✅ | BUG GỐC GIỮ NGUYÊN: 5 lời gọi UI.maxFont trong onOpen đảo thứ tự đối số (find("bolder"/void 0, …) → jQuery rỗng, element = số) → guard chặn, cả 5 NO-OP; updateWorkloads tham chiếu global `workloads` không tồn tại trong nhánh ternary chết (beautified 9162). Quirk: selector ".staffName," dấu phẩy thừa; ghi đè method jQuery .width bằng chuỗi; DOM write gom theo tick (pendingDomWrites) |
 | ui/develop/pickers.js | 278 | ✅ | Quirk giữ (xác minh 8406/8534): _getMaxFontSizeSimple truyền min size "2pt" chuỗi → so sánh số != chuỗi luôn true, cận dưới vô tác dụng; canDevelopMultiPlatform() gọi xong vứt; pickGenreClick gọi createDraggable TRONG vòng for; _selectGenre bấm lại chỉ reset nhãn nhưng vẫn gán game.genre; setGamePlatform throw chuỗi; pickTopicClick tham số đa hình ("research"/nút/undefined) |
 | ui/develop/create-engine.js | 56 | ✅ | |
@@ -156,12 +156,12 @@
 | ui/feedback/game-history.js | 98 | ✅ | Quirk sort bỏ kết quả — giữ |
 | ui/feedback/achievements-panel.js | 90 | ✅ | |
 | ui/feedback/high-score-panel.js | 28 | ✅ | |
-| ui/feedback/notifications-dialog.js | 155 | ⬜ | |
+| ui/feedback/notifications-dialog.js | 155 | ✅ | Dispatcher trung tâm UI._showNotification: switch 19 case header sentinel "{X}" → dialog chuyên dụng; default = dialog chung typewriter 1-3 nút. Quirk giữ: side effect scale font các span #sidebar mỗi lần hiện notification có options; "{noButton}" là sentinel ẩn nút; optionIndex mặc định 2 khi không khớp class; tham số noBold của fitTitleText không bao giờ được truyền |
 | ui/feedback/sidebar-notifications.js | 69 | ✅ | |
 | ui/feedback/status-bar.js | 53 | ✅ | |
 | ui/widgets/custom-alert.js | 118 | ✅ | `headerText` là implicit global — giữ |
 | ui/widgets/flipping-counter.js | 101 | ✅ | `speed` là implicit global — giữ |
-| ui/widgets/jquery-typewrite.js | 158 | ⬜ | |
+| ui/widgets/jquery-typewrite.js | 158 | ✅ | 2 IIFE: plugin $.fn.typewrite (tag [pause:]/[delay:slow], tick listener real-time riêng, RTL gom theo từ, click tăng tốc +2.5 clamp 1..10) + post-mortem report (gatherInsights). BUG GỐC GIỮ NGUYÊN (beautified 11643/11656/11668): getGameSizeDurationFactor gọi xong vứt kết quả; 2 điều kiện so game với CHÍNH NÓ luôn đúng → bộ đếm knowledge platform-genre/platform-audience không lọc genre/audience (bản topic-audience kế bên viết đúng). Quirk: "{n}" literal ngăn nhóm report; drmStrength ngoài 1/2/-1 → tmpK dùng rác phase trước |
 | ui/widgets/context-menu.js | 54 | ✅ | |
 
 ## presentation/visuals/ (17 file)
@@ -209,7 +209,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 114 · ➖ 4 · ⬜ 9 _(cập nhật: đợt 15 — nhóm ui/develop phần 1: features (chọn feature theo stage — 2 bug gốc mới: maxFont đảo đối số NO-OP ×5, global `workloads` không tồn tại) + release-game (animation XP phát hành, tmpR 7 phase) + pickers (4 overlay Topic/Platform/Genre/Engine). Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
+**Tổng: 127 file** — ✅ 118 · ➖ 4 · ⬜ 5 _(cập nhật: đợt 16 — game-definition (dialog Game Concept, nơi định nghĩa maxFont/_updateFeatureListContainer) + notifications-dialog (dispatcher 19 case) + jquery-typewrite (plugin typewriter + post-mortem; 3 bug gốc mới: lời gọi vứt kết quả + 2 điều kiện always-true khiến bộ đếm knowledge không lọc genre/audience). Lưu ý: tổng đợt 15 ghi "114/9" là đếm nhầm — đếm lại theo bảng: trước đợt 16 thực là 115 ✅ / 8 ⬜. Quy trình verify mỗi file: node --check + diff-strings + diff-numbers + diff-structure + check-free-vars)_
 
 ## Công cụ verify (Layer 3)
 

@@ -1,155 +1,200 @@
+/* ============================================================
+ * UI/FEEDBACK — NOTIFICATIONS DIALOG (dispatcher + dialog thông báo chung)
+ * ------------------------------------------------------------
+ * UI._showNotification là TRẠM TRUNG CHUYỂN mọi notification trong game:
+ * switch theo header dạng sentinel "{Reviews}" / "{GameDefinition}"... để
+ * mở dialog chuyên dụng tương ứng; header thường (không khớp case nào) rơi
+ * vào dialog thông báo chung showGenericNotification — hiệu ứng máy đánh
+ * chữ (jquery-typewrite) + 1-3 nút lựa chọn. Kèm dialog tin "ra mắt
+ * platform mới" (showPlatformReleaseNews, header "{PlatformReleaseNews}").
+ *
+ * Điểm hành vi đáng chú ý (giữ nguyên 1:1):
+ *   - Dialog chung có SIDE EFFECT chỉnh cỡ chữ các <span> trên #sidebar
+ *     mỗi lần hiện notification có options.
+ *   - buttonText === "{noButton}" là sentinel ẩn nút.
+ *   - Sau khi đóng: còn notification active thì mở tiếp cái kế (chuỗi
+ *     modal nối nhau), hết thì mới gọi callback onDone.
+ * ============================================================ */
 (function() {
-  UI.showNotifications = function(a) { var b = GameManager.company.activeNotifications;
-    0 === b.length && a && a();
-    b = b[0];
+  /* Mở notification đầu hàng đợi (gọi khi resume / sau sự kiện).
+   * onDone: gọi ngay nếu hàng đợi rỗng, hoặc chuyển tiếp cho dialog.
+   * tmpB: (1) danh sách activeNotifications → (2) notification đầu hàng. */
+  UI.showNotifications = function(onDone) { var tmpB = GameManager.company.activeNotifications;
+    0 === tmpB.length && onDone && onDone();
+    tmpB = tmpB[0];
     UI._supressModalAnimations = !1;
-    UI._showNotification(b, a) };
-  UI._showNotification = function(a, b) {
+    UI._showNotification(tmpB, onDone) };
+  /* Dispatcher: pause game, bắn event beforeShowingNotification rồi route
+   * theo notification.header sang dialog chuyên dụng. */
+  UI._showNotification = function(notification, onDone) {
     GameManager.pause(!0);
-    GDT.fire(GameManager, GDT.eventKeys.ui.beforeShowingNotification, { notification: a });
-    switch (a.header) {
+    GDT.fire(GameManager, GDT.eventKeys.ui.beforeShowingNotification, { notification: notification });
+    switch (notification.header) {
       case "{Reviews}":
+        // Đánh dấu game mới nhất đã xem review TRƯỚC khi mở cửa sổ review.
         GameManager.company.gameLog.last().reviewMessageDisplayed = !0;
-        UI.showReviewWindow(a, b);
+        UI.showReviewWindow(notification, onDone);
         break;
       case "{BoothPicker}":
-        GameManager.showBoothList(a, b);
+        GameManager.showBoothList(notification, onDone);
         break;
       case "{GameDefinition}":
-        UI._showGameDefinition(a,
-          b);
+        UI._showGameDefinition(notification,
+          onDone);
         break;
       case "{FeatureList}":
-        UI._showFeatureList(a, b);
+        UI._showFeatureList(notification, onDone);
         break;
       case "{MarketingList}":
-        UI.showMarketingList(a, b);
+        UI.showMarketingList(notification, onDone);
         break;
       case "{ReleaseGame}":
-        UI._showReleaseGame(a, b);
+        UI._showReleaseGame(notification, onDone);
         break;
       case "{GameConferenceAnimation}":
-        UI._showGameConferenceAnimation(a, b);
+        UI._showGameConferenceAnimation(notification, onDone);
         break;
       case "{Research}":
-        UI.showResearchMenu(a, b);
+        UI.showResearchMenu(notification, onDone);
         break;
       case "{Training}":
-        UI.showTrainingMenu(a, b);
+        UI.showTrainingMenu(notification, onDone);
         break;
       case "{CreateEngine}":
-        UI.showCreateEngineMenu(a, b);
+        UI.showCreateEngineMenu(notification, onDone);
         break;
       case "{FindContractWork}":
-        UI.showFindContractWorkMenu(a, b);
+        UI.showFindContractWorkMenu(notification, onDone);
         break;
       case "{DevelopConsole}":
-        UI.showDevelopConsoleMenu(a,
-          b);
+        UI.showDevelopConsoleMenu(notification,
+          onDone);
         break;
       case "{TrialEnd}":
-        UI.showTrialEnd(a, b);
+        UI.showTrialEnd(notification, onDone);
         break;
       case "{GameEnd}":
-        UI.showGameEnd(a, b);
+        UI.showGameEnd(notification, onDone);
         break;
       case "{PlatformReleaseNews}":
-        UI.showPlatformReleaseNews(a, b);
+        UI.showPlatformReleaseNews(notification, onDone);
         break;
       case "{enterCompanyName}":
-        UI.showNewGameView(a, b);
+        UI.showNewGameView(notification, onDone);
         break;
       case "{HireStaff}":
-        UI.showHireStaff(a, b);
+        UI.showHireStaff(notification, onDone);
         break;
       case "{SupportGreenheartGames}":
-        UI.showSupportUsOptionsWindow(a, b);
+        UI.showSupportUsOptionsWindow(notification, onDone);
         break;
       case "{PostMortemComplete}":
-        UI.showPostMortemComplete(a, b);
+        UI.showPostMortemComplete(notification, onDone);
         break;
       default:
-        c(a, b)
+        showGenericNotification(notification, onDone)
     }
   };
-  var a = function(a, b, c) {
-      var m = 34;
-      c = c ? "" : "bolder";
-      var l = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" :
+  /* fitTitleText(titleEl, text, tmpC): co chữ tiêu đề từ 34pt xuống (tối
+   * thiểu 10pt) đến khi vừa 390px (đo createjs ×1.1 dự phòng).
+   *   tmpC: (1) cờ bỏ in đậm → (2) chuỗi font-weight. QUIRK: nơi gọi duy
+   *   nhất trong file chỉ truyền 2 đối số → luôn rơi về "bolder".
+   *   tmpG: (1) chuỗi font thử → (2) createjs.Text để đo (var kép trong do).
+   * measureButtonWidth(tmpA): đo bề rộng text nút ở bold 22pt (×1.1).
+   *   tmpA: (1) chuỗi text → (2) createjs.Text để đo. */
+  var fitTitleText = function(titleEl, text, tmpC) {
+      var size = 34;
+      tmpC = tmpC ? "" : "bolder";
+      var fontFamily = UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" :
         "Open Sans";
-      do { var g = "{0} {1}pt {2}".format(c, m, l),
-          g = new createjs.Text(b, g, "black");
-        m-- } while (390 < 1.1 * g.getMeasuredWidth() && 10 < m);
-      a.css({ font: "{0} {1}pt {2}".format(c, m, l) }).text(b)
+      do { var tmpG = "{0} {1}pt {2}".format(tmpC, size, fontFamily),
+          tmpG = new createjs.Text(text, tmpG, "black");
+        size-- } while (390 < 1.1 * tmpG.getMeasuredWidth() && 10 < size);
+      titleEl.css({ font: "{0} {1}pt {2}".format(tmpC, size, fontFamily) }).text(text)
     },
-    b = function(a) { var b = "bold {0}pt {1}".format(22, UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans");
-      a = new createjs.Text(a, b, "black"); return 1.1 * a.getMeasuredWidth() },
-    c = function(c, d) {
-      var k = $("#notificationContent");
-      k.empty();
-      var m = $("#notificationContentTemplate").clone();
-      c.options ? 2 == c.options.length ? m.find(".smallWindow").removeClass("smallWindow").addClass("notificationTwoOptions") :
-        m.find(".smallWindow").removeClass("smallWindow").addClass("notificationThreeOptions") : m.find(".notificationOption2").hide();
-      var l = m.find(".windowTitle");
-      a(l, c.header);
-      (l = c.text) && (l = l.replace(/\n/g, "<br />"));
-      c.image ? (m.find(".notificationImage").attr("src", c.image), m.find(".notificationImageContainer").show()) : m.find(".notificationImageContainer").hide();
-      var g = m.find(".notificationButton").css({ opacity: 0 }).text(c.buttonText),
-        n = [g[0]];
-      if (c.options) {
-        var q = 290,
-          p = b(c.options[0]),
-          p = Math.min(q / p * 22, 22);
-        $(g[0]).css("font-size", p + "pt");
-        $(g[0]).text(c.options[0]);
-        p = b(c.options[1]);
-        p = Math.min(q / p * 22, 22);
-        $(g[1]).css("font-size", p + "pt");
-        $(g[1]).text(c.options[1]);
-        n.push(g[1]);
-        2 < c.options.length && (p = b(c.options[2]), p = Math.min(q / p * 22, 22), $(g[2]).css("font-size", p + "pt"), $(g[2]).text(c.options[2]), n.push(g[2]));
-        var s = $("#sidebar").width();
-        $("#sidebar span").each(function() { var a = $(this).width(),
-            a = s / a * 12;
-          $(this).css({ "font-size": a, "line-height": a / 1.2 + "px" }) })
-      } else q = 290, p = b(g[0].innerText), p = Math.min(q / p *
-        22, 22), $(g[0]).css("font-size", p + "pt");
-      var u = function(a) { Sound.click();
-        GameManager.removeFromActiveNotifications(c); var b;
-        c.sourceId && (b = $(a.srcElement).hasClass("notificationOption1") ? 0 : $(a.srcElement).hasClass("notificationOption2") ? 1 : 2);
-        General.notificationShown(c, b);
-        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], d) }) : d ? UI.closeModal(function() { d && d() }) : UI.closeModal()) };
-      m.find(".notificationText").text(l).typewrite({
+    measureButtonWidth = function(tmpA) { var font = "bold {0}pt {1}".format(22, UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans");
+      tmpA = new createjs.Text(tmpA, font, "black"); return 1.1 * tmpA.getMeasuredWidth() },
+    /* Dialog thông báo chung: tiêu đề co chữ + thân chữ gõ máy đánh chữ +
+     * 1 nút mặc định hoặc 2-3 nút options (nút hiện dần sau khi gõ xong). */
+    showGenericNotification = function(notification, onDone) {
+      // tmpK: (1) container #notificationContent → (2) object option cho showModalContent.
+      var tmpK = $("#notificationContent");
+      tmpK.empty();
+      var content = $("#notificationContentTemplate").clone();
+      notification.options ? 2 == notification.options.length ? content.find(".smallWindow").removeClass("smallWindow").addClass("notificationTwoOptions") :
+        content.find(".smallWindow").removeClass("smallWindow").addClass("notificationThreeOptions") : content.find(".notificationOption2").hide();
+      // tmpL: (1) element tiêu đề → (2) chuỗi thân đã thay xuống dòng bằng <br />.
+      var tmpL = content.find(".windowTitle");
+      fitTitleText(tmpL, notification.header);
+      (tmpL = notification.text) && (tmpL = tmpL.replace(/\n/g, "<br />"));
+      notification.image ? (content.find(".notificationImage").attr("src", notification.image), content.find(".notificationImageContainer").show()) : content.find(".notificationImageContainer").hide();
+      // tmpP: (1) bề rộng text đo được → (2) cỡ chữ đã scale về tối đa 22pt
+      // (lặp lại cặp nghĩa này cho từng nút option).
+      var buttons = content.find(".notificationButton").css({ opacity: 0 }).text(notification.buttonText),
+        visibleButtons = [buttons[0]];
+      if (notification.options) {
+        var maxButtonWidth = 290,
+          tmpP = measureButtonWidth(notification.options[0]),
+          tmpP = Math.min(maxButtonWidth / tmpP * 22, 22);
+        $(buttons[0]).css("font-size", tmpP + "pt");
+        $(buttons[0]).text(notification.options[0]);
+        tmpP = measureButtonWidth(notification.options[1]);
+        tmpP = Math.min(maxButtonWidth / tmpP * 22, 22);
+        $(buttons[1]).css("font-size", tmpP + "pt");
+        $(buttons[1]).text(notification.options[1]);
+        visibleButtons.push(buttons[1]);
+        2 < notification.options.length && (tmpP = measureButtonWidth(notification.options[2]), tmpP = Math.min(maxButtonWidth / tmpP * 22, 22), $(buttons[2]).css("font-size", tmpP + "pt"), $(buttons[2]).text(notification.options[2]), visibleButtons.push(buttons[2]));
+        // QUIRK side effect: scale luôn cỡ chữ các span trên sidebar theo bề
+        // rộng hiện tại — chạy MỖI LẦN hiện notification có options.
+        // tmpA: (1) bề rộng span → (2) cỡ chữ tỉ lệ.
+        var sidebarWidth = $("#sidebar").width();
+        $("#sidebar span").each(function() { var tmpA = $(this).width(),
+            tmpA = sidebarWidth / tmpA * 12;
+          $(this).css({ "font-size": tmpA, "line-height": tmpA / 1.2 + "px" }) })
+      } else maxButtonWidth = 290, tmpP = measureButtonWidth(buttons[0].innerText), tmpP = Math.min(maxButtonWidth / tmpP *
+        22, 22), $(buttons[0]).css("font-size", tmpP + "pt");
+      // Click nút: gỡ notification, báo General.notificationShown kèm chỉ số
+      // option (0/1, không khớp class nào thì mặc định 2), rồi nối chuỗi:
+      // còn notification active → đóng và mở tiếp; hết → đóng + gọi onDone.
+      var onButtonClick = function(event) { Sound.click();
+        GameManager.removeFromActiveNotifications(notification); var optionIndex;
+        notification.sourceId && (optionIndex = $(event.srcElement).hasClass("notificationOption1") ? 0 : $(event.srcElement).hasClass("notificationOption2") ? 1 : 2);
+        General.notificationShown(notification, optionIndex);
+        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : onDone ? UI.closeModal(function() { onDone && onDone() }) : UI.closeModal()) };
+      content.find(".notificationText").text(tmpL).typewrite({
         delay: 20,
         extra_char: "",
         replace_br: !0,
         speedUpOnClick: !0,
         soundLoop: "notificationTyping",
         volume: 0.12,
-        callback: function() { $(n).transition({ opacity: 1 }, "fast").clickExclOnce(function(a) { u(a) }) }
+        callback: function() { $(visibleButtons).transition({ opacity: 1 }, "fast").clickExclOnce(function(event) { onButtonClick(event) }) }
       });
-      UI.IS_SEGOE_UI_INSTALLED || m.find(".notificationText").addClass("fallback");
-      "{noButton}" === c.buttonText && g.hide();
-      k.append(m);
-      k = {};
-      c.sound && $.extend(k, { sound: c.sound, volume: c.volume });
-      UI.showModalContent("#notificationContent", k)
+      UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
+      "{noButton}" === notification.buttonText && buttons.hide();
+      tmpK.append(content);
+      tmpK = {};
+      notification.sound && $.extend(tmpK, { sound: notification.sound, volume: notification.volume });
+      UI.showModalContent("#notificationContent", tmpK)
     };
-  UI.showPlatformReleaseNews = function(a, b) {
-    var c = $("#platformReleaseNewsContent");
-    c.empty();
-    var m = $("#platformReleaseNewsTemplate").clone();
-    m.find(".windowTitle").text("News".localize("heading"));
-    for (var l, g = 0; g < Platforms.allPlatforms.length; g++)
-      if (Platforms.allPlatforms[g].id === a.text) { l = Platforms.allPlatforms[g]; break } g = "Today the new game platform {0} by {1} has been released.".localize().format(l.name, l.company);
-    m.find(".platformRelaseNewsImage").attr("src", Platforms.getPlatformImage(l, GameManager.company.currentWeek));
-    var n = m.find(".platformReleaseOkButton").css({ opacity: 0 }).text(a.buttonText),
-      q = function() { Sound.click();
-        GameManager.removeFromActiveNotifications(a);
-        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], b) }) : UI.closeModal(function() { b && b() }) };
-    m.find(".notificationText").text(g).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: function() { n.transition({ opacity: 1 }, "fast").clickExclOnce(q) } });
-    UI.IS_SEGOE_UI_INSTALLED || m.find(".notificationText").addClass("fallback");
-    c.append(m);
+  /* Tin "platform mới ra mắt": notification.text chứa ID platform (không
+   * phải text hiển thị) — tra trong Platforms.allPlatforms rồi dựng câu tin. */
+  UI.showPlatformReleaseNews = function(notification, onDone) {
+    var container = $("#platformReleaseNewsContent");
+    container.empty();
+    var content = $("#platformReleaseNewsTemplate").clone();
+    content.find(".windowTitle").text("News".localize("heading"));
+    // tmpG: (1) chỉ số duyệt allPlatforms → (2) chuỗi câu tin đã format.
+    for (var platform, tmpG = 0; tmpG < Platforms.allPlatforms.length; tmpG++)
+      if (Platforms.allPlatforms[tmpG].id === notification.text) { platform = Platforms.allPlatforms[tmpG]; break } tmpG = "Today the new game platform {0} by {1} has been released.".localize().format(platform.name, platform.company);
+    content.find(".platformRelaseNewsImage").attr("src", Platforms.getPlatformImage(platform, GameManager.company.currentWeek));
+    var okButton = content.find(".platformReleaseOkButton").css({ opacity: 0 }).text(notification.buttonText),
+      onOkClick = function() { Sound.click();
+        GameManager.removeFromActiveNotifications(notification);
+        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : UI.closeModal(function() { onDone && onDone() }) };
+    content.find(".notificationText").text(tmpG).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: function() { okButton.transition({ opacity: 1 }, "fast").clickExclOnce(onOkClick) } });
+    UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
+    container.append(content);
     UI.showModalContent("#platformReleaseNewsContent", { disableCheckForNotifications: !0, close: !1 })
   }
 })();
