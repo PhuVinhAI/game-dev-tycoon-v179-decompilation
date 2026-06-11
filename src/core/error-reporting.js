@@ -1,7 +1,9 @@
 /**
- * ErrorReporting — stub analytics/error reporter.
+ * ErrorReporting — stub báo lỗi (no-op).
+ * Bản phát hành đã vô hiệu hóa việc gửi lỗi ra ngoài; giữ API để code khác gọi an toàn.
  */
 var ErrorReporting = {};
 (function () {
+  // Không làm gì — chỗ chờ nếu sau này muốn gắn hệ thống báo lỗi riêng
   ErrorReporting.report = function (detail) {};
 })();

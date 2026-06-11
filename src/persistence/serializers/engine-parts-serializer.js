@@ -1,4 +1,8 @@
+/**
+ * EnginePartsSerializer — save chỉ giữ id của engine part; load tra lại
+ * object thật trong Research.getAllItems().
+ */
 var EnginePartsSerializer = {};
-(function() { EnginePartsSerializer.load = function(a) { return Research.getAllItems().first(function(b) { return b.id === a.id }) };
-  EnginePartsSerializer.save = function(a) { var b = {};
-    b.id = a.id; return b } })();
+(function() { EnginePartsSerializer.load = function(data) { return Research.getAllItems().first(function(item) { return item.id === data.id }) };
+  EnginePartsSerializer.save = function(part) { var data = {};
+    data.id = part.id; return data } })();

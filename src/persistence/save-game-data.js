@@ -1,11 +1,17 @@
+/**
+ * SaveGameData — header nhẹ của một slot save (hiện ở màn hình Load/Save).
+ * Chỉ chứa metadata: tên công ty, tiền, fan, tuần, thời điểm lưu, có mod không,
+ * chế độ pirate — KHÔNG phải toàn bộ save. parseFromHeaderData dựng từ JSON header.
+ */
 "use strict";
-var SaveGameData = function(a, b, c, f, d, k, m, l) { this.slot = a;
-  this.companyName = b;
-  this.cash = c;
-  this.fans = f;
-  this.currentWeek = d;
-  this.saveTime = k;
-  this.mods = m;
-  this.pirateMode = l };
-SaveGameData.parseFromHeaderData = function(a, b) { if ("string" == typeof b || b instanceof String) b = JSON.parse(b); if (!b) return null;
-  b.mods || (b.mods = !1); return new SaveGameData(a, b.name, b.cash, b.fans, b.currentWeek, b.date, b.mods, b.pirateMode) };
+var SaveGameData = function(slot, companyName, cash, fans, currentWeek, saveTime, mods, pirateMode) { this.slot = slot;
+  this.companyName = companyName;
+  this.cash = cash;
+  this.fans = fans;
+  this.currentWeek = currentWeek;
+  this.saveTime = saveTime;
+  this.mods = mods;
+  this.pirateMode = pirateMode };
+// Dựng SaveGameData từ chuỗi/object header đã lưu trong DataStore (null nếu rỗng)
+SaveGameData.parseFromHeaderData = function(slot, headerData) { if ("string" == typeof headerData || headerData instanceof String) headerData = JSON.parse(headerData); if (!headerData) return null;
+  headerData.mods || (headerData.mods = !1); return new SaveGameData(slot, headerData.name, headerData.cash, headerData.fans, headerData.currentWeek, headerData.date, headerData.mods, headerData.pirateMode) };

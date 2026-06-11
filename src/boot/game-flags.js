@@ -1,6 +1,11 @@
 /**
- * GameFlags — global feature toggles and balance constants.
- * Extracted from monolith (Phase 2). Must load before polyfills (String.log uses ghg6).
+ * GameFlags — cờ tính năng + hằng số cân bằng gameplay toàn cục (đóng băng).
+ * Phải load TRƯỚC polyfills (String.log dùng ghg6).
+ * - ghg6: chế độ debug/dev (phím tắt: ` pause, 1-5 tốc độ, S/L save-load)
+ * - ghg7: bản trial/lite; IS_STEAM: bản phân phối Steam
+ * - *_DURATION_FACTOR / *_POINTS_FACTOR: hệ số thời gian & điểm theo cỡ game
+ * Các key trùng lặp phía dưới là override của bản Steam (quirk gốc — giữ nguyên,
+ * key sau đè key trước trong object literal).
  */
 var GameFlags = {
   ghg6: !0,
@@ -36,8 +41,7 @@ var GameFlags = {
   SLOWDOWN_BASEIMAGE: !1,
   IS_STEAM: !1,
   G782: !1,
-  // Steam build overrides (duplicate keys in original — preserved)
-  // DEV FORK: ghg6=!0 enables keyboard debug (`, 1-5 speed, S/L save/reload)
+  // ----- Override bản Steam (key trùng cố ý — bản fork bật ghg6 để debug) -----
   ghg6: !0,
   TUTORIAL_DISABLED: !1,
   CONFERENCE_DISABLED: !1,

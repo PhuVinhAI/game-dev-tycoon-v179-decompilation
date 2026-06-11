@@ -1,5 +1,10 @@
+/**
+ * PlatformsSerializer — platform chính thức chỉ lưu id (tra lại catalog
+ * Platforms.allPlatforms khi load); platform tự chế (isCustom) lưu nguyên object.
+ * Không tra được id → log lỗi "thiếu mod?".
+ */
 var PlatformsSerializer = {};
-(function() { PlatformsSerializer.load = function(a) { if (a.isCustom) return a; var b = Platforms.allPlatforms.first(function(b) { return b.id === a.id });
-    b || Logger.LogError("Could not load platform with id {0} - perhaps a mod is missing?".format(a.id)); return b };
-  PlatformsSerializer.save = function(a) { if (a.isCustom) return a; var b = {};
-    b.id = a.id; return b } })();
+(function() { PlatformsSerializer.load = function(data) { if (data.isCustom) return data; var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === data.id });
+    platform || Logger.LogError("Could not load platform with id {0} - perhaps a mod is missing?".format(data.id)); return platform };
+  PlatformsSerializer.save = function(platform) { if (platform.isCustom) return platform; var data = {};
+    data.id = platform.id; return data } })();

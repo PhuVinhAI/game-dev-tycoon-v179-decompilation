@@ -1,7 +1,6 @@
 /**
- * Bootstrap entry — reserved for future esbuild import graph.
- *
- * Phase 2 uses concat build (build.mjs):
- *   00-header → 01-game-flags → 02-polyfills → remainder.js
+ * Bootstrap — chỗ dành sẵn cho entry esbuild (import graph) trong tương lai.
+ * KHÔNG nằm trong build hiện tại: build.mjs nối file theo build/parts.json.
+ * Khi nào chuyển sang bundle ES modules thật sự thì bật cờ này (xem README).
  */
 export const USE_SPLIT_MODULES = false;

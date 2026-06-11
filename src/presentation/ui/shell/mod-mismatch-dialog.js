@@ -1,43 +1,51 @@
+/**
+ * UI.showModMismatchDialog — cảnh báo khi load save có bộ mod khác hiện tại:
+ * liệt kê mod thiếu (save cần nhưng chưa bật) và mod thừa (đang bật nhưng save
+ * không có). Confirm → tiếp tục load; Cancel → quay về splash screen.
+ */
 (function() {
-  function a(a) { var b = $("<div>"),
-      d = a.length - 1;
-    a.filter(function(a, c) { var l = "{0} - {1}({2}) - {3}".format(a.name, a.author, a.id, "Version: {0}".localize().format(a.version)),
-        g = $(".modMismatchModItem").clone();
-      g.text(a.name);
-      g.attr("title", l);
-      d != c ? g.append(", ") : g.append(" ");
-      b.append(g) }); return b }
+  // Dựng danh sách tên mod (kèm tooltip "tên - tác giả(id) - version")
+  function buildModList(mods) { var container = $("<div>"),
+      lastIndex = mods.length - 1;
+    mods.filter(function(mod, index) { var tooltip = "{0} - {1}({2}) - {3}".format(mod.name, mod.author, mod.id, "Version: {0}".localize().format(mod.version)),
+        item = $(".modMismatchModItem").clone();
+      item.text(mod.name);
+      item.attr("title", tooltip);
+      lastIndex != index ? item.append(", ") : item.append(" ");
+      container.append(item) }); return container }
 
-  function b(b, f) {
-    var d = $("#modMismatchDialog").clone();
-    if (0 < b.length) { var k = $("#modMismatchTextMissingMods").clone();
-      k.append(a(b));
-      k.appendTo(d.find("#modMismatchModPrintout")) } 0 < f.length && (k = $("#modMismatchTextAdditionalMods").clone(),
-      k.append(a(f)), k.appendTo(d.find("#modMismatchModPrintout")));
-    0 < f.length && 0 < b.length && d.find("#modMismatchTextMissingMods").after("<br/>");
-    return d
+  // Clone template dialog và đổ 2 nhóm mod (thiếu / thừa) vào
+  function buildDialog(missingMods, additionalMods) {
+    var dialog = $("#modMismatchDialog").clone();
+    if (0 < missingMods.length) { var section = $("#modMismatchTextMissingMods").clone();
+      section.append(buildModList(missingMods));
+      section.appendTo(dialog.find("#modMismatchModPrintout")) } 0 < additionalMods.length && (section = $("#modMismatchTextAdditionalMods").clone(),
+      section.append(buildModList(additionalMods)), section.appendTo(dialog.find("#modMismatchModPrintout")));
+    0 < additionalMods.length && 0 < missingMods.length && dialog.find("#modMismatchTextMissingMods").after("<br/>");
+    return dialog
   }
-  UI.showModMismatchDialog = function(a, f, d) {
-    if (1 > f.length && 1 > d.length) return a();
-    var k = b(f, d);
-    k.gdDialog({
+  // Không lệch mod nào → gọi thẳng onConfirm, khỏi hiện dialog
+  UI.showModMismatchDialog = function(onConfirm, missingMods, additionalMods) {
+    if (1 > missingMods.length && 1 > additionalMods.length) return onConfirm();
+    var dialog = buildDialog(missingMods, additionalMods);
+    dialog.gdDialog({
       close: !1,
       zIndex: 8E3,
       onOpen: function() {
         UI.disableMainMenu();
-        k.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
-          a();
-          k.dialog("close");
-          k.dialog("destroy").remove() });
-        k.find(".cancelActionButton").clickExclOnce(function() {
+        dialog.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
+          onConfirm();
+          dialog.dialog("close");
+          dialog.dialog("destroy").remove() });
+        dialog.find(".cancelActionButton").clickExclOnce(function() {
           Sound.click();
           SplashScreen.reshow();
-          k.dialog("close");
-          k.dialog("destroy").remove()
+          dialog.dialog("close");
+          dialog.dialog("destroy").remove()
         })
       },
       onClose: function() { UI.enableMainMenu();
-        k.dialog("destroy").remove() }
+        dialog.dialog("destroy").remove() }
     })
   }
 })();

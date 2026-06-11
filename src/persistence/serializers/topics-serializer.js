@@ -1,4 +1,8 @@
+/**
+ * TopicsSerializer — save chỉ giữ id của topic; load tra lại object thật
+ * trong catalog Topics.topics (tránh lưu trùng data tĩnh vào save).
+ */
 var TopicsSerializer = {};
-(function() { TopicsSerializer.load = function(a) { return Topics.topics.first(function(b) { return b.id === a.id }) };
-  TopicsSerializer.save = function(a) { var b = {};
-    b.id = a.id; return b } })();
+(function() { TopicsSerializer.load = function(data) { return Topics.topics.first(function(topic) { return topic.id === data.id }) };
+  TopicsSerializer.save = function(topic) { var data = {};
+    data.id = topic.id; return data } })();

@@ -1,31 +1,41 @@
+/**
+ * UpdateChecker — kiểm tra bản cập nhật cho bản non-Steam (NW.js).
+ * Gọi HTTP về greenheartgames.com, so sánh version "major.minor.patch",
+ * nếu có bản mới thì hiện dialog với nút tải về. Tự chạy ngay khi load file.
+ * LƯU Ý quirk gốc: VERSION = "1.7.9" nhưng chuỗi đem so sánh là "1.7.8" — giữ nguyên.
+ */
 var UpdateChecker = {};
 (function() {
-  function a(a) { if ("string" != typeof a) return null; var b = a.split(".");
-    a = parseInt(b[0]); var c = parseInt(b[1]),
-      b = parseInt(b[2]); return isNaN(a) || isNaN(c) || isNaN(b) ? null : { major: a, minor: c, patch: b } }
-  var b = UpdateChecker;
-  b.VERSION = "1.7.9";
-  b.checkForUpdate = function() {
+  // Parse "1.7.9" → { major, minor, patch }; trả null nếu không hợp lệ
+  function parseVersion(versionString) { if ("string" != typeof versionString) return null; var segments = versionString.split(".");
+    var major = parseInt(segments[0]); var minor = parseInt(segments[1]),
+      patch = parseInt(segments[2]); return isNaN(major) || isNaN(minor) || isNaN(patch) ? null : { major: major, minor: minor, patch: patch } }
+  var checker = UpdateChecker;
+  checker.VERSION = "1.7.9";
+  checker.checkForUpdate = function() {
     if (!GameFlags.IS_STEAM) {
-      try { var b = a("1.7.8") } catch (d) { b = null }
-      if (b) {
-        try { require("nw.gui").App.clearCache() } catch (k) {}
-        var m = navigator.platform;
-        if (m = m.startsWith("Win") ? "win" : m.startsWith("Mac") ? "mac" : m.startsWith("linux") ? "linux" : null) {
-          var l =
-            "http://www.greenheartgames.com/utils/releases/gdt/lite/" + m;
-          GameFlags.ghg7 || (l = "http://www.greenheartgames.com/utils/releases/gdt/" + m);
-          $.get(l, function(d) { if (-1 != d.indexOf(";")) { d = d.split(";"); try { var k = a(d[0]) } catch (l) { k = null } k && k && b && (k.major > b.major || k.major == b.major && (k.minor > b.minor || k.minor == b.minor && k.patch > b.patch)) && c(d[1]) } })
+      try { var currentVersion = parseVersion("1.7.8") } catch (e) { currentVersion = null }
+      if (currentVersion) {
+        try { require("nw.gui").App.clearCache() } catch (e) {}
+        var platformKey = navigator.platform;
+        if (platformKey = platformKey.startsWith("Win") ? "win" : platformKey.startsWith("Mac") ? "mac" : platformKey.startsWith("linux") ? "linux" : null) {
+          // Bản lite (trial, ghg7) và bản đầy đủ có kênh release khác nhau
+          var releaseUrl =
+            "http://www.greenheartgames.com/utils/releases/gdt/lite/" + platformKey;
+          GameFlags.ghg7 || (releaseUrl = "http://www.greenheartgames.com/utils/releases/gdt/" + platformKey);
+          // Server trả về "x.y.z;url-tải-về" — có bản mới hơn thì hiện dialog
+          $.get(releaseUrl, function(response) { if (-1 != response.indexOf(";")) { response = response.split(";"); try { var remoteVersion = parseVersion(response[0]) } catch (e) { remoteVersion = null } remoteVersion && remoteVersion && currentVersion && (remoteVersion.major > currentVersion.major || remoteVersion.major == currentVersion.major && (remoteVersion.minor > currentVersion.minor || remoteVersion.minor == currentVersion.minor && remoteVersion.patch > currentVersion.patch)) && showUpdateDialog(response[1]) } })
         } else ghg4.ghg5("check-update-error", { msg: "unknown platform" })
       } else PlatformShim.alert("version not valid: 1.7.8")
     }
   };
-  var c = function(a) {
-    var b = $("#upateNotificationWindow");
-    b.find(".updateButton").clickExclOnce(function() { Sound.click();
-      PlatformShim.openUrlExternal(a);
-      b.dialog("close") });
-    b.gdDialog({ zIndex: 15E3, popout: !0, close: !0 })
+  // Dialog "có bản cập nhật" với nút mở link tải về
+  var showUpdateDialog = function(downloadUrl) {
+    var dialog = $("#upateNotificationWindow");
+    dialog.find(".updateButton").clickExclOnce(function() { Sound.click();
+      PlatformShim.openUrlExternal(downloadUrl);
+      dialog.dialog("close") });
+    dialog.gdDialog({ zIndex: 15E3, popout: !0, close: !0 })
   };
-  b.checkForUpdate()
+  checker.checkForUpdate()
 })();

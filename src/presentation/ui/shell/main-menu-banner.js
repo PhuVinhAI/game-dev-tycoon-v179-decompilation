@@ -1,53 +1,66 @@
+/**
+ * Banner quảng bá ở main menu — tải cấu hình từ
+ * cloudfiles.greenheartgames.com/gdt-banner.json (id, ảnh theo ngôn ngữ, link).
+ * Click banner → mở link ngoài; nút X → dialog xác nhận rồi ghi nhớ đã tắt
+ * (key "banner-dismissed:<id>" trong DataStore). Không hiện với ngôn ngữ RTL.
+ * LƯU Ý: showConfirmDismissBanner là implicit global từ bản gốc — giữ nguyên.
+ */
 (function() {
-  function a(a, d, k) {
-    var m = $("#mainMenuBanner");
-    b = m;
-    var p = m.find(".bannerImage");
-    p.off("load error");
-    p.on("load", function() { c && m.css({ visibility: "visible", opacity: 0 }).show().transit({ opacity: 1 }, 300) });
-    p.on("error", function() { c = !1;
-      m.hide() });
-    p.attr("src", d);
-    m.clickExclOnce(function() { Sound.click();
-      f = !0;
-      PlatformShim.openUrlExternal(k);
-      m.transit({ opacity: 0 }, 200, function() { c = !1;
-        m.hide() }) });
-    m.find(".bannerClose").off("click").clickExcl(function(b) {
-      b.stopPropagation();
+  // Gắn ảnh + sự kiện click/đóng cho phần tử #mainMenuBanner rồi fade in
+  function showBanner(bannerId, imageUrl, targetUrl) {
+    var banner = $("#mainMenuBanner");
+    bannerElement = banner;
+    var image = banner.find(".bannerImage");
+    image.off("load error");
+    image.on("load", function() { isShowing && banner.css({ visibility: "visible", opacity: 0 }).show().transit({ opacity: 1 }, 300) });
+    image.on("error", function() { isShowing = !1;
+      banner.hide() });
+    image.attr("src", imageUrl);
+    banner.clickExclOnce(function() { Sound.click();
+      wasClicked = !0;
+      PlatformShim.openUrlExternal(targetUrl);
+      banner.transit({ opacity: 0 }, 200, function() { isShowing = !1;
+        banner.hide() }) });
+    banner.find(".bannerClose").off("click").clickExcl(function(event) {
+      event.stopPropagation();
       Sound.click();
       showConfirmDismissBanner(function() {
         DataStore.setValue("banner-dismissed:" +
-          a, !0);
-        m.transit({ opacity: 0 }, 200, function() { c = !1;
-          m.hide() })
+          bannerId, !0);
+        banner.transit({ opacity: 0 }, 200, function() { isShowing = !1;
+          banner.hide() })
       })
     })
   }
-  var b, c = !1,
-    f = !1,
-    d = null,
-    k = !1,
-    m = !1;
-  (function(a) { k ? a(d) : $.ajax({ type: "GET", url: "http://cloudfiles.greenheartgames.com/gdt-banner.json", dataType: "json", cache: !0, timeout: 7E3 }).done(function(b) { a(b) }).fail(function() { a(null) }) })(function(a) { k = !0;
-    d = a;
-    m && UI.showMainMenuBanner() });
+  var bannerElement, isShowing = !1,
+    wasClicked = !1,
+    bannerData = null,
+    isFetched = !1,
+    showRequested = !1;
+  // Tải gdt-banner.json ngay khi load file; nếu UI đã yêu cầu hiện trước khi
+  // tải xong (showRequested) thì hiện luôn sau khi có dữ liệu
+  (function(deliver) { isFetched ? deliver(bannerData) : $.ajax({ type: "GET", url: "http://cloudfiles.greenheartgames.com/gdt-banner.json", dataType: "json", cache: !0, timeout: 7E3 }).done(function(response) { deliver(response) }).fail(function() { deliver(null) }) })(function(fetchedData) { isFetched = !0;
+    bannerData = fetchedData;
+    showRequested && UI.showMainMenuBanner() });
   UI.showMainMenuBanner = function() {
-    if (!c && !f && !Localization.isRTLLanguage())
-      if (d) {
-        m = !1;
-        c = !0;
-        var b = d["banner-id"];
-        if (DataStore.getValue("banner-dismissed:" + b)) c = !1;
+    if (!isShowing && !wasClicked && !Localization.isRTLLanguage())
+      if (bannerData) {
+        showRequested = !1;
+        isShowing = !0;
+        var bannerId = bannerData["banner-id"];
+        if (DataStore.getValue("banner-dismissed:" + bannerId)) isShowing = !1;
         else {
-          var g;
-          a: { g = d; var k = (GameManager.getPreferredLanguage() || "").toLowerCase(); if (k) { var q = "banner-image-url-" + k; if (g[q]) { g = g[q]; break a } k = "banner-image-url-" + k.split("-")[0]; if (g[k]) { g = g[k]; break a } } g = g["banner-image-url"] } a(b, g, d["target-url"])
+          // Chọn ảnh theo ngôn ngữ: thử "banner-image-url-<lang>" đầy đủ,
+          // rồi phần gốc trước dấu "-" (vd "pt-br" → "pt"), cuối cùng là ảnh mặc định
+          var imageSource;
+          resolveImage: { imageSource = bannerData; var lang = (GameManager.getPreferredLanguage() || "").toLowerCase(); if (lang) { var langKey = "banner-image-url-" + lang; if (imageSource[langKey]) { imageSource = imageSource[langKey]; break resolveImage } langKey = "banner-image-url-" + lang.split("-")[0]; if (imageSource[langKey]) { imageSource = imageSource[langKey]; break resolveImage } } imageSource = imageSource["banner-image-url"] } showBanner(bannerId, imageSource, bannerData["target-url"])
         }
-      } else m = !0
+      } else showRequested = !0
   };
-  UI.hideMainMenuBanner = function() { b && b.hide();
-    c = m = !1 };
-  showConfirmDismissBanner = function(a) {
+  UI.hideMainMenuBanner = function() { bannerElement && bannerElement.hide();
+    isShowing = showRequested = !1 };
+  // Dialog xác nhận tắt banner (implicit global — file khác có thể gọi)
+  showConfirmDismissBanner = function(onConfirm) {
     $("#dismissBannerDialog").dialog({
       draggable: !1,
       modal: !0,
@@ -57,12 +70,12 @@
       title: "Attention",
       open: function() {
         $(this).siblings(".ui-dialog-titlebar").remove();
-        var b = $(this);
-        b.find(".cancelActionButton").clickExclOnce(function() { Sound.click();
-          b.dialog("close") });
-        b.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
-          b.dialog("close");
-          a && a() })
+        var dialog = $(this);
+        dialog.find(".cancelActionButton").clickExclOnce(function() { Sound.click();
+          dialog.dialog("close") });
+        dialog.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
+          dialog.dialog("close");
+          onConfirm && onConfirm() })
       },
       close: function() { $(this).dialog("destroy");
         this.style.cssText = "display:none;" }
