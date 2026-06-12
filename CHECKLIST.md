@@ -9,10 +9,16 @@ Trạng thái hiện tại: core Game Dev Tycoon v1.7.9 đã decompile, split/re
 - [ ] Nếu có sửa asset: `npm run validate-assets` vẫn xanh.
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
 - [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
+- [ ] Nội dung tiếng Việt mới trong docs/checklist/comment/hướng dẫn phải viết có dấu.
 
 ## Smoke Test Runtime Thật
 
 Chỉ cần làm khi muốn kiểm tra trong game thật hoặc trước mốc phát hành nội bộ:
+
+1. `npm run setup:dev-runtime`
+2. `npm run dev:game`
+
+Nếu cần đẩy payload sang thư mục game cha thay vì chạy trực tiếp từ repo:
 
 1. `npm run build`
 2. `npm run export:game`
@@ -47,5 +53,5 @@ Checklist runtime:
 ## Pending Có Chủ Ý
 
 - Runtime NW.js/browser/canvas/audio/native Steam thật chưa được tự động hóa đầy đủ.
-- Test runtime thật vẫn làm thủ công qua `npm run export:game`.
+- Test runtime thật có thể chạy trực tiếp từ repo qua `npm run dev:game`; export thủ công vẫn dùng `npm run export:game`.
 - Runtime binary, userdata, temp, UGC và workshop cache không track trong repo.

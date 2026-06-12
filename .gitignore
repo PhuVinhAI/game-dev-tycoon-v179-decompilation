@@ -7,3 +7,8 @@ game/mods_ws/
 game/steamIntegration/userdata/
 game/*.log
 game/debug.log
+game/nw.exe
+game/GameDevTycoon.exe
+game/nw.pak
+game/*.dll
+game/locales/

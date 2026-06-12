@@ -12,6 +12,8 @@ Repo này chứa:
 
 Repo này không chứa runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
 
+Quy tắc ghi tài liệu: mọi nội dung tiếng Việt mới phải viết có dấu và lưu UTF-8.
+
 ## Quick Start
 
 ```powershell
@@ -30,10 +32,11 @@ game/compressed/codeNw.js
 Khi cần chạy bằng runtime game thật:
 
 ```powershell
-npm run export:game
+npm run setup:dev-runtime
+npm run dev:game
 ```
 
-Sau đó mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
+`setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build và chạy payload trong repo trực tiếp.
 
 ## Commands
 
@@ -41,6 +44,10 @@ Sau đó mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
 |---|---|
 | `npm run build` | Build `src/` vào `game/compressed/codeNw.js` và deploy `dev-mods/*` vào `game/mods/`. |
 | `node build.mjs --no-deploy` | Build bundle nhưng không deploy dev mods. |
+| `npm run setup:dev-runtime` | Copy runtime NW.js vào `game/` để chạy dev trực tiếp từ repo. |
+| `npm run dev:game` | Build và launch game trực tiếp từ `game/`. |
+| `npm run dev:game:no-build` | Launch nhanh payload đã build, không build lại. |
+| `npm run dev:game:wait` | Launch và giữ terminal chờ đến khi game đóng. |
 | `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary/userdata. |
 | `npm run build:i18n` | Ghép các file trong `game/i18n/languages/` thành `game/i18n/languages.js`. |
 | `npm test` | Chạy parity/unit tests. |
@@ -55,7 +62,7 @@ Sau đó mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
 3. Nếu thêm asset, đặt trong `game/images`, `game/audio`, `game/animations`, hoặc thư mục payload tương ứng.
 4. Nếu thêm hoặc sửa bản dịch, sửa `game/i18n/languages/<code>.js`, cập nhật `game/i18n/languages/manifest.json` nếu thêm ngôn ngữ mới, rồi chạy `npm run build:i18n`.
 5. Chạy `npm run verify`.
-6. Chạy `npm run export:game` nếu cần smoke test trong game thật.
+6. Chạy `npm run dev:game` để smoke test trực tiếp từ repo, hoặc `npm run export:game` nếu cần đẩy payload sang thư mục game cha.
 
 Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 

@@ -21,10 +21,12 @@ node tools\check-free-vars.mjs
 6. Khi cần chạy bằng bản game thật:
 
 ```powershell
-npm run export:game
+npm run setup:dev-runtime
+npm run dev:game
 ```
 
-Sau đó mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
+`setup:dev-runtime` copy runtime NW.js vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
+
 
 ## Quy tắc source
 
