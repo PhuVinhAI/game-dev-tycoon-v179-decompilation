@@ -5,6 +5,7 @@
 | Tool | Use |
 |---|---|
 | `build.mjs` | Concatenate `build/parts.json` into `game/compressed/codeNw.js`; optionally deploy dev mods. |
+| `tools/build-i18n.mjs` | Build `game/i18n/languages.js` from split language files in `game/i18n/languages/`. |
 | `tools/deploy-dev-mods.mjs` | Copy `dev-mods/*` into `game/mods/`. |
 | `tools/export-game.mjs` | Export the in-repo `game/` payload to the installed game folder. |
 | `tools/validate-assets.mjs` | Validate referenced high-res/game-present assets in `game/`. |

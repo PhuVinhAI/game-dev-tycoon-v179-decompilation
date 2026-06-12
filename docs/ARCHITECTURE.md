@@ -26,6 +26,8 @@ js/modSupport.js
 
 `codeNw.js` is still a legacy global script. The game runtime does not consume ESM directly.
 
+`i18n/languages.js` is a generated runtime bundle. Its editable sources are split by language under `game/i18n/languages/`, then rebuilt by `npm run build:i18n` or any normal `npm run build`.
+
 ## Source Layout
 
 | Path | Role |

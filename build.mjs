@@ -60,7 +60,20 @@ function deployDevMods() {
   }
 }
 
+function buildI18n() {
+  const script = join(__dirname, 'tools', 'build-i18n.mjs');
+  const result = spawnSync(process.execPath, [script], {
+    cwd: __dirname,
+    stdio: 'inherit',
+  });
+  if (result.status !== 0) {
+    throw new Error('build-i18n failed');
+  }
+}
+
 async function main() {
+  buildI18n();
+
   if (!splitBuildAvailable()) {
     throw new Error('build/parts.json is missing, empty, or references missing src files.');
   }

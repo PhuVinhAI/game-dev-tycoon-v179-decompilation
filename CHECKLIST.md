@@ -8,6 +8,7 @@ Trạng thái hiện tại: core Game Dev Tycoon v1.7.9 đã decompile, split/re
 - [ ] `git diff --check` không báo whitespace lỗi.
 - [ ] Nếu có sửa asset: `npm run validate-assets` vẫn xanh.
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
+- [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
 
 ## Smoke Test Runtime Thật
 
@@ -32,6 +33,7 @@ Checklist runtime:
 - [ ] Giữ global/API public, key save, key localization và DataStore key ổn định nếu chưa có migration.
 - [ ] Với thay đổi hành vi: thêm hoặc cập nhật test trong `tests/`.
 - [ ] Với đổi tên/cleanup trung tính: dùng `tools/diff-strings.mjs`, `tools/diff-numbers.mjs` hoặc `tools/diff-structure.mjs` trước khi commit nếu cần khóa parity.
+- [ ] Với ngôn ngữ mới: thêm file `game/i18n/languages/<code>.js` và thêm `<code>` vào `game/i18n/languages/manifest.json`.
 
 ## Mốc Đã Đóng
 

@@ -9,6 +9,7 @@
     "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "export:game": "node tools/export-game.mjs",
     "beautify": "node tools/beautify.mjs",
+    "build:i18n": "node tools/build-i18n.mjs",
     "validate-assets": "node tools/validate-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,2 +1,5 @@
 # Preserve the copied game payload exactly as extracted from the installed game.
 game/** -text -diff -merge
+
+# Split localization sources are edited in-repo and should remain reviewable text.
+game/i18n/languages/** text diff merge
