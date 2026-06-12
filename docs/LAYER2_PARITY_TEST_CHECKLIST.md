@@ -24,7 +24,7 @@
 | Nhóm | File | Loại test | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | Layer 3 source manifest | 125 file refactor | manifest + syntax | ✅ | `build/parts.json` chứa đủ 125 file; parse Acorn từng file |
-| Literal parity hiện tại | model basics + model lớn, level, resource, sprite, serializers, content P1, simulation P1/P3 heavy, data-store/support-packs, migrator/converter, language/analytics | string/number parity | ✅ | Không áp dụng literal pair cho `GameFlags` vì repo đang giữ override debug khác monolith; `FeatureRegistry` không có counterpart trong monolith |
+| Literal parity hiện tại | model basics + model lớn, level, resource, sprite, serializers, content P1, simulation P1/P3 heavy, data-store/support-packs, migrator/converter, language/analytics, game-manager/native | string/number parity | ✅ | Không áp dụng literal pair cho `GameFlags` vì repo đang giữ override debug khác monolith; `FeatureRegistry` không có counterpart trong monolith |
 | Model basics | `game-state.js`, `game-genre.js`, `genre.js`, `save-game-data.js` | refactor vs monolith behavior | ✅ | Enum, weighting, save/load, parse header |
 | LevelCalculator | `level-calculator.js` | refactor vs monolith behavior | ✅ | XP/level/progress, feature/mission XP; ghi nhận quirk gốc `getXpForLevel(2.5) => NaN` |
 | ResourceKeys | `resource-keys.js` | refactor vs monolith behavior | ✅ | Hi-res/low-res resource path |
@@ -38,12 +38,13 @@
 | Core small | `localization.js`, `language-manager.js`, `settings-gameplay.js`, `update-checker.js`, `analytics.js` | behavior parity với stubs | ✅ | Localization lookup/html, Steam language map, settings flags, update check/no-op analytics |
 | Core/platform P3 | `state-machine.js`, `data-store.js`, `support-packs.js`, `feature-registry.js` | behavior/source parity + regression | ✅ | State enum, DataStore local backend/settings/score/slot, SupportPacks cache/purchase; FeatureRegistry là refactor-only regression |
 | Heavy simulation P3 | `sales.js`, `reviews.js`, `media.js`, `achievements.js` | scenario parity với fixtures + literal parity | ✅ | Sales core/weekly tick/console, Reviews generic + `rateGame`, Achievements catalog/Steam/predicates, Media scheduled/trigger/story helpers |
+| Game manager/native P3 | `game-manager.js`, `steam.js`, `greenworks.js`, `windows-integration.js` | Node-safe behavior parity + literal parity | ✅ | GameManager pause/speed/save/progress/rank/budget/language; Steam unavailable/available wrapper; Greenworks disabled/enabled public helpers; WindowsIntegration inert WinRT gate. Runtime NW/native thật vẫn ở `PENDING-NW`. |
 
 ## Queue Tiếp Theo
 
 | Ưu tiên | Nhóm | File | Loại test dự kiến | Trạng thái |
 |---|---|---|---|---|
-| P3 | Game manager/native còn lại | `game-manager.js`, `steam.js`, `greenworks.js`, `windows-integration.js` | behavior/source parity tùy module | ⬜ |
+| P3 | Game manager/native còn lại | `game-manager.js`, `steam.js`, `greenworks.js`, `windows-integration.js` | Node-safe behavior/source parity | ✅ |
 | PENDING-NW | UI/visual/native | `presentation/ui/**`, `presentation/visuals/**`, `platform/greenworks.js`, `steam.js`, `windows-integration.js`, `sound.js`, `canvas-manager.js` | cần NW/browser runtime thật hoặc sandbox lớn | ⏸ |
 
 ## Lệnh Verify
@@ -65,3 +66,4 @@ git diff --check
 | 2026-06-12 | layer2-content-simulation-persistence-core | ✅ Content P1, simulation P1, persistence/core P2 đã có parity; tổng 60 test xanh. |
 | 2026-06-12 | layer2-p3-models-core-platform | ✅ Thêm P3 an toàn trong Node: General/GameTrends, Booth/Notification/Character/Game/Company, State/DataStore/SupportPacks/FeatureRegistry; tổng 72 test xanh. |
 | 2026-06-12 | layer2-heavy-simulation | ✅ Thêm parity Node-safe cho Sales/Reviews/Achievements/Media + literal parity; tổng 79 test xanh. Runtime NW/game thật vẫn tạm bỏ qua theo yêu cầu. |
+| 2026-06-12 | layer2-game-manager-native | ✅ Thêm parity Node-safe cho GameManager/Steam/Greenworks/WindowsIntegration + literal parity; tổng 85 test xanh. Runtime NW/native thật vẫn tạm bỏ qua theo yêu cầu. |

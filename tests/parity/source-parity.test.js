@@ -172,6 +172,8 @@ const currentLayer2LiteralPairs = [
     () => sliceMonolithSource('State = { GameStarting:', ';\n(function()', 1),
     () => readSourceFiles(['src/core/state-machine.js'])
   ),
+  literalPair('GameManager', ['src/core/state-machine.js', 'src/core/game-manager.js']),
+  literalPair('Steam', ['src/platform/steam.js']),
   literalPair('Booth', ['src/domain/models/booth.js']),
   literalPair('Company', ['src/domain/models/company.js']),
   literalPair('Game', ['src/domain/models/game.js']),
@@ -216,6 +218,11 @@ const currentLayer2LiteralPairs = [
   literalPair('SavegameConverter', ['src/persistence/savegame-converter.js']),
   literalPair('SupportPacks', ['src/platform/support-packs.js']),
   literalPair('ghg4', ['src/core/analytics.js']),
+  literalPair('WindowsIntegration', ['src/platform/windows-integration.js']),
+  literalPairFromSources(
+    () => extractGreenworksSource(),
+    () => readSourceFiles(['src/platform/greenworks.js'])
+  ),
 ];
 
 function literalPair(monolithModule, refactorPaths) {
@@ -242,4 +249,11 @@ function sliceMonolithSource(startMarker, endMarker, endOffset = 0) {
   const end = monolithSource.indexOf(endMarker, start);
   if (end < 0) throw new Error(`Cannot find monolith slice end: ${endMarker}`);
   return monolithSource.slice(start, end + endOffset);
+}
+
+function extractGreenworksSource() {
+  const greenworksVar = monolithSource.indexOf('var Greenworks = {}');
+  const start = greenworksVar >= 0 ? monolithSource.lastIndexOf('if (GameFlags.IS_STEAM', greenworksVar) : -1;
+  if (start < 0) throw new Error('Cannot find Greenworks source');
+  return monolithSource.slice(start);
 }
