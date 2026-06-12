@@ -79,4 +79,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-12 | layer2-heavy-simulation | OK | Thêm parity Node-safe cho Sales/Reviews/Achievements/Media + literal parity cho 4 module heavy simulation. npm test xanh 79/79; runtime NW/game thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-game-manager-native | OK | Thêm parity Node-safe cho GameManager/Steam/Greenworks/WindowsIntegration + literal parity. npm test xanh 85/85; runtime NW/native thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-ui-visual-source | OK | Mở rộng literal/source parity cho boot/core nhỏ, UI lớn, VisualsManager và visual classes. npm test xanh 85/85; runtime DOM/canvas/NW thật vẫn tạm bỏ qua theo yêu cầu |
+| 2026-06-12 | layer2-boot-core-helpers | OK | Thêm behavior parity Node-safe cho polyfills/Logger/ResourceManager/PlatformShim browser branch. npm test xanh 89/89; runtime DOM/canvas/NW thật vẫn tạm bỏ qua theo yêu cầu |
 | | | | |
