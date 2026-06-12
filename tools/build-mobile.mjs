@@ -23,6 +23,9 @@ import { fileURLToPath } from 'url';
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const gameRoot = join(repoRoot, 'game');
 const mobileRoot = join(repoRoot, 'build', 'mobile-www');
+const mobileRuntimeFiles = [
+  ['src/mobile/android-native-input.js', 'js/android-native-input.js'],
+];
 
 const excludedTopLevel = new Set([
   'steamIntegration',
@@ -82,6 +85,16 @@ function copyPayload() {
   }
 }
 
+function copyMobileRuntimeFiles() {
+  for (const [sourceFile, targetFile] of mobileRuntimeFiles) {
+    const source = join(repoRoot, sourceFile);
+    if (!existsSync(source)) {
+      throw new Error(`build mobile: missing ${sourceFile}`);
+    }
+    cpSync(source, join(mobileRoot, targetFile));
+  }
+}
+
 function patchMobileRuntime() {
   const codePath = join(mobileRoot, 'compressed', 'codeNw.js');
   let code = readFileSync(codePath, 'utf8');
@@ -93,13 +106,17 @@ function patchMobileRuntime() {
   let html = readFileSync(htmlPath, 'utf8');
   html = html.replace(
     '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no" />',
-    '<meta name="viewport" content="width=1366,minimum-scale=0.25,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />'
+    '<meta name="viewport" content="width=1440,minimum-scale=0.25,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />'
   );
   html = html.replace(/\s*<script src="\.\/libs\/mkdirp\.js"><\/script>\r?\n?/g, '\n');
   html = html.replace(/\.\/images\/splashScreen\.png/g, './images/splashscreen.png');
   html = html.replace(
     '</head>',
     '    <link rel="stylesheet" href="./css/mobile-apk.css" />\n</head>'
+  );
+  html = html.replace(
+    '</body>',
+    '    <script src="./js/android-native-input.js"></script>\n</body>'
   );
   writeFileSync(htmlPath, html, 'utf8');
   writeFileSync(join(mobileRoot, 'index.html'), html, 'utf8');
@@ -127,6 +144,13 @@ function patchMobileRuntime() {
       '  -webkit-touch-callout: none;',
       '}',
       '',
+      'input, textarea, select {',
+      '  touch-action: manipulation !important;',
+      '  user-select: text !important;',
+      '  -webkit-user-select: text !important;',
+      '  -webkit-touch-callout: default !important;',
+      '}',
+      '',
       '#windowSettings, #greenworksLoading {',
       '  display: none !important;',
       '}',
@@ -151,6 +175,7 @@ function assertPayload() {
     'js/modSupport.js',
     'i18n/languages.js',
     'css/mobile-apk.css',
+    'js/android-native-input.js',
     'images/splashscreen.png',
   ];
   for (const file of required) {
@@ -167,10 +192,17 @@ function assertPayload() {
   if (html.includes('./images/splashScreen.png')) {
     throw new Error('build mobile: defaultBrowser.html still references images/splashScreen.png');
   }
+  if (html.includes('mobile-input-proxy')) {
+    throw new Error('build mobile: mobile input proxy should not be injected');
+  }
+  if (!html.includes('./js/android-native-input.js')) {
+    throw new Error('build mobile: Android native input bridge is not injected');
+  }
 }
 
 runBuild();
 copyPayload();
+copyMobileRuntimeFiles();
 patchMobileRuntime();
 assertPayload();
 console.log(`[mobile] payload ready: ${mobileRoot}`);

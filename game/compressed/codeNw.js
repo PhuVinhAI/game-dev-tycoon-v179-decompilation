@@ -2491,6 +2491,15 @@ var SplashScreen = {},
   // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
   SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (splashElement.fadeOut("slow"), UI.hideAboutBadge(), !0) : !1 };
   SplashScreen.isVisible = function() { return $("#splashScreen").is(":visible") };
+  function isTextInputFocused() {
+    var activeElement = document.activeElement;
+    if (!activeElement) return !1;
+    var tagName = activeElement.tagName ? activeElement.tagName.toLowerCase() : "";
+    return "input" == tagName || "textarea" == tagName || "select" == tagName || !!activeElement.isContentEditable
+  }
+  function isNativeInputActive() {
+    return !!(window.AndroidNativeInput && window.AndroidNativeInput.isActive && window.AndroidNativeInput.isActive())
+  }
   // Khi resize "ổn định" (sau debounce 100ms): đang ở splash thì chỉ căn lại ảnh,
   // đang trong game thì autosave rồi reload slot "auto" để dựng lại toàn bộ canvas.
   var lastWindowWidth, lastWindowHeight, onResizeSettled = function() {
@@ -2511,6 +2520,8 @@ var SplashScreen = {},
       CanvasManager.update() },
     resizeTimer;
   $(window).resize(function() { if (!startupInitialized) return;
+    if (isTouchRuntime() && isNativeInputActive()) return;
+    if (isTouchRuntime() && isTextInputFocused()) return;
     applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });

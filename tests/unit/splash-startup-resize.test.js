@@ -15,15 +15,66 @@ describe('splash startup resize guard', () => {
     expect(sandbox.__bodySizeWrites).toEqual([]);
     expect(sandbox.CanvasManager.updateCalls).toBe(0);
   });
+
+  it('ignores touch resize events while a text input owns focus', () => {
+    const sandbox = createStartupSandbox();
+    const source = readFileSync(join(repoRoot, 'src/boot/splash-startup.js'), 'utf8');
+
+    vm.runInContext(source, sandbox, { filename: 'src/boot/splash-startup.js' });
+    sandbox.__handlers.ready();
+    sandbox.__bodySizeWrites.length = 0;
+    sandbox.CanvasManager.updateSizeCalls = 0;
+    sandbox.CanvasManager.updateCalls = 0;
+    sandbox.GameManager.autoSaveCalls = 0;
+    sandbox.document.activeElement = { tagName: 'INPUT' };
+
+    sandbox.__handlers.resize();
+
+    expect(sandbox.__bodySizeWrites).toEqual([]);
+    expect(sandbox.CanvasManager.updateSizeCalls).toBe(0);
+    expect(sandbox.CanvasManager.updateCalls).toBe(0);
+    expect(sandbox.GameManager.autoSaveCalls).toBe(0);
+    expect(sandbox.__scheduledTimeouts).toEqual([]);
+  });
+
+  it('ignores touch resize events while Android native input is active', () => {
+    const sandbox = createStartupSandbox();
+    const source = readFileSync(join(repoRoot, 'src/boot/splash-startup.js'), 'utf8');
+
+    vm.runInContext(source, sandbox, { filename: 'src/boot/splash-startup.js' });
+    sandbox.__handlers.ready();
+    sandbox.__bodySizeWrites.length = 0;
+    sandbox.CanvasManager.updateSizeCalls = 0;
+    sandbox.CanvasManager.updateCalls = 0;
+    sandbox.GameManager.autoSaveCalls = 0;
+    sandbox.window.AndroidNativeInput = {
+      isActive() {
+        return true;
+      },
+    };
+
+    sandbox.__handlers.resize();
+
+    expect(sandbox.__bodySizeWrites).toEqual([]);
+    expect(sandbox.CanvasManager.updateSizeCalls).toBe(0);
+    expect(sandbox.CanvasManager.updateCalls).toBe(0);
+    expect(sandbox.GameManager.autoSaveCalls).toBe(0);
+    expect(sandbox.__scheduledTimeouts).toEqual([]);
+  });
 });
 
 function createStartupSandbox() {
   const handlers = {};
   const bodySizeWrites = [];
+  const scheduledTimeouts = [];
   const windowObject = { innerWidth: 915, innerHeight: 412 };
   const documentObject = {
     body: { __kind: 'body' },
+    activeElement: null,
     addEventListener() {},
+    getElementById(id) {
+      return { id };
+    },
   };
 
   function jquery(target) {
@@ -35,9 +86,10 @@ function createStartupSandbox() {
     return this;
   };
 
-  return vm.createContext({
+  const sandbox = vm.createContext({
     __handlers: handlers,
     __bodySizeWrites: bodySizeWrites,
+    __scheduledTimeouts: scheduledTimeouts,
     window: windowObject,
     document: documentObject,
     PlatformShim: {
@@ -51,6 +103,13 @@ function createStartupSandbox() {
     },
     CanvasManager: {
       updateCalls: 0,
+      updateSizeCalls: 0,
+      init() {},
+      initLeftScreen() {},
+      initRightScreen() {},
+      updateCanvasSizes() {
+        this.updateSizeCalls++;
+      },
       update() {
         this.updateCalls++;
       },
@@ -61,20 +120,62 @@ function createStartupSandbox() {
     Localization: { processHtml() {} },
     Knowledge: { loadPlayerKnowledge() {} },
     Sound: { init() {}, playBackgroundMusic() {} },
-    GameManager: {},
-    DataStore: {},
-    UI: {},
+    GameManager: {
+      autoSaveCalls: 0,
+      ghg0() {
+        return false;
+      },
+      init() {},
+      getSaveGames() {
+        return [];
+      },
+      startDrawLoop() {},
+      autoSave() {
+        this.autoSaveCalls++;
+      },
+    },
+    DataStore: {
+      init(callback) {
+        callback();
+      },
+    },
+    UI: {
+      showNewsletterWidget() {},
+      showMainMenuBanner() {},
+      isPanelOpen() {
+        return false;
+      },
+      hideAboutBadge() {},
+    },
     Greenworks: null,
     ghg4: { init() {} },
     require() {
       throw new Error('require must not be called in WebView startup test');
     },
-    setTimeout,
-    clearTimeout,
+    setTimeout(callback, delay) {
+      scheduledTimeouts.push({ callback, delay });
+      return scheduledTimeouts.length;
+    },
+    clearTimeout() {},
     console,
     jQuery: jquery,
     $: jquery,
   });
+
+  vm.runInContext(
+    [
+      'String.prototype.localize = function() { return String(this); };',
+      'String.prototype.format = function() {',
+      '  var args = arguments;',
+      '  return this.replace(/{(\\d+)}/g, function(match, index) {',
+      '    return typeof args[index] != "undefined" ? args[index] : match;',
+      '  });',
+      '};',
+    ].join('\n'),
+    sandbox
+  );
+
+  return sandbox;
 }
 
 class JQueryWrapper {
@@ -117,6 +218,64 @@ class JQueryWrapper {
   }
 
   unbind() {
+    return this;
+  }
+
+  hide() {
+    return this;
+  }
+
+  fadeIn() {
+    return this;
+  }
+
+  fadeOut() {
+    return this;
+  }
+
+  html() {
+    return this;
+  }
+
+  css() {
+    return this;
+  }
+
+  attr() {
+    return this;
+  }
+
+  load(callback) {
+    callback();
+    return this;
+  }
+
+  transition(_options, _duration, callback) {
+    if (callback) callback();
+    return this;
+  }
+
+  text() {
+    return this;
+  }
+
+  delay() {
+    return this;
+  }
+
+  effect() {
+    return this;
+  }
+
+  clickExcl() {
+    return this;
+  }
+
+  off() {
+    return this;
+  }
+
+  remove() {
     return this;
   }
 }
