@@ -67,7 +67,7 @@
       resizable: !1,
       show: "fade",
       zIndex: 7E3,
-      title: "Attention",
+      title: "Attention".localize(),
       open: function() {
         $(this).siblings(".ui-dialog-titlebar").remove();
         var dialog = $(this);

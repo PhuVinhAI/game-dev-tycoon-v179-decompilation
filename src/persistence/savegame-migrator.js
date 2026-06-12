@@ -47,7 +47,7 @@ var SavegameMigrator = {};
       // currentResearch (số ít, format cũ) -> currentResearches (mảng), gán cho người chơi.
       data.currentResearches || (data.currentResearches = [], data.currentResearch && (data.currentResearch.staffId = data.company.staff[0].id, data.currentResearches.push(data.currentResearch), data.currentResearch = null));
       isNaN(data.company.cash) && (data.company.cash = 0);
-      data.company.activeNotifications.insertAt(0, { header: "Warning", text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game." });
+      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
       recordUpgrade(data, 1, 2);
       data.version = 2
     }
@@ -66,7 +66,7 @@ var SavegameMigrator = {};
       (tmpB = data.company.currentGame) && convertGamePlatforms(tmpB);
       addNewResearchItems(data);
       renameStartupsTopic(data);
-      data.company.activeNotifications.insertAt(0, { header: "Updated Version", text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game." });
+      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
       recordUpgrade(data, 5, 6);
       data.version = 6
     }
@@ -103,7 +103,7 @@ var SavegameMigrator = {};
             " refund"
         });
         data.currentHwProject = void 0;
-        data.company.activeNotifications.insertAt(0, { header: "Warning", text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded." })
+        data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded.".localize() })
       }
       tmpF = data.company.activeNotifications.filter(function(notification) { return "{Training}" === notification.header || "{Research}" === notification.header });
       for (tmpK = 0; tmpK < tmpF.length; tmpK++) data.company.activeNotifications.remove(tmpF[tmpK]);

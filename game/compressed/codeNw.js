@@ -5384,28 +5384,28 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
         for (var overrides = game.topic.missionOverrides, i = 0; i < overrides.length; i++) { var override = overrides[i][missionIndex];
           override && (weightings[i] = override) } } return GameGenre.getGenreWeighting(weightings, genre, secondGenre) };
   Missions.getMissionWithId = function(id) { return Missions.getAllMissions().first(function(mission) { return mission.id === id }) };
-  Missions.Stage1Missions = [{ id: "Engine", name: "Engine".localize(), description: "Improves the game engine.", technologyFactor: 0.8, designFactor: 0.2, genreWeightings: [1, 0.7, 0.7, 0.9, 0.9, 0.6], percentage: 100 / 3 }, { id: "Gameplay", name: "Gameplay".localize(), description: "Improves the gameplay.", technologyFactor: 0.2, designFactor: 0.8, genreWeightings: [0.9, 0.8, 0.9, 1, 1, 1], percentage: 100 / 3 }, {
+  Missions.Stage1Missions = [{ id: "Engine", name: "Engine".localize(), description: "Improves the game engine.".localize(), technologyFactor: 0.8, designFactor: 0.2, genreWeightings: [1, 0.7, 0.7, 0.9, 0.9, 0.6], percentage: 100 / 3 }, { id: "Gameplay", name: "Gameplay".localize(), description: "Improves the gameplay.".localize(), technologyFactor: 0.2, designFactor: 0.8, genreWeightings: [0.9, 0.8, 0.9, 1, 1, 1], percentage: 100 / 3 }, {
     id: "Story/Quests",
     name: "Story/Quests".localize(),
-    description: "Work on the story and quests.",
+    description: "Work on the story and quests.".localize(),
     technologyFactor: 0.2,
     designFactor: 0.8,
     genreWeightings: [0.7, 1, 1, 0.8, 0.8, 0.7],
     percentage: 100 / 3
   }];
-  Missions.Stage2Missions = [{ id: "Dialogs", name: "Dialogues".localize(), description: "Work on the dialogues.", technologyFactor: 0.1, designFactor: 0.9, genreWeightings: [0.6, 1, 1, 0.7, 0.7, 0.7], percentage: 100 / 3 }, { id: "Level Design", name: "Level Design".localize(), description: "Improves the level design.", technologyFactor: 0.6, designFactor: 0.4, genreWeightings: [0.9, 0.8, 0.9, 0.9, 1, 1], percentage: 100 / 3 }, {
+  Missions.Stage2Missions = [{ id: "Dialogs", name: "Dialogues".localize(), description: "Work on the dialogues.".localize(), technologyFactor: 0.1, designFactor: 0.9, genreWeightings: [0.6, 1, 1, 0.7, 0.7, 0.7], percentage: 100 / 3 }, { id: "Level Design", name: "Level Design".localize(), description: "Improves the level design.".localize(), technologyFactor: 0.6, designFactor: 0.4, genreWeightings: [0.9, 0.8, 0.9, 0.9, 1, 1], percentage: 100 / 3 }, {
     id: "AI",
     name: "Artificial Intelligence".localize(),
-    description: "Improves the AI.",
+    description: "Improves the AI.".localize(),
     technologyFactor: 0.8,
     designFactor: 0.2,
     genreWeightings: [1, 0.7, 0.8, 1, 0.9, 0.6],
     percentage: 100 / 3
   }];
-  Missions.Stage3Missions = [{ id: "World Design", name: "World Design".localize(), description: "Work on the world design.", technologyFactor: 0.4, designFactor: 0.6, genreWeightings: [0.8, 1, 1, 0.8, 1, 0.7], percentage: 100 / 3 }, { id: "Graphic", name: "Graphic".localize(), description: "Improves the graphics.", technologyFactor: 0.5, designFactor: 0.5, genreWeightings: [1, 0.9, 0.9, 1, 0.8, 1], percentage: 100 / 3 }, {
+  Missions.Stage3Missions = [{ id: "World Design", name: "World Design".localize(), description: "Work on the world design.".localize(), technologyFactor: 0.4, designFactor: 0.6, genreWeightings: [0.8, 1, 1, 0.8, 1, 0.7], percentage: 100 / 3 }, { id: "Graphic", name: "Graphic".localize(), description: "Improves the graphics.".localize(), technologyFactor: 0.5, designFactor: 0.5, genreWeightings: [1, 0.9, 0.9, 1, 0.8, 1], percentage: 100 / 3 }, {
     id: "Sound",
     name: "Sound".localize(),
-    description: "Improves the sound.",
+    description: "Improves the sound.".localize(),
     technologyFactor: 0.4,
     designFactor: 0.6,
     genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.9, 0.9],
@@ -14916,7 +14916,7 @@ var UI = {};
       resizable: !1,
       show: "fade",
       zIndex: 7E3,
-      title: "Attention",
+      title: "Attention".localize(),
       open: function() {
         $(this).siblings(".ui-dialog-titlebar").remove();
         var dialog = $(this);
@@ -20731,8 +20731,8 @@ var UpdateNotifications = {};
       if (PlatformShim.ISWIN8) {
         var windowsUri = new Windows.Foundation.Uri(fullGameUri);
         Windows.System.Launcher.launchUriAsync(windowsUri).then(function(launched) {
-          launched ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.",
-            "Store Error").showAsync())
+          launched ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.".localize(),
+            "Store Error".localize()).showAsync())
         })
       } else PlatformShim.openUrlExternal(fullGameUri)
     });
@@ -20806,7 +20806,7 @@ var SavegameMigrator = {};
       // currentResearch (số ít, format cũ) -> currentResearches (mảng), gán cho người chơi.
       data.currentResearches || (data.currentResearches = [], data.currentResearch && (data.currentResearch.staffId = data.company.staff[0].id, data.currentResearches.push(data.currentResearch), data.currentResearch = null));
       isNaN(data.company.cash) && (data.company.cash = 0);
-      data.company.activeNotifications.insertAt(0, { header: "Warning", text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game." });
+      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
       recordUpgrade(data, 1, 2);
       data.version = 2
     }
@@ -20825,7 +20825,7 @@ var SavegameMigrator = {};
       (tmpB = data.company.currentGame) && convertGamePlatforms(tmpB);
       addNewResearchItems(data);
       renameStartupsTopic(data);
-      data.company.activeNotifications.insertAt(0, { header: "Updated Version", text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game." });
+      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
       recordUpgrade(data, 5, 6);
       data.version = 6
     }
@@ -20862,7 +20862,7 @@ var SavegameMigrator = {};
             " refund"
         });
         data.currentHwProject = void 0;
-        data.company.activeNotifications.insertAt(0, { header: "Warning", text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded." })
+        data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded.".localize() })
       }
       tmpF = data.company.activeNotifications.filter(function(notification) { return "{Training}" === notification.header || "{Research}" === notification.header });
       for (tmpK = 0; tmpK < tmpF.length; tmpK++) data.company.activeNotifications.remove(tmpF[tmpK]);

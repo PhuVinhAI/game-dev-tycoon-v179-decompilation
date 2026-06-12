@@ -117794,7 +117794,7 @@ Languages["uk"] = {
 Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavorskyi 'Virake', Oleksandr Velychko 'Xray_StyleZ'";
 Languages["uk_moderators"] = "Oleksandr Shpalerchuk 'Chester', Stanislav Boiko 'Deluxeman', Vladyslav Yushka 'MrChicagogogo'";
 Languages["uk_qualityAssurance"] = "Roman Salomatin 'Zorelit', Olha Toms 'Astra', Inga Yushka 'LadyChicagogogo', 'PTAmoyensis'";
-// vi localization pack. Generated from aio-translate; edit this file for translations.
+// vi localization pack. Generated from game/i18n/languages.js; edit this file for translations.
 
 Languages["vi"] = {
   "values": [
@@ -123903,7 +123903,7 @@ Languages["vi"] = {
     },
     {
       "value": "Credits",
-      "translation": "Đội ngũ phát triển"
+      "translation": "Danh đề"
     },
     {
       "value": "Hype game!",
@@ -125246,6 +125246,408 @@ Languages["vi"] = {
     {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Không thể xác thực Tài khoản Nintendo của bạn. Vui lòng thử lại."
+    },
+    {
+      "value": "by Greenheart Games",
+      "translation": "bởi Greenheart Games"
+    },
+    {
+      "value": "By submitting this item, you agree to our",
+      "translation": "Khi gửi mục này, bạn đồng ý với"
+    },
+    {
+      "value": "Modding Agreement",
+      "translation": "Thỏa thuận mod"
+    },
+    {
+      "value": "and to the",
+      "translation": "và"
+    },
+    {
+      "value": "workshop terms of service",
+      "translation": "điều khoản dịch vụ Workshop"
+    },
+    {
+      "value": "Pack 1",
+      "translation": "Gói 1"
+    },
+    {
+      "value": "Pack 2",
+      "translation": "Gói 2"
+    },
+    {
+      "value": "Upgrade Notes",
+      "translation": "Ghi chú nâng cấp"
+    },
+    {
+      "value": "It seems that you have played the preview version of Game Dev Tycoon before.",
+      "translation": "Có vẻ như trước đây bạn đã chơi bản xem trước của Game Dev Tycoon."
+    },
+    {
+      "value": "We are in the process of completing the final game but before we can submit the full game to the Windows Store we had to rename our preview release to",
+      "translation": "Chúng tôi đang hoàn thiện bản game đầy đủ, nhưng trước khi có thể gửi game đầy đủ lên Windows Store, chúng tôi phải đổi tên bản xem trước thành"
+    },
+    {
+      "value": "to prevent a naming conflict.",
+      "translation": "để tránh xung đột tên."
+    },
+    {
+      "value": "In this new lite version you can experience the first three years of the full game. The game has changed a lot since our first preview and while most changes happened in the later stages of the game some of them are also visible in the first few years.",
+      "translation": "Trong bản lite mới này, bạn có thể trải nghiệm ba năm đầu của game đầy đủ. Game đã thay đổi rất nhiều kể từ bản xem trước đầu tiên, và dù phần lớn thay đổi nằm ở các giai đoạn sau, một số thay đổi cũng xuất hiện trong vài năm đầu."
+    },
+    {
+      "value": "We hope you like the changes and are looking forward to bringing you the full game soon.",
+      "translation": "Chúng tôi hy vọng bạn thích những thay đổi này và mong sớm mang bản game đầy đủ đến cho bạn."
+    },
+    {
+      "value": "For more information please visit our website",
+      "translation": "Để biết thêm thông tin, vui lòng truy cập trang web của chúng tôi"
+    },
+    {
+      "value": "Full Game available!",
+      "translation": "Đã có bản game đầy đủ!"
+    },
+    {
+      "value": "Good news, the full game of Game Dev Tycoon is now available!",
+      "translation": "Tin vui, bản đầy đủ của Game Dev Tycoon hiện đã có!"
+    },
+    {
+      "value": "Find out more",
+      "translation": "Tìm hiểu thêm"
+    },
+    {
+      "value": "Updated Version",
+      "comment": "heading",
+      "translation": "Phiên bản đã cập nhật"
+    },
+    {
+      "value": "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.",
+      "translation": "Bản lưu này được nhập từ phiên bản xem trước của Game Dev Tycoon. Bạn có thể thử tiếp tục chơi, nhưng chúng tôi *khuyến nghị mạnh mẽ* rằng bạn nên bắt đầu game mới. Chúng tôi đã thay đổi rất nhiều kể từ bản xem trước đầu tiên và bạn có thể gặp lỗi nếu tiếp tục bản lưu này."
+    },
+    {
+      "value": "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.",
+      "translation": "Bản lưu này được nhập từ một phiên bản Game Dev Tycoon cũ hơn. Chúng tôi đã cân bằng lại game, thêm console mới, kéo dài mạch truyện (chạy trong 35 năm) và thêm một vài tính năng mới. Bạn vẫn có thể tiếp tục bản lưu này mà không gặp vấn đề, nhưng nếu muốn có trải nghiệm được làm lại đầy đủ, hãy cân nhắc bắt đầu game mới."
+    },
+    {
+      "value": "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded.",
+      "translation": "Chúng tôi phát hiện một dự án console trong bản lưu này không có tiến triển. Nguyên nhân là do lỗi ở phiên bản trước. Lỗi này đã được sửa trong phiên bản bạn đang chạy, nhưng bạn sẽ cần bắt đầu một dự án console mới. Chi phí của dự án cũ đã được hoàn lại."
+    },
+    {
+      "value": "Improves the game engine.",
+      "translation": "Cải thiện engine game."
+    },
+    {
+      "value": "Improves the gameplay.",
+      "translation": "Cải thiện gameplay."
+    },
+    {
+      "value": "Work on the story and quests.",
+      "translation": "Phát triển cốt truyện và nhiệm vụ."
+    },
+    {
+      "value": "Work on the dialogues.",
+      "translation": "Phát triển hội thoại."
+    },
+    {
+      "value": "Improves the level design.",
+      "translation": "Cải thiện thiết kế màn chơi."
+    },
+    {
+      "value": "Improves the AI.",
+      "translation": "Cải thiện AI."
+    },
+    {
+      "value": "Work on the world design.",
+      "translation": "Phát triển thiết kế thế giới."
+    },
+    {
+      "value": "Improves the graphics.",
+      "translation": "Cải thiện đồ họa."
+    },
+    {
+      "value": "Improves the sound.",
+      "translation": "Cải thiện âm thanh."
+    },
+    {
+      "value": "Unexpected error. You might have to restart the game.",
+      "translation": "Lỗi không mong muốn. Có thể bạn cần khởi động lại game."
+    },
+    {
+      "value": "Unexpected error",
+      "translation": "Lỗi không mong muốn"
+    },
+    {
+      "value": "The following workshop mods could not be found, extracted or loaded:",
+      "translation": "Không thể tìm thấy, giải nén hoặc tải các mod Workshop sau:"
+    },
+    {
+      "value": "Greenworks requirements missing!",
+      "translation": "Thiếu yêu cầu của Greenworks!"
+    },
+    {
+      "value": "Mod Website",
+      "translation": "Trang web mod"
+    },
+    {
+      "value": "No Website",
+      "translation": "Không có trang web"
+    },
+    {
+      "value": "Import and load game",
+      "translation": "Nhập và tải game"
+    },
+    {
+      "value": "Version: {0}",
+      "translation": "Phiên bản: {0}"
+    },
+    {
+      "value": "Mods: ",
+      "translation": "Mod: "
+    },
+    {
+      "value": "Version: ",
+      "translation": "Phiên bản: "
+    },
+    {
+      "value": "New From Greenheart Games",
+      "translation": "Mới từ Greenheart Games"
+    },
+    {
+      "value": "Do you want to hide this banner permanently?",
+      "translation": "Bạn có muốn ẩn vĩnh viễn banner này không?"
+    },
+    {
+      "value": "Please wait. Synchronizing Steam Workshop subscriptions.",
+      "translation": "Vui lòng chờ. Đang đồng bộ các mục đăng ký Steam Workshop."
+    },
+    {
+      "value": "Skip",
+      "translation": "Bỏ qua"
+    },
+    {
+      "value": "Attention",
+      "comment": "heading",
+      "translation": "Chú ý"
+    },
+    {
+      "value": "Share code",
+      "translation": "Mã chia sẻ"
+    },
+    {
+      "value": "Hooray! The servers have bestowed this shiny new share code upon you.",
+      "translation": "Hoan hô! Máy chủ đã trao cho bạn mã chia sẻ mới tinh này."
+    },
+    {
+      "value": "Author",
+      "translation": "Tác giả"
+    },
+    {
+      "value": "Game Dev Tycoon is best enjoyed in full screen :) - But it will also run with a minimum resolution of 1024x768.",
+      "translation": "Game Dev Tycoon chơi tốt nhất ở chế độ toàn màn hình :) - Nhưng game vẫn chạy với độ phân giải tối thiểu 1024x768."
+    },
+    {
+      "value": "Missing Mod(s)",
+      "translation": "Thiếu mod"
+    },
+    {
+      "value": "Idle",
+      "translation": "Đang chờ"
+    },
+    {
+      "value": "purchased!",
+      "translation": "đã mua!"
+    },
+    {
+      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.",
+      "translation": "Có vẻ đã xảy ra lỗi khi mở trang Store của bản đầy đủ.\nVui lòng thử lại, và nếu lỗi vẫn tiếp diễn, hãy liên hệ support@greenheartgames.com hoặc tự tìm Game Dev Tycoon trên Windows Store."
+    },
+    {
+      "value": "Download",
+      "translation": "Tải xuống"
+    },
+    {
+      "value": "Replace and load game",
+      "translation": "Thay thế và tải game"
+    },
+    {
+      "value": "Existing",
+      "translation": "Hiện có"
+    },
+    {
+      "value": "Platform News",
+      "translation": "Tin nền tảng"
+    },
+    {
+      "value": "Industry News",
+      "translation": "Tin ngành"
+    },
+    {
+      "value": "New Research Available",
+      "translation": "Có nghiên cứu mới"
+    },
+    {
+      "value": "Company Milestones",
+      "translation": "Cột mốc công ty"
+    },
+    {
+      "value": "Game Reports",
+      "translation": "Báo cáo game"
+    },
+    {
+      "value": "Events",
+      "translation": "Sự kiện"
+    },
+    {
+      "value": "Local News",
+      "translation": "Tin địa phương"
+    },
+    {
+      "value": "Platform News",
+      "comment": "heading",
+      "translation": "Tin nền tảng"
+    },
+    {
+      "value": "No, thanks",
+      "translation": "Không, cảm ơn"
+    },
+    {
+      "value": "Everyone",
+      "translation": "Mọi người"
+    },
+    {
+      "value": "Pick Topic",
+      "translation": "Chọn chủ đề"
+    },
+    {
+      "value": "Start Research",
+      "translation": "Bắt đầu nghiên cứu"
+    },
+    {
+      "value": "Find Staff",
+      "translation": "Tìm nhân viên"
+    },
+    {
+      "value": "Messages",
+      "translation": "Tin nhắn"
+    },
+    {
+      "value": "Music",
+      "translation": "Nhạc"
+    },
+    {
+      "value": "Customize which in-game messages will automatically open and which will be added to the message queue on the left-hand side of the screen.",
+      "translation": "Tùy chỉnh thông báo trong game nào sẽ tự động mở và thông báo nào sẽ được thêm vào hàng đợi tin nhắn ở bên trái màn hình."
+    },
+    {
+      "value": "dev. license",
+      "comment": " used as {platformname} dev. license",
+      "translation": "giấy phép dev."
+    },
+    {
+      "value": "New Topic",
+      "translation": "Chủ đề mới"
+    },
+    {
+      "value": "Movies",
+      "comment": "game topic",
+      "translation": "Phim ảnh"
+    },
+    {
+      "value": "Detective",
+      "comment": "game topic",
+      "translation": "Trinh thám"
+    },
+    {
+      "value": "News",
+      "translation": "Tin tức"
+    },
+    {
+      "value": "done",
+      "comment": "word appears on top of staff when they finish a coding contest",
+      "translation": "xong"
+    },
+    {
+      "value": "Research",
+      "translation": "Nghiên cứu"
+    },
+    {
+      "value": "Magazines & Demos",
+      "comment": "short name",
+      "translation": "Tạp chí & Demo"
+    },
+    {
+      "value": "Gold",
+      "comment": "music record status",
+      "translation": "Vàng"
+    },
+    {
+      "value": "Platinum",
+      "comment": "music record status",
+      "translation": "Bạch kim"
+    },
+    {
+      "value": "Diamond",
+      "comment": "music record status",
+      "translation": "Kim cương"
+    },
+    {
+      "value": "Hints",
+      "comment": "heading",
+      "translation": "Gợi ý"
+    },
+    {
+      "value": "Contracts",
+      "comment": "heading",
+      "translation": "Hợp đồng"
+    },
+    {
+      "value": "Pick Platform",
+      "translation": "Chọn nền tảng"
+    },
+    {
+      "value": "Pick Genre",
+      "translation": "Chọn thể loại"
+    },
+    {
+      "value": "Upload",
+      "translation": "Tải lên"
+    },
+    {
+      "value": "AAA",
+      "translation": "AAA"
+    },
+    {
+      "value": "Large",
+      "translation": "Lớn"
+    },
+    {
+      "value": "Medium",
+      "translation": "Vừa"
+    },
+    {
+      "value": "Small",
+      "translation": "Nhỏ"
+    },
+    {
+      "value": "Warning",
+      "translation": "Cảnh báo"
+    },
+    {
+      "value": "Updated Version",
+      "translation": "Phiên bản đã cập nhật"
+    },
+    {
+      "value": "Attention",
+      "translation": "Chú ý"
+    },
+    {
+      "value": "<span>I agree to the {0}</span>",
+      "comment": "where parameter is save sharing policy",
+      "translation": "<span>Tôi đồng ý với {0}</span>"
+    },
+    {
+      "value": "Store Error",
+      "translation": "Lỗi Cửa hàng"
     }
   ]
 };

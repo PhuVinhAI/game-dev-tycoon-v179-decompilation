@@ -17,8 +17,8 @@ var UpdateNotifications = {};
       if (PlatformShim.ISWIN8) {
         var windowsUri = new Windows.Foundation.Uri(fullGameUri);
         Windows.System.Launcher.launchUriAsync(windowsUri).then(function(launched) {
-          launched ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.",
-            "Store Error").showAsync())
+          launched ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.".localize(),
+            "Store Error".localize()).showAsync())
         })
       } else PlatformShim.openUrlExternal(fullGameUri)
     });
