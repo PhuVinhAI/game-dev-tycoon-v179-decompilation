@@ -1,5 +1,7 @@
 # Quick testing guide
 
+Ghi chú Phase 4: hướng dẫn này dùng để smoke test runtime thật cho core hiện tại. Smoke test không thay thế test tự động, và test mới không cần buộc theo monolith nếu thay đổi hành vi là chủ ý.
+
 ## Không cần mod — smoke test cơ bản
 
 Chạy `npm run build`, rồi `npm run export:game`, sau đó mở `GameDevTycoon.exe`:

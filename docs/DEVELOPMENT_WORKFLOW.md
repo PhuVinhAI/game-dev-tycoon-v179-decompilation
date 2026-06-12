@@ -1,6 +1,6 @@
 # Development Workflow
 
-Trạng thái hiện tại: core đã split/refactor xong, Layer 2 parity đã đủ cho phạm vi Node-safe, và repo đã chứa payload game trong `game/`.
+Trạng thái hiện tại: dự án đã sang **Phase 4**. Core đã split/refactor xong, Layer 2 parity đã đóng cho phạm vi Node-safe, và repo đã chứa payload game trong `game/`. Từ Phase 4, thay đổi mới được triển khai theo core hiện tại; test mới không cần buộc so với monolith.
 
 ## Vòng lặp làm tính năng
 
@@ -8,7 +8,8 @@ Trạng thái hiện tại: core đã split/refactor xong, Layer 2 parity đã �
 2. Nếu thêm file source mới, thêm path đúng thứ tự vào `build/parts.json`.
 3. Nếu thêm asset, đặt vào `game/images`, `game/audio`, `game/animations`, `game/css`, hoặc thư mục payload tương ứng.
 4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
-5. Chạy verify:
+5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hành vi/hợp đồng Phase 4 mong muốn thay vì mặc định so parity với monolith.
+6. Chạy verify:
 
 ```powershell
 npm test
@@ -18,7 +19,7 @@ node --check game\compressed\codeNw.js
 node tools\check-free-vars.mjs
 ```
 
-6. Khi cần chạy bằng bản game thật:
+7. Khi cần chạy bằng bản game thật:
 
 ```powershell
 npm run setup:dev-runtime
@@ -36,6 +37,7 @@ npm run dev:game
 - Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
 - Key save game, key localization, DataStore key và string gameplay phải giữ ổn định.
 - Thêm tính năng mới qua namespace/layer hiện có trước khi tạo global mới.
+- Test mới ưu tiên hành vi core/runtime mong muốn; chỉ dùng parity với monolith cho refactor trung tính hoặc khi cần điều tra hồi quy lịch sử.
 
 ## Khi thêm module mới
 

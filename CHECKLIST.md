@@ -1,6 +1,6 @@
 # Project Checklist
 
-Trạng thái hiện tại: core Game Dev Tycoon v1.7.9 đã decompile, split/refactor xong, có test tự động cho phạm vi Node-safe và build ra legacy global bundle `game/compressed/codeNw.js`.
+Trạng thái hiện tại: dự án đã bước sang **Phase 4**. Core Game Dev Tycoon v1.7.9 đã decompile, split/refactor xong; từ mốc này có thể triển khai thêm theo core đã tách và build ra legacy global bundle `game/compressed/codeNw.js`.
 
 ## Verify Mặc Định
 
@@ -10,6 +10,7 @@ Trạng thái hiện tại: core Game Dev Tycoon v1.7.9 đã decompile, split/re
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
 - [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
 - [ ] Nội dung tiếng Việt mới trong docs/checklist/comment/hướng dẫn phải viết có dấu.
+- [ ] Test mới cho hành vi mới bám hợp đồng core/runtime mong muốn, không mặc định bị buộc parity với monolith.
 
 ## Smoke Test Runtime Thật
 
@@ -37,14 +38,15 @@ Checklist runtime:
 
 - [ ] Sửa trong `src/`, không sửa trực tiếp `game/compressed/codeNw.js`.
 - [ ] Giữ global/API public, key save, key localization và DataStore key ổn định nếu chưa có migration.
-- [ ] Với thay đổi hành vi: thêm hoặc cập nhật test trong `tests/`.
-- [ ] Với đổi tên/cleanup trung tính: dùng `tools/diff-strings.mjs`, `tools/diff-numbers.mjs` hoặc `tools/diff-structure.mjs` trước khi commit nếu cần khóa parity.
+- [ ] Với thay đổi hành vi: thêm hoặc cập nhật test trong `tests/` theo hành vi Phase 4 mong muốn.
+- [ ] Với đổi tên/cleanup trung tính: dùng `tools/diff-strings.mjs`, `tools/diff-numbers.mjs` hoặc `tools/diff-structure.mjs` trước khi commit nếu cần khóa parity với lịch sử.
 - [ ] Với ngôn ngữ mới: thêm file `game/i18n/languages/<code>.js` và thêm `<code>` vào `game/i18n/languages/manifest.json`.
 
 ## Mốc Đã Đóng
 
 | Mốc | Trạng thái |
 |---|---|
+| Phase 4 triển khai core | Đang mở, phát triển thêm theo core đã tách |
 | Layer 3 refactor/IIFE cleanup | Đã đóng |
 | Layer 2 automated parity Node-safe | Đã đóng, `npm test` bao phủ phạm vi tự động hiện có |
 | In-repo game payload | Đã có trong `game/` |

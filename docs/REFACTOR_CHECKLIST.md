@@ -4,6 +4,8 @@ Trạng thái: **đã đóng ngày 2026-06-12**.
 
 Layer 3 đã hoàn tất mục tiêu đọc hiểu source: đặt tên biến/hàm cục bộ rõ hơn, thêm comment tiếng Việt ở các module khó, tách hết IIFE/fragment vắt qua file và giữ bundle legacy chạy bằng global script.
 
+Ghi chú Phase 4: tài liệu này chỉ dùng khi làm refactor trung tính hoặc khảo cổ lịch sử. Khi triển khai tính năng/hành vi mới, không cần buộc test phải theo monolith; hãy test theo hợp đồng core/runtime mong muốn.
+
 ## Phạm Vi Hiện Tại
 
 | Hạng mục | Trạng thái |
@@ -23,7 +25,7 @@ Layer 3 đã hoàn tất mục tiêu đọc hiểu source: đặt tên biến/h�
 2. Không đổi global/API public, property save game, DataStore key, localization key hoặc string gameplay nếu chưa có migration rõ ràng.
 3. Không sửa trực tiếp `game/compressed/codeNw.js`; bundle này phải sinh từ `src/`.
 4. Nếu thêm file source mới, thêm path vào `build/parts.json` đúng vị trí legacy load order.
-5. Sau thay đổi trung tính, ưu tiên chạy các tool parity phù hợp:
+5. Sau thay đổi trung tính, ưu tiên chạy các tool parity phù hợp nếu cần khóa hành vi cũ:
 
 ```powershell
 node tools/diff-strings.mjs <file>

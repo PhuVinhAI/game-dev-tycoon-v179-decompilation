@@ -4,7 +4,7 @@ Mods in this folder are **not** part of the game bundle. They are copied to `gam
 
 ## gdt-quickTest
 
-Smoke-test helper while decompiling. Requires **gdt-modAPI** enabled in-game.
+Công cụ hỗ trợ smoke test cho Phase 4 triển khai core. Cần bật **gdt-modAPI** trong game.
 
 After `npm run build`:
 

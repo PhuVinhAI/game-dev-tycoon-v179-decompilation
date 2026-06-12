@@ -1,8 +1,10 @@
 # Layer 2 Parity Test Checklist
 
-Trạng thái: **đã đóng cho phạm vi tự động Node-safe**.
+Trạng thái: **đã đóng cho phạm vi tự động Node-safe**. Dự án hiện ở **Phase 4**, nên checklist này là tài liệu lịch sử/hồi quy, không còn là chuẩn bắt buộc cho test mới.
 
-Mục tiêu Layer 2 là đảm bảo các file đã refactor ở Layer 3 có kiểm chứng tự động phù hợp, chạy song song refactor và lát cắt monolith khi có thể. Runtime NW.js/game thật vẫn là pending thủ công theo quyết định hiện tại.
+Mục tiêu Layer 2 là đảm bảo các file đã refactor ở Layer 3 có kiểm chứng tự động phù hợp, chạy song song refactor và lát cắt monolith khi có thể. Runtime NW.js/game thật vẫn là smoke test thủ công khi cần.
+
+Từ Phase 4, test cho tính năng hoặc hành vi mới phải mô tả hợp đồng core/runtime mong muốn. Chỉ dùng parity với monolith khi refactor trung tính, khi cần khóa hồi quy lịch sử, hoặc khi cần khảo cổ hành vi gốc.
 
 ## Harness Hiện Có
 
@@ -24,8 +26,8 @@ Mục tiêu Layer 2 là đảm bảo các file đã refactor ở Layer 3 có ki�
 | Simulation Node-safe | scenario/function parity | Xong |
 | Core/platform Node-safe | behavior/source/literal parity | Xong |
 | UI/visual Node-safe | fake DOM/createjs/jQuery behavior parity | Xong |
-| UI/visual DOM/canvas thật | source/literal parity, smoke thủ công | Pending runtime thật |
-| Native Steam/Greenworks/Windows thật | Node-safe wrapper parity, smoke thủ công | Pending runtime thật |
+| UI/visual DOM/canvas thật | smoke thủ công khi cần | Ngoài phạm vi Layer 2 tự động |
+| Native Steam/Greenworks/Windows thật | smoke thủ công khi cần | Ngoài phạm vi Layer 2 tự động |
 
 ## Lệnh Verify
 
@@ -49,7 +51,8 @@ git diff --check
 
 - Không eval nguyên monolith trong Node vì bundle gốc kích hoạt DOM/NW/Steam lúc load.
 - Không giả lập toàn bộ NW.js, canvas, audio hoặc native Steam extension trong Vitest.
-- Các phần này sẽ cần smoke test bằng game thật sau `npm run export:game`.
+- Không bắt test Phase 4 mới phải tạo lát cắt monolith tương ứng.
+- Các phần runtime thật cần smoke test bằng `npm run dev:game` hoặc sau `npm run export:game` khi thay đổi chạm đến chúng.
 
 ## Mốc Đã Đóng
 

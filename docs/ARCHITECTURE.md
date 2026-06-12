@@ -46,6 +46,12 @@ js/modSupport.js
 
 `build/parts.json` is the single source of truth for runtime order. Moving a file on disk does not change load order unless this manifest changes.
 
+## Hợp Đồng Phát Triển Phase 4
+
+Dự án hiện đã qua Phase 4: core đã tách là nền tảng chính để triển khai thêm. Monolith trong `src/_monolith/` chỉ còn là snapshot tham chiếu lịch sử, dùng khi cần điều tra hoặc khóa refactor trung tính.
+
+Test mới cho tính năng/sửa hành vi nên bám hành vi core/runtime mong muốn, tương thích save, tương thích mod và các global public hiện tại. Không cần tạo parity test với monolith nếu thay đổi đó là hành vi Phase 4 có chủ ý.
+
 ## Game Payload
 
 `game/` contains the web/runtime payload needed for development: HTML, CSS, JS libraries, images, audio, animation assets, i18n, mod API and native Steam extension files.

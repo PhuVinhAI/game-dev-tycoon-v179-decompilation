@@ -10,10 +10,14 @@
 | `tools/export-game.mjs` | Export the in-repo `game/` payload to the installed game folder. |
 | `tools/validate-assets.mjs` | Validate referenced high-res/game-present assets in `game/`. |
 | `tools/check-free-vars.mjs` | Detect suspicious free variables after source edits. |
-| `tools/diff-strings.mjs` | Compare string literal multiset for a touched file against `HEAD`. |
-| `tools/diff-numbers.mjs` | Compare number literal multiset for a touched file against `HEAD`. |
-| `tools/diff-structure.mjs` | Compare token structure for behavior-neutral edits. |
+| `tools/diff-strings.mjs` | Compare string literal multiset for a touched file against `HEAD`; dùng khi cần khóa refactor trung tính. |
+| `tools/diff-numbers.mjs` | Compare number literal multiset for a touched file against `HEAD`; dùng khi cần khóa refactor trung tính. |
+| `tools/diff-structure.mjs` | Compare token structure for behavior-neutral edits; không bắt buộc cho thay đổi Phase 4 có chủ ý. |
 | `tools/beautify.mjs` | Regenerate `src/_monolith/beautified.js` from the frozen source snapshot if needed. |
+
+## Ghi Chú Tooling Phase 4
+
+Từ Phase 4, các tool diff/parity là công cụ hồi quy khi cần, không phải cổng bắt buộc cho tính năng mới. Với hành vi mới, ưu tiên test mô tả hợp đồng core/runtime mong muốn rồi chạy `npm run verify`.
 
 ## Removed Historical Tools
 
