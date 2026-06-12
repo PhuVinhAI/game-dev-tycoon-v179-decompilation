@@ -78,4 +78,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-12 | layer2-p3-models-core-platform | OK | Mở rộng Layer 2 parity lên 72 test: serializers/content/simulation/persistence/core + P3 an toàn trong Node cho General/GameTrends, Booth/Notification/Character/Game/Company, State/DataStore/SupportPacks/FeatureRegistry. Runtime NW thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-heavy-simulation | OK | Thêm parity Node-safe cho Sales/Reviews/Achievements/Media + literal parity cho 4 module heavy simulation. npm test xanh 79/79; runtime NW/game thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-game-manager-native | OK | Thêm parity Node-safe cho GameManager/Steam/Greenworks/WindowsIntegration + literal parity. npm test xanh 85/85; runtime NW/native thật vẫn tạm bỏ qua theo yêu cầu |
+| 2026-06-12 | layer2-ui-visual-source | OK | Mở rộng literal/source parity cho boot/core nhỏ, UI lớn, VisualsManager và visual classes. npm test xanh 85/85; runtime DOM/canvas/NW thật vẫn tạm bỏ qua theo yêu cầu |
 | | | | |
