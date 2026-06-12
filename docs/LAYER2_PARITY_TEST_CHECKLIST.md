@@ -1,4 +1,4 @@
-# Layer 2 — Parity Test Checklist
+# Layer 2 - Parity Test Checklist
 
 > Mục tiêu: mọi file đã refactor ở Layer 3 phải có kiểm chứng tự động phù hợp. Hiện tạm bỏ qua runtime NW.js thật; test trong Node/Vitest chỉ áp dụng cho logic thuần, data, source/literal parity và các module có thể stub an toàn.
 
@@ -14,33 +14,36 @@
 
 | Hạng mục | Trạng thái | File | Ghi chú |
 |---|---|---|---|
-| Runtime lát cắt monolith/refactor | ✅ | `tests/helpers/game-runtime.js` | `getRuntimePair()` chạy cùng case trên hai context VM |
+| Runtime lát cắt monolith/refactor | ✅ | `tests/helpers/game-runtime.js` | `getRuntimePair()` chạy cùng case trên hai context VM; có shim prototype/RNG tối thiểu cho logic thuần |
 | Literal parity helper | ✅ | `tests/helpers/literal-parity.js` | So string/number literal giữa refactor và lát cắt monolith; bỏ qua directive `"use strict"` vì không phải dữ liệu gameplay |
 | Source parity baseline | ✅ | `tests/parity/source-parity.test.js` | Bao phủ manifest + syntax 125 file Layer 3 |
-| Behavioral parity baseline | ✅ | `tests/parity/logic-parity.test.js` | Bắt đầu với model/level/resource/sprite |
+| Behavioral parity baseline | ✅ | `tests/parity/logic-parity.test.js` | Model/level/resource/sprite |
 
 ## Coverage Hiện Tại
 
 | Nhóm | File | Loại test | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | Layer 3 source manifest | 125 file refactor | manifest + syntax | ✅ | `build/parts.json` chứa đủ 125 file; parse Acorn từng file |
-| Literal parity đợt đầu | game-genre, genre, game-state, save-game-data, level-calculator, resource-keys, animation-sprite-sheets* | string/number parity | ✅ | Dùng cho nhóm vừa có behavioral parity/data parity |
+| Literal parity hiện tại | model basics + model lớn, level, resource, sprite, serializers, content P1, simulation P1/P3, data-store/support-packs, migrator/converter, language/analytics | string/number parity | ✅ | Không áp dụng literal pair cho `GameFlags` vì repo đang giữ override debug khác monolith; `FeatureRegistry` không có counterpart trong monolith |
 | Model basics | `game-state.js`, `game-genre.js`, `genre.js`, `save-game-data.js` | refactor vs monolith behavior | ✅ | Enum, weighting, save/load, parse header |
 | LevelCalculator | `level-calculator.js` | refactor vs monolith behavior | ✅ | XP/level/progress, feature/mission XP; ghi nhận quirk gốc `getXpForLevel(2.5) => NaN` |
 | ResourceKeys | `resource-keys.js` | refactor vs monolith behavior | ✅ | Hi-res/low-res resource path |
 | AnimationSpriteSheets | `animation-sprite-sheets*.js` | refactor vs monolith key parity | ✅ | 307 key cho lowres và hires |
+| Serializers | `persistence/serializers/*.js` | refactor vs monolith load/save roundtrip | ✅ | Topic, engine part, engine, feature, platform, company feature, spawned point |
+| Content data | `topics.js`, `platforms.js`, `training.js`, `research/items.js`, `research/console.js`, `research/big-projects.js` | key/data/helper parity | ✅ | Catalog snapshots, research cost helpers, platform helpers, generated training |
+| Simulation pure-ish | `missions.js`, `sales-events.js`, `knowledge.js`, `project-contracts.js` | function-level parity với stubs | ✅ | Mission weighting/publishing, sales events, knowledge merge/setters, contract generation |
+| Simulation helpers P3 | `general.js`, `game-trends.js` | helper/scenario parity với stubs | ✅ | Date/cost/duration/label/base-point helpers, trend factor và rollover deterministic |
+| Models P3 | `booth.js`, `notification.js`, `character.js`, `game.js`, `company.js` | constructor/save/load/helper parity với stubs | ✅ | Booth fields, Notification split/actions/sidebar, Character stats/vacation, Game save/load/post-mortem, Company date/capability/collection/save-load |
+| Persistence | `savegame-migrator.js`, `savegame-converter.js` | fixture migration/conversion parity | ✅ | v5->v8 migration, desktop/mobile roundtrip |
+| Core small | `localization.js`, `language-manager.js`, `settings-gameplay.js`, `update-checker.js`, `analytics.js` | behavior parity với stubs | ✅ | Localization lookup/html, Steam language map, settings flags, update check/no-op analytics |
+| Core/platform P3 | `state-machine.js`, `data-store.js`, `support-packs.js`, `feature-registry.js` | behavior/source parity + regression | ✅ | State enum, DataStore local backend/settings/score/slot, SupportPacks cache/purchase; FeatureRegistry là refactor-only regression |
 
 ## Queue Tiếp Theo
 
 | Ưu tiên | Nhóm | File | Loại test dự kiến | Trạng thái |
 |---|---|---|---|---|
-| P1 | Serializers | `persistence/serializers/*.js` | refactor vs monolith load/save roundtrip | ⬜ |
-| P1 | Content data | `topics.js`, `platforms.js`, `training.js`, `research/items.js`, `research/big-projects.js` | key/literal parity + helper pure behavior | ⬜ |
-| P1 | Simulation pure-ish | `missions.js`, `sales-events.js`, `knowledge.js`, `project-contracts.js` | function-level parity với stubs | ⬜ |
-| P2 | Persistence | `savegame-migrator.js`, `savegame-converter.js` | fixture migration/conversion parity | ⬜ |
-| P2 | Core small | `localization.js`, `language-manager.js`, `settings-gameplay.js`, `update-checker.js`, `analytics.js` | behavior parity với stubs | ⬜ |
-| P3 | Heavy simulation | `general.js`, `sales.js`, `reviews.js`, `media.js`, `achievements.js` | scenario parity với fixtures | ⬜ |
-| P3 | Models lớn | `company.js`, `game.js`, `character.js` | save/load + deterministic RNG parity | ⬜ |
+| P3 | Heavy simulation còn lại | `sales.js`, `reviews.js`, `media.js`, `achievements.js` | scenario parity với fixtures | ⬜ |
+| P3 | Game manager/native còn lại | `game-manager.js`, `steam.js`, `greenworks.js`, `windows-integration.js` | behavior/source parity tùy module | ⬜ |
 | PENDING-NW | UI/visual/native | `presentation/ui/**`, `presentation/visuals/**`, `platform/greenworks.js`, `steam.js`, `windows-integration.js`, `sound.js`, `canvas-manager.js` | cần NW/browser runtime thật hoặc sandbox lớn | ⏸ |
 
 ## Lệnh Verify
@@ -58,3 +61,6 @@ git diff --check
 | Ngày | Mốc | Kết quả |
 |---|---|---|
 | 2026-06-12 | layer2-parity-baseline | ✅ 26 test xanh: 4 unit cũ + 22 parity/source tests. Runtime NW thật tạm bỏ qua theo yêu cầu. |
+| 2026-06-12 | layer2-serializers | ✅ Serializer parity thêm load/save roundtrip; tổng 40 test xanh. |
+| 2026-06-12 | layer2-content-simulation-persistence-core | ✅ Content P1, simulation P1, persistence/core P2 đã có parity; tổng 60 test xanh. |
+| 2026-06-12 | layer2-p3-models-core-platform | ✅ Thêm P3 an toàn trong Node: General/GameTrends, Booth/Notification/Character/Game/Company, State/DataStore/SupportPacks/FeatureRegistry; tổng 72 test xanh. |

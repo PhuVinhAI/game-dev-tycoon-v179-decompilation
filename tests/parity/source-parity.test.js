@@ -168,19 +168,74 @@ const currentLayer2LiteralPairs = [
   literalPair('GameGenre', ['src/domain/models/game-genre.js']),
   literalPair('Genre', ['src/domain/models/genre.js']),
   literalPair('GameState', ['src/domain/models/game-state.js']),
+  literalPairFromSources(
+    () => sliceMonolithSource('State = { GameStarting:', ';\n(function()', 1),
+    () => readSourceFiles(['src/core/state-machine.js'])
+  ),
+  literalPair('Booth', ['src/domain/models/booth.js']),
+  literalPair('Company', ['src/domain/models/company.js']),
+  literalPair('Game', ['src/domain/models/game.js']),
+  literalPair('NotificationType', ['src/domain/models/notification.js']),
+  literalPair('SPAWN_POINTS_DURATION', ['src/domain/models/character.js']),
   literalPair('SaveGameData', ['src/persistence/save-game-data.js']),
   literalPair('LevelCalculator', ['src/domain/simulation/level-calculator.js']),
+  literalPair('GameTrends', ['src/domain/simulation/game-trends.js']),
+  literalPair('LOGWEEKSALES', ['src/domain/simulation/general.js']),
   literalPair('ResourceKeys', ['src/core/resource-keys.js']),
   literalPair('AnimationSpriteSheets', [
     'src/presentation/visuals/sprite-sheets/animation-sprite-sheets.js',
     'src/presentation/visuals/sprite-sheets/animation-sprite-sheets-lowres.js',
     'src/presentation/visuals/sprite-sheets/animation-sprite-sheets-hires.js',
   ]),
+  literalPair('TopicsSerializer', ['src/persistence/serializers/topics-serializer.js']),
+  literalPair('EnginePartsSerializer', ['src/persistence/serializers/engine-parts-serializer.js']),
+  literalPair('EngineSerializer', ['src/persistence/serializers/engine-serializer.js']),
+  literalPair('FeatureSerializer', ['src/persistence/serializers/feature-serializer.js']),
+  literalPair('PlatformsSerializer', ['src/persistence/serializers/platforms-serializer.js']),
+  literalPair('CompanyFeatureSerializer', ['src/persistence/serializers/company-feature-serializer.js']),
+  literalPair('SpawnedPointsSerializer', ['src/persistence/serializers/spawned-points-serializer.js']),
+  literalPair('Topics', ['src/domain/content/topics.js']),
+  literalPair('Platforms', ['src/domain/content/platforms.js']),
+  literalPair('Research', [
+    'src/domain/content/research/items.js',
+    'src/domain/content/research/console.js',
+    'src/domain/content/research/big-projects.js',
+  ]),
+  literalPair('Training', ['src/domain/content/training.js']),
+  literalPair('Missions', ['src/domain/simulation/missions.js']),
+  literalPair('SalesEvents', ['src/domain/simulation/sales-events.js']),
+  literalPair('Knowledge', ['src/domain/simulation/knowledge.js']),
+  literalPair('ProjectContracts', ['src/domain/simulation/project-contracts.js']),
+  literalPair('LanguageMgr', ['src/core/language-manager.js']),
+  literalPair('DataStore', ['src/persistence/data-store.js']),
+  literalPair('SavegameMigrator', ['src/persistence/savegame-migrator.js']),
+  literalPair('SavegameConverter', ['src/persistence/savegame-converter.js']),
+  literalPair('SupportPacks', ['src/platform/support-packs.js']),
+  literalPair('ghg4', ['src/core/analytics.js']),
 ];
 
 function literalPair(monolithModule, refactorPaths) {
+  return literalPairFromSources(
+    () => extractMonolithModule(monolithSource, monolithModule),
+    () => readSourceFiles(refactorPaths)
+  );
+}
+
+function literalPairFromSources(monolithSourceFn, refactorSourceFn) {
   return {
-    monolithSource: () => extractMonolithModule(monolithSource, monolithModule),
-    refactorSource: () => refactorPaths.map((file) => readFileSync(file, 'utf8')).join('\n'),
+    monolithSource: monolithSourceFn,
+    refactorSource: refactorSourceFn,
   };
+}
+
+function readSourceFiles(paths) {
+  return paths.map((file) => readFileSync(file, 'utf8')).join('\n');
+}
+
+function sliceMonolithSource(startMarker, endMarker, endOffset = 0) {
+  const start = monolithSource.indexOf(startMarker);
+  if (start < 0) throw new Error(`Cannot find monolith slice start: ${startMarker}`);
+  const end = monolithSource.indexOf(endMarker, start);
+  if (end < 0) throw new Error(`Cannot find monolith slice end: ${endMarker}`);
+  return monolithSource.slice(start, end + endOffset);
 }
