@@ -80,4 +80,5 @@ Run after **every** `npm run build` while decompiling.
 | 2026-06-12 | layer2-game-manager-native | OK | Thêm parity Node-safe cho GameManager/Steam/Greenworks/WindowsIntegration + literal parity. npm test xanh 85/85; runtime NW/native thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-ui-visual-source | OK | Mở rộng literal/source parity cho boot/core nhỏ, UI lớn, VisualsManager và visual classes. npm test xanh 85/85; runtime DOM/canvas/NW thật vẫn tạm bỏ qua theo yêu cầu |
 | 2026-06-12 | layer2-boot-core-helpers | OK | Thêm behavior parity Node-safe cho polyfills/Logger/ResourceManager/PlatformShim browser branch. npm test xanh 89/89; runtime DOM/canvas/NW thật vẫn tạm bỏ qua theo yêu cầu |
+| 2026-06-12 | layer2-ui-core-visuals-node | OK | Thêm 9 test behavior Node-safe cho Sound, CustomAlert, UpdateNotifications, FlippingCounter, visual nhỏ, GameStatusBar và animation wrappers. npm test xanh 98/98; runtime DOM/canvas/NW/audio thật vẫn tạm bỏ qua theo yêu cầu |
 | | | | |
