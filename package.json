@@ -12,6 +12,9 @@
     "dev:game:wait": "node tools/run-dev-game.mjs --wait",
     "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "export:game": "node tools/export-game.mjs",
+    "build:mobile": "node tools/build-mobile.mjs",
+    "mobile:sync": "npm run build:mobile && npx cap sync android",
+    "apk:debug": "npm run mobile:sync && cd android && gradlew.bat assembleDebug",
     "beautify": "node tools/beautify.mjs",
     "build:i18n": "node tools/build-i18n.mjs",
     "validate-assets": "node tools/validate-assets.mjs",
@@ -20,10 +23,15 @@
     "verify": "npm test && node build.mjs --no-deploy && npm run validate-assets && node --check game/compressed/codeNw.js && node tools/check-free-vars.mjs"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.4.0",
+    "@capacitor/cli": "^8.4.0",
     "acorn": "^8.16.0",
     "acorn-walk": "^8.3.5",
     "esbuild": "^0.25.0",
     "js-beautify": "^1.15.4",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.4.0"
   }
 }

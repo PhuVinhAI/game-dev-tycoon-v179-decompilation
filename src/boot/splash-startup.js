@@ -16,7 +16,7 @@ var SplashScreen = {},
 (function() {
   // Hiện dialog EULA lần chạy đầu (đọc ./eula.txt); đã chấp nhận thì gọi thẳng onAccepted.
   function showEulaIfNeeded(onAccepted) {
-    if (PlatformShim.ISWIN8) onAccepted();
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) onAccepted();
     else try {
       var fs = require("fs");
       if (fs) {
@@ -43,7 +43,7 @@ var SplashScreen = {},
   function enableStartNewGame(splashElement) {
     // labelText là implicit global (quirk gốc) — giữ nguyên
     labelText = "Tap to start game ...".localize();
-    WindowsIntegration.isTouchCapable || (labelText = "Click to start game ...".localize());
+    isTouchRuntime() || (labelText = "Click to start game ...".localize());
     splashElement.clickExcl(function(event) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
       UI.hideAboutBadge();
       splashElement.off("click");
@@ -78,7 +78,7 @@ var SplashScreen = {},
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
       saveGames = "Tap to continue ...";
-      WindowsIntegration.isTouchCapable || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
+      isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
       gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
       GameManager.pause(!0);
       enableContinueGame(nwWindow, gameToContinue);
@@ -86,6 +86,7 @@ var SplashScreen = {},
     GameManager.startDrawLoop()
   }
   CustomAlert.init();
+  function isTouchRuntime() { return !!(PlatformShim.isTouchCapable && PlatformShim.isTouchCapable()) }
   // initGame: điểm vào chính lúc DOM sẵn sàng — init canvas, sound, GameManager, EULA, DataStore.
   var updateSplashPosition, initGame = function() {
       var progressElement = $("#splashProgress");
@@ -170,9 +171,9 @@ var SplashScreen = {},
   $(window).resize(function() { applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào: chỉ desktop (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
+  // Điểm vào: chỉ desktop/WebView thường (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
   PlatformShim.ISWIN8 || $(document).ready(function() { initGame();
-    Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
+    "undefined" != typeof Greenworks && Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {
@@ -182,9 +183,9 @@ var SplashScreen = {},
     return result
   };
   // Autosave trước khi đóng cửa sổ NW.js
-  var appWindow = require("nw.gui").Window.get();
-  appWindow.on("close", function() { GameManager.autoSave();
-    appWindow.close(!0) });
+  if (PlatformShim.hasNode && PlatformShim.hasNode()) { var appWindow = require("nw.gui").Window.get();
+    appWindow.on("close", function() { GameManager.autoSave();
+      appWindow.close(!0) }) }
   // Chặn cuộn ngang (trackpad) và click chuột giữa
   document.addEventListener("DOMMouseScroll", function(event) { event.axis == event.HORIZONTAL_AXIS && (event.stopPropagation(), event.preventDefault(), event.cancelBubble = !1); return !1 }, !1);
   document.onmousedown = function(event) { 2 == event.which && event.preventDefault() }

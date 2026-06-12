@@ -1,6 +1,6 @@
 ﻿var GDT = {};
 (function () {
-	var fs = typeof require != 'undefined' ? require('fs') : null;
+	var fs = PlatformShim.hasNode && PlatformShim.hasNode() ? require('fs') : null;
 
 	//dont' go more than one level deep.
 	GDT.eventKeys = {
@@ -75,8 +75,12 @@
 	var _scriptsToLoad = 0;
 
 	GDT.loadJs = function (scriptFiles, ready, error) {
-		if (PlatformShim.ISWIN8)
+		if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) {
+			if (ready) {
+				ready();
+			}
 			return;
+		}
 		function acquireProperJsFileLocation(f, b) {
 			var curScript = f.replace('/./', '/');
 			var curPath = '';

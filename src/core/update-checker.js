@@ -13,7 +13,7 @@ var UpdateChecker = {};
   var checker = UpdateChecker;
   checker.VERSION = "1.7.9";
   checker.checkForUpdate = function() {
-    if (!GameFlags.IS_STEAM) {
+    if (!GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode()) {
       try { var currentVersion = parseVersion("1.7.8") } catch (e) { currentVersion = null }
       if (currentVersion) {
         try { require("nw.gui").App.clearCache() } catch (e) {}

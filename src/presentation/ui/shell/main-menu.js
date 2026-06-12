@@ -47,9 +47,10 @@
           UI.toggleSettingsPanel();
           closeMenu()
         });
-        PlatformShim.ISWIN8 || menu.find(".modsButton").clickExclOnce(function() { Sound.click();
+        var modsButton = menu.find(".modsButton");
+        PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode() ? (modsButton.hide(), modsButton.clickExclOnce()) : (modsButton.show(), modsButton.clickExclOnce(function() { Sound.click();
           UI.toggleModsPanel();
-          closeMenu() });
+          closeMenu() }));
         menu.find(".helpButton").clickExclOnce(function() { Sound.click();
           UI.toggleHelpPanel();
           closeMenu() });

@@ -22,7 +22,8 @@ var Tutorial = {};
       tutorialMessage = tutorialMessage.msg;
       shouldShow(tutorialId) && (weeksDelay || (weeksDelay = 0), weeksDelay = new Notification("Tutorial".localize(), tutorialMessage, "OK".localize(), weeksDelay, { type: NotificationType.AutoPopup }), image && (weeksDelay.image = image), GameManager.company.notifications.push(weeksDelay), markShown(tutorialId)) },
     // "tap" hay "click" tuỳ thiết bị cảm ứng — được chèn vào nội dung tutorial
-    clickVerb = WindowsIntegration.isTouchCapable ? "tap".localize("verb") : "click".localize("verb");
+    touchCapable = PlatformShim.isTouchCapable && PlatformShim.isTouchCapable(),
+    clickVerb = touchCapable ? "tap".localize("verb") : "click".localize("verb");
   Tutorial.getClickVerb = function() { return clickVerb };
   Tutorial.messages = {};
   var messages = Tutorial.messages,
@@ -50,8 +51,8 @@ var Tutorial = {};
   Tutorial.firstGameFinished = function(weeksDelay) { showTutorial(messages.firstGameFinished, weeksDelay);
     GameManager.company.flags.pirateMode && showTutorial(messages.pirateMode, weeksDelay + 1) };
   // Đoạn hướng dẫn mở app bar / charms bar (chỉ dùng cho bản Win8)
-  var appBarHint = WindowsIntegration.isTouchCapable ? "swipe from the edge of the screen to bring up the app bar".localize("appbar fragment") : "right click to bring up the app bar".localize("appbar fragment"),
-    charmsBarHint = WindowsIntegration.isTouchCapable ? "swipe from the right edge of the screen".localize("charmsbar fragment") : "bring your cursor to the top right corner of the screen and then move down.".localize("charmsbar fragment");
+  var appBarHint = touchCapable ? "swipe from the edge of the screen to bring up the app bar".localize("appbar fragment") : "right click to bring up the app bar".localize("appbar fragment"),
+    charmsBarHint = touchCapable ? "swipe from the right edge of the screen".localize("charmsbar fragment") : "bring your cursor to the top right corner of the screen and then move down.".localize("charmsbar fragment");
   messages.appbarAndHelpWin8 = new TutorialMessage("appbarAndHelp", "Appbar and help menu".localize("heading"), "If you ever want to review the tutorial messages then you can do so in the Help menu. To access the Help menu and other features such as saving, loading and creating a game simply {0}.{n}You can also change game settings by using the Settings charm. To show the charms bar simply {1} You can then {2} on Settings.".localize("{0} is appbar fragment, {1} is charmsbar fragment, {2} is click/tap verb").format(appBarHint, charmsBarHint, Tutorial.getClickVerb()));
   messages.mainMenu = new TutorialMessage("mainMenu", "Main Menu".localize("heading"), "If you ever want to review the tutorial messages then you can do so in the Help menu. To access the Help menu and other features such as saving, loading and creating a game simply press ESC to access the main menu.".localize());
   Tutorial.AppbarAndHelp = function() { PlatformShim.ISWIN8 ? showTutorial(messages.appbarAndHelpWin8) : showTutorial(messages.mainMenu) };

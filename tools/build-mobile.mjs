@@ -1,0 +1,161 @@
+/**
+ * Build payload mobile cho Capacitor.
+ *
+ * Mục tiêu Phase 4 APK đầu tiên:
+ * - dùng core hiện tại trong WebView Android;
+ * - tắt Steam/Greenworks và mod đọc thư mục;
+ * - copy asset offline cần thiết vào build/mobile-www;
+ * - không copy runtime desktop, Steam native, cache workshop hoặc userdata.
+ */
+import { spawnSync } from 'child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'fs';
+import { basename, dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const gameRoot = join(repoRoot, 'game');
+const mobileRoot = join(repoRoot, 'build', 'mobile-www');
+
+const excludedTopLevel = new Set([
+  'steamIntegration',
+  'mods',
+  'mods_ws',
+  'temp',
+  'ugc',
+  'locales',
+]);
+
+const excludedFiles = new Set([
+  'nw.exe',
+  'GameDevTycoon.exe',
+  'nw.pak',
+  'debug.log',
+]);
+
+function runBuild() {
+  const result = spawnSync(process.execPath, ['build.mjs', '--no-deploy'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+  });
+  if (result.status !== 0) {
+    throw new Error('build mobile: build.mjs failed');
+  }
+}
+
+function shouldSkip(sourcePath, entryName) {
+  if (excludedTopLevel.has(entryName)) return true;
+  if (excludedFiles.has(entryName)) return true;
+  if (/\.dll$/i.test(entryName)) return true;
+  if (/\.log$/i.test(entryName)) return true;
+  return false;
+}
+
+function copyPayload() {
+  rmSync(mobileRoot, { recursive: true, force: true });
+  mkdirSync(mobileRoot, { recursive: true });
+
+  for (const entry of ['animations', 'audio', 'compressed', 'Content', 'css', 'fonts', 'i18n', 'images', 'js', 'libs', 'Scripts']) {
+    const source = join(gameRoot, entry);
+    if (existsSync(source)) {
+      cpSync(source, join(mobileRoot, entry), {
+        recursive: true,
+        filter: (sourcePath) => {
+          const name = basename(sourcePath);
+          return !shouldSkip(sourcePath, name);
+        },
+      });
+    }
+  }
+
+  for (const file of ['defaultBrowser.html', 'package.png', 'readme.txt']) {
+    const source = join(gameRoot, file);
+    if (existsSync(source)) {
+      cpSync(source, join(mobileRoot, file));
+    }
+  }
+}
+
+function patchMobileRuntime() {
+  const codePath = join(mobileRoot, 'compressed', 'codeNw.js');
+  let code = readFileSync(codePath, 'utf8');
+  code = code.replace(/IS_STEAM:\s*!0/g, 'IS_STEAM: !1');
+  code = code.replace(/SHOW_FPS:\s*!1/g, 'SHOW_FPS: !1');
+  writeFileSync(codePath, code, 'utf8');
+
+  const htmlPath = join(mobileRoot, 'defaultBrowser.html');
+  let html = readFileSync(htmlPath, 'utf8');
+  html = html.replace(
+    '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no" />',
+    '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no,viewport-fit=cover" />'
+  );
+  html = html.replace(
+    '</head>',
+    '    <link rel="stylesheet" href="./css/mobile-apk.css" />\n</head>'
+  );
+  writeFileSync(htmlPath, html, 'utf8');
+  writeFileSync(join(mobileRoot, 'index.html'), html, 'utf8');
+
+  const cssPath = join(mobileRoot, 'css', 'mobile-apk.css');
+  writeFileSync(
+    cssPath,
+    [
+      'html, body {',
+      '  margin: 0;',
+      '  padding: 0;',
+      '  width: 100%;',
+      '  height: 100%;',
+      '  overflow: hidden;',
+      '  background: #000;',
+      '  touch-action: none;',
+      '}',
+      '',
+      'body {',
+      '  user-select: none;',
+      '  -webkit-user-select: none;',
+      '  -webkit-touch-callout: none;',
+      '}',
+      '',
+      '#windowSettings, #greenworksLoading {',
+      '  display: none !important;',
+      '}',
+      '',
+      '#gameContainerWrapper {',
+      '  inset: 0;',
+      '}',
+      '',
+    ].join('\n'),
+    'utf8'
+  );
+}
+
+function assertPayload() {
+  const required = [
+    'defaultBrowser.html',
+    'index.html',
+    'compressed/codeNw.js',
+    'js/GDT.js',
+    'js/modSupport.js',
+    'i18n/languages.js',
+    'css/mobile-apk.css',
+  ];
+  for (const file of required) {
+    const target = join(mobileRoot, file);
+    if (!existsSync(target) || !statSync(target).isFile()) {
+      throw new Error(`build mobile: missing ${file}`);
+    }
+  }
+}
+
+runBuild();
+copyPayload();
+patchMobileRuntime();
+assertPayload();
+console.log(`[mobile] payload ready: ${mobileRoot}`);

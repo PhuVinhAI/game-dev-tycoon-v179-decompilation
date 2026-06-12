@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Game Dev Tycoon</string>
+    <string name="title_activity_main">Game Dev Tycoon</string>
+    <string name="package_name">com.phuvinhai.gdtcore</string>
+    <string name="custom_url_scheme">com.phuvinhai.gdtcore</string>
+</resources>

@@ -1,6 +1,12 @@
 node_modules/
 *.map
 .DS_Store
+build/mobile-www/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties
 game/temp/
 game/ugc/
 game/mods_ws/

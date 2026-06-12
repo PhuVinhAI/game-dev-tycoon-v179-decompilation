@@ -193,6 +193,20 @@ ModSupport.init = function () {
 		ModSupport.currentMods = JSON.parse(enabledMods);
 	}
 
+	if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) {
+		// Mobile/WebView tạm thời tắt mod đọc thư mục; Phase sau sẽ thay bằng manifest hoặc bridge native.
+		ModSupport.availableMods = [];
+		ModSupport.currentMods = [];
+		DataStore.setValue('enabledMods', JSON.stringify([]));
+		GDT.on(GDT.eventKeys.saves.saving, function () {
+			if (GameManager.company) {
+				GameManager.company.mods = [];
+			}
+		});
+		GDT.fire({}, GDT.eventKeys.mod.allLoaded);
+		return;
+	}
+
 	if (!PlatformShim.ISWIN8 && require) {
 		var path = require('path');
 		var cwd = path.dirname(process.execPath);

@@ -287,6 +287,7 @@ var UI = {};
     UI.showLocalizationCredits(GameManager.getPreferredLanguage(), $("#localizationCredits"), $(".localizationDiscussion"))
   };
   UI.toggleModsPanel = function() {
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
     UI.populateModsPanel();
     GameManager.pause(!0, !0);
     UI._prepareGreenworks && UI._prepareGreenworks();
@@ -341,6 +342,7 @@ var UI = {};
   UI.populateModsPanel = function() {
     var container = $("#modsPanelContent");
     container.empty();
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
     ModSupport.sortMods();
     for (var i = 0; i < ModSupport.availableMods.length; i++) {
       var mod = ModSupport.availableMods[i],

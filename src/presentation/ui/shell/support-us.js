@@ -11,14 +11,14 @@
       PlatformShim.goToReviewPage() });
     dialog.find(".sendFeedback").clickExcl(function() { Sound.click();
       ghg4.ghg5("supporter:send feedback clicked");
-      Windows.System.Launcher.launchUriAsync(new Windows.Foundation.Uri("mailto:support@greenheartgames.com?Subject=Game%20Dev%20Tycoon")).done() });
+      PlatformShim.openUrlExternal("mailto:support@greenheartgames.com?Subject=Game%20Dev%20Tycoon") });
     dialog.find(".okButton").clickExclOnce(function() {
       Sound.click();
       dialog.dialog("close")
     });
     dialog.find(".packOptions").hide();
     // Nạp 2 gói supporter từ Store; đủ 2 gói (hoặc đang debug) mới hiện khu packOptions
-    DataStore.remoteSettings.supporterPacksEnabled && SupportPacks.getPacks(function(listing) {
+    PlatformShim.ISWIN8 && DataStore.remoteSettings.supporterPacksEnabled && SupportPacks.getPacks(function(listing) {
       listing = listing.productListings;
       var packCount = 0;
       if (listing.hasOwnProperty("1")) {

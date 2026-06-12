@@ -6,6 +6,16 @@
  */
 var PlatformShim = {};
 (function () {
+  function hasNodeRuntime() {
+    return (
+      'function' == typeof require &&
+      'undefined' != typeof process &&
+      process &&
+      process.versions &&
+      process.versions.node
+    );
+  }
+
   // Shim cho NW.js / trình duyệt thường
   var browserShim = {};
   (function () {
@@ -117,10 +127,15 @@ var PlatformShim = {};
       );
     };
     PlatformShim.openUrlExternal = function (url) {
-      require('nw.gui').Shell.openExternal(url);
+      if (hasNodeRuntime()) {
+        require('nw.gui').Shell.openExternal(url);
+        return;
+      }
+      window.open(url, '_blank');
     };
     // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
+      if (!hasNodeRuntime()) return !1;
       var win = require('nw.gui').Window.get();
       win.toggleFullscreen();
       return win.isFullscreen;
@@ -130,18 +145,23 @@ var PlatformShim = {};
       return 'undefined' != typeof UpdateChecker ? UpdateChecker.VERSION : '{VERSION}';
     };
     PlatformShim.restartApp = function () {
+      if (!hasNodeRuntime()) {
+        window.location.reload();
+        return;
+      }
       require('nw.gui').Window.get().reload(3);
     };
     PlatformShim.terminateApp = function () {
+      if (!hasNodeRuntime()) return;
       require('nw.gui').App.closeAllWindows();
     };
     // Đường dẫn file script đang chạy (bỏ tiền tố file:/// và các "../")
     PlatformShim.getScriptFile = function (resolvePath) {
       var src = document.currentScript ? unescape(document.currentScript.src) : '';
       if ('' === src) return '';
-      var path = require('path');
+      var path = hasNodeRuntime() ? require('path') : null;
       // Quirk gốc: biểu thức dưới tính xong rồi vứt kết quả (dead code)
-      (path ? path.dirname(process.execPath) : '').replaceAll('\\', '/');
+      (path && 'undefined' != typeof process ? path.dirname(process.execPath) : '').replaceAll('\\', '/');
       src = src.replaceAll('../', '').replaceAll('..\\', '');
       if ('file:///' == src.substring(0, 8)) {
         src = src.substring(8);
@@ -156,6 +176,19 @@ var PlatformShim = {};
         : file;
     };
   }
+
+  PlatformShim.hasNode = hasNodeRuntime;
+  PlatformShim.IS_MOBILE_WEBVIEW = !PlatformShim.ISWIN8 && !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
+  PlatformShim.isTouchCapable = function () {
+    return !!(
+      (PlatformShim.ISWIN8 &&
+        'undefined' != typeof WindowsIntegration &&
+        WindowsIntegration &&
+        WindowsIntegration.isTouchCapable) ||
+      ('undefined' != typeof window && 'ontouchstart' in window) ||
+      ('undefined' != typeof navigator && navigator.maxTouchPoints && 0 < navigator.maxTouchPoints)
+    );
+  };
 
   // Chuỗi version đầy đủ: <ver>[-winstore][-arm](-steam|-standalone)[-debug]
   PlatformShim.getFullVersionString = function () {

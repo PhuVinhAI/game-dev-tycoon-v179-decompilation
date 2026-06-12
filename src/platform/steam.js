@@ -9,7 +9,7 @@ var Steam = {};
 (function() {
   var greenworksApi = null,
     initAttempted = !1;
-  if (!PlatformShim.ISWIN8 && require) { try { greenworksApi = require("./steamIntegration/greenworks-win") } catch (e) { greenworksApi = null } if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx64") } catch (e) { greenworksApi = null }
+  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { try { greenworksApi = require("./steamIntegration/greenworks-win") } catch (e) { greenworksApi = null } if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx64") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/64/greenworks-linux64") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/32/greenworks-linux32") } catch (e) { greenworksApi = null } }

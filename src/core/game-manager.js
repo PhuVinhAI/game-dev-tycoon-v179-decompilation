@@ -73,7 +73,7 @@ var GameManager = { VERSION: 8 };
   manager.company = void 0;
   manager.init = function() { manager._initKeyboardShortcuts() };
   // ghg* = tên nội bộ GDT (store/trial/anti-crack) — GIỮ NGUYÊN tên.
-  manager.ghg3 = function() { return GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp };
+  manager.ghg3 = function() { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp : null };
   manager.ghg0 = function() { return GameFlags.ghg7 };
   // Bản trial: lấy URI mua bản đầy đủ từ server Greenheart; lần đầu lấy được thì hiện thông báo.
   manager.ghg1 = function() {

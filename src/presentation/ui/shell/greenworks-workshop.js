@@ -6,7 +6,7 @@
  */
 (function() {
   UI._prepareGreenworks = function() {
-    if (GameFlags.IS_STEAM && Greenworks && Greenworks.available) {
+    if (GameFlags.IS_STEAM && "undefined" != typeof Greenworks && Greenworks && Greenworks.available) {
       var modsPanel = $("#modsPanel");
       modsPanel.find("#modsPanelActions").show();
       var modsTabButton = modsPanel.find("#modsPanelButtonMods"),

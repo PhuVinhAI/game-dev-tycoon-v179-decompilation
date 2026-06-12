@@ -5,7 +5,7 @@
  * của NW.js: tải archive workshop vào `ugc`, giải nén tạm, chuyển sang `mods_ws`,
  * tạo thumbnail và gọi API UGC publish/update. API public: Greenworks.*.
  */
-if (GameFlags.IS_STEAM && Steam && Steam.isAvailable()) {
+if (GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode() && Steam && Steam.isAvailable()) {
   var Greenworks = {};
   (function() {
     function updateLoadingProgress(message, delayMs) { delayMs ? setTimeout(function() { $("#greenworksLoadingProgress").html(message) }, delayMs) : $("#greenworksLoadingProgress").html(message) }

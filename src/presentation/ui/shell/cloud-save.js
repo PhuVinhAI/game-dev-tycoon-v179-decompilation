@@ -5,7 +5,7 @@
  * lấy zip theo mã GDT-xxxx, convert ngược sang desktop save rồi ghi vào slot đã chọn.
  */
 (function() {
-  if (!PlatformShim.ISWIN8) { var bluebirdPromise = require("./libs/bluebird");
+  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { var bluebirdPromise = require("./libs/bluebird");
     JSZip.external.Promise = bluebirdPromise }
   var getApiUrl = function(endpoint) { return "https://greenback.azurewebsites.net/api/{0}?code=aXxCQxF1HOwaElXscdr9hJ1/hTRfSPJaaQn5cexlXSjLOO71bGlFhQ==".format(endpoint) };
   // Dialog upload save hiện tại lên server để nhận share code.

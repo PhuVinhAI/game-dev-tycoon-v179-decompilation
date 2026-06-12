@@ -91,7 +91,8 @@ var CustomAlert = {};
       var distribution = "";
       distribution = GameFlags.IS_STEAM ? distribution + "Steam" : PlatformShim.ISWIN8 ? distribution + "Metro" : distribution + "Standalone";
       var platformName = "";
-      switch (process.platform) {
+      var runtimePlatform = PlatformShim.hasNode && PlatformShim.hasNode() && "undefined" != typeof process ? process.platform : navigator.platform || "";
+      switch (runtimePlatform) {
         case "darwin":
           platformName += "Mac"; break;
         case "freebsd":

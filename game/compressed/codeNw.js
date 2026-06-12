@@ -483,6 +483,16 @@ var Logger = {};
  */
 var PlatformShim = {};
 (function () {
+  function hasNodeRuntime() {
+    return (
+      'function' == typeof require &&
+      'undefined' != typeof process &&
+      process &&
+      process.versions &&
+      process.versions.node
+    );
+  }
+
   // Shim cho NW.js / trình duyệt thường
   var browserShim = {};
   (function () {
@@ -594,10 +604,15 @@ var PlatformShim = {};
       );
     };
     PlatformShim.openUrlExternal = function (url) {
-      require('nw.gui').Shell.openExternal(url);
+      if (hasNodeRuntime()) {
+        require('nw.gui').Shell.openExternal(url);
+        return;
+      }
+      window.open(url, '_blank');
     };
     // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
+      if (!hasNodeRuntime()) return !1;
       var win = require('nw.gui').Window.get();
       win.toggleFullscreen();
       return win.isFullscreen;
@@ -607,18 +622,23 @@ var PlatformShim = {};
       return 'undefined' != typeof UpdateChecker ? UpdateChecker.VERSION : '{VERSION}';
     };
     PlatformShim.restartApp = function () {
+      if (!hasNodeRuntime()) {
+        window.location.reload();
+        return;
+      }
       require('nw.gui').Window.get().reload(3);
     };
     PlatformShim.terminateApp = function () {
+      if (!hasNodeRuntime()) return;
       require('nw.gui').App.closeAllWindows();
     };
     // Đường dẫn file script đang chạy (bỏ tiền tố file:/// và các "../")
     PlatformShim.getScriptFile = function (resolvePath) {
       var src = document.currentScript ? unescape(document.currentScript.src) : '';
       if ('' === src) return '';
-      var path = require('path');
+      var path = hasNodeRuntime() ? require('path') : null;
       // Quirk gốc: biểu thức dưới tính xong rồi vứt kết quả (dead code)
-      (path ? path.dirname(process.execPath) : '').replaceAll('\\', '/');
+      (path && 'undefined' != typeof process ? path.dirname(process.execPath) : '').replaceAll('\\', '/');
       src = src.replaceAll('../', '').replaceAll('..\\', '');
       if ('file:///' == src.substring(0, 8)) {
         src = src.substring(8);
@@ -633,6 +653,19 @@ var PlatformShim = {};
         : file;
     };
   }
+
+  PlatformShim.hasNode = hasNodeRuntime;
+  PlatformShim.IS_MOBILE_WEBVIEW = !PlatformShim.ISWIN8 && !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
+  PlatformShim.isTouchCapable = function () {
+    return !!(
+      (PlatformShim.ISWIN8 &&
+        'undefined' != typeof WindowsIntegration &&
+        WindowsIntegration &&
+        WindowsIntegration.isTouchCapable) ||
+      ('undefined' != typeof window && 'ontouchstart' in window) ||
+      ('undefined' != typeof navigator && navigator.maxTouchPoints && 0 < navigator.maxTouchPoints)
+    );
+  };
 
   // Chuỗi version đầy đủ: <ver>[-winstore][-arm](-steam|-standalone)[-debug]
   PlatformShim.getFullVersionString = function () {
@@ -845,7 +878,7 @@ var GameManager = { VERSION: 8 };
   manager.company = void 0;
   manager.init = function() { manager._initKeyboardShortcuts() };
   // ghg* = tên nội bộ GDT (store/trial/anti-crack) — GIỮ NGUYÊN tên.
-  manager.ghg3 = function() { return GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp };
+  manager.ghg3 = function() { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp : null };
   manager.ghg0 = function() { return GameFlags.ghg7 };
   // Bản trial: lấy URI mua bản đầy đủ từ server Greenheart; lần đầu lấy được thì hiện thông báo.
   manager.ghg1 = function() {
@@ -1729,7 +1762,7 @@ var Steam = {};
 (function() {
   var greenworksApi = null,
     initAttempted = !1;
-  if (!PlatformShim.ISWIN8 && require) { try { greenworksApi = require("./steamIntegration/greenworks-win") } catch (e) { greenworksApi = null } if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx64") } catch (e) { greenworksApi = null }
+  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { try { greenworksApi = require("./steamIntegration/greenworks-win") } catch (e) { greenworksApi = null } if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx64") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/64/greenworks-linux64") } catch (e) { greenworksApi = null }
     if (!greenworksApi) try { greenworksApi = require("./steamIntegration/32/greenworks-linux32") } catch (e) { greenworksApi = null } }
@@ -2266,7 +2299,8 @@ var CustomAlert = {};
       var distribution = "";
       distribution = GameFlags.IS_STEAM ? distribution + "Steam" : PlatformShim.ISWIN8 ? distribution + "Metro" : distribution + "Standalone";
       var platformName = "";
-      switch (process.platform) {
+      var runtimePlatform = PlatformShim.hasNode && PlatformShim.hasNode() && "undefined" != typeof process ? process.platform : navigator.platform || "";
+      switch (runtimePlatform) {
         case "darwin":
           platformName += "Mac"; break;
         case "freebsd":
@@ -2320,7 +2354,7 @@ var SplashScreen = {},
 (function() {
   // Hiện dialog EULA lần chạy đầu (đọc ./eula.txt); đã chấp nhận thì gọi thẳng onAccepted.
   function showEulaIfNeeded(onAccepted) {
-    if (PlatformShim.ISWIN8) onAccepted();
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) onAccepted();
     else try {
       var fs = require("fs");
       if (fs) {
@@ -2347,7 +2381,7 @@ var SplashScreen = {},
   function enableStartNewGame(splashElement) {
     // labelText là implicit global (quirk gốc) — giữ nguyên
     labelText = "Tap to start game ...".localize();
-    WindowsIntegration.isTouchCapable || (labelText = "Click to start game ...".localize());
+    isTouchRuntime() || (labelText = "Click to start game ...".localize());
     splashElement.clickExcl(function(event) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
       UI.hideAboutBadge();
       splashElement.off("click");
@@ -2382,7 +2416,7 @@ var SplashScreen = {},
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
       saveGames = "Tap to continue ...";
-      WindowsIntegration.isTouchCapable || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
+      isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
       gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
       GameManager.pause(!0);
       enableContinueGame(nwWindow, gameToContinue);
@@ -2390,6 +2424,7 @@ var SplashScreen = {},
     GameManager.startDrawLoop()
   }
   CustomAlert.init();
+  function isTouchRuntime() { return !!(PlatformShim.isTouchCapable && PlatformShim.isTouchCapable()) }
   // initGame: điểm vào chính lúc DOM sẵn sàng — init canvas, sound, GameManager, EULA, DataStore.
   var updateSplashPosition, initGame = function() {
       var progressElement = $("#splashProgress");
@@ -2474,9 +2509,9 @@ var SplashScreen = {},
   $(window).resize(function() { applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào: chỉ desktop (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
+  // Điểm vào: chỉ desktop/WebView thường (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
   PlatformShim.ISWIN8 || $(document).ready(function() { initGame();
-    Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
+    "undefined" != typeof Greenworks && Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {
@@ -2486,9 +2521,9 @@ var SplashScreen = {},
     return result
   };
   // Autosave trước khi đóng cửa sổ NW.js
-  var appWindow = require("nw.gui").Window.get();
-  appWindow.on("close", function() { GameManager.autoSave();
-    appWindow.close(!0) });
+  if (PlatformShim.hasNode && PlatformShim.hasNode()) { var appWindow = require("nw.gui").Window.get();
+    appWindow.on("close", function() { GameManager.autoSave();
+      appWindow.close(!0) }) }
   // Chặn cuộn ngang (trackpad) và click chuột giữa
   document.addEventListener("DOMMouseScroll", function(event) { event.axis == event.HORIZONTAL_AXIS && (event.stopPropagation(), event.preventDefault(), event.cancelBubble = !1); return !1 }, !1);
   document.onmousedown = function(event) { 2 == event.which && event.preventDefault() }
@@ -9295,6 +9330,7 @@ var UI = {};
     UI.showLocalizationCredits(GameManager.getPreferredLanguage(), $("#localizationCredits"), $(".localizationDiscussion"))
   };
   UI.toggleModsPanel = function() {
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
     UI.populateModsPanel();
     GameManager.pause(!0, !0);
     UI._prepareGreenworks && UI._prepareGreenworks();
@@ -9349,6 +9385,7 @@ var UI = {};
   UI.populateModsPanel = function() {
     var container = $("#modsPanelContent");
     container.empty();
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
     ModSupport.sortMods();
     for (var i = 0; i < ModSupport.availableMods.length; i++) {
       var mod = ModSupport.availableMods[i],
@@ -9541,9 +9578,10 @@ var UI = {};
           UI.toggleSettingsPanel();
           closeMenu()
         });
-        PlatformShim.ISWIN8 || menu.find(".modsButton").clickExclOnce(function() { Sound.click();
+        var modsButton = menu.find(".modsButton");
+        PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode() ? (modsButton.hide(), modsButton.clickExclOnce()) : (modsButton.show(), modsButton.clickExclOnce(function() { Sound.click();
           UI.toggleModsPanel();
-          closeMenu() });
+          closeMenu() }));
         menu.find(".helpButton").clickExclOnce(function() { Sound.click();
           UI.toggleHelpPanel();
           closeMenu() });
@@ -12137,7 +12175,7 @@ var UI = {};
  * lấy zip theo mã GDT-xxxx, convert ngược sang desktop save rồi ghi vào slot đã chọn.
  */
 (function() {
-  if (!PlatformShim.ISWIN8) { var bluebirdPromise = require("./libs/bluebird");
+  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { var bluebirdPromise = require("./libs/bluebird");
     JSZip.external.Promise = bluebirdPromise }
   var getApiUrl = function(endpoint) { return "https://greenback.azurewebsites.net/api/{0}?code=aXxCQxF1HOwaElXscdr9hJ1/hTRfSPJaaQn5cexlXSjLOO71bGlFhQ==".format(endpoint) };
   // Dialog upload save hiện tại lên server để nhận share code.
@@ -14508,14 +14546,14 @@ var UI = {};
       PlatformShim.goToReviewPage() });
     dialog.find(".sendFeedback").clickExcl(function() { Sound.click();
       ghg4.ghg5("supporter:send feedback clicked");
-      Windows.System.Launcher.launchUriAsync(new Windows.Foundation.Uri("mailto:support@greenheartgames.com?Subject=Game%20Dev%20Tycoon")).done() });
+      PlatformShim.openUrlExternal("mailto:support@greenheartgames.com?Subject=Game%20Dev%20Tycoon") });
     dialog.find(".okButton").clickExclOnce(function() {
       Sound.click();
       dialog.dialog("close")
     });
     dialog.find(".packOptions").hide();
     // Nạp 2 gói supporter từ Store; đủ 2 gói (hoặc đang debug) mới hiện khu packOptions
-    DataStore.remoteSettings.supporterPacksEnabled && SupportPacks.getPacks(function(listing) {
+    PlatformShim.ISWIN8 && DataStore.remoteSettings.supporterPacksEnabled && SupportPacks.getPacks(function(listing) {
       listing = listing.productListings;
       var packCount = 0;
       if (listing.hasOwnProperty("1")) {
@@ -14992,7 +15030,7 @@ var UI = {};
  */
 (function() {
   UI._prepareGreenworks = function() {
-    if (GameFlags.IS_STEAM && Greenworks && Greenworks.available) {
+    if (GameFlags.IS_STEAM && "undefined" != typeof Greenworks && Greenworks && Greenworks.available) {
       var modsPanel = $("#modsPanel");
       modsPanel.find("#modsPanelActions").show();
       var modsTabButton = modsPanel.find("#modsPanelButtonMods"),
@@ -16129,7 +16167,8 @@ var Tutorial = {};
       tutorialMessage = tutorialMessage.msg;
       shouldShow(tutorialId) && (weeksDelay || (weeksDelay = 0), weeksDelay = new Notification("Tutorial".localize(), tutorialMessage, "OK".localize(), weeksDelay, { type: NotificationType.AutoPopup }), image && (weeksDelay.image = image), GameManager.company.notifications.push(weeksDelay), markShown(tutorialId)) },
     // "tap" hay "click" tuỳ thiết bị cảm ứng — được chèn vào nội dung tutorial
-    clickVerb = WindowsIntegration.isTouchCapable ? "tap".localize("verb") : "click".localize("verb");
+    touchCapable = PlatformShim.isTouchCapable && PlatformShim.isTouchCapable(),
+    clickVerb = touchCapable ? "tap".localize("verb") : "click".localize("verb");
   Tutorial.getClickVerb = function() { return clickVerb };
   Tutorial.messages = {};
   var messages = Tutorial.messages,
@@ -16157,8 +16196,8 @@ var Tutorial = {};
   Tutorial.firstGameFinished = function(weeksDelay) { showTutorial(messages.firstGameFinished, weeksDelay);
     GameManager.company.flags.pirateMode && showTutorial(messages.pirateMode, weeksDelay + 1) };
   // Đoạn hướng dẫn mở app bar / charms bar (chỉ dùng cho bản Win8)
-  var appBarHint = WindowsIntegration.isTouchCapable ? "swipe from the edge of the screen to bring up the app bar".localize("appbar fragment") : "right click to bring up the app bar".localize("appbar fragment"),
-    charmsBarHint = WindowsIntegration.isTouchCapable ? "swipe from the right edge of the screen".localize("charmsbar fragment") : "bring your cursor to the top right corner of the screen and then move down.".localize("charmsbar fragment");
+  var appBarHint = touchCapable ? "swipe from the edge of the screen to bring up the app bar".localize("appbar fragment") : "right click to bring up the app bar".localize("appbar fragment"),
+    charmsBarHint = touchCapable ? "swipe from the right edge of the screen".localize("charmsbar fragment") : "bring your cursor to the top right corner of the screen and then move down.".localize("charmsbar fragment");
   messages.appbarAndHelpWin8 = new TutorialMessage("appbarAndHelp", "Appbar and help menu".localize("heading"), "If you ever want to review the tutorial messages then you can do so in the Help menu. To access the Help menu and other features such as saving, loading and creating a game simply {0}.{n}You can also change game settings by using the Settings charm. To show the charms bar simply {1} You can then {2} on Settings.".localize("{0} is appbar fragment, {1} is charmsbar fragment, {2} is click/tap verb").format(appBarHint, charmsBarHint, Tutorial.getClickVerb()));
   messages.mainMenu = new TutorialMessage("mainMenu", "Main Menu".localize("heading"), "If you ever want to review the tutorial messages then you can do so in the Help menu. To access the Help menu and other features such as saving, loading and creating a game simply press ESC to access the main menu.".localize());
   Tutorial.AppbarAndHelp = function() { PlatformShim.ISWIN8 ? showTutorial(messages.appbarAndHelpWin8) : showTutorial(messages.mainMenu) };
@@ -21102,12 +21141,13 @@ var SupportPacks = {};
   var packs = SupportPacks,
     cachedListing;
   // Lấy listing sản phẩm từ Windows Store, cache cho các lần gọi sau
-  packs.getPacks = function(callback) { cachedListing ? callback(cachedListing) : GameManager.ghg3().loadListingInformationAsync().done(function(listing) { cachedListing = listing;
+  packs.getPacks = function(callback) { if (!PlatformShim.ISWIN8 || "undefined" == typeof Windows) { callback && callback({ productListings: {} }); return } cachedListing ? callback(cachedListing) : GameManager.ghg3().loadListingInformationAsync().done(function(listing) { cachedListing = listing;
       callback(cachedListing) }, function(error) {}) };
   // Người chơi đã sở hữu gói này chưa (tra theo productId)
-  packs.hasBought = function(productId) { return GameManager.ghg3().licenseInformation.productLicenses.lookup(productId) };
+  packs.hasBought = function(productId) { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameManager.ghg3().licenseInformation.productLicenses.lookup(productId) : !1 };
   // Mua gói: thành công → log + achievement; thất bại → dialog lỗi của Windows
   packs.buy = function(productId, onPurchased) {
+    if (!PlatformShim.ISWIN8 || "undefined" == typeof Windows) return;
     GameManager.ghg3().requestProductPurchaseAsync(productId, !0).done(function(purchaseResult) {
       purchaseResult && (packs.hasBought(productId) ? (ghg4.ghg5("feature purchased", { id: productId }), Achievements.activate(Achievements.supporter2), GameManager.checkAchievements(), onPurchased && onPurchased()) : (ghg4.ghg5("feature purchase unsuccessful"),
         Windows.UI.Popups.MessageDialog("It seems that something went wrong when purchasing this feature pack.\nPlease close the app and try again later.\n If the issue persists please contact\n\nsupport@greenheartgames.com", "purchase not validated").showAsync()))
@@ -21163,7 +21203,7 @@ var UpdateChecker = {};
   var checker = UpdateChecker;
   checker.VERSION = "1.7.9";
   checker.checkForUpdate = function() {
-    if (!GameFlags.IS_STEAM) {
+    if (!GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode()) {
       try { var currentVersion = parseVersion("1.7.8") } catch (e) { currentVersion = null }
       if (currentVersion) {
         try { require("nw.gui").App.clearCache() } catch (e) {}
@@ -21197,7 +21237,7 @@ var UpdateChecker = {};
  * của NW.js: tải archive workshop vào `ugc`, giải nén tạm, chuyển sang `mods_ws`,
  * tạo thumbnail và gọi API UGC publish/update. API public: Greenworks.*.
  */
-if (GameFlags.IS_STEAM && Steam && Steam.isAvailable()) {
+if (GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode() && Steam && Steam.isAvailable()) {
   var Greenworks = {};
   (function() {
     function updateLoadingProgress(message, delayMs) { delayMs ? setTimeout(function() { $("#greenworksLoadingProgress").html(message) }, delayMs) : $("#greenworksLoadingProgress").html(message) }
