@@ -181,6 +181,10 @@ const currentLayer2LiteralPairs = [
   literalPair('LevelCalculator', ['src/domain/simulation/level-calculator.js']),
   literalPair('GameTrends', ['src/domain/simulation/game-trends.js']),
   literalPair('LOGWEEKSALES', ['src/domain/simulation/general.js']),
+  literalPair('Media', ['src/domain/simulation/media.js']),
+  literalPair('Reviews', ['src/domain/simulation/reviews.js']),
+  literalPair('Sales', ['src/domain/simulation/sales.js']),
+  literalPair('Achievements', ['src/domain/simulation/achievements.js']),
   literalPair('ResourceKeys', ['src/core/resource-keys.js']),
   literalPair('AnimationSpriteSheets', [
     'src/presentation/visuals/sprite-sheets/animation-sprite-sheets.js',

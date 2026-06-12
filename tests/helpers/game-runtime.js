@@ -63,6 +63,7 @@ export function createGameSandbox(extraGlobals = {}) {
       '  for (var total = 0, i = 0; i < this.length; i++) total += selector ? selector(this[i]) : this[i];',
       '  return total;',
       '};',
+      'Array.prototype.average = function(selector) { return this.length ? this.sum(selector) / this.length : 0; };',
       'Array.prototype.count = function(predicate) { return predicate ? this.filter(predicate).length : this.length; };',
       'Array.prototype.max = function(selector) {',
       '  for (var best = NaN, i = 0; i < this.length; i++) {',
@@ -94,6 +95,7 @@ export function createGameSandbox(extraGlobals = {}) {
       '};',
       'MersenneTwister.prototype.randomSign = function() { return Math.floor(2 * this.random()) === 0 ? -1 : 1; };',
       'Math.randomSign = function() { return GameManager.company && GameManager.company.getRandom ? (Math.floor(2 * GameManager.company.getRandom()) === 0 ? -1 : 1) : (Math.floor(2 * Math.random()) === 0 ? -1 : 1); };',
+      'Math.roundToDecimals = function(value, decimals) { return Math.round(value * Math.pow(10, decimals)) / Math.pow(10, decimals); };',
     ].join('\n'),
     sandbox
   );
