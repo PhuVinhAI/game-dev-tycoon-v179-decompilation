@@ -55,7 +55,7 @@
 ```powershell
 npm test
 node build.mjs --no-deploy
-node --check ..\compressed\codeNw.js
+node --check game\compressed\codeNw.js
 node tools\check-free-vars.mjs
 git diff --check
 ```

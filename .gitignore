@@ -1,3 +1,9 @@
 node_modules/
 *.map
 .DS_Store
+game/temp/
+game/ugc/
+game/mods_ws/
+game/steamIntegration/userdata/
+game/*.log
+game/debug.log

@@ -7,8 +7,8 @@
 | Layer | Technology |
 |-------|------------|
 | Shell | NW.js (`nw.exe`) |
-| Entry HTML | `defaultBrowser.html` |
-| Game logic | `compressed/codeNw.js` ← **build output of gdt-core** |
+| Entry HTML | `game/defaultBrowser.html` in repo, exported to `defaultBrowser.html` |
+| Game logic | `game/compressed/codeNw.js` ← **build output of gdt-core** |
 | Mod loader | `js/GDT.js`, `js/modSupport.js` (unchanged) |
 | Rendering | EaselJS (Canvas 2D) |
 | UI | jQuery 1.7 + jQuery UI 1.8 |
@@ -20,7 +20,7 @@
 ```
 libs (jquery, easeljs, gsap, ...)
 → i18n/languages.js
-→ compressed/codeNw.js    ← monolith / future bundle
+→ compressed/codeNw.js    ← legacy global bundle
 → js/GDT.js
 → js/modSupport.js
 ```
@@ -60,7 +60,8 @@ See `SAVE_FORMAT.md` (Phase 4).
 | `AnimationSpriteSheets` | Sprite sheet definitions (`animations/`) |
 | `Sound.init()` | Hardcoded audio manifest (`audio/ogg/`) |
 
-New feature assets → `assets/images/features/` + `AssetRegistry` (Phase 6).
+New feature assets should live under `game/images`, `game/audio`, `game/animations`, etc.,
+matching the paths loaded by `ResourceKeys`, `GameDev.ResourceManager`, and `Sound`.
 
 ## Module map
 
@@ -85,7 +86,7 @@ Disk location of a module never affects the build — concat order lives only in
 - Folder = conceptual layer: `boot/` → `core/` → `domain/` (models / simulation / content)
   → `presentation/` (`ui/{shell,develop,company,feedback,widgets}`, `visuals/sprite-sheets/`)
   → `persistence/serializers/` → `platform/` → `framework/`.
-- Restructuring is verified by SHA256 of `compressed/codeNw.js` (must stay byte-identical).
+- Restructuring is verified by SHA256 of `game/compressed/codeNw.js` when the change should be behavior-neutral.
 
 ## Decompile status
 
@@ -101,6 +102,7 @@ Disk location of a module never affects the build — concat order lives only in
 | 7 — FeatureRegistry | **Done** (extracted; not yet wired into `proceedOneWeek`) |
 | Layer 1 — semantic paths | **Done** (`build/parts.json`) |
 | Layer 1.5 — structure-v2 | **Done** (ui sub-groups, serializers/, sprite-sheets/, misnamed files fixed) |
-| Layer 2 — test harness | In progress (1 test file) |
-| Layer 3 — variable renames | Pending |
-| Layer 4 — FeatureRegistry wiring + JSDoc | Pending |
+| Layer 2 — automated parity tests | **Done for Node-safe scope** |
+| Layer 3 — variable renames + IIFE cleanup | **Done** |
+| Layer 3.5 — in-repo game payload | **Done** |
+| Layer 4 — new feature development | Pending |

@@ -1,5 +1,6 @@
 /**
- * Build pipeline — outputs ../compressed/codeNw.js
+ * Build pipeline — outputs game/compressed/codeNw.js inside this repo.
+ * Use `npm run export:game` to copy the dev payload back to the installed game folder.
  *
  * Modes:
  *   split (default) — concat modules from build/parts.json
@@ -12,8 +13,8 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = resolve(__dirname, '..');
-const outFile = join(root, 'compressed', 'codeNw.js');
+const devGameRoot = join(__dirname, 'game');
+const outFile = join(devGameRoot, 'compressed', 'codeNw.js');
 const monolithSource = join(__dirname, 'src', '_monolith', 'codeNw.source.js');
 const partsFile = join(__dirname, 'build', 'parts.json');
 

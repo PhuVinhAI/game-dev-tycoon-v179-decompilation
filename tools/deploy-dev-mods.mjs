@@ -1,5 +1,5 @@
 /**
- * Copy dev-mods/* → ../mods/<id>/
+ * Copy dev-mods/* → game/mods/<id>/
  * Run automatically after each build.
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const coreRoot = join(__dirname, '..');
 const devModsDir = join(coreRoot, 'dev-mods');
-const gameModsDir = join(coreRoot, '..', 'mods');
+const gameModsDir = join(coreRoot, 'game', 'mods');
 
 if (!existsSync(devModsDir)) {
   console.log('[deploy-dev-mods] no dev-mods folder — skip');

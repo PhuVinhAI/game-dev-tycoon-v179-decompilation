@@ -8,6 +8,7 @@
     "build:dev": "node build.mjs --dev",
     "build:prod": "node build.mjs --prod",
     "deploy-mods": "node tools/deploy-dev-mods.mjs",
+    "export:game": "node tools/export-game.mjs",
     "beautify": "node tools/beautify.mjs",
     "index": "node tools/extract-module-index.mjs",
     "validate-assets": "node tools/validate-assets.mjs",

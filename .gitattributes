@@ -1,0 +1,2 @@
+# Preserve the copied game payload exactly as extracted from the installed game.
+game/** -text -diff -merge

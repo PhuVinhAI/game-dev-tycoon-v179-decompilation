@@ -17,7 +17,7 @@
    - Mỗi hàm public: 1 dòng mô tả.
    - Logic khó hiểu (công thức, hack, edge case): comment giải thích, KHÔNG comment dòng hiển nhiên.
 4. Tên biến mới bằng **tiếng Anh** mô tả vai trò (`weeklySales`, `dialogElement`…), không trùng tên global đang dùng trong cùng scope.
-5. Sau mỗi file: `node --check <file>`. Sau mỗi đợt: `node build.mjs --no-deploy` + `node --check ../compressed/codeNw.js` + `npm test` xanh.
+5. Sau mỗi file: `node --check <file>`. Sau mỗi đợt: `node build.mjs --no-deploy` + `node --check game/compressed/codeNw.js` + `npm test` xanh.
 6. Cập nhật trạng thái vào bảng dưới ngay sau khi xong file.
 7. **Không còn FRAGMENT/IIFE vắt qua file**: mọi file trong `src/` tự `node --check` được (trừ data-only/stub không cần sửa logic). Các chỗ cũ đã tách:
    - `domain/content/company-names.js` kết thúc bằng `;`; `core/settings-gameplay.js` khai báo `var SettingsGameplay = {}` riêng.

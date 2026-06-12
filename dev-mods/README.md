@@ -1,6 +1,6 @@
 # Dev mods (gdt-core)
 
-Mods in this folder are **not** part of the game bundle. They are copied to `../../mods/` on every `npm run build`.
+Mods in this folder are **not** part of the game bundle. They are copied to `game/mods/` on every `npm run build`.
 
 ## gdt-quickTest
 
@@ -12,4 +12,4 @@ After `npm run build`:
 2. Enable **Game Dev Tycoon Mod API** + **Quick Test (Decompile Dev)**
 3. Restart once (first time only)
 
-Skip mod enablement if you only use keyboard debug (`ghg6` in `01-game-flags.js`).
+Skip mod enablement if you only use keyboard debug (`ghg6` in `src/boot/game-flags.js`).

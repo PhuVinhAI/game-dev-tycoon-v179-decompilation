@@ -1,6 +1,6 @@
 /**
  * gdt-core decompile smoke-test mod.
- * Deployed to ../mods/gdt-quickTest on each build.
+ * Deployed to game/mods/gdt-quickTest on each build.
  *
  * Enable in-game: Mod API + this mod → restart game.
  */

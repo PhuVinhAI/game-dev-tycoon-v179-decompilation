@@ -2,7 +2,7 @@
 
 ## Không cần mod — smoke test cơ bản
 
-Chỉ cần mở `GameDevTycoon.exe` sau `npm run build`:
+Chạy `npm run build`, rồi `npm run export:game`, sau đó mở `GameDevTycoon.exe`:
 
 1. Main menu → New
 2. Chơi vài tuần
@@ -10,7 +10,7 @@ Chỉ cần mở `GameDevTycoon.exe` sau `npm run build`:
 
 ## Debug keyboard (đã bật trong fork)
 
-File `src/core/01-game-flags.js` có `ghg6: !0` — phím tắt khi **không** mở dialog:
+File `src/boot/game-flags.js` có `ghg6: !0` — phím tắt khi **không** mở dialog:
 
 | Phím | Tác dụng |
 |------|----------|
@@ -25,12 +25,12 @@ File `src/core/01-game-flags.js` có `ghg6: !0` — phím tắt khi **không** m
 | `R` | Test save + reload |
 | `←` `→` | Scroll office zones |
 
-Sau khi sửa `01-game-flags.js`: `npm run build` rồi restart game.
+Sau khi sửa `src/boot/game-flags.js`: `npm run build`, `npm run export:game`, rồi restart game.
 
 ## Mod `gdt-quickTest` (tùy chọn)
 
 Source: `gdt-core/dev-mods/gdt-quickTest/`  
-Deploy: tự copy → `mods/gdt-quickTest/` mỗi lần `npm run build`
+Deploy: tự copy → `game/mods/gdt-quickTest/` mỗi lần `npm run build`; `npm run export:game` sẽ đưa mod sang thư mục game chính.
 
 1. Main menu → **Mods**
 2. Bật **Game Dev Tycoon Mod API** (gdt-modAPI)
@@ -45,11 +45,12 @@ Mod sẽ:
 ## New game nhanh nhất
 
 1. `npm run build`
-2. Mở game
-3. New → đặt tên → Continue
-4. Nhấn `5` (extra-fast) hoặc `4` (super-fast)
-5. Nhấn `S` để save nhanh, `L` để test load
+2. `npm run export:game`
+3. Mở game
+4. New → đặt tên → Continue
+5. Nhấn `5` (extra-fast) hoặc `4` (super-fast)
+6. Nhấn `S` để save nhanh, `L` để test load
 
 ## Tắt debug trước khi chơi thật
 
-Trong `01-game-flags.js` đổi lại `ghg6: !1` và disable mod Quick Test.
+Trong `src/boot/game-flags.js` đổi lại `ghg6: !1` và disable mod Quick Test.

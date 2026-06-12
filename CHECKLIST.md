@@ -5,9 +5,9 @@ Run after **every** `npm run build` while decompiling.
 ## Build
 
 - [ ] `npm run build` exits 0
-- [ ] `../compressed/codeNw.js` exists and size > 900 KB
+- [ ] `game/compressed/codeNw.js` exists and size > 900 KB
 
-## Boot (manual — launch GameDevTycoon.exe or nw.exe)
+## Boot (manual — run `npm run export:game`, then launch GameDevTycoon.exe or nw.exe)
 
 - [ ] Splash screen appears
 - [ ] Main menu opens (Continue / New / Load / Settings)
