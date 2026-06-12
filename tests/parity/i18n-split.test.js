@@ -55,6 +55,7 @@ describe('i18n split language sources', () => {
       'sv',
       'tr',
       'uk',
+      'vi',
       'zhcn',
     ]);
   });
