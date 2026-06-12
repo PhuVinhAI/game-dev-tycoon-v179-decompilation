@@ -4190,5 +4190,698 @@
         "translation": "Р{0} M{1}"
       }
     ]
+  },
+  "vi": {
+    "values": [
+      {
+        "value": "New Game",
+        "translation": "Game mới"
+      },
+      {
+        "value": "Publisher Deals",
+        "translation": "Hợp đồng phát hành"
+      },
+      {
+        "value": "Game Contracts",
+        "translation": "Hợp đồng làm game"
+      },
+      {
+        "value": "Topic and Genre",
+        "translation": "Chủ đề và thể loại"
+      },
+      {
+        "value": "Topic",
+        "translation": "Chủ đề"
+      },
+      {
+        "value": "Genre",
+        "translation": "Thể loại"
+      },
+      {
+        "value": "Game Size",
+        "translation": "Quy mô game"
+      },
+      {
+        "value": "Royalties",
+        "translation": "Tiền bản quyền"
+      },
+      {
+        "value": "Penalty",
+        "translation": "Phạt"
+      },
+      {
+        "value": "Up-front Pay",
+        "translation": "Trả trước"
+      },
+      {
+        "value": "No License",
+        "translation": "Chưa có giấy phép"
+      },
+      {
+        "value": "Money",
+        "translation": "Tiền"
+      },
+      {
+        "value": "Payroll",
+        "translation": "Lương nhân viên"
+      },
+      {
+        "value": "Games",
+        "translation": "Game"
+      },
+      {
+        "value": "Consoles",
+        "translation": "Máy chơi game"
+      },
+      {
+        "value": "Console",
+        "translation": "Máy chơi game"
+      },
+      {
+        "value": "Weekly",
+        "translation": "Hàng tuần"
+      },
+      {
+        "value": "Monthly",
+        "translation": "Hàng tháng"
+      },
+      {
+        "value": "Annually",
+        "translation": "Hàng năm"
+      },
+      {
+        "value": "Level",
+        "translation": "Cấp"
+      },
+      {
+        "value": "No Specialization",
+        "translation": "Chưa chuyên môn hóa"
+      },
+      {
+        "value": "Energy",
+        "translation": "Năng lượng"
+      },
+      {
+        "value": "Game History",
+        "translation": "Lịch sử game"
+      },
+      {
+        "value": "Game Info",
+        "translation": "Thông tin game"
+      },
+      {
+        "value": "Development",
+        "translation": "Phát triển"
+      },
+      {
+        "value": "Current Engine",
+        "translation": "Engine hiện tại"
+      },
+      {
+        "value": "Old Engine",
+        "translation": "Engine cũ"
+      },
+      {
+        "value": "No Engine",
+        "translation": "Chưa có engine"
+      },
+      {
+        "value": "Dialogues",
+        "translation": "Hội thoại"
+      },
+      {
+        "value": "Statistics",
+        "translation": "Thống kê"
+      },
+      {
+        "value": "Units Sold",
+        "translation": "Số bản đã bán"
+      },
+      {
+        "value": "Costs",
+        "translation": "Chi phí"
+      },
+      {
+        "value": "Revenue",
+        "translation": "Doanh thu"
+      },
+      {
+        "value": "Released",
+        "translation": "Đã phát hành"
+      },
+      {
+        "value": "Top Sales Rank",
+        "translation": "Hạng doanh số cao nhất"
+      },
+      {
+        "value": "Platforms",
+        "translation": "Nền tảng"
+      },
+      {
+        "value": "Stage",
+        "translation": "Giai đoạn"
+      },
+      {
+        "value": "Stage 1",
+        "translation": "Giai đoạn 1"
+      },
+      {
+        "value": "Stage 2",
+        "translation": "Giai đoạn 2"
+      },
+      {
+        "value": "Stage 3",
+        "translation": "Giai đoạn 3"
+      },
+      {
+        "value": "Time Allocation",
+        "translation": "Phân bổ thời gian"
+      },
+      {
+        "value": "Features",
+        "translation": "Tính năng"
+      },
+      {
+        "value": "Cost",
+        "translation": "Chi phí"
+      },
+      {
+        "value": "Cost: ",
+        "translation": "Chi phí: "
+      },
+      {
+        "value": "Cost: {0}",
+        "translation": "Chi phí: {0}"
+      },
+      {
+        "value": "Costs: {0}",
+        "translation": "Chi phí: {0}"
+      },
+      {
+        "value": "Overall Score",
+        "translation": "Điểm tổng"
+      },
+      {
+        "value": "Cost to Make",
+        "translation": "Chi phí sản xuất"
+      },
+      {
+        "value": "Fans Gained",
+        "translation": "Người hâm mộ tăng"
+      },
+      {
+        "value": "Time",
+        "translation": "Thời gian"
+      },
+      {
+        "value": "Pay",
+        "translation": "Thù lao"
+      },
+      {
+        "value": "Salary",
+        "translation": "Lương"
+      },
+      {
+        "value": "Info & Stats",
+        "translation": "Thông tin & thống kê"
+      },
+      {
+        "value": "Generate Report",
+        "translation": "Tạo báo cáo"
+      },
+      {
+        "value": "Dev. Cost",
+        "translation": "Chi phí phát triển"
+      },
+      {
+        "value": "Dev Cost",
+        "translation": "Chi phí phát triển"
+      },
+      {
+        "value": "License Cost",
+        "translation": "Chi phí giấy phép"
+      },
+      {
+        "value": "Market Share",
+        "translation": "Thị phần"
+      },
+      {
+        "value": "Rating",
+        "translation": "Đánh giá"
+      },
+      {
+        "value": "Profit",
+        "translation": "Lợi nhuận"
+      },
+      {
+        "value": "Need to generate a report first.",
+        "translation": "Cần tạo báo cáo trước."
+      },
+      {
+        "value": "Time has elapsed to generate a report.",
+        "translation": "Đã quá hạn để tạo báo cáo."
+      },
+      {
+        "value": "Insights",
+        "translation": "Phân tích"
+      },
+      {
+        "value": "Engine Development",
+        "translation": "Phát triển engine"
+      },
+      {
+        "value": "Budget",
+        "translation": "Ngân sách"
+      },
+      {
+        "value": "Select Staff",
+        "translation": "Chọn nhân viên"
+      },
+      {
+        "value": "Choose Engine",
+        "translation": "Chọn engine"
+      },
+      {
+        "value": "Develop Expansion Pack",
+        "translation": "Phát triển gói mở rộng"
+      },
+      {
+        "value": "Develop Patch",
+        "translation": "Phát triển bản vá"
+      },
+      {
+        "value": "Y{0}",
+        "comment": "date display",
+        "translation": "Năm {0}"
+      },
+      {
+        "value": "Y{0} M{1}",
+        "comment": "date display",
+        "translation": "Năm {0} Tháng {1}"
+      },
+      {
+        "value": "Y{0} M{1} W{2}",
+        "comment": "date display",
+        "translation": "Năm {0} Tháng {1} Tuần {2}"
+      },
+      {
+        "value": "TAG Mod",
+        "translation": "TAG Mod"
+      },
+      {
+        "value": "Dark Mode",
+        "translation": "Chế độ tối"
+      },
+      {
+        "value": "Insta Convention",
+        "translation": "Hội chợ tức thì"
+      },
+      {
+        "value": "Insta Reviews",
+        "translation": "Đánh giá tức thì"
+      },
+      {
+        "value": "Insta Typewriter",
+        "translation": "Gõ chữ tức thì"
+      },
+      {
+        "value": "On",
+        "translation": "Bật"
+      },
+      {
+        "value": "Off",
+        "translation": "Tắt"
+      },
+      {
+        "value": "Okay",
+        "translation": "OK"
+      },
+      {
+        "value": "Continue",
+        "translation": "Tiếp tục"
+      },
+      {
+        "value": "Choose",
+        "translation": "Chọn"
+      },
+      {
+        "value": "Select",
+        "translation": "Chọn"
+      },
+      {
+        "value": "Any",
+        "translation": "Bất kỳ"
+      },
+      {
+        "value": "Unknown",
+        "translation": "Không rõ"
+      },
+      {
+        "value": "No Data",
+        "translation": "Chưa có dữ liệu"
+      },
+      {
+        "value": "Conditions",
+        "translation": "Điều kiện"
+      },
+      {
+        "value": "Publisher: {0}",
+        "translation": "Nhà phát hành: {0}"
+      },
+      {
+        "value": "Dear {0},\n\nWe here at {1} have an offer to help develop a {2} {3} game on {4} platform for {5} royalties.\n\nThank You.",
+        "translation": "Gửi {0},\n\nChúng tôi tại {1} có đề nghị hỗ trợ phát triển một game {2} {3} trên nền tảng {4} với mức bản quyền {5}.\n\nCảm ơn."
+      },
+      {
+        "value": " <span class=\"red\">(Not Avail.)</span>",
+        "translation": " <span class=\"red\">(Chưa có)</span>"
+      },
+      {
+        "value": "Contracts",
+        "translation": "Hợp đồng"
+      },
+      {
+        "value": "Sequel",
+        "translation": "Phần tiếp theo"
+      },
+      {
+        "value": "Start Research",
+        "translation": "Bắt đầu nghiên cứu"
+      },
+      {
+        "value": "Start Project...",
+        "translation": "Bắt đầu dự án..."
+      },
+      {
+        "value": "Cancel Project",
+        "translation": "Hủy dự án"
+      },
+      {
+        "value": "Cancel Project...",
+        "translation": "Hủy dự án..."
+      },
+      {
+        "value": "Develop Console",
+        "translation": "Phát triển máy chơi game"
+      },
+      {
+        "value": "Develop Console...",
+        "translation": "Phát triển máy chơi game..."
+      },
+      {
+        "value": "Take Off Market",
+        "translation": "Ngừng bán"
+      },
+      {
+        "value": "Take off market",
+        "translation": "Ngừng bán"
+      },
+      {
+        "value": "Upload",
+        "translation": "Tải lên"
+      },
+      {
+        "value": "Download",
+        "translation": "Tải xuống"
+      },
+      {
+        "value": "Delete",
+        "translation": "Xóa"
+      },
+      {
+        "value": "Marketing",
+        "translation": "Tiếp thị"
+      },
+      {
+        "value": "Research",
+        "translation": "Nghiên cứu"
+      },
+      {
+        "value": "Train",
+        "translation": "Đào tạo"
+      },
+      {
+        "value": "Hire",
+        "translation": "Tuyển"
+      },
+      {
+        "value": "Hire Staff",
+        "translation": "Tuyển nhân viên"
+      },
+      {
+        "value": "Fire",
+        "translation": "Sa thải"
+      },
+      {
+        "value": "Send on Vacation",
+        "translation": "Cho đi nghỉ phép"
+      },
+      {
+        "value": "Staff",
+        "translation": "Nhân viên"
+      },
+      {
+        "value": "Specialization",
+        "translation": "Chuyên môn hóa"
+      },
+      {
+        "value": "Specialists",
+        "translation": "Chuyên gia"
+      },
+      {
+        "value": "Special",
+        "translation": "Đặc biệt"
+      },
+      {
+        "value": "Design",
+        "translation": "Thiết kế"
+      },
+      {
+        "value": "Technology",
+        "translation": "Công nghệ"
+      },
+      {
+        "value": "Tech",
+        "translation": "Công nghệ"
+      },
+      {
+        "value": "Speed",
+        "translation": "Tốc độ"
+      },
+      {
+        "value": "Bugs",
+        "translation": "Lỗi"
+      },
+      {
+        "value": "Remaining",
+        "translation": "Còn lại"
+      },
+      {
+        "value": "Hype",
+        "translation": "Độ hào hứng"
+      },
+      {
+        "value": "Fans",
+        "translation": "Người hâm mộ"
+      },
+      {
+        "value": "Local News",
+        "translation": "Tin địa phương"
+      },
+      {
+        "value": "News",
+        "translation": "Tin tức"
+      },
+      {
+        "value": "Engine",
+        "translation": "Engine"
+      },
+      {
+        "value": "Gameplay",
+        "translation": "Lối chơi"
+      },
+      {
+        "value": "Story/Quests",
+        "translation": "Cốt truyện/Nhiệm vụ"
+      },
+      {
+        "value": "Level Design",
+        "translation": "Thiết kế màn chơi"
+      },
+      {
+        "value": "A.I.",
+        "translation": "AI"
+      },
+      {
+        "value": "Artificial Intelligence",
+        "translation": "Trí tuệ nhân tạo"
+      },
+      {
+        "value": "World Design",
+        "translation": "Thiết kế thế giới"
+      },
+      {
+        "value": "Graphic",
+        "translation": "Đồ họa"
+      },
+      {
+        "value": "Sound",
+        "translation": "Âm thanh"
+      },
+      {
+        "value": "Young",
+        "translation": "Trẻ em"
+      },
+      {
+        "value": "Everyone",
+        "translation": "Mọi người"
+      },
+      {
+        "value": "Mature",
+        "translation": "Trưởng thành"
+      },
+      {
+        "value": "Small Booth",
+        "translation": "Gian hàng nhỏ"
+      },
+      {
+        "value": "Medium Booth",
+        "translation": "Gian hàng vừa"
+      },
+      {
+        "value": "Large Booth",
+        "translation": "Gian hàng lớn"
+      },
+      {
+        "value": "Custom",
+        "translation": "Tùy chỉnh"
+      },
+      {
+        "value": "Small Campaign",
+        "translation": "Chiến dịch nhỏ"
+      },
+      {
+        "value": "Large Campaign",
+        "translation": "Chiến dịch lớn"
+      },
+      {
+        "value": "Magazines",
+        "translation": "Tạp chí"
+      },
+      {
+        "value": "Magazines & Demos",
+        "translation": "Tạp chí & demo"
+      },
+      {
+        "value": "Piracy Rate",
+        "translation": "Tỷ lệ vi phạm bản quyền"
+      },
+      {
+        "value": "Genre Match",
+        "translation": "Độ hợp thể loại"
+      },
+      {
+        "value": "Last Genre Used",
+        "translation": "Thể loại dùng gần nhất"
+      },
+      {
+        "value": "Rank: ",
+        "translation": "Hạng: "
+      },
+      {
+        "value": "Units: ",
+        "translation": "Số bản: "
+      },
+      {
+        "value": "Status: {0}",
+        "translation": "Trạng thái: {0}"
+      },
+      {
+        "value": "Backlog: {0}",
+        "translation": "Tồn đọng: {0}"
+      },
+      {
+        "value": "Points: {0}",
+        "translation": "Điểm: {0}"
+      },
+      {
+        "value": "Variation {0}",
+        "translation": "Biến thể {0}"
+      },
+      {
+        "value": "1st Generation",
+        "translation": "Thế hệ 1"
+      },
+      {
+        "value": "2nd Generation",
+        "translation": "Thế hệ 2"
+      },
+      {
+        "value": "3rd Generation",
+        "translation": "Thế hệ 3"
+      },
+      {
+        "value": "{0}th Generation",
+        "translation": "Thế hệ {0}"
+      },
+      {
+        "value": "{0} Weeks",
+        "translation": "{0} tuần"
+      },
+      {
+        "value": "[Req. {0} / {1}]",
+        "translation": "[Yêu cầu {0} / {1}]"
+      },
+      {
+        "value": "[Req. {0}]",
+        "translation": "[Yêu cầu {0}]"
+      },
+      {
+        "value": "{0} Lvl. {1}",
+        "translation": "{0} cấp {1}"
+      },
+      {
+        "value": "RP",
+        "comment": "RP short for research points",
+        "translation": "RP"
+      },
+      {
+        "value": "cr.",
+        "comment": "cr. short for credits",
+        "translation": "cr."
+      },
+      {
+        "value": "{0}K",
+        "translation": "{0}K"
+      },
+      {
+        "value": "{0}M",
+        "translation": "{0}M"
+      },
+      {
+        "value": "Bad",
+        "translation": "Tệ"
+      },
+      {
+        "value": "Good",
+        "translation": "Tốt"
+      },
+      {
+        "value": "bad",
+        "translation": "tệ"
+      },
+      {
+        "value": "good",
+        "translation": "tốt"
+      },
+      {
+        "value": "great",
+        "translation": "tuyệt vời"
+      },
+      {
+        "value": "terrible",
+        "translation": "rất tệ"
+      }
+    ]
   }
 }

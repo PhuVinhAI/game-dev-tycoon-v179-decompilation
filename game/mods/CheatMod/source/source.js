@@ -140,7 +140,7 @@
 	function moveToLevel4(){
 	
 		if(GameManager.company.gameLog.length == 0){
-			GameManager.company.notifications.push(new Notification("CheatMod", "To continue to the final level, you need to have at least created game 1 game"));
+			GameManager.company.notifications.push(new Notification("CheatMod", "Để chuyển đến cấp cuối, bạn cần phát hành ít nhất 1 game."));
 			return
 		}
 
@@ -257,7 +257,7 @@
 	
 	function addAAAResearch(){
 		if(GameManager.company.researchCompleted.indexOf(Research.MediumSizeGames) == -1){
-			GameManager.company.notifications.push(new Notification("CheatMod", "To Add AAA games, you need to have medium games researched"));
+			GameManager.company.notifications.push(new Notification("CheatMod", "Để mở khóa game AAA, bạn cần nghiên cứu game cỡ vừa trước."));
 			return;
 		}
 	
@@ -274,52 +274,52 @@
 	var div = $("body");
 	div.append('<div id="CheatContainer" class="windowBorder tallWindow" style="z-index: 5400;overflow:auto;display:none;"> <div id="cheatmodtop" class="windowTitle smallerWindowTitle">CheatMod</div>');
 	div = $("#CheatContainer");
-	div.append('<div id="moneylbl" style="margin-left:50px;width: 450px;" >Add Money</div>');
-	div.append('<div id="money1M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >Add 1M</div>');
-	div.append('<div id="money10M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 103px;" >Add 10M</div>');
-	div.append('<div id="money100M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 103px;" >Add 100M</div>');
-	div.append('<div id="money1B" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 104px;" >Add 1B</div>');
+	div.append('<div id="moneylbl" style="margin-left:50px;width: 450px;" >Thêm tiền</div>');
+	div.append('<div id="money1M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >Thêm 1M</div>');
+	div.append('<div id="money10M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 103px;" >Thêm 10M</div>');
+	div.append('<div id="money100M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 103px;" >Thêm 100M</div>');
+	div.append('<div id="money1B" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 104px;" >Thêm 1B</div>');
 		
-	div.append('<div id="fanslbl" style="margin-left:50px;width: 450px;" >Add Fans</div>');
-	div.append('<div id="fans1M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 142px;" >Add 1M</div>');
-	div.append('<div id="fans10M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Add 10M</div>');
-	div.append('<div id="fans100M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Add 100M</div>');
+	div.append('<div id="fanslbl" style="margin-left:50px;width: 450px;" >Thêm người hâm mộ</div>');
+	div.append('<div id="fans1M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 142px;" >Thêm 1M</div>');
+	div.append('<div id="fans10M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Thêm 10M</div>');
+	div.append('<div id="fans100M" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Thêm 100M</div>');
 	
-	div.append('<div id="hypelbl" style="margin-left:50px;width: 450px;" >Add Hype</div>');
-	div.append('<div id="hype10" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 142px;" >Add 10</div>');
-	div.append('<div id="hype50" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Add 50</div>');
-	div.append('<div id="hype100" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Add 100</div>');
+	div.append('<div id="hypelbl" style="margin-left:50px;width: 450px;" >Thêm độ hào hứng</div>');
+	div.append('<div id="hype10" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 142px;" >Thêm 10</div>');
+	div.append('<div id="hype50" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Thêm 50</div>');
+	div.append('<div id="hype100" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:0px;width: 142px;" >Thêm 100</div>');
 	
-	div.append('<div id="research" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px;">Add Research Points (100pt)</div>');
-	div.append('<div id="dreamteam" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;height: 100px;width: 450px">Fill open Team positions with 1337 Teammembers</div>');
-	div.append('<div id="bteam" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;height: 100px;width: 450px">Fill open Team positions with B-Team Teammembers</div>');
-	div.append('<div id="proDeveloper" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Turn your player into a 1337 developer</div>');
-	div.append('<div id="generateNewTrend" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Generate random trend</div>');
-	div.append('<div id="moveToLvl4" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Move To Final level</div>');
-	div.append('<div id="AAAResearch" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 219px">Add AAA games</div>');
-	div.append('<div id="addAllTopics" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Add All Topics</div>');
-	div.append('<div id="removeNeedForVacationForStaff" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Remove need for staff vacation</div>');
-	div.append('<div id="setPerfectScoreEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Activate Always have PerfectScores</div>');
-	div.append('<div id="setNoBugsModeEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Activate No Bugs Mode</div>');
-	div.append('<div id="setFastResearchModeEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Activate Fast Research Mode</div>');
-	div.append('<div id="showAllHintsEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Activate show all hints Mode</div>');
+	div.append('<div id="research" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px;">Thêm điểm nghiên cứu (100 điểm)</div>');
+	div.append('<div id="dreamteam" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;height: 100px;width: 450px">Lấp vị trí trống bằng đội hình 1337</div>');
+	div.append('<div id="bteam" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;height: 100px;width: 450px">Lấp vị trí trống bằng đội hình B</div>');
+	div.append('<div id="proDeveloper" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Biến nhân vật chính thành lập trình viên 1337</div>');
+	div.append('<div id="generateNewTrend" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Tạo xu hướng ngẫu nhiên</div>');
+	div.append('<div id="moveToLvl4" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Chuyển đến cấp cuối</div>');
+	div.append('<div id="AAAResearch" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 219px">Mở khóa game AAA</div>');
+	div.append('<div id="addAllTopics" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Mở khóa toàn bộ chủ đề</div>');
+	div.append('<div id="removeNeedForVacationForStaff" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Tắt nhu cầu nghỉ phép của nhân viên</div>');
+	div.append('<div id="setPerfectScoreEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Bật luôn đạt điểm hoàn hảo</div>');
+	div.append('<div id="setNoBugsModeEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Bật chế độ không lỗi</div>');
+	div.append('<div id="setFastResearchModeEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Bật chế độ nghiên cứu nhanh</div>');
+	div.append('<div id="showAllHintsEnabled" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Bật chế độ hiện toàn bộ gợi ý</div>');
 	
-	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">TechLevels</div>');
+	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">Cấp công nghệ</div>');
 	div.append('<div id="cheatmodTechLevels"></div>');
 	
-	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">Modding</div><br>');
-	div.append('set cash value to: <input id="moneyField" type="text" maxlength="35" style="width:170px;font-size: 22pt"/> ');
-	div.append('<div id="setMoney" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >SET</div>');
+	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">Chỉnh giá trị</div><br>');
+	div.append('Đặt tiền thành: <input id="moneyField" type="text" maxlength="35" style="width:170px;font-size: 22pt"/> ');
+	div.append('<div id="setMoney" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >Đặt</div>');
 	div.append('<br>');	
-	div.append('set fans value to: <input id="fansField" type="text" maxlength="35" style="width:170px;font-size: 22pt"/> ');
-	div.append('<div id="setFans" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >SET</div>');
+	div.append('Đặt người hâm mộ thành: <input id="fansField" type="text" maxlength="35" style="width:170px;font-size: 22pt"/> ');
+	div.append('<div id="setFans" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="display:inline-block;position: relative;margin-left:50px;width: 104px;" >Đặt</div>');
 	div.append('<br>');
 
-	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">Experimental!</div><br>');
-	div.append('<div style="margin-left:50px;width: 450px">Move through time, only use this for mod development/testing!(Moving back in time can add double platforms, moving in the future should work fine!</div>');
+	div.append('<div id="cheatmodLbl" class="windowTitle smallerWindowTitle">Thử nghiệm!</div><br>');
+	div.append('<div style="margin-left:50px;width: 450px">Di chuyển thời gian, chỉ dùng cho phát triển/kiểm thử mod! Quay về quá khứ có thể tạo trùng nền tảng, đi tới tương lai thường hoạt động ổn.</div>');
 	div.append('<div id="cheatmod_date" style="text-align:center;margin-left:50px;width: 450px"></div>');
 	div.append('<div class="volumeSlider"></div>');
-	div.append('<div id="moveToDate" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Move To Date</div>');
+	div.append('<div id="moveToDate" class="selectorButton whiteButton" onclick="UI.pickCheatClick(this)" style="margin-left:50px;width: 450px">Chuyển đến ngày</div>');
 	
 	UI.pickCheatClick = function (a) {
 		Sound.click();
@@ -436,7 +436,7 @@
 		if(b == "competitorMod"){
 		}else{
 			c.push({
-					label: "CheatMode...",
+					label: "Chế độ gian lận...",
 					action: function () {
 						Sound.click();
 						GameManager.resume(true);
@@ -518,12 +518,12 @@
 		if(perfectScores){
 			GDT.off(GDT.eventKeys.gameplay.afterGameReview, setPerfectScores);
 			var div = $("#CheatContainer");
-			div.find("#setPerfectScoreEnabled").html("Activate Always have PerfectScores");
+			div.find("#setPerfectScoreEnabled").html("Bật luôn đạt điểm hoàn hảo");
 			perfectScores = false;
 		}else{
 			GDT.on(GDT.eventKeys.gameplay.afterGameReview, setPerfectScores);
 			var div = $("#CheatContainer");
-			div.find("#setPerfectScoreEnabled").html("Deactivate Always have PerfectScores");
+			div.find("#setPerfectScoreEnabled").html("Tắt luôn đạt điểm hoàn hảo");
 			perfectScores = true;
 		}
 	}
@@ -544,11 +544,11 @@
 	var setNoBugsModeEnabled = function(){
 		if(noBugsMode){
 			var div = $("#CheatContainer");
-			div.find("#setNoBugsModeEnabled").html("Activate No Bugs Mode");
+			div.find("#setNoBugsModeEnabled").html("Bật chế độ không lỗi");
 			noBugsMode = false;
 		}else{
 			var div = $("#CheatContainer");
-			div.find("#setNoBugsModeEnabled").html("Deactivate No Bugs Mode");
+			div.find("#setNoBugsModeEnabled").html("Tắt chế độ không lỗi");
 			noBugsMode = true;
 		}
 	}
@@ -577,11 +577,11 @@
 	var setFastResearchEnabled = function(){
 		if(fastResearch){
 			var div = $("#CheatContainer");
-			div.find("#setFastResearchModeEnabled").html("Activate Fast Research Mode");
+			div.find("#setFastResearchModeEnabled").html("Bật chế độ nghiên cứu nhanh");
 			fastResearch = false;
 		}else{
 			var div = $("#CheatContainer");
-			div.find("#setFastResearchModeEnabled").html("Deactivate Fast Research Mode");
+			div.find("#setFastResearchModeEnabled").html("Tắt chế độ nghiên cứu nhanh");
 			fastResearch = true;
 		}
 	}
@@ -589,7 +589,7 @@
 	//generate trend
 	var generateNewTrend = function () {
 		if (GameManager.company.currentLevel == 1){
-			GameManager.company.notifications.push(new Notification("CheatMod", "Can not generate a trend in the first level(garage). Please move to the next level."));
+			GameManager.company.notifications.push(new Notification("CheatMod", "Không thể tạo xu hướng ở cấp đầu tiên (ga-ra). Vui lòng chuyển sang cấp tiếp theo."));
 			return;
 		}
 
@@ -614,7 +614,7 @@
 		
 		if(typeof game == 'undefined' || game == null){
 			var div = $("#cheatmodTechLevels");
-			div.append('Requirement: Need at least 1 released game');
+			div.append('Yêu cầu: Cần ít nhất 1 game đã phát hành');
 			return;
 		}
 		
@@ -867,11 +867,11 @@
 	var setShowAllHintsEnabled = function(){
 		if(showAllHints){
 			var div = $("#CheatContainer");
-			div.find("#showAllHintsEnabled").html("Activate show all hints Mode");
+			div.find("#showAllHintsEnabled").html("Bật chế độ hiện toàn bộ gợi ý");
 			showAllHints = false;
 		}else{
 			var div = $("#CheatContainer");
-			div.find("#showAllHintsEnabled").html("Deactivate show all hints Mode");
+			div.find("#showAllHintsEnabled").html("Tắt chế độ hiện toàn bộ gợi ý");
 			showAllHints = true;
 		}
 	}
