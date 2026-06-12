@@ -205,7 +205,7 @@
 | bootstrap.js | 7 | ✅ | ES module, ngoài build — không node --check kiểu CJS |
 | _monolith/remainder.js | 1 | ➖ | Stub |
 
-**Tổng: 127 file** — ✅ 125 · ➖ 2 · ⬜ 0 _(cập nhật: đợt 19 — refactor Layer 3 cho animation-sprite-sheets-lowres/hires: đổi alias namespace cục bộ `a` thành `spriteSheets`, không đổi key/property sprite. Verify: node --check 2 file, diff-strings/diff-numbers, sprite key parity lowres=true/false, build --no-deploy + node --check bundle + npm test xanh)_
+**Tổng: 127 file** — ✅ 125 · ➖ 2 · ⬜ 0 _(Layer 3 chính thức đóng ngày 2026-06-12. Hai file ➖ là intentional non-code/stub: `boot/copyright.js` giữ nguyên header bản quyền, `_monolith/remainder.js` là stub. Không còn file chưa làm; bước tiếp theo chuyển về Layer 2 parity test, xem `docs/LAYER2_PARITY_TEST_CHECKLIST.md`.)_
 
 ## Công cụ verify (Layer 3)
 
