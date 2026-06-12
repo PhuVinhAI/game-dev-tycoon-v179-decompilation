@@ -1,15 +1,15 @@
-# Dev mods (gdt-core)
+# Dev Mods
 
-Mods in this folder are **not** part of the game bundle. They are copied to `game/mods/` on every `npm run build`.
+Mods trong thư mục này **không** là một phần bắt buộc của game bundle. Chúng được copy vào `game/mods/` mỗi lần chạy `npm run build`.
 
 ## gdt-quickTest
 
-Công cụ hỗ trợ smoke test cho Phase 4 triển khai core. Cần bật **gdt-modAPI** trong game.
+Công cụ hỗ trợ smoke test core hiện tại. Cần bật **gdt-modAPI** trong game.
 
-After `npm run build`:
+Sau `npm run build`:
 
-1. Open game → Mods
-2. Enable **Game Dev Tycoon Mod API** + **Quick Test (Decompile Dev)**
-3. Restart once (first time only)
+1. Mở game → Mods
+2. Bật **Game Dev Tycoon Mod API** + **Quick Test (Dev)**
+3. Restart một lần
 
-Skip mod enablement if you only use keyboard debug (`ghg6` in `src/boot/game-flags.js`).
+Bỏ qua bước bật mod nếu chỉ dùng debug keyboard (`ghg6` trong `src/boot/game-flags.js`).

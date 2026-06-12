@@ -1,5 +1,5 @@
 /**
- * gdt-core decompile smoke-test mod.
+ * gdt-core smoke-test mod.
  * Deployed to game/mods/gdt-quickTest on each build.
  *
  * Enable in-game: Mod API + this mod → restart game.
@@ -15,7 +15,7 @@
   }
 
   function onReady() {
-    log(TAG, 'active — decompile dev build');
+    log(TAG, 'active — core dev build');
     if (typeof PlatformShim !== 'undefined' && PlatformShim.getFullVersionString) {
       log(TAG, 'build:', PlatformShim.getFullVersionString());
     }

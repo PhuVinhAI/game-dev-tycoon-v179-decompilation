@@ -1,14 +1,14 @@
 # Development Workflow
 
-Trạng thái hiện tại: dự án đã sang **Phase 4**. Core đã split/refactor xong, Layer 2 parity đã đóng cho phạm vi Node-safe, và repo đã chứa payload game trong `game/`. Từ Phase 4, thay đổi mới được triển khai theo core hiện tại; test mới không cần buộc so với monolith.
+Dự án đang phát triển trực tiếp trên core hiện tại. Mọi thay đổi mới nên đi qua source trong `src/`, có test core phù hợp, rồi build ra runtime desktop hoặc APK khi cần.
 
-## Vòng lặp làm tính năng
+## Vòng Lặp Làm Tính Năng
 
 1. Sửa source trong `src/`.
 2. Nếu thêm file source mới, thêm path đúng thứ tự vào `build/parts.json`.
 3. Nếu thêm asset, đặt vào `game/images`, `game/audio`, `game/animations`, `game/css`, hoặc thư mục payload tương ứng.
 4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
-5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hành vi/hợp đồng Phase 4 mong muốn thay vì mặc định so parity với monolith.
+5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hợp đồng core/runtime mong muốn.
 6. Chạy verify:
 
 ```powershell
@@ -17,6 +17,7 @@ node build.mjs --no-deploy
 npm run validate-assets
 node --check game\compressed\codeNw.js
 node tools\check-free-vars.mjs
+git diff --check
 ```
 
 7. Khi cần chạy bằng bản game thật:
@@ -26,29 +27,34 @@ npm run setup:dev-runtime
 npm run dev:game
 ```
 
+8. Khi cần kiểm tra APK:
+
+```powershell
+npm run apk:debug
+```
+
 `setup:dev-runtime` copy runtime NW.js vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
 
-
-## Quy tắc source
+## Quy Tắc Source
 
 - Build hiện tại vẫn là legacy global bundle; không cần ESM.
 - `build/parts.json` là nguồn duy nhất cho thứ tự load.
 - `game/i18n/languages.js` là output runtime. Source bản dịch nằm trong `game/i18n/languages/*.js`.
 - Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
 - Key save game, key localization, DataStore key và string gameplay phải giữ ổn định.
-- Thêm tính năng mới qua namespace/layer hiện có trước khi tạo global mới.
-- Test mới ưu tiên hành vi core/runtime mong muốn; chỉ dùng parity với monolith cho refactor trung tính hoặc khi cần điều tra hồi quy lịch sử.
+- Thêm tính năng mới vào namespace/thư mục hiện có trước khi tạo global mới.
+- Test mới ưu tiên hành vi core/runtime mong muốn.
 
-## Khi thêm module mới
+## Khi Thêm Module Mới
 
 - Content: `src/domain/content/`
 - Logic mô phỏng: `src/domain/simulation/`
 - Model/save: `src/domain/models/` hoặc `src/persistence/`
 - UI: `src/presentation/ui/`
 - Visual/canvas: `src/presentation/visuals/`
-- Platform/native: `src/platform/`
+- Platform/native/WebView: `src/platform/`
 
-## Khi thêm ngôn ngữ mới
+## Khi Thêm Ngôn Ngữ Mới
 
 1. Tạo file `game/i18n/languages/<code>.js`.
 2. File phải bắt đầu bằng `var Languages = Languages || {};`.
@@ -57,8 +63,28 @@ npm run dev:game
 5. Thêm `<code>` vào `game/i18n/languages/manifest.json`.
 6. Chạy `npm run build:i18n`.
 
-Runtime vẫn load `game/i18n/languages.js` một lần như game gốc, nên tách file chỉ ảnh hưởng workflow phát triển.
+Runtime vẫn load `game/i18n/languages.js` một lần như game hiện tại, nên tách file chỉ ảnh hưởng workflow phát triển.
 
-## Khi export
+## Khi Export Desktop
 
 `npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
+
+## Khi Build APK
+
+1. `npm run mobile:sync`
+2. `cd android`
+3. `.\gradlew.bat assembleDebug`
+
+Hoặc dùng lệnh gọn:
+
+```powershell
+npm run apk:debug
+```
+
+APK debug nằm tại:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Trong APK hiện tại, mod folder/Workshop và Steam native được tắt để WebView Android boot ổn trước.

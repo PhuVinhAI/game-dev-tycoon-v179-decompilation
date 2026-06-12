@@ -1,7 +1,7 @@
 /**
  * Build payload mobile cho Capacitor.
  *
- * Mục tiêu Phase 4 APK đầu tiên:
+ * Mục tiêu APK hiện tại:
  * - dùng core hiện tại trong WebView Android;
  * - tắt Steam/Greenworks và mod đọc thư mục;
  * - copy asset offline cần thiết vào build/mobile-www;

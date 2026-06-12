@@ -1,16 +1,17 @@
 # gdt-core
 
-Workspace phát triển core Game Dev Tycoon v1.7.9 đã decompile/refactor.
+Workspace phát triển core Game Dev Tycoon v1.7.9.
 
 Repo này chứa:
 
-- `src/`: source core đã split theo layer.
-- `build/parts.json`: thứ tự concat duy nhất cho legacy global bundle.
-- `game/`: payload web/assets/libs/mod API dùng để phát triển.
+- `src/`: source core đang được phát triển trực tiếp.
+- `build/parts.json`: thứ tự ghép file duy nhất cho bundle runtime.
+- `game/`: payload web/assets/libs/mod API dùng để phát triển và chạy game.
+- `android/`: project Android Capacitor để build APK.
 - `game/i18n/languages/`: source bản dịch tách theo ngôn ngữ; build lại thành `game/i18n/languages.js`.
-- `tests/`: test core/behavior/unit chạy trong Node/Vitest; các test parity hiện có là lưới hồi quy lịch sử.
+- `tests/`: test core/behavior/unit chạy trong Node/Vitest.
 
-Repo này không chứa runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
+Repo này không track runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
 
 Quy tắc ghi tài liệu: mọi nội dung tiếng Việt mới phải viết có dấu và lưu UTF-8.
 
@@ -38,22 +39,42 @@ npm run dev:game
 
 `setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build và chạy payload trong repo trực tiếp.
 
+## Android APK
+
+Build APK debug:
+
+```powershell
+npm run apk:debug
+```
+
+Output:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Payload Android được sinh từ `game/` vào `build/mobile-www/`, sau đó sync vào Capacitor. Các output sinh ra, `android/local.properties` và assets sync trong `android/app/src/main/assets/public/` đều bị ignore.
+
+Bản APK hiện tại chạy WebView Android, tạm tắt Steam/Greenworks/Workshop và mod đọc thư mục local để ưu tiên boot/chơi ổn. Save dùng storage của WebView.
+
 ## Commands
 
 | Command | Purpose |
 |---|---|
 | `npm run build` | Build `src/` vào `game/compressed/codeNw.js` và deploy `dev-mods/*` vào `game/mods/`. |
 | `node build.mjs --no-deploy` | Build bundle nhưng không deploy dev mods. |
+| `npm run build:mobile` | Build payload WebView vào `build/mobile-www/`. |
+| `npm run mobile:sync` | Build payload mobile và sync Android Capacitor. |
+| `npm run apk:debug` | Build APK debug. |
 | `npm run setup:dev-runtime` | Copy runtime NW.js vào `game/` để chạy dev trực tiếp từ repo. |
 | `npm run dev:game` | Build và launch game trực tiếp từ `game/`. |
 | `npm run dev:game:no-build` | Launch nhanh payload đã build, không build lại. |
 | `npm run dev:game:wait` | Launch và giữ terminal chờ đến khi game đóng. |
 | `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary/userdata. |
 | `npm run build:i18n` | Ghép các file trong `game/i18n/languages/` thành `game/i18n/languages.js`. |
-| `npm test` | Chạy test core/behavior/unit và parity hồi quy hiện có. |
+| `npm test` | Chạy test core/behavior/unit hiện có. |
 | `npm run validate-assets` | Kiểm tra asset referenced trong bundle có trong `game/`. |
 | `npm run verify` | Chạy test, build, asset check, syntax check và free-var check. |
-| `npm run beautify` | Regenerate `src/_monolith/beautified.js` từ snapshot gốc khi cần đối chiếu. |
 
 ## Development Flow
 
@@ -61,9 +82,9 @@ npm run dev:game
 2. Nếu thêm file source mới, thêm path đúng vị trí vào `build/parts.json`.
 3. Nếu thêm asset, đặt trong `game/images`, `game/audio`, `game/animations`, hoặc thư mục payload tương ứng.
 4. Nếu thêm hoặc sửa bản dịch, sửa `game/i18n/languages/<code>.js`, cập nhật `game/i18n/languages/manifest.json` nếu thêm ngôn ngữ mới, rồi chạy `npm run build:i18n`.
-5. Với thay đổi hành vi mới, viết test theo hợp đồng core/runtime mong muốn; không cần buộc test mới phải so parity với monolith.
+5. Với thay đổi hành vi mới, viết test theo hợp đồng core/runtime mong muốn.
 6. Chạy `npm run verify`.
-7. Chạy `npm run dev:game` để smoke test trực tiếp từ repo, hoặc `npm run export:game` nếu cần đẩy payload sang thư mục game cha.
+7. Chạy `npm run dev:game` để smoke test trực tiếp từ repo, hoặc `npm run apk:debug` để kiểm tra APK.
 
 Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 
@@ -71,6 +92,7 @@ Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 
 ```text
 gdt-core/
+├── android/
 ├── build/parts.json
 ├── game/
 │   ├── compressed/codeNw.js
@@ -85,19 +107,16 @@ gdt-core/
 │   ├── framework/
 │   ├── persistence/
 │   ├── platform/
-│   ├── presentation/
-│   └── _monolith/
+│   └── presentation/
 ├── tests/
 ├── tools/
 └── docs/
 ```
 
-## Current Status
+## Trạng Thái Hiện Tại
 
-- Phase 4: đang mở để triển khai thêm tính năng/sửa hành vi trực tiếp trên core đã tách.
-- Layer 3 refactor/IIFE cleanup: done.
-- Layer 2 automated parity: done for Node-safe scope.
-- Monolith snapshots chỉ còn là tham chiếu lịch sử/hồi quy khi cần khảo cổ hoặc khóa refactor trung tính.
-- Test mới không bắt buộc đi theo monolith; ưu tiên hành vi mong muốn, tương thích save/mod và hợp đồng runtime hiện tại.
-- Runtime remains legacy NW.js/global script.
-- New feature development should keep the global bundle contract unless runtime migration is deliberately reopened.
+- Dự án đang phát triển trực tiếp trên core hiện tại.
+- Test mới đặt trọng tâm vào hành vi core/runtime mong muốn.
+- Runtime desktop vẫn dùng NW.js/global script.
+- Runtime Android dùng Capacitor WebView.
+- Khi đổi save format, DataStore key, localization key hoặc public global, cần có migration/default handling và test.
