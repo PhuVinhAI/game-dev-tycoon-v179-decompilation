@@ -3,8 +3,8 @@
  * Use `npm run export:game` to copy the dev payload back to the installed game folder.
  *
  * Modes:
- *   split (default) — concat modules from build/parts.json
- *   passthrough — copy codeNw.source.js verbatim
+ *   default — concat modules from build/parts.json
+ *   --prod  — concat and minify
  */
 import * as esbuild from 'esbuild';
 import { spawnSync } from 'child_process';
@@ -15,7 +15,6 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const devGameRoot = join(__dirname, 'game');
 const outFile = join(devGameRoot, 'compressed', 'codeNw.js');
-const monolithSource = join(__dirname, 'src', '_monolith', 'codeNw.source.js');
 const partsFile = join(__dirname, 'build', 'parts.json');
 
 const SPLIT_PARTS = existsSync(partsFile)
@@ -23,7 +22,6 @@ const SPLIT_PARTS = existsSync(partsFile)
   : [];
 
 const args = new Set(process.argv.slice(2));
-const forcePassthrough = args.has('--passthrough');
 const isProd = args.has('--prod');
 
 function splitBuildAvailable() {
@@ -32,7 +30,7 @@ function splitBuildAvailable() {
 
 function buildConcat() {
   mkdirSync(dirname(outFile), { recursive: true });
-  const chunks = SPLIT_PARTS.map((p) => readFileSync(join(__dirname, p), 'utf8'));
+  const chunks = SPLIT_PARTS.map((p) => readFileSync(join(__dirname, p), 'utf8').replace(/\r\n?/g, '\n'));
   const combined = chunks.join('\n');
   writeFileSync(outFile, combined, 'utf8');
   console.log('[split concat]');
@@ -51,14 +49,6 @@ async function minifyOutput(source) {
   console.log(`[minify] → ${outFile} (${result.code.length} bytes)`);
 }
 
-function passthroughCopy() {
-  mkdirSync(dirname(outFile), { recursive: true });
-  const source = readFileSync(monolithSource, 'utf8');
-  writeFileSync(outFile, source, 'utf8');
-  console.log(`[passthrough] ${monolithSource}`);
-  console.log(`         → ${outFile} (${source.length} bytes)`);
-}
-
 function deployDevMods() {
   const script = join(__dirname, 'tools', 'deploy-dev-mods.mjs');
   const result = spawnSync(process.execPath, [script], {
@@ -71,17 +61,13 @@ function deployDevMods() {
 }
 
 async function main() {
-  if (!forcePassthrough && splitBuildAvailable()) {
-    const combined = buildConcat();
-    if (isProd) {
-      await minifyOutput(combined);
-    }
-  } else {
-    if (!forcePassthrough && !splitBuildAvailable()) {
-      console.warn('[warn] build/parts.json missing or incomplete — falling back to passthrough.');
-      console.warn('       Run: npm run migrate:rename');
-    }
-    passthroughCopy();
+  if (!splitBuildAvailable()) {
+    throw new Error('build/parts.json is missing, empty, or references missing src files.');
+  }
+
+  const combined = buildConcat();
+  if (isProd) {
+    await minifyOutput(combined);
   }
 
   if (!args.has('--no-deploy')) {

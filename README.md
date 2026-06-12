@@ -1,105 +1,89 @@
-# gdt-core — Game Dev Tycoon v1.7.9 decompile workspace
+# gdt-core
 
-Fork of the game core for gradual decompilation into maintainable modules.
+Workspace phát triển core Game Dev Tycoon v1.7.9 đã decompile/refactor.
 
-## Quick start
+Repo này chứa:
 
-```bash
-cd gdt-core
+- `src/`: source core đã split theo layer.
+- `build/parts.json`: thứ tự concat duy nhất cho legacy global bundle.
+- `game/`: payload web/assets/libs/mod API dùng để phát triển.
+- `tests/`: parity/unit tests chạy trong Node/Vitest.
+
+Repo này không chứa runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
+
+## Quick Start
+
+```powershell
 npm install
-npm run setup      # beautify + module index
-npm run build      # → game/compressed/codeNw.js + deploy dev-mods
+npm test
+node build.mjs --no-deploy
+npm run validate-assets
 ```
 
-Each `npm run build` also copies `dev-mods/*` → `game/mods/` (for decompile smoke testing).
-Skip mod deploy: `node build.mjs --no-deploy`
+Build output:
 
-To update the installed game folder after a build:
+```text
+game/compressed/codeNw.js
+```
 
-```bash
+Khi cần chạy bằng runtime game thật:
+
+```powershell
 npm run export:game
 ```
 
-Launch the game from the parent folder with the installed runtime: `GameDevTycoon.exe` or `nw.exe`.
+Sau đó mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
 
-### Split build (complete)
+## Commands
 
-`npm run build` reads **`build/parts.json`** (126 semantic paths) and concatenates into `game/compressed/codeNw.js`.
+| Command | Purpose |
+|---|---|
+| `npm run build` | Build `src/` vào `game/compressed/codeNw.js` và deploy `dev-mods/*` vào `game/mods/`. |
+| `node build.mjs --no-deploy` | Build bundle nhưng không deploy dev mods. |
+| `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary/userdata. |
+| `npm test` | Chạy parity/unit tests. |
+| `npm run validate-assets` | Kiểm tra asset referenced trong bundle có trong `game/`. |
+| `npm run verify` | Chạy test, build, asset check, syntax check và free-var check. |
+| `npm run beautify` | Regenerate `src/_monolith/beautified.js` từ snapshot gốc khi cần đối chiếu. |
 
-First-time setup after pulling splits:
+## Development Flow
 
-```bash
-npm run extract-remainder
-npm run build
-```
+1. Sửa source trong `src/`.
+2. Nếu thêm file source mới, thêm path đúng vị trí vào `build/parts.json`.
+3. Nếu thêm asset, đặt trong `game/images`, `game/audio`, `game/animations`, hoặc thư mục payload tương ứng.
+4. Chạy `npm run verify`.
+5. Chạy `npm run export:game` nếu cần smoke test trong game thật.
 
-Fallback: `npm run build -- --passthrough` copies vanilla monolith.
-
-## Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run build` | Build `src/` into `game/compressed/codeNw.js` and deploy dev mods |
-| `npm run build:dev` | Dev build with sourcemap (when split modules enabled) |
-| `npm run build:prod` | Minified production bundle |
-| `npm run export:game` | Copy `game/` payload back to the installed game folder |
-| `npm run beautify` | `src/_monolith/beautified.js` |
-| `npm run index` | `docs/MODULE_INDEX.md` |
-| `npm run validate-assets` | Check image/audio paths exist |
-| `npm run split-phase7` | Re-run taxonomy splits (character, missions, etc.) |
-| `npm run split-ui` | Re-split UI monolith from beautified |
+Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 
 ## Layout
 
-```
+```text
 gdt-core/
-├── game/                    # in-repo web/game payload for development
-│   ├── compressed/codeNw.js  # build output
+├── build/parts.json
+├── game/
+│   ├── compressed/codeNw.js
 │   ├── defaultBrowser.html
 │   ├── images/, audio/, animations/, css/, libs/, js/, i18n/
-│   ├── mods/                # base mod API + deployed dev mods
-│   └── steamIntegration/    # native Steam extension files; userdata ignored
+│   ├── mods/
+│   └── steamIntegration/
 ├── src/
-│   ├── _monolith/
-│   │   ├── codeNw.source.js   # frozen vanilla snapshot
-│   │   └── beautified.js      # generated
-│   ├── bootstrap.js           # reserved future esbuild entry (USE_SPLIT_MODULES)
-│   ├── boot/                  # copyright, game-flags, polyfills, splash-startup
-│   ├── core/                  # game-manager, state-machine, sound, i18n, logger…
-│   ├── platform/              # steam, greenworks, windows
-│   ├── framework/             # feature-registry (mod extension point)
+│   ├── boot/
+│   ├── core/
 │   ├── domain/
-│   │   ├── models/            # company, game, character, notification…
-│   │   ├── simulation/        # general, sales, media, level-calculator…
-│   │   └── content/           # platforms, topics, research/, decisions/
+│   ├── framework/
+│   ├── persistence/
+│   ├── platform/
 │   ├── presentation/
-│   │   ├── ui/                # init, modals +
-│   │   │   ├── shell/         # main-menu, new-game-load-save, cloud-save…
-│   │   │   ├── develop/       # game-definition, features, pickers, release…
-│   │   │   ├── company/       # staff, contracts, marketing, conference…
-│   │   │   ├── feedback/      # reviews, status-bar, notifications, panels…
-│   │   │   └── widgets/       # custom-alert, flipping-counter, context-menu…
-│   │   └── visuals/           # visuals-manager, canvas-manager, overlays +
-│   │       └── sprite-sheets/ # animation sprite-sheet data (lowres/hires)
-│   └── persistence/           # data-store, save-game-data, migrator, converter +
-│       └── serializers/       # topics, platforms, engine, feature…
-├── build/parts.json           # concat order (single source of truth)
-├── docs/
+│   └── _monolith/
+├── tests/
 ├── tools/
-├── build.mjs
-└── CHECKLIST.md               # manual smoke test
+└── docs/
 ```
 
-## Workflow
+## Current Status
 
-1. Split one module from `beautified.js` → `src/core/xxx.js`
-2. `npm run build`
-3. `npm run export:game` if you need to launch the installed runtime.
-4. Run `CHECKLIST.md`
-5. Commit (optional)
-
-When split modules are wired, set `USE_SPLIT_MODULES = true` in `src/bootstrap.js`.
-
-File placement rule: file name = global it defines (`game-manager.js` → `GameManager`);
-folder = layer it belongs to. Moving a file never changes the build — order lives in
-`build/parts.json` only (verify with the output hash when doing pure moves: it must stay byte-identical).
+- Layer 3 refactor/IIFE cleanup: done.
+- Layer 2 automated parity: done for Node-safe scope.
+- Runtime remains legacy NW.js/global script.
+- New feature development should keep the global bundle contract unless runtime migration is deliberately reopened.

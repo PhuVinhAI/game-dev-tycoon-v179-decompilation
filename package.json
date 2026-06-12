@@ -5,23 +5,14 @@
   "description": "Decompiled Game Dev Tycoon v1.7.9 core — build pipeline",
   "scripts": {
     "build": "node build.mjs",
-    "build:dev": "node build.mjs --dev",
     "build:prod": "node build.mjs --prod",
     "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "export:game": "node tools/export-game.mjs",
     "beautify": "node tools/beautify.mjs",
-    "index": "node tools/extract-module-index.mjs",
     "validate-assets": "node tools/validate-assets.mjs",
-    "extract-remainder": "node tools/extract-remainder.mjs",
-    "extract-lines": "node tools/extract-lines.mjs",
-    "rebuild-remainder": "node tools/rebuild-remainder.mjs",
-    "split-ui": "node tools/extract-lines.mjs ui/38-ui.js 6956 12052 && node tools/split-ui-iife.mjs",
-    "split-phase7": "node tools/split-phase7.mjs",
-    "migrate:rename": "node tools/migrate-rename-files.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "setup": "npm run beautify && npm run index",
-    "split:init": "npm run extract-remainder"
+    "verify": "npm test && node build.mjs --no-deploy && npm run validate-assets && node --check game/compressed/codeNw.js && node tools/check-free-vars.mjs"
   },
   "devDependencies": {
     "acorn": "^8.16.0",

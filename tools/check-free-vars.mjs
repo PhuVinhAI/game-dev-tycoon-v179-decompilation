@@ -21,7 +21,7 @@ const showAll = process.argv.includes('--all');
 
 // Global của trình duyệt/NW.js + global do chính game bundle định nghĩa (file khác định nghĩa là hợp lệ)
 const KNOWN = new Set(`undefined NaN Infinity Object Function Array String Number Boolean Date RegExp Error TypeError RangeError JSON Math parseInt parseFloat isNaN isFinite decodeURIComponent encodeURIComponent unescape escape eval arguments console window document navigator location history localStorage setTimeout setInterval clearTimeout clearInterval alert confirm prompt XMLHttpRequest Image Audio FileReader Blob URL require process global Buffer module exports Promise Symbol Map Set WeakMap Proxy Reflect Intl performance requestAnimationFrame cancelAnimationFrame addEventListener removeEventListener toStaticHTML MSApp Windows WinJS jQuery $ createjs TweenMax TweenLite TimelineMax Linear Elastic Back Bounce Quad MersenneTwister moment Localytics ga
-GameFlags GameDev GameManager GameGenre Genre GameState State UI VisualsManager CanvasManager Sound Logger Localization LanguageManager PlatformShim ErrorReporting Analytics DataStore SaveGameData SavegameMigrator SavegameConverter LevelCalculator General Media Missions Reviews Sales SalesEvents ProjectContracts Knowledge Tutorial Achievements GameTrends DecisionNotifications Topics Platforms Research Training Character Company Game Notification NotificationType Booth CharacterState CompanyFeature SpawnedPoints PointsSpawner Steam Greenworks GreenworksUI WindowsIntegration SupportPacks UpdateChecker UpdateNotifications CustomAlert SplashScreen Startup ModSupport GDT FeatureRegistry CompanyNames Engine EngineParts SpriteSheetX PointColors ResourceKeys SettingsGameplay rm ghg4 ANALYTICS_ENABLED SOUND_DISABLED USE_SPLIT_MODULES VERSION ISLOWRES labelText splashScreen showing showConfirmDismissBanner headerText speed preload i length msg h x y`.split(/\s+/).filter(Boolean));
+GameFlags GameDev GameManager GameGenre Genre GameState State UI VisualsManager CanvasManager Sound Logger Localization LanguageManager PlatformShim ErrorReporting Analytics DataStore SaveGameData SavegameMigrator SavegameConverter LevelCalculator General Media Missions Reviews Sales SalesEvents ProjectContracts Knowledge Tutorial Achievements GameTrends DecisionNotifications Topics Platforms Research Training Character Company Game Notification NotificationType Booth CharacterState CompanyFeature SpawnedPoints PointsSpawner Steam Greenworks GreenworksUI WindowsIntegration SupportPacks UpdateChecker UpdateNotifications CustomAlert SplashScreen Startup ModSupport GDT FeatureRegistry CompanyNames Engine EngineParts SpriteSheetX PointColors ResourceKeys SettingsGameplay rm ghg4 ANALYTICS_ENABLED SOUND_DISABLED VERSION ISLOWRES labelText splashScreen showing showConfirmDismissBanner headerText speed preload i length msg h x y`.split(/\s+/).filter(Boolean));
 // h/x/y: implicit global trong UI._populateMessagesGrid — quirk có sẵn trong monolith gốc (dòng 7315),
 // không phải lỗi tách file. msg: implicit global trong OldEngine (decisions).
 
@@ -29,14 +29,9 @@ GameFlags GameDev GameManager GameGenre Genre GameState State UI VisualsManager 
 // greenworks.js dùng `e` chưa khai báo ở error-path (bug tiềm ẩn có sẵn của game gốc).
 const KNOWN_ORIGINAL_BUGS = new Map([['src/platform/greenworks.js', new Set(['e'])]]);
 
-// File parse được một mình nhưng thực chất nằm trong IIFE vắt qua nhiều file (fragment context)
-// → biến "tự do" của nó thuộc scope file trước, hợp lệ trong bundle.
-const FRAGMENT_CONTEXT = new Set(['src/presentation/visuals/sprite-sheets/animation-sprite-sheets-lowres.js']);
-
 let totalIssues = 0;
 for (const rel of parts) {
   const relNorm = rel.replaceAll('\\', '/');
-  if (FRAGMENT_CONTEXT.has(relNorm)) continue;
   const file = join(root, rel);
   let src;
   try { src = readFileSync(file, 'utf8'); } catch { continue; }
@@ -44,7 +39,7 @@ for (const rel of parts) {
   try {
     ast = acorn.parse(src, { ecmaVersion: 2020, allowReturnOutsideFunction: true });
   } catch {
-    continue; // fragment files không tự parse được — bỏ qua (đã verify qua bundle)
+    continue;
   }
 
   // Gom binding theo scope-node (Program / Function), kèm chain cha để tra cứu

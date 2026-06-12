@@ -1,108 +1,85 @@
-# Architecture — Game Dev Tycoon v1.7.9 (fork)
+# Architecture
 
-> Living document. Expand each section as modules are split from the monolith.
-
-## Runtime stack
+## Runtime Stack
 
 | Layer | Technology |
-|-------|------------|
-| Shell | NW.js (`nw.exe`) |
-| Entry HTML | `game/defaultBrowser.html` in repo, exported to `defaultBrowser.html` |
-| Game logic | `game/compressed/codeNw.js` ← **build output of gdt-core** |
-| Mod loader | `js/GDT.js`, `js/modSupport.js` (unchanged) |
-| Rendering | EaselJS (Canvas 2D) |
+|---|---|
+| Shell | Installed Game Dev Tycoon NW.js runtime (`nw.exe` / `GameDevTycoon.exe`) |
+| Entry HTML | `game/defaultBrowser.html`, exported to the installed game folder |
+| Game logic | `game/compressed/codeNw.js`, built from `src/` |
+| Mod loader | `game/js/GDT.js`, `game/js/modSupport.js` |
+| Rendering | EaselJS / Canvas 2D |
 | UI | jQuery 1.7 + jQuery UI 1.8 |
 | Audio | SoundJS / PreloadJS |
-| Storage | `DataStore` + localStorage + optional Steam Cloud |
+| Storage | `DataStore`, localStorage, optional Steam Cloud |
 
-## Load order (HTML)
+## Load Order
 
-```
-libs (jquery, easeljs, gsap, ...)
-→ i18n/languages.js
-→ compressed/codeNw.js    ← legacy global bundle
-→ js/GDT.js
-→ js/modSupport.js
-```
+`defaultBrowser.html` loads libraries first, then:
 
-## Game state machine
-
-```
-GameStarting → Idle → CreateGame → GameDefinition
-  → PickWorkItems → ExecuteWorkItems → ReleaseGame
+```text
+i18n/languages.js
+compressed/codeNw.js
+js/GDT.js
+js/modSupport.js
 ```
 
-Managed by `GameManager.state` (`State` enum).
+`codeNw.js` is still a legacy global script. The game runtime does not consume ESM directly.
 
-## Core loop
+## Source Layout
 
-1. `GameManager` tick / draw loop
-2. `General.proceedOneWeek(company)` — weekly simulation
-3. `VisualsManager` — canvas staff, office, points
-4. `UI` — dialogs, notifications, sidebar
+| Path | Role |
+|---|---|
+| `src/boot/` | Startup flags, polyfills and splash/startup behavior. |
+| `src/core/` | Game manager, state machine, sound, localization, resource helpers. |
+| `src/domain/models/` | Save-backed model objects such as company, game, character and notification. |
+| `src/domain/simulation/` | Weekly/gameplay simulation systems such as sales, reviews, media and achievements. |
+| `src/domain/content/` | Static catalogs: topics, platforms, research, training, decisions. |
+| `src/presentation/ui/` | DOM/dialog/menu/sidebar UI. |
+| `src/presentation/visuals/` | Canvas/easel visual classes, overlays and sprite sheet data. |
+| `src/persistence/` | Save data, converters, migrators and serializers. |
+| `src/platform/` | Steam, Greenworks and Windows integration. |
+| `src/framework/` | Refactor-only support code such as `FeatureRegistry`. |
+| `src/_monolith/` | Frozen/reference monolith snapshots. Do not edit for feature work. |
 
-**Future hook (Phase 7):** `FeatureRegistry.invokeAll('onWeekEnd', company)` at end of `proceedOneWeek`.
+`build/parts.json` is the single source of truth for runtime order. Moving a file on disk does not change load order unless this manifest changes.
 
-## Save format
+## Game Payload
 
-- **Version:** `GameManager.VERSION = 8`
-- **Migration:** `SavegameMigrator.migrate()` on load if version mismatch
-- **Serializers:** `TopicsSerializer`, `EngineSerializer`, `FeatureSerializer`, …
+`game/` contains the web/runtime payload needed for development: HTML, CSS, JS libraries, images, audio, animation assets, i18n, mod API and native Steam extension files.
 
-See `SAVE_FORMAT.md` (Phase 4).
+Ignored runtime data:
 
-## Asset loading
+- `game/temp/`
+- `game/ugc/`
+- `game/mods_ws/`
+- `game/steamIntegration/userdata/`
+- runtime binaries in the installed game folder
 
-| System | Role |
-|--------|------|
-| `ResourceKeys` | Path constants for office levels, player preview |
-| `GameDev.ResourceManager` | `ensureResources(urls[], callback)` via html5Preloader |
-| `AnimationSpriteSheets` | Sprite sheet definitions (`animations/`) |
-| `Sound.init()` | Hardcoded audio manifest (`audio/ogg/`) |
+Use `npm run export:game` to copy the repo payload back to the installed game folder.
 
-New feature assets should live under `game/images`, `game/audio`, `game/animations`, etc.,
-matching the paths loaded by `ResourceKeys`, `GameDev.ResourceManager`, and `Sound`.
+## Save Compatibility
 
-## Module map
+Current save version is controlled by `GameManager.VERSION`.
 
-See auto-generated [`MODULE_INDEX.md`](./MODULE_INDEX.md).
+Compatibility-sensitive surfaces:
 
-## Internal debug flags
+- object property names stored in save files
+- serializer output keys
+- DataStore keys
+- localization strings and content IDs
+- public globals used by mods
 
-| Flag | Likely meaning (trace in progress) |
-|------|----------------------------------|
-| `ghg6` | Debug / dev mode (keyboard cheats, extra logging) |
-| `ghg7` | Trial / lite version gate |
-| `GameFlags.IS_STEAM` | Steam distribution |
+Changing any of these needs migration/default handling and tests.
 
-See `INTERNAL_FLAGS.md` (populate during Phase 1).
+## Verification
 
-## Source layout
+Default verification:
 
-Disk location of a module never affects the build — concat order lives only in
-`build/parts.json`. Layout rules (structure-v2, see `tools/migrate-structure-v2.mjs`):
+```powershell
+npm run verify
+```
 
-- File name = the global it defines (`game-manager.js` → `GameManager`).
-- Folder = conceptual layer: `boot/` → `core/` → `domain/` (models / simulation / content)
-  → `presentation/` (`ui/{shell,develop,company,feedback,widgets}`, `visuals/sprite-sheets/`)
-  → `persistence/serializers/` → `platform/` → `framework/`.
-- Restructuring is verified by SHA256 of `game/compressed/codeNw.js` when the change should be behavior-neutral.
+This runs tests, build, asset validation, bundle syntax check and free-var detection.
 
-## Decompile status
-
-| Phase | Status |
-|-------|--------|
-| 0 — Setup & build | **Done** |
-| 1 — Inventory | **Done** |
-| 2 — Boot / platform | **Done** |
-| 3 — Models & gameplay | **Done** |
-| 4 — Persistence | **Done** |
-| 5 — UI | **Done** (split into 38 modules) |
-| 6 — Visuals | **Done** |
-| 7 — FeatureRegistry | **Done** (extracted; not yet wired into `proceedOneWeek`) |
-| Layer 1 — semantic paths | **Done** (`build/parts.json`) |
-| Layer 1.5 — structure-v2 | **Done** (ui sub-groups, serializers/, sprite-sheets/, misnamed files fixed) |
-| Layer 2 — automated parity tests | **Done for Node-safe scope** |
-| Layer 3 — variable renames + IIFE cleanup | **Done** |
-| Layer 3.5 — in-repo game payload | **Done** |
-| Layer 4 — new feature development | Pending |
+Runtime smoke testing still requires exporting and launching the installed NW.js game.
