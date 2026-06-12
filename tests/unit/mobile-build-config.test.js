@@ -43,6 +43,23 @@ describe('mobile build config', () => {
     expect(activity).not.toContain('Button cancelButton');
   });
 
+  it('hiển thị nút Mods trong menu chính trên Android WebView không có Node', () => {
+    const sandbox = createMainMenuSandbox({ hasNode: false, isMobileWebView: true });
+    const source = readFileSync(join(repoRoot, 'src/presentation/ui/shell/main-menu.js'), 'utf8');
+
+    vm.runInContext(source, sandbox, { filename: 'src/presentation/ui/shell/main-menu.js' });
+    sandbox.UI.toggleMainMenu();
+
+    const modsButton = sandbox.__mainMenuControls.modsButton;
+    expect(modsButton.visible).toBe(true);
+    expect(typeof modsButton.handler).toBe('function');
+
+    modsButton.handler();
+
+    expect(sandbox.__events).toContain('toggleModsPanel');
+    expect(sandbox.__events).toContain('dialog:close');
+  });
+
   it('commits Android native input values back into the original game input', () => {
     const events = [];
     const attributes = {};
@@ -109,3 +126,162 @@ describe('mobile build config', () => {
     expect(sandbox.window.AndroidNativeInput.isActive()).toBe(true);
   });
 });
+
+function createMainMenuSandbox({ hasNode, isMobileWebView }) {
+  const events = [];
+  const controls = {};
+  const menu = {
+    find(selector) {
+      const key = selector.replace(/^\./, '');
+      if (!controls[key]) controls[key] = createMainMenuControl(key);
+      return controls[key];
+    },
+    gdDialog(options) {
+      events.push('gdDialog');
+      if (options && options.onOpen) options.onOpen();
+      return this;
+    },
+    dialog(action) {
+      events.push(`dialog:${action}`);
+      return this;
+    },
+  };
+
+  const sandbox = vm.createContext({
+    __events: events,
+    __mainMenuControls: controls,
+    document: { addEventListener() {} },
+    window: {
+      addEventListener() {},
+      close() {
+        events.push('windowClose');
+      },
+    },
+    GameFlags: { RCLICK_MENU: false, ESC_MENU: false, G782: false },
+    GameManager: {
+      company: null,
+      getGameToContinue() {
+        return null;
+      },
+      pause() {
+        events.push('pause');
+      },
+      resume() {
+        events.push('resume');
+      },
+      continueGame() {
+        events.push('continueGame');
+      },
+      startNewGame() {
+        events.push('startNewGame');
+      },
+      saveActualGame() {
+        events.push('saveActualGame');
+      },
+      openLoadView() {
+        events.push('openLoadView');
+      },
+    },
+    PlatformShim: {
+      ISWIN8: false,
+      IS_MOBILE_WEBVIEW: isMobileWebView,
+      hasNode() {
+        return hasNode;
+      },
+      getVersion() {
+        return '1.7.9';
+      },
+    },
+    Sound: {
+      click() {
+        events.push('click');
+      },
+    },
+    SplashScreen: {
+      isVisible() {
+        return false;
+      },
+    },
+    UI: {
+      closePanels() {
+        events.push('closePanels');
+      },
+      hideAboutBadge() {
+        events.push('hideAboutBadge');
+      },
+      closeNewsletterWidget() {
+        events.push('closeNewsletterWidget');
+      },
+      hideMainMenuBanner() {
+        events.push('hideMainMenuBanner');
+      },
+      toggleHighScorePanel() {
+        events.push('toggleHighScorePanel');
+      },
+      toggleAchievementPanel() {
+        events.push('toggleAchievementPanel');
+      },
+      toggleSettingsPanel() {
+        events.push('toggleSettingsPanel');
+      },
+      toggleModsPanel() {
+        events.push('toggleModsPanel');
+      },
+      toggleHelpPanel() {
+        events.push('toggleHelpPanel');
+      },
+      showAboutBadge() {
+        events.push('showAboutBadge');
+      },
+      showNewsletterWidget() {
+        events.push('showNewsletterWidget');
+      },
+      showMainMenuBanner() {
+        events.push('showMainMenuBanner');
+      },
+    },
+    $(selector) {
+      if (selector === '#mainMenu') return menu;
+      throw new Error(`Selector chưa được hỗ trợ trong test: ${selector}`);
+    },
+  });
+
+  sandbox.window.window = sandbox.window;
+  sandbox.window.document = sandbox.document;
+  sandbox.window.$ = sandbox.$;
+  return sandbox;
+}
+
+function createMainMenuControl(name) {
+  return {
+    name,
+    disabled: false,
+    handler: null,
+    textValue: '',
+    visible: null,
+    addClass(className) {
+      if (className === 'disabled') this.disabled = true;
+      return this;
+    },
+    removeClass(className) {
+      if (className === 'disabled') this.disabled = false;
+      return this;
+    },
+    clickExclOnce(handler) {
+      this.handler = typeof handler === 'function' ? handler : null;
+      return this;
+    },
+    hide() {
+      this.visible = false;
+      return this;
+    },
+    show() {
+      this.visible = true;
+      return this;
+    },
+    text(value) {
+      this.textValue = value;
+      return this;
+    },
+  };
+}

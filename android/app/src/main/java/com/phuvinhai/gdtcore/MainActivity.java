@@ -2,11 +2,16 @@ package com.phuvinhai.gdtcore;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -24,8 +29,18 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends BridgeActivity {
     private AlertDialog activeInputDialog;
+    private static final String MODS_ROOT_NAME = "Game Dev Tycoon";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -34,6 +49,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         configureWebView();
         bridge.getWebView().addJavascriptInterface(new AndroidInputBridge(), "AndroidInputBridge");
+        bridge.getWebView().addJavascriptInterface(new AndroidModBridge(), "AndroidModBridge");
         enterImmersiveMode();
     }
 
@@ -73,6 +89,8 @@ public class MainActivity extends BridgeActivity {
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
@@ -107,6 +125,138 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void openInput(String inputId, String title, String value, int maxLength, boolean multiline, String inputType) {
             runOnUiThread(() -> showInputDialog(inputId, title, value, maxLength, multiline, inputType));
+        }
+    }
+
+    public class AndroidModBridge {
+        @JavascriptInterface
+        public String listMods() {
+            JSONObject result = new JSONObject();
+            JSONArray mods = new JSONArray();
+            File modsRoot = getModsRoot();
+            try {
+                result.put("root", modsRoot.getAbsolutePath());
+                result.put("needsPermission", needsExternalStorageManagerPermission());
+                if (needsExternalStorageManagerPermission()) {
+                    result.put("mods", mods);
+                    return result.toString();
+                }
+                if (!modsRoot.exists()) {
+                    modsRoot.mkdirs();
+                }
+                File[] folders = modsRoot.listFiles();
+                if (folders != null) {
+                    for (File folder : folders) {
+                        if (!folder.isDirectory()) {
+                            continue;
+                        }
+                        File packageFile = new File(folder, "package.json");
+                        if (!packageFile.isFile()) {
+                            continue;
+                        }
+                        try {
+                            JSONObject mod = new JSONObject(readUtf8(packageFile));
+                            mod.put("folder", folder.getAbsolutePath().replace("\\", "/"));
+                            mods.put(mod);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                result.put("mods", mods);
+            } catch (Exception ignored) {
+            }
+            return result.toString();
+        }
+
+        @JavascriptInterface
+        public boolean needsAllFilesAccess() {
+            return needsExternalStorageManagerPermission();
+        }
+
+        @JavascriptInterface
+        public void requestAllFilesAccess() {
+            if (!needsExternalStorageManagerPermission()) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(intent);
+                } catch (Exception error) {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean fileExists(String path) {
+            return path != null && new File(path).isFile();
+        }
+
+        @JavascriptInterface
+        public String toFileUrl(String path) {
+            if (path == null) {
+                return "";
+            }
+            String normalized = path.replace("\\", "/");
+            if (normalized.startsWith("file://")) {
+                return normalized;
+            }
+            return "file://" + normalized;
+        }
+
+        @JavascriptInterface
+        public String readTextFile(String path) {
+            if (path == null) {
+                return "";
+            }
+            try {
+                return readUtf8(new File(path));
+            } catch (Exception ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String readFileAsDataUrl(String path) {
+            if (path == null) {
+                return "";
+            }
+            try {
+                File file = new File(path);
+                byte[] bytes = new byte[(int) file.length()];
+                try (FileInputStream input = new FileInputStream(file)) {
+                    int offset = 0;
+                    int read;
+                    while (offset < bytes.length && (read = input.read(bytes, offset, bytes.length - offset)) > 0) {
+                        offset += read;
+                    }
+                }
+                return "data:" + guessMimeType(path) + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+            } catch (Exception ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            if (url == null || url.trim().isEmpty()) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getModsRootPath() {
+            return getModsRoot().getAbsolutePath().replace("\\", "/");
         }
     }
 
@@ -231,5 +381,43 @@ public class MainActivity extends BridgeActivity {
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private File getModsRoot() {
+        return new File(new File(Environment.getExternalStorageDirectory(), MODS_ROOT_NAME), "mods");
+    }
+
+    private boolean needsExternalStorageManagerPermission() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager();
+    }
+
+    private String readUtf8(File file) throws Exception {
+        StringBuilder builder = new StringBuilder();
+        char[] buffer = new char[4096];
+        try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+            int read;
+            while ((read = reader.read(buffer)) >= 0) {
+                builder.append(buffer, 0, read);
+            }
+        }
+        String text = builder.toString();
+        return text.startsWith("\uFEFF") ? text.substring(1) : text;
+    }
+
+    private String guessMimeType(String path) {
+        String lowerPath = path.toLowerCase();
+        if (lowerPath.endsWith(".css")) return "text/css";
+        if (lowerPath.endsWith(".js")) return "text/javascript";
+        if (lowerPath.endsWith(".json")) return "application/json";
+        if (lowerPath.endsWith(".png")) return "image/png";
+        if (lowerPath.endsWith(".jpg") || lowerPath.endsWith(".jpeg")) return "image/jpeg";
+        if (lowerPath.endsWith(".gif")) return "image/gif";
+        if (lowerPath.endsWith(".svg")) return "image/svg+xml";
+        if (lowerPath.endsWith(".woff")) return "font/woff";
+        if (lowerPath.endsWith(".woff2")) return "font/woff2";
+        if (lowerPath.endsWith(".ttf")) return "font/ttf";
+        if (lowerPath.endsWith(".otf")) return "font/otf";
+        if (lowerPath.endsWith(".eot")) return "application/vnd.ms-fontobject";
+        return "application/octet-stream";
     }
 }

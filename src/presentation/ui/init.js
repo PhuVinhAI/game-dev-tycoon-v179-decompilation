@@ -287,7 +287,7 @@ var UI = {};
     UI.showLocalizationCredits(GameManager.getPreferredLanguage(), $("#localizationCredits"), $(".localizationDiscussion"))
   };
   UI.toggleModsPanel = function() {
-    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
+    if (PlatformShim.ISWIN8 || (!PlatformShim.hasNode || !PlatformShim.hasNode()) && !PlatformShim.IS_MOBILE_WEBVIEW) return;
     UI.populateModsPanel();
     GameManager.pause(!0, !0);
     UI._prepareGreenworks && UI._prepareGreenworks();
@@ -342,7 +342,20 @@ var UI = {};
   UI.populateModsPanel = function() {
     var container = $("#modsPanelContent");
     container.empty();
-    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) return;
+    if (PlatformShim.ISWIN8 || (!PlatformShim.hasNode || !PlatformShim.hasNode()) && !PlatformShim.IS_MOBILE_WEBVIEW) return;
+    if (PlatformShim.IS_MOBILE_WEBVIEW && ModSupport.androidModsNeedPermission) {
+      var permissionPanel = $("<div></div>").addClass("modsDisclaimer");
+      permissionPanel.append($("<p></p>").text("Android cần quyền quản lý tệp để đọc thư mục mod ngoài app.".localize()));
+      permissionPanel.append($("<p></p>").text("Thư mục mod: {0}".format(ModSupport.androidModsRoot || "/sdcard/Game Dev Tycoon/mods")));
+      var permissionButton = $("<div></div>").addClass("selectorButton orangeButton windowLargeOkButton").text("Cấp quyền đọc thư mục mod".localize());
+      permissionButton.clickExcl(function() {
+        Sound.click();
+        window.AndroidModBridge && window.AndroidModBridge.requestAllFilesAccess && window.AndroidModBridge.requestAllFilesAccess()
+      });
+      permissionPanel.append(permissionButton);
+      container.append(permissionPanel);
+      return
+    }
     ModSupport.sortMods();
     for (var i = 0; i < ModSupport.availableMods.length; i++) {
       var mod = ModSupport.availableMods[i],

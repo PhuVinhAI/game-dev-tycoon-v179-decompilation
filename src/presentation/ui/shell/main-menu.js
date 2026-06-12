@@ -48,9 +48,10 @@
           closeMenu()
         });
         var modsButton = menu.find(".modsButton");
-        PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode() ? (modsButton.hide(), modsButton.clickExclOnce()) : (modsButton.show(), modsButton.clickExclOnce(function() { Sound.click();
+        var canShowMods = !PlatformShim.ISWIN8 && (PlatformShim.IS_MOBILE_WEBVIEW || PlatformShim.hasNode && PlatformShim.hasNode());
+        canShowMods ? (modsButton.show(), modsButton.clickExclOnce(function() { Sound.click();
           UI.toggleModsPanel();
-          closeMenu() }));
+          closeMenu() })) : (modsButton.hide(), modsButton.clickExclOnce());
         menu.find(".helpButton").clickExclOnce(function() { Sound.click();
           UI.toggleHelpPanel();
           closeMenu() });

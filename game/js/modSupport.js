@@ -4,6 +4,8 @@
 
 ModSupport.availableMods = [];
 ModSupport.currentMods = [];
+ModSupport.androidModsRoot = '';
+ModSupport.androidModsNeedPermission = !1;
 
 ModSupport.modsDescriptionsToLoad = 0;
 
@@ -182,6 +184,23 @@ ModSupport.checkAdditionalMods = function (companyMods, activeMods) {
 	return additionalMods;
 };
 /*					*/
+function setActiveModsInfo() {
+	/* Save Mod Id, Author and Name To company.mods */
+	GameManager.company.mods = [];
+	ModSupport.currentMods.forEach(function (e, i) {
+		var a = ModSupport.availableMods.first(function (mod) {
+			return mod.id == e;
+		});
+		if (a) {
+			GameManager.company.mods.push({
+				id: a.id,
+				name: a.name,
+				author: a.author,
+				version: a.version
+			});
+		}
+	});
+};
 
 ModSupport.init = function () {
 	var enabledMods = DataStore.getValue('enabledMods');
@@ -193,8 +212,13 @@ ModSupport.init = function () {
 		ModSupport.currentMods = JSON.parse(enabledMods);
 	}
 
+	if (PlatformShim.IS_MOBILE_WEBVIEW && window.AndroidModBridge) {
+		loadAndroidMods();
+		GDT.on(GDT.eventKeys.saves.saving, setActiveModsInfo);
+		return;
+	}
+
 	if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) {
-		// Mobile/WebView tạm thời tắt mod đọc thư mục; Phase sau sẽ thay bằng manifest hoặc bridge native.
 		ModSupport.availableMods = [];
 		ModSupport.currentMods = [];
 		DataStore.setValue('enabledMods', JSON.stringify([]));
@@ -342,24 +366,50 @@ ModSupport.init = function () {
 		}
 		return 0;
 	}
-
-
-	var setActiveModsInfo = function (s) {
-		/* Save Mod Id, Author and Name To company.mods */
-		GameManager.company.mods = [];
-		ModSupport.currentMods.forEach(function (e, i) {
-			var a = ModSupport.availableMods.first(function (mod) {
-				return mod.id == e;
-			});
-			GameManager.company.mods.push({
-				id: a.id,
-				name: a.name,
-				author: a.author,
-				version: a.version
-			});
-		});
-	};
 	GDT.on(GDT.eventKeys.saves.saving, setActiveModsInfo);
 };
+
+function loadAndroidMods() {
+	ModSupport.availableMods = [];
+	var resultText = window.AndroidModBridge.listMods();
+	var result = { mods: [] };
+	try {
+		result = JSON.parse(resultText || '{"mods":[]}');
+	} catch (e) {
+		Logger.LogModError('Could not parse Android mods list.', e, 'Could not parse Android mods list.');
+	}
+	ModSupport.androidModsRoot = result.root || window.AndroidModBridge.getModsRootPath && window.AndroidModBridge.getModsRootPath() || '';
+	ModSupport.androidModsNeedPermission = !!result.needsPermission;
+	if (ModSupport.androidModsNeedPermission) {
+		ModSupport.currentMods = [];
+		GDT.fire({}, GDT.eventKeys.mod.allLoaded);
+		return;
+	}
+	var mods = result.mods || [];
+	for (var i = 0; i < mods.length; i++) {
+		var mod = mods[i];
+		try {
+			mod.folder = mod.folder || '';
+			if (mod.main && mod.main.substr(0, 2) == './') {
+				mod.main = mod.main.substr(2);
+			}
+			mod.image = getAndroidModImage(mod);
+			ModSupport.availableMods.push(mod);
+		} catch (e) {
+			Logger.LogModError('Could not parse package.json: {0}'.format(mod.folder + '/package.json'), e, 'Could not parse package.json: {0}'.format(mod.folder + '/package.json'));
+		}
+	}
+	ModSupport.loadMods();
+}
+
+function getAndroidModImage(mod) {
+	var image = mod.image && mod.image.trim() !== '' ? mod.image : 'image.png';
+	if (image.substr(0, 2) == './') image = image.substr(2);
+	var imagePath = (mod.folder + '/' + image).replaceAll('//', '/');
+	if (!window.AndroidModBridge.fileExists(imagePath)) {
+		imagePath = (mod.folder + '/image.png').replaceAll('//', '/');
+	}
+	return window.AndroidModBridge.fileExists(imagePath) ? window.AndroidModBridge.toFileUrl(imagePath) : './images/mod-image.png';
+}
 
 //superb end
