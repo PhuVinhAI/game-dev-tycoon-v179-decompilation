@@ -98,6 +98,20 @@
     return !!activeInputId || nowMs() < resizeSuppressUntil
   }
 
+  function clearWebSelection() {
+    try {
+      var selection = window.getSelection && window.getSelection();
+      if (selection) selection.removeAllRanges()
+    } catch (err) {}
+  }
+
+  function suppressSelectionEvent(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (event && event.stopPropagation) event.stopPropagation();
+    clearWebSelection();
+    return !1
+  }
+
   function getLiveTarget(id) {
     var target = targets[id];
     if (target && (!target.ownerDocument || target.ownerDocument.documentElement.contains(target))) return target;
@@ -171,6 +185,10 @@
   };
 
   onReady(function() {
+    document.addEventListener("selectstart", suppressSelectionEvent, !0);
+    document.addEventListener("contextmenu", suppressSelectionEvent, !0);
+    document.addEventListener("dblclick", suppressSelectionEvent, !0);
+    document.addEventListener("selectionchange", clearWebSelection, !0);
     document.addEventListener("focusin", interceptFocusEvent, !0);
     if (window.PointerEvent) document.addEventListener("pointerdown", interceptInputEvent, !0);
     else {

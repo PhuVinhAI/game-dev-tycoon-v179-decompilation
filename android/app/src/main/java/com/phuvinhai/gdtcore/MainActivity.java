@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.Base64;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -28,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,12 +42,35 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends BridgeActivity {
     private AlertDialog activeInputDialog;
+    private long lastWebViewTapTime;
     private static final String MODS_ROOT_NAME = "Game Dev Tycoon";
+    private static final int GAME_WEBVIEW_INITIAL_SCALE = 50;
+    private static final long DOUBLE_TAP_TIMEOUT_MS = 300L;
+    private static final String GAME_VIEWPORT_SCRIPT =
+            "(function(){"
+                    + "var content='width=1024, initial-scale=0.5, maximum-scale=0.5, minimum-scale=0.5, user-scalable=no, viewport-fit=cover';"
+                    + "var meta=document.querySelector('meta[name=\"viewport\"]');"
+                    + "if(!meta){meta=document.createElement('meta');meta.name='viewport';document.head.appendChild(meta);}"
+                    + "meta.setAttribute('content',content);"
+                    + "document.documentElement.style.background='#000';"
+                    + "document.body&&document.body.style.setProperty('background','#000','important');"
+                    + "document.documentElement.style.webkitUserSelect='none';"
+                    + "document.documentElement.style.userSelect='none';"
+                    + "var selection=window.getSelection&&window.getSelection();"
+                    + "if(selection){selection.removeAllRanges();}"
+                    + "})();";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         configureWindow();
+        bridgeBuilder.addWebViewListener(new WebViewListener() {
+            @Override
+            public void onPageLoaded(WebView webView) {
+                applyGameViewportScale(webView);
+                enterImmersiveMode();
+            }
+        });
         super.onCreate(savedInstanceState);
         configureWebView();
         bridge.getWebView().addJavascriptInterface(new AndroidInputBridge(), "AndroidInputBridge");
@@ -84,7 +109,8 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void configureWebView() {
-        WebSettings settings = bridge.getWebView().getSettings();
+        WebView webView = bridge.getWebView();
+        WebSettings settings = webView.getSettings();
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
@@ -98,9 +124,48 @@ public class MainActivity extends BridgeActivity {
         settings.setTextZoom(100);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
-        bridge.getWebView().setFocusable(true);
-        bridge.getWebView().setFocusableInTouchMode(true);
-        bridge.getWebView().requestFocusFromTouch();
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
+        webView.requestFocusFromTouch();
+        webView.setLongClickable(false);
+        webView.setHapticFeedbackEnabled(false);
+        webView.setOnLongClickListener(view -> true);
+        webView.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN) {
+                clearWebSelection(webView);
+                return true;
+            }
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                long now = System.currentTimeMillis();
+                if (now - lastWebViewTapTime < DOUBLE_TAP_TIMEOUT_MS) {
+                    lastWebViewTapTime = 0L;
+                    clearWebSelection(webView);
+                    return true;
+                }
+                lastWebViewTapTime = now;
+            }
+            return false;
+        });
+        webView.setInitialScale(GAME_WEBVIEW_INITIAL_SCALE);
+        applyGameViewportScale(webView);
+    }
+
+    private void applyGameViewportScale(WebView webView) {
+        if (webView == null) {
+            return;
+        }
+        webView.setInitialScale(GAME_WEBVIEW_INITIAL_SCALE);
+        webView.evaluateJavascript(GAME_VIEWPORT_SCRIPT, null);
+    }
+
+    private void clearWebSelection(WebView webView) {
+        if (webView == null) {
+            return;
+        }
+        webView.evaluateJavascript(
+                "window.getSelection&&window.getSelection().removeAllRanges();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();",
+                null
+        );
     }
 
     private void enterImmersiveMode() {
@@ -315,17 +380,9 @@ public class MainActivity extends BridgeActivity {
             if (dialogWindow != null) {
                 dialogWindow.setSoftInputMode(
                         WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-                                | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                                | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
                 );
             }
-
-            editor.requestFocus();
-            editor.postDelayed(() -> {
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) {
-                    imm.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT);
-                }
-            }, 120);
         });
         activeInputDialog.show();
     }

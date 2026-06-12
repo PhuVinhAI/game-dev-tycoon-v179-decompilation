@@ -5,10 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../helpers/game-runtime.js';
 
 describe('mobile build config', () => {
-  it('injects the Android native input bridge and smaller viewport into the payload', () => {
+  it('injects the Android native input bridge and APK-style WebView viewport into the payload', () => {
     const source = readFileSync(join(repoRoot, 'tools/build-mobile.mjs'), 'utf8');
 
-    expect(source).toContain("width=1440,minimum-scale=0.25,maximum-scale=1.0,user-scalable=no,viewport-fit=cover");
+    expect(source).toContain("width=1024,initial-scale=0.5,minimum-scale=0.5,maximum-scale=0.5,user-scalable=no,viewport-fit=cover");
+    expect(source).toContain('-webkit-tap-highlight-color: transparent');
+    expect(source).toContain('user-select: none !important');
+    expect(source).toContain('::selection');
     expect(source).toContain("src/mobile/android-native-input.js");
     expect(source).toContain('<script src="./js/android-native-input.js"></script>');
     expect(source).toContain('build mobile: Android native input bridge is not injected');
@@ -30,15 +33,32 @@ describe('mobile build config', () => {
     expect(source).toContain('if (activeInputId == id) activeInputId = null');
     expect(source).toContain('document.addEventListener("pointerdown", interceptInputEvent, !0)');
     expect(source).toContain('document.addEventListener("focusin", interceptFocusEvent, !0)');
+    expect(source).toContain('document.addEventListener("selectstart", suppressSelectionEvent, !0)');
+    expect(source).toContain('document.addEventListener("contextmenu", suppressSelectionEvent, !0)');
+    expect(source).toContain('document.addEventListener("dblclick", suppressSelectionEvent, !0)');
+    expect(source).toContain('document.addEventListener("selectionchange", clearWebSelection, !0)');
     expect(source).toContain('if (nowMs() < suppressUntil || activeInputId) return');
     expect(source).not.toContain('mobileInputProxy');
     expect(source).not.toContain('mobile-input-proxy-open');
     expect(source).not.toContain('document.addEventListener("focusin", interceptInputEvent, !0)');
     expect(activity).toContain('addJavascriptInterface(new AndroidInputBridge(), "AndroidInputBridge")');
+    expect(activity).toContain('GAME_WEBVIEW_INITIAL_SCALE = 50');
+    expect(activity).toContain("width=1024, initial-scale=0.5, maximum-scale=0.5, minimum-scale=0.5, user-scalable=no, viewport-fit=cover");
+    expect(activity).toContain('bridgeBuilder.addWebViewListener(new WebViewListener()');
+    expect(activity).toContain('webView.setInitialScale(GAME_WEBVIEW_INITIAL_SCALE)');
+    expect(activity).toContain('DOUBLE_TAP_TIMEOUT_MS = 300L');
+    expect(activity).toContain('webView.setLongClickable(false)');
+    expect(activity).toContain('webView.setOnLongClickListener(view -> true)');
+    expect(activity).toContain('MotionEvent.ACTION_POINTER_DOWN');
+    expect(activity).toContain('clearWebSelection(webView)');
     expect(activity).toContain('new AlertDialog.Builder(this)');
     expect(activity).toContain('.setPositiveButton("OK", null)');
     expect(activity).toContain('finishNativeInput(inputId, editor.getText().toString())');
     expect(activity).toContain('EditorInfo.IME_ACTION_DONE');
+    expect(activity).toContain('WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN');
+    expect(activity).not.toContain('WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE');
+    expect(activity).not.toContain('editor.requestFocus();');
+    expect(activity).not.toContain('imm.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)');
     expect(activity).not.toContain('setNegativeButton');
     expect(activity).not.toContain('Button cancelButton');
   });
