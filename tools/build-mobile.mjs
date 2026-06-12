@@ -30,7 +30,6 @@ const excludedTopLevel = new Set([
   'mods_ws',
   'temp',
   'ugc',
-  'locales',
 ]);
 
 const excludedFiles = new Set([
@@ -94,8 +93,10 @@ function patchMobileRuntime() {
   let html = readFileSync(htmlPath, 'utf8');
   html = html.replace(
     '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no" />',
-    '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no,viewport-fit=cover" />'
+    '<meta name="viewport" content="width=1366,minimum-scale=0.25,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />'
   );
+  html = html.replace(/\s*<script src="\.\/libs\/mkdirp\.js"><\/script>\r?\n?/g, '\n');
+  html = html.replace(/\.\/images\/splashScreen\.png/g, './images/splashscreen.png');
   html = html.replace(
     '</head>',
     '    <link rel="stylesheet" href="./css/mobile-apk.css" />\n</head>'
@@ -115,9 +116,12 @@ function patchMobileRuntime() {
       '  overflow: hidden;',
       '  background: #000;',
       '  touch-action: none;',
+      '  overscroll-behavior: none;',
       '}',
       '',
       'body {',
+      '  position: fixed;',
+      '  inset: 0;',
       '  user-select: none;',
       '  -webkit-user-select: none;',
       '  -webkit-touch-callout: none;',
@@ -128,7 +132,9 @@ function patchMobileRuntime() {
       '}',
       '',
       '#gameContainerWrapper {',
+      '  position: fixed !important;',
       '  inset: 0;',
+      '  overflow: hidden;',
       '}',
       '',
     ].join('\n'),
@@ -145,12 +151,21 @@ function assertPayload() {
     'js/modSupport.js',
     'i18n/languages.js',
     'css/mobile-apk.css',
+    'images/splashscreen.png',
   ];
   for (const file of required) {
     const target = join(mobileRoot, file);
     if (!existsSync(target) || !statSync(target).isFile()) {
       throw new Error(`build mobile: missing ${file}`);
     }
+  }
+
+  const html = readFileSync(join(mobileRoot, 'defaultBrowser.html'), 'utf8');
+  if (html.includes('libs/mkdirp.js')) {
+    throw new Error('build mobile: defaultBrowser.html still references libs/mkdirp.js');
+  }
+  if (html.includes('./images/splashScreen.png')) {
+    throw new Error('build mobile: defaultBrowser.html still references images/splashScreen.png');
   }
 }
 

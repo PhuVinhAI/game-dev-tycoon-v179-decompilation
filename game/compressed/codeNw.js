@@ -2426,7 +2426,8 @@ var SplashScreen = {},
   CustomAlert.init();
   function isTouchRuntime() { return !!(PlatformShim.isTouchCapable && PlatformShim.isTouchCapable()) }
   // initGame: điểm vào chính lúc DOM sẵn sàng — init canvas, sound, GameManager, EULA, DataStore.
-  var updateSplashPosition, initGame = function() {
+  var startupInitialized = !1,
+    updateSplashPosition, initGame = function() {
       var progressElement = $("#splashProgress");
       progressElement.hide();
       $("#gameReadyLabel").hide();
@@ -2440,6 +2441,7 @@ var SplashScreen = {},
       CanvasManager.init(document.getElementById("canvasContainer"));
       CanvasManager.initLeftScreen(document.getElementById("canvasContainerLeft"));
       CanvasManager.initRightScreen(document.getElementById("canvasContainerRight"));
+      startupInitialized = !0;
       updateSplashPosition();
       // ghg0/ghg1: chế độ Lite/trial (tên nội bộ GDT — giữ nguyên)
       GameManager.ghg0() ? ($("#gamePreviewLabel").text(">> Lite Version <<".localize()), GameManager.ghg1()) : $("#gamePreviewLabel").hide();
@@ -2494,6 +2496,7 @@ var SplashScreen = {},
   var lastWindowWidth, lastWindowHeight, onResizeSettled = function() {
       var width = $(window).width(),
         height = $(window).height();
+      if (!startupInitialized) return;
       if (width != lastWindowWidth || height != lastWindowHeight) lastWindowWidth = width, lastWindowHeight = height, $("#splashScreen").is(":visible") ? updateSplashPosition && updateSplashPosition() : (GameManager.pause(!0), GameManager.autoSave(function() {
         GameManager.reload("auto",
           void 0, void 0, !0)
@@ -2503,10 +2506,12 @@ var SplashScreen = {},
     applyWindowSize = function() { var width = $(window).width(),
         height = $(window).height();
       $(document.body).width(width).height(height);
+      if (!startupInitialized || !CanvasManager.updateCanvasSizes) return;
       CanvasManager.updateCanvasSizes(width, height);
       CanvasManager.update() },
     resizeTimer;
-  $(window).resize(function() { applyWindowSize();
+  $(window).resize(function() { if (!startupInitialized) return;
+    applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
   // Điểm vào: chỉ desktop/WebView thường (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
