@@ -1,1 +1,140 @@
-for(var tagMod={},i=0;i<ModSupport.availableMods.length;i++){var mod=ModSupport.availableMods[i];if("TAGMod"==mod.id){window.MOD_DIR="file://"+mod.folder+"/";break}}!function(){function e(t){return new Promise(function(e,s){GDT.loadJs(["{0}/{1}".format(mod.folder,t)],function(){e()},function(){alert("TAG Mod: Failed to load '"+t+"'"),console.log("TAG Mod: '"+t+"' has failed to load"),s()})})}$("head").append('<link rel="stylesheet" href="'+MOD_DIR+'css/open-sans.css" rel="stylesheet" type="text/css"><link rel="stylesheet" href="'+MOD_DIR+'css/roboto.css" rel="stylesheet" type="text/css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/buttons.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/general.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/mainmenu.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/scrollbar.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/forms.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/list.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/contextmenu.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/points.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/modals.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/icons.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/hud.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/staff.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/newgame.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/gamedevelopment.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/gamerelease.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/gamereviews.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/notifications.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/research.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/gamehistory.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/infostats.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/createengine.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/training.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/marketing.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/contracts.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/companysetup.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/saveload.css"><link rel="stylesheet" type="text/css" href="'+MOD_DIR+'css/hardware.css">'),$("#notificationContentTemplate").find(".notificationOption3").hide(),$("#resources").append('<div id="tagGenWindowTemplate"><div class="featureWindowTitle windowTitle"></div><div class="featureSelectionPanel featureSelectionPanelHiddenState"> <div class="windowTitle smallerWindowTitle">ll:{Selected Features}</div> <div class="cost"></div> <div class="featureSelectionContainer featurePanel"></div> </div> <div class="featureStaffAsignPanel hidden"> <div class="windowTitle smallerWindowTitle">ll:{Staff}</div> <div class="staffListContainer"></div> </div> </div>'),GDT.loadJs(["{0}/{1}".format(mod.folder,"libs/promise.js")],function(){Promise.all([e("libs/circle-progress.js"),e("libs/Chart.min.js"),e("Code/polyfills.js")]).then(function(){return Promise.all([e("Code/util.js"),e("Code/localization.js").then(function(){return window.TM_LANGS_LOADED})])}).then(function(){e("Code/overrides.js"),e("Code/settings.js"),e("Code/mainmenu.js"),e("Code/resources-transform.js"),e("Code/gameloop.js"),e("Code/contextmenu.js"),e("Code/modals.js"),e("Code/hud.js"),e("Code/notifications.js"),e("Code/newgame.js"),e("Code/gamedevelopment.js"),e("Code/gamereviews.js"),e("Code/gamehistory.js"),e("Code/createengine.js"),e("Code/infostats.js"),e("Code/staff.js"),e("Code/training.js"),e("Code/marketing.js"),e("Code/convention.js"),e("Code/contracts.js"),e("Code/rnd.js"),e("Code/hardware.js"),GDT.getDataStore("TAGMod").settings["dark-mode"]&&$("body").addClass("dark-mode")})},function(){alert("TAG Mod: Failed to load 'libs/promise.js'"),console.log("TAG Mod: 'libs/promise.js' has failed to load")}),$("body").on("click","a[target=_blank]",function(e){e.preventDefault(),require("nw.gui").Shell.openExternal(e.currentTarget.href)})}();
+var tagMod = {};
+var mod = null;
+
+for (var modIndex = 0; modIndex < ModSupport.availableMods.length; modIndex++) {
+  var availableMod = ModSupport.availableMods[modIndex];
+  if (availableMod.id == "TAGMod") {
+    mod = availableMod;
+    window.MOD_DIR = "file://" + mod.folder + "/";
+    break;
+  }
+}
+
+(function() {
+  function loadModScript(relativePath) {
+    return new Promise(function(resolve, reject) {
+      GDT.loadJs(["{0}/{1}".format(mod.folder, relativePath)], function() {
+        resolve();
+      }, function() {
+        alert("TAG Mod: Failed to load '" + relativePath + "'");
+        console.log("TAG Mod: '" + relativePath + "' has failed to load");
+        reject();
+      });
+    });
+  }
+
+  function appendTagStylesheets() {
+    var stylesheets = [
+      "css/open-sans.css",
+      "css/roboto.css",
+      "css/buttons.css",
+      "css/general.css",
+      "css/mainmenu.css",
+      "css/scrollbar.css",
+      "css/forms.css",
+      "css/list.css",
+      "css/contextmenu.css",
+      "css/points.css",
+      "css/modals.css",
+      "css/icons.css",
+      "css/hud.css",
+      "css/staff.css",
+      "css/newgame.css",
+      "css/gamedevelopment.css",
+      "css/gamerelease.css",
+      "css/gamereviews.css",
+      "css/notifications.css",
+      "css/research.css",
+      "css/gamehistory.css",
+      "css/infostats.css",
+      "css/createengine.css",
+      "css/training.css",
+      "css/marketing.css",
+      "css/contracts.css",
+      "css/companysetup.css",
+      "css/saveload.css",
+      "css/hardware.css"
+    ];
+
+    var html = "";
+    for (var styleIndex = 0; styleIndex < stylesheets.length; styleIndex++) {
+      html += '<link rel="stylesheet" type="text/css" href="' + MOD_DIR + stylesheets[styleIndex] + '">';
+    }
+    $("head").append(html);
+  }
+
+  function appendSharedTemplates() {
+    $("#notificationContentTemplate").find(".notificationOption3").hide();
+    $("#resources").append(
+      '<div id="tagGenWindowTemplate">' +
+      '<div class="featureWindowTitle windowTitle"></div>' +
+      '<div class="featureSelectionPanel featureSelectionPanelHiddenState">' +
+      '<div class="windowTitle smallerWindowTitle">' + "Selected Features".localize() + '</div>' +
+      '<div class="cost"></div>' +
+      '<div class="featureSelectionContainer featurePanel"></div>' +
+      '</div>' +
+      '<div class="featureStaffAsignPanel hidden">' +
+      '<div class="windowTitle smallerWindowTitle">' + "Staff".localize() + '</div>' +
+      '<div class="staffListContainer"></div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function loadRuntimeModules() {
+    var modules = [
+      "Code/overrides.js",
+      "Code/settings.js",
+      "Code/mainmenu.js",
+      "Code/resources-transform.js",
+      "Code/gameloop.js",
+      "Code/contextmenu.js",
+      "Code/modals.js",
+      "Code/hud.js",
+      "Code/notifications.js",
+      "Code/newgame.js",
+      "Code/gamedevelopment.js",
+      "Code/gamereviews.js",
+      "Code/gamehistory.js",
+      "Code/createengine.js",
+      "Code/infostats.js",
+      "Code/staff.js",
+      "Code/training.js",
+      "Code/marketing.js",
+      "Code/convention.js",
+      "Code/contracts.js",
+      "Code/rnd.js",
+      "Code/hardware.js"
+    ];
+
+    for (var moduleIndex = 0; moduleIndex < modules.length; moduleIndex++) {
+      loadModScript(modules[moduleIndex]);
+    }
+
+    if (GDT.getDataStore("TAGMod").settings["dark-mode"]) {
+      $("body").addClass("dark-mode");
+    }
+  }
+
+  appendTagStylesheets();
+  appendSharedTemplates();
+
+  GDT.loadJs(["{0}/{1}".format(mod.folder, "libs/promise.js")], function() {
+    Promise.all([
+      loadModScript("libs/circle-progress.js"),
+      loadModScript("libs/Chart.min.js"),
+      loadModScript("Code/polyfills.js")
+    ]).then(function() {
+      // Bản dịch TAG phải nạp xong trước HUD, Info & Stats và sales card.
+      return Promise.all([
+        loadModScript("Code/util.js"),
+        loadModScript("Code/localization.js").then(function() {
+          return window.TM_LANGS_LOADED;
+        })
+      ]);
+    }).then(loadRuntimeModules);
+  }, function() {
+    alert("TAG Mod: Failed to load 'libs/promise.js'");
+    console.log("TAG Mod: 'libs/promise.js' has failed to load");
+  });
+})();

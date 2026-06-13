@@ -1,1 +1,252 @@
-$(function(){function u(t,e){return $('<div class="tm-contract-requirement-item"><div class="tm-contract-requirement-item-label">'+t+':</div><div class="tm-contract-requirement-item-value">'+e+"</div></div>")}function y(t){return t.description.substr("Publisher: {0}".localize().format("").length)}tagMod.patch(UI,"showFindContractWorkMenu",function(){var t=$("#findContractWorkWindow").parent();t.css("width","500px").css("left",parseInt(t.css("left"))+50+"px");var e,a,i,n=ProjectContracts.getAvailable(GameManager.company,GameManager.uiSettings.selectedContractType);"generic"==GameManager.uiSettings.selectedContractType?(i=n,tagMod.setupSingleContainerListDisplay($("#contractSliderContainer"),i,function(t,e){var a=$('<div class="tm-list-content"><div class="tm-contract-title"></div><div class="tm-contract-desc"></div><div class="tm-contract-point-reqs pointDisplayContainer"></div><div class="tm-contract-requirements"></div></div>'),i=a.find(".tm-contract-title"),n=a.find(".tm-contract-desc"),r=a.find(".tm-contract-point-reqs"),l=a.find(".tm-contract-requirements");return i.text(t.name),n.text(t.description),t.requiredD&&r.append('<div class="pointsDisplay designPoints pointsShowLabel">'+t.requiredD+"</div>"),t.requiredT&&r.append('<div class="pointsDisplay technologyPoints pointsShowLabel">'+t.requiredT+"</div>"),t.weeksToFinish&&l.append(u("Time".localize(),"{0} Weeks".localize().format(t.weeksToFinish))),t.payment&&l.append(u("Pay".localize(),'<div class="green">'+UI.getShortNumberString(t.payment)+"</div>")),t.penalty&&l.append(u("Penalty".localize(),'<div class="red">'+UI.getShortNumberString(t.penalty)+"</div>")),a.append('<div class="cardId" style="display:none">'+e+"</div>"),a})):(e=n,(a=$("#findContractWorkWindow").parent()).append('<div class="tm-modal-side-panel tm-modal-side-panel-left"><div class="tm-modal-title">{0}</div><div class="tm-contract-game-list tm-modal-side-panel-content"></div></div>'.format("Game Contracts".localize())),$("#findContractWorkWindow .windowTitle").removeClass("windowTitle").addClass("tm-modal-title has-subtitle").html('<div class="tm-modal-title-main"></div><div class="tm-modal-title-sub"></div>'),tagMod.setupListDisplay(a.find(".tm-contract-game-list"),$("#contractSliderContainer"),e,function(a,t){var e=y(a),i=a.gameSize?General.getGameSizeLabel(a.gameSize):"Any".localize(),n=a.platform?a.platform:"Any".localize();a.disabled=!1,$("#findContractWorkWindow .tm-modal-title-main").text(a.name),$("#findContractWorkWindow .tm-modal-title-sub").text(e);var r=$('<div class="tm-list-content"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-contract-pitch"></div></div><div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div><div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'.format("Conditions".localize(),"Platforms".localize())),l=r.find(".tm-contract-rating"),c=r.find(".tm-contract-pitch"),o=r.find(".tm-contract-requirements"),s=r.find(".tm-contract-audience"),d=r.find(".tm-contract-platforms");if(generateReviewCircle(l,120,a.minScore,!0,["#408400","#a5cf00"]),c.html(UI.getHtmlText("Dear {0},\n\nWe here at {1} have an offer to help develop a {2} {3} game on {4} platform for {5} royalties.\n\nThank You.".localize().format(GameManager.company.name,e,i,null!=a.genre?a.genre:"",n,tagMod.toPercent(a.royaltyRate)))),a.topic){var m=Topics.topics.first(function(t){return t.id===a.topic}),p=u("Topic".localize(),a.topic);o.append(p),-1==GameManager.company.topics.indexOf(m)&&(p.find(".tm-contract-requirement-item-value").append(' <span class="red">(Not Avail.)</span>'.localize()),a.disabled=!0)}if(a.genre&&o.append(u("Genre".localize(),a.genre)),o.append(u("Game Size".localize(),i)),o.append(u("Royalties".localize(),'<div class="green">'+tagMod.toPercent(a.royaltyRate)+"</div>")),a.payment&&o.append(u("Up-front Pay".localize(),'<div class="red">'+UI.getShortNumberString(a.payment)+"</div>")),a.penalty&&o.append(u("Penalty".localize(),'<div class="red">'+UI.getShortNumberString(a.penalty)+"</div>")),a.gameAudience){var v=MOD_DIR+"Img/Ratings/"+a.gameAudience+".png";s.append('<img class="tm-audience-rating" src="'+v+'" />')}if(a.platform){if(n=Platforms.allPlatforms.first(function(t){return t.id===a.platform})){v=Platforms.getPlatformImage(n,GameManager.company.currentWeek);var f=-1!=GameManager.company.licencedPlatforms.indexOf(n),g=n.name;f||(g+=" <span class='red'>({0})</span>".format("No License".localize()),a.disabled=!0,a.tryEnable=function(t){if(a.topic){var e=Topics.topics.first(function(t){return t.id===a.topic});if(-1==GameManager.company.topics.indexOf(e))return!1}return UI.buyPlatform(n.name,t),!1}),d.append('<div class="tm-platform"><div class="tm-platform-img"><img src="'+v+'" /></div><div class="tm-platform-label">'+g+"</div></div>")}}else d.append('<div class="tm-platform"><div class="tm-platform-img"><img src="./images/platforms/any.png" /></div><div class="tm-platform-label">{0}</div></div>'.format("Any".localize()));return r.append('<div class="cardId" style="display:none">'+t+"</div>"),r},function(e,t){var a=$('<div class="btn-tm-action btn-tm-action-light btn-tm-list-select'+(0==t?" selected":"")+' tm-game-item"><div class="tm-game-item-rating"></div><div class="tm-game-item-title-wrapper"><div class="tm-game-item-title"></div><div class="tm-game-item-subtitle"></div></div><div class="tm-game-item-platform"></div></div>'),i=a.find(".tm-game-item-rating"),n=a.find(".tm-game-item-title"),r=a.find(".tm-game-item-subtitle"),l=a.find(".tm-game-item-platform"),c=y(e);if(generateReviewCircle(i,50,e.minScore,!0,["#408400","#a5cf00"]),n.text(e.name),r.text(c),e.platform){var o=Platforms.allPlatforms.first(function(t){return t.id===e.platform});if(o){var s=Platforms.getPlatformImage(o,GameManager.company.currentWeek);l.html('<img src="'+s+'" />')}}else l.html('<img src="./images/platforms/any.png" />');return a}));var r=$("#findContractWorkWindow");r.find(".okButton").clickExclOnce(function(){Sound.click();var t=$("#findContractWorkWindow").find(".cardId").text();if(null!=t){var e=n[parseInt(t)];if(e){if(e.disabled)return e.tryEnable?void e.tryEnable(function(){r.dialog("close"),GameManager.startContract(e)}):void r.find(".okButton").parent().effect("shake",{times:2,distance:5},50);r.dialog("close"),GameManager.startContract(e)}}})})});
+$(function() {
+  function buildRequirementRow(label, value) {
+    return $(
+      '<div class="tm-contract-requirement-item"><div class="tm-contract-requirement-item-label">' + label +
+      ':</div><div class="tm-contract-requirement-item-value">' + value + "</div></div>"
+    );
+  }
+
+  function getPublisherName(description) {
+    return description.substr("Publisher: {0}".localize().format("").length);
+  }
+
+  tagMod.patch(UI, "showFindContractWorkMenu", function() {
+    var modalContainer = $("#findContractWorkWindow").parent();
+    modalContainer.css("width", "500px").css("left", parseInt(modalContainer.css("left")) + 50 + "px");
+
+    var gameContracts = null;
+    var availableContracts = ProjectContracts.getAvailable(
+      GameManager.company,
+      GameManager.uiSettings.selectedContractType
+    );
+
+    if (GameManager.uiSettings.selectedContractType == "generic") {
+      gameContracts = availableContracts;
+      tagMod.setupSingleContainerListDisplay(
+        $("#contractSliderContainer"),
+        gameContracts,
+        function(contract, contractIndex) {
+          var detailPanel = $(
+            '<div class="tm-list-content"><div class="tm-contract-title"></div><div class="tm-contract-desc"></div>' +
+            '<div class="tm-contract-point-reqs pointDisplayContainer"></div><div class="tm-contract-requirements"></div></div>'
+          );
+          var titleElement = detailPanel.find(".tm-contract-title");
+          var descriptionElement = detailPanel.find(".tm-contract-desc");
+          var pointsElement = detailPanel.find(".tm-contract-point-reqs");
+          var requirementsElement = detailPanel.find(".tm-contract-requirements");
+
+          titleElement.text(contract.name);
+          descriptionElement.text(contract.description);
+
+          if (contract.requiredD) {
+            pointsElement.append(
+              '<div class="pointsDisplay designPoints pointsShowLabel">' + contract.requiredD + "</div>"
+            );
+          }
+          if (contract.requiredT) {
+            pointsElement.append(
+              '<div class="pointsDisplay technologyPoints pointsShowLabel">' + contract.requiredT + "</div>"
+            );
+          }
+          if (contract.weeksToFinish) {
+            requirementsElement.append(
+              buildRequirementRow("Time".localize(), "{0} Weeks".localize().format(contract.weeksToFinish))
+            );
+          }
+          if (contract.payment) {
+            requirementsElement.append(
+              buildRequirementRow("Pay".localize(), '<div class="green">' + UI.getShortNumberString(contract.payment) + "</div>")
+            );
+          }
+          if (contract.penalty) {
+            requirementsElement.append(
+              buildRequirementRow("Penalty".localize(), '<div class="red">' + UI.getShortNumberString(contract.penalty) + "</div>")
+            );
+          }
+
+          detailPanel.append('<div class="cardId" style="display:none">' + contractIndex + "</div>");
+          return detailPanel;
+        }
+      );
+    } else {
+      gameContracts = availableContracts;
+      var sidePanelContainer = $("#findContractWorkWindow").parent();
+      sidePanelContainer.append(
+        '<div class="tm-modal-side-panel tm-modal-side-panel-left"><div class="tm-modal-title">{0}</div><div class="tm-contract-game-list tm-modal-side-panel-content"></div></div>'
+          .format("Game Contracts".localize())
+      );
+
+      $("#findContractWorkWindow .windowTitle").removeClass("windowTitle").addClass("tm-modal-title has-subtitle").html(
+        '<div class="tm-modal-title-main"></div><div class="tm-modal-title-sub"></div>'
+      );
+
+      tagMod.setupListDisplay(
+        sidePanelContainer.find(".tm-contract-game-list"),
+        $("#contractSliderContainer"),
+        gameContracts,
+        function(contract, contractIndex) {
+          var publisherName = getPublisherName(contract.description);
+          var gameSizeLabel = contract.gameSize ? General.getGameSizeLabel(contract.gameSize) : "Any".localize();
+          var platformLabel = contract.platform ? contract.platform : "Any".localize();
+          contract.disabled = false;
+
+          $("#findContractWorkWindow .tm-modal-title-main").text(contract.name);
+          $("#findContractWorkWindow .tm-modal-title-sub").text(publisherName);
+
+          var detailPanel = $(
+            '<div class="tm-list-content"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-contract-pitch"></div></div>' +
+            '<div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div>' +
+            '<div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'
+              .format("Conditions".localize(), "Platforms".localize())
+          );
+
+          var ratingElement = detailPanel.find(".tm-contract-rating");
+          var pitchElement = detailPanel.find(".tm-contract-pitch");
+          var requirementsElement = detailPanel.find(".tm-contract-requirements");
+          var audienceElement = detailPanel.find(".tm-contract-audience");
+          var platformsElement = detailPanel.find(".tm-contract-platforms");
+
+          generateReviewCircle(ratingElement, 120, contract.minScore, true, ["#408400", "#a5cf00"]);
+          pitchElement.html(UI.getHtmlText(
+            "Dear {0},\n\nWe here at {1} have an offer to help develop a {2} {3} game on {4} platform for {5} royalties.\n\nThank You."
+              .localize()
+              .format(
+                GameManager.company.name,
+                publisherName,
+                gameSizeLabel,
+                contract.genre != null ? contract.genre : "",
+                platformLabel,
+                tagMod.toPercent(contract.royaltyRate)
+              )
+          ));
+
+          if (contract.topic) {
+            var topic = Topics.topics.first(function(candidate) { return candidate.id === contract.topic });
+            var topicRow = buildRequirementRow("Topic".localize(), contract.topic);
+            requirementsElement.append(topicRow);
+            if (GameManager.company.topics.indexOf(topic) == -1) {
+              topicRow.find(".tm-contract-requirement-item-value").append(
+                ' <span class="red">(Not Avail.)</span>'.localize()
+              );
+              contract.disabled = true;
+            }
+          }
+
+          if (contract.genre) {
+            requirementsElement.append(buildRequirementRow("Genre".localize(), contract.genre));
+          }
+          requirementsElement.append(buildRequirementRow("Game Size".localize(), gameSizeLabel));
+          requirementsElement.append(
+            buildRequirementRow("Royalties".localize(), '<div class="green">' + tagMod.toPercent(contract.royaltyRate) + "</div>")
+          );
+          if (contract.payment) {
+            requirementsElement.append(
+              buildRequirementRow("Up-front Pay".localize(), '<div class="red">' + UI.getShortNumberString(contract.payment) + "</div>")
+            );
+          }
+          if (contract.penalty) {
+            requirementsElement.append(
+              buildRequirementRow("Penalty".localize(), '<div class="red">' + UI.getShortNumberString(contract.penalty) + "</div>")
+            );
+          }
+
+          if (contract.gameAudience) {
+            var audienceImage = MOD_DIR + "Img/Ratings/" + contract.gameAudience + ".png";
+            audienceElement.append('<img class="tm-audience-rating" src="' + audienceImage + '" />');
+          }
+
+          if (contract.platform) {
+            var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
+            if (platform) {
+              var platformImage = Platforms.getPlatformImage(platform, GameManager.company.currentWeek);
+              var hasLicense = GameManager.company.licencedPlatforms.indexOf(platform) != -1;
+              var platformName = platform.name;
+              if (!hasLicense) {
+                platformName += " <span class='red'>({0})</span>".format("No License".localize());
+                contract.disabled = true;
+                contract.tryEnable = function(callback) {
+                  if (contract.topic) {
+                    var requiredTopic = Topics.topics.first(function(candidate) { return candidate.id === contract.topic });
+                    if (GameManager.company.topics.indexOf(requiredTopic) == -1) {
+                      return false;
+                    }
+                  }
+                  UI.buyPlatform(platform.name, callback);
+                  return false;
+                };
+              }
+              platformsElement.append(
+                '<div class="tm-platform"><div class="tm-platform-img"><img src="' + platformImage +
+                '" /></div><div class="tm-platform-label">' + platformName + "</div></div>"
+              );
+            }
+          } else {
+            platformsElement.append(
+              '<div class="tm-platform"><div class="tm-platform-img"><img src="./images/platforms/any.png" /></div><div class="tm-platform-label">{0}</div></div>'
+                .format("Any".localize())
+            );
+          }
+
+          detailPanel.append('<div class="cardId" style="display:none">' + contractIndex + "</div>");
+          return detailPanel;
+        },
+        function(contract, listIndex) {
+          var listItem = $(
+            '<div class="btn-tm-action btn-tm-action-light btn-tm-list-select' + (listIndex == 0 ? " selected" : "") +
+            ' tm-game-item"><div class="tm-game-item-rating"></div><div class="tm-game-item-title-wrapper"><div class="tm-game-item-title"></div><div class="tm-game-item-subtitle"></div></div><div class="tm-game-item-platform"></div></div>'
+          );
+          var ratingElement = listItem.find(".tm-game-item-rating");
+          var titleElement = listItem.find(".tm-game-item-title");
+          var subtitleElement = listItem.find(".tm-game-item-subtitle");
+          var platformElement = listItem.find(".tm-game-item-platform");
+          var publisherName = getPublisherName(contract.description);
+
+          generateReviewCircle(ratingElement, 50, contract.minScore, true, ["#408400", "#a5cf00"]);
+          titleElement.text(contract.name);
+          subtitleElement.text(publisherName);
+
+          if (contract.platform) {
+            var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
+            if (platform) {
+              var platformImage = Platforms.getPlatformImage(platform, GameManager.company.currentWeek);
+              platformElement.html('<img src="' + platformImage + '" />');
+            }
+          } else {
+            platformElement.html('<img src="./images/platforms/any.png" />');
+          }
+
+          return listItem;
+        }
+      );
+    }
+
+    var contractWindow = $("#findContractWorkWindow");
+    contractWindow.find(".okButton").clickExclOnce(function() {
+      Sound.click();
+      var selectedIndex = $("#findContractWorkWindow").find(".cardId").text();
+      if (selectedIndex == null) {
+        return;
+      }
+
+      var selectedContract = gameContracts[parseInt(selectedIndex, 10)];
+      if (!selectedContract) {
+        return;
+      }
+
+      if (selectedContract.disabled) {
+        if (selectedContract.tryEnable) {
+          selectedContract.tryEnable(function() {
+            contractWindow.dialog("close");
+            GameManager.startContract(selectedContract);
+          });
+        } else {
+          contractWindow.find(".okButton").parent().effect("shake", { times: 2, distance: 5 }, 50);
+        }
+        return;
+      }
+
+      contractWindow.dialog("close");
+      GameManager.startContract(selectedContract);
+    });
+  });
+});

@@ -1,1 +1,46 @@
-$(function(){tagMod.patch(UI,"showGenericProjectWindow",function(t){var e=GameManager.company,i=General.getAvailableProjects(e,t);if(i&&i.length){var a=$("#genericProjectMenu").parent();a.append('<div class="tm-modal-side-panel tm-modal-side-panel-right"><div class="tm-modal-title tm-rnd-title"></div><div class="tm-rnd-details tm-modal-side-panel-content"></div></div>'),tagMod.moveModal(a,-80,0),$("#genericProjectMenu").append('<div class="projectSlider" style="display: none;"><div class="rsActiveSlide"><div class="projectTitle"></div></div></div>'),tagMod.setupListDisplay(a.find(".genericProjectSliderContainer"),a.find(".tm-rnd-details"),i,function(t,e){a.find(".tm-modal-side-panel-right .tm-rnd-title").text(t.name);var i=$('<div class="tm-project-details"><div class="tm-project-details-points"></div><div class="tm-project-details-desc"></div></div>'),d=i.find(".tm-project-details-points"),n=i.find(".tm-project-details-desc");return d.text("Points: {0}".localize().format(t.pointsCost)),n.text(t.description),$("#genericProjectMenu .projectTitle").text(t.name),i},function(t,e){var i=$('<div class="tm-project btn-tm-list-select'+(0==e?" selected":"")+'"><div class="tm-project-img"></div><div class="tm-project-label"></div></div>'),d=i.find(".tm-project-img"),n=i.find(".tm-project-label"),a=t.iconUri.substr(t.iconUri.lastIndexOf("/")+1);return d.html('<img src="'+MOD_DIR+"Img/RnD/"+a+'" />'),n.text(t.name),i})}})});
+$(function() {
+  tagMod.patch(UI, "showGenericProjectWindow", function(projectType) {
+    var company = GameManager.company;
+    var projects = General.getAvailableProjects(company, projectType);
+    if (!projects || projects.length === 0) {
+      return;
+    }
+
+    var modalContainer = $("#genericProjectMenu").parent();
+    modalContainer.append(
+      '<div class="tm-modal-side-panel tm-modal-side-panel-right"><div class="tm-modal-title tm-rnd-title"></div><div class="tm-rnd-details tm-modal-side-panel-content"></div></div>'
+    );
+    tagMod.moveModal(modalContainer, -80, 0);
+
+    $("#genericProjectMenu").append(
+      '<div class="projectSlider" style="display: none;"><div class="rsActiveSlide"><div class="projectTitle"></div></div></div>'
+    );
+
+    tagMod.setupListDisplay(
+      modalContainer.find(".genericProjectSliderContainer"),
+      modalContainer.find(".tm-rnd-details"),
+      projects,
+      function(project) {
+        modalContainer.find(".tm-modal-side-panel-right .tm-rnd-title").text(project.name);
+
+        var detailPanel = $(
+          '<div class="tm-project-details"><div class="tm-project-details-points"></div><div class="tm-project-details-desc"></div></div>'
+        );
+        detailPanel.find(".tm-project-details-points").text("Points: {0}".localize().format(project.pointsCost));
+        detailPanel.find(".tm-project-details-desc").text(project.description);
+        $("#genericProjectMenu .projectTitle").text(project.name);
+        return detailPanel;
+      },
+      function(project, listIndex) {
+        var listItem = $(
+          '<div class="tm-project btn-tm-list-select' + (listIndex == 0 ? " selected" : "") +
+          '"><div class="tm-project-img"></div><div class="tm-project-label"></div></div>'
+        );
+        var iconFile = project.iconUri.substr(project.iconUri.lastIndexOf("/") + 1);
+        listItem.find(".tm-project-img").html('<img src="' + MOD_DIR + "Img/RnD/" + iconFile + '" />');
+        listItem.find(".tm-project-label").text(project.name);
+        return listItem;
+      }
+    );
+  });
+});

@@ -1,1 +1,184 @@
-$(function(){var o=UI.showContextMenu.bind(UI);UI.showContextMenu=function(l,e){for(var n=0;n<l.length;n++)"./images/context menu icons/icon_game_report.svg"!=l[n].icon&&"./images/context menu icons/icon_staff.svg"!=l[n].icon||(l.splice(n,1),n--);o(l,e);var t=UI.getCharUnderCursor(),r=!1,u=!0;t?(1<GameManager.company.currentLevel?($("#contextMenu").addClass("tm-staff-menu"),r=!0):$("#contextMenu").addClass("tm-general-menu"),$("#contextMenu").prepend(tagMod.buildStaffItem(t))):$("#contextMenu").addClass("tm-general-menu"),$("#contextMenu .contextMenuItem").removeClass("contextMenuItem contextMenuButton showState").addClass("btn-tm-icon"+(r?" btn-tm-icon-only":"")),$("#contextMenu .btn-tm-icon").each(function(e){if(!(e>=l.length)){var n=$(this),t=l[e],o=t.icon||t.label,a=t.label,c="",s="",i=!1;switch(o){case"./images/context menu icons/icon_new_game.svg":c="plus",a="New Game".localize(),s="newGameButton btn-moss-green";break;case"./images/context menu icons/icon_sequel.svg":c="plusPlus",a="Sequel".localize(),s="sequelButton btn-moss-green";break;case"./images/context menu icons/icon_contract.svg":c="triBars",a="Contracts".localize(),s="contractButton btn-intense-orange";break;case"./images/context menu icons/icon_game_history.svg":c="hourglass",a="Game History".localize(),s="gameHistoryButton btn-purple-blue";break;case"./images/context menu icons/icon_search.svg":c="rndBottleWhite",a="Start Research".localize(),s="researchButton btn-research-blue";break;case"./images/context menu icons/icon_customengine.svg":c="gearWheel",a="Engine Development".localize(),s="ctxEngineButton btn-hot-pink";break;case"./images/context menu icons/icon_train.svg":c="ribbon",a="Train".localize(),s="trainButton btn-ice-teal";break;case"./images/context menu icons/icon_staff_fire.svg":c="flame",a="Fire".localize(),s="fireButton btn-deep-red";break;case"./images/context menu icons/icon_vacation.svg":c="beachBall",a="Send on Vacation".localize(),s="vacationButton btn-pumpkin-yellow";break;case"./images/context menu icons/icon_marketing.svg":c="star",a="Marketing".localize(),s="marketingButton btn-gold";break;case"./images/context menu icons/icon_publishingdeal.svg":c="doubleMoneySign",a="Publisher Deals".localize(),s="publishingButton btn-velvet-red";break;case"./images/context menu icons/icon_patch.svg":c="chip",a="Develop Patch".localize(),s="patchButton btn-light-purple-blue";break;case"./images/context menu icons/icon_cloud_up.svg":c="chevron",a="Upload".localize(),s="uploadButton btn-ice-teal";break;case"./images/context menu icons/icon_cloud_down.svg":c="chevron",a="Download".localize(),s="downloadButton btn-moss-green";break;case"./images/context menu icons/icon_save_delete.svg":c="x",a="Delete".localize(),s="deleteButton btn-velvet-red";break;case"Start Project...".localize():c="rndBottleWhite",a="Start Research".localize(),s="rndResearchButton btn-research-blue";break;case"Cancel Project...".localize():c="x",a="Cancel Project".localize(),s="rndCancelButton btn-velvet-red";break;case"Develop Console...".localize():c="console",a="Develop Console".localize(),s="developConsoleButton btn-ice-teal";break;case"Take off market".localize():c="x",a="Take Off Market".localize(),s="takeOffMarketButton btn-velvet-red";break;case"./images/context menu icons/icon_expansion_pack.svg":c="expansion",a="Develop Expansion Pack".localize(),s="expansionPackButton btn-feature-blue";break;default:i=!0}i||n.find(".iconContainer").html('<img src="'+MOD_DIR+"Img/SVG/tag-"+c+'.svg" />'),n.find(".label").text(a),n.addClass(s),i&&(n.removeClass("btn-tm-icon-only").addClass("btn-tm-context-unknown"),u&&(r&&n.css("margin-top","60px"),u=!1))}})};var t=UI.closeContextMenu.bind(UI);UI.closeContextMenu=function(e,n){t(),e||(e=$("#contextMenu")),e&&e.remove()}});
+$(function() {
+  var baseShowContextMenu = UI.showContextMenu.bind(UI);
+
+  UI.showContextMenu = function(menuItems, event) {
+    for (var itemIndex = 0; itemIndex < menuItems.length; itemIndex++) {
+      if (
+        menuItems[itemIndex].icon == "./images/context menu icons/icon_game_report.svg" ||
+        menuItems[itemIndex].icon == "./images/context menu icons/icon_staff.svg"
+      ) {
+        menuItems.splice(itemIndex, 1);
+        itemIndex--;
+      }
+    }
+
+    baseShowContextMenu(menuItems, event);
+
+    var character = UI.getCharUnderCursor();
+    var isStaffMenu = false;
+    var isFirstUnknownItem = true;
+
+    if (character) {
+      if (GameManager.company.currentLevel > 1) {
+        $("#contextMenu").addClass("tm-staff-menu");
+        isStaffMenu = true;
+      } else {
+        $("#contextMenu").addClass("tm-general-menu");
+      }
+      $("#contextMenu").prepend(tagMod.buildStaffItem(character));
+    } else {
+      $("#contextMenu").addClass("tm-general-menu");
+    }
+
+    $("#contextMenu .contextMenuItem")
+      .removeClass("contextMenuItem contextMenuButton showState")
+      .addClass("btn-tm-icon" + (isStaffMenu ? " btn-tm-icon-only" : ""));
+
+    $("#contextMenu .btn-tm-icon").each(function(buttonIndex) {
+      if (buttonIndex >= menuItems.length) {
+        return;
+      }
+
+      var button = $(this);
+      var menuItem = menuItems[buttonIndex];
+      var iconPath = menuItem.icon || menuItem.label;
+      var label = menuItem.label;
+      var iconName = "";
+      var buttonClass = "";
+      var isUnknown = false;
+
+      switch (iconPath) {
+        case "./images/context menu icons/icon_new_game.svg":
+          iconName = "plus";
+          label = "New Game".localize();
+          buttonClass = "newGameButton btn-moss-green";
+          break;
+        case "./images/context menu icons/icon_sequel.svg":
+          iconName = "plusPlus";
+          label = "Sequel".localize();
+          buttonClass = "sequelButton btn-moss-green";
+          break;
+        case "./images/context menu icons/icon_contract.svg":
+          iconName = "triBars";
+          label = "Contracts".localize();
+          buttonClass = "contractButton btn-intense-orange";
+          break;
+        case "./images/context menu icons/icon_game_history.svg":
+          iconName = "hourglass";
+          label = "Game History".localize();
+          buttonClass = "gameHistoryButton btn-purple-blue";
+          break;
+        case "./images/context menu icons/icon_search.svg":
+          iconName = "rndBottleWhite";
+          label = "Start Research".localize();
+          buttonClass = "researchButton btn-research-blue";
+          break;
+        case "./images/context menu icons/icon_customengine.svg":
+          iconName = "gearWheel";
+          label = "Engine Development".localize();
+          buttonClass = "ctxEngineButton btn-hot-pink";
+          break;
+        case "./images/context menu icons/icon_train.svg":
+          iconName = "ribbon";
+          label = "Train".localize();
+          buttonClass = "trainButton btn-ice-teal";
+          break;
+        case "./images/context menu icons/icon_staff_fire.svg":
+          iconName = "flame";
+          label = "Fire".localize();
+          buttonClass = "fireButton btn-deep-red";
+          break;
+        case "./images/context menu icons/icon_vacation.svg":
+          iconName = "beachBall";
+          label = "Send on Vacation".localize();
+          buttonClass = "vacationButton btn-pumpkin-yellow";
+          break;
+        case "./images/context menu icons/icon_marketing.svg":
+          iconName = "star";
+          label = "Marketing".localize();
+          buttonClass = "marketingButton btn-gold";
+          break;
+        case "./images/context menu icons/icon_publishingdeal.svg":
+          iconName = "doubleMoneySign";
+          label = "Publisher Deals".localize();
+          buttonClass = "publishingButton btn-velvet-red";
+          break;
+        case "./images/context menu icons/icon_patch.svg":
+          iconName = "chip";
+          label = "Develop Patch".localize();
+          buttonClass = "patchButton btn-light-purple-blue";
+          break;
+        case "./images/context menu icons/icon_cloud_up.svg":
+          iconName = "chevron";
+          label = "Upload".localize();
+          buttonClass = "uploadButton btn-ice-teal";
+          break;
+        case "./images/context menu icons/icon_cloud_down.svg":
+          iconName = "chevron";
+          label = "Download".localize();
+          buttonClass = "downloadButton btn-moss-green";
+          break;
+        case "./images/context menu icons/icon_save_delete.svg":
+          iconName = "x";
+          label = "Delete".localize();
+          buttonClass = "deleteButton btn-velvet-red";
+          break;
+        case "Start Project...".localize():
+          iconName = "rndBottleWhite";
+          label = "Start Research".localize();
+          buttonClass = "rndResearchButton btn-research-blue";
+          break;
+        case "Cancel Project...".localize():
+          iconName = "x";
+          label = "Cancel Project".localize();
+          buttonClass = "rndCancelButton btn-velvet-red";
+          break;
+        case "Develop Console...".localize():
+          iconName = "console";
+          label = "Develop Console".localize();
+          buttonClass = "developConsoleButton btn-ice-teal";
+          break;
+        case "Take off market".localize():
+          iconName = "x";
+          label = "Take Off Market".localize();
+          buttonClass = "takeOffMarketButton btn-velvet-red";
+          break;
+        case "./images/context menu icons/icon_expansion_pack.svg":
+          iconName = "expansion";
+          label = "Develop Expansion Pack".localize();
+          buttonClass = "expansionPackButton btn-feature-blue";
+          break;
+        default:
+          isUnknown = true;
+      }
+
+      if (!isUnknown) {
+        button.find(".iconContainer").html('<img src="' + MOD_DIR + "Img/SVG/tag-" + iconName + '.svg" />');
+      }
+
+      button.find(".label").text(label);
+      button.addClass(buttonClass);
+
+      if (isUnknown) {
+        button.removeClass("btn-tm-icon-only").addClass("btn-tm-context-unknown");
+        if (isFirstUnknownItem) {
+          if (isStaffMenu) {
+            button.css("margin-top", "60px");
+          }
+          isFirstUnknownItem = false;
+        }
+      }
+    });
+  };
+
+  var baseCloseContextMenu = UI.closeContextMenu.bind(UI);
+  UI.closeContextMenu = function(menuElement, keepOpen) {
+    baseCloseContextMenu();
+    if (!menuElement) {
+      menuElement = $("#contextMenu");
+    }
+    if (menuElement) {
+      menuElement.remove();
+    }
+  };
+});

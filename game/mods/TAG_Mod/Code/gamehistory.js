@@ -1,1 +1,328 @@
-$(function(){tagMod.patch(UI,"showGameHistory",function(e,t,a){var i=t?!0===GameManager.flags.createPack?GameManager.company.getPossibleGamesForPack():GameManager.company.getPossibleGamesForSequel():GameManager.company.gameLog;if(0!=(i=i.slice()).length){i.sort(function(e,t){return e.releaseWeek<t.releaseWeek?1:-1});var N=$("#gameHistoryDialog").parent();N.css("width","520px").css("left",parseFloat(N.css("left"))+70+"px"),N.append('<div class="tm-modal-side-panel tm-modal-side-panel-left"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-game-controller-white">{0}</div><div class="tm-modal-side-panel-content tm-game-list"></div></div><div class="tm-modal-side-panel tm-modal-side-panel-right"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-info">{1}</div><div class="tm-game-info-actions"></div><div class="tm-game-info tm-modal-side-panel-content"><div class="tm-titled-separator tm-icon tm-icon-gear">{2}</div><div class="tm-game-info-engine"></div><div class="tm-titled-separator tm-icon tm-icon-features">{3}</div><div class="tm-game-info-features tm-feature-list"></div><div class="tm-titled-separator tm-icon tm-icon-hammer">{4}</div><div class="tm-game-info-dev-stages"></div><div class="tm-titled-separator tm-icon tm-icon-insights">{5}</div><div class="tm-game-info-post-mortem"></div></div>'.format("Game History".localize(),"Game Info".localize(),"Engine".localize(),"Features".localize(),"Development".localize(),"Insights".localize())),$("#gameHistoryDialog .windowTitle").removeClass("windowTitle").addClass("tm-modal-title has-subtitle").html('<div class="tm-modal-title-main"></div><div class="tm-modal-title-sub"></div>'),tagMod.setupListDisplay(N.find(".tm-game-list"),$("#gameHistoryContent"),i,function(c,e){$("#gameHistoryDialog .tm-modal-title-main").text(c.title),$("#gameHistoryDialog .tm-modal-title-sub").text(tagMod.getGameTopicGenreString(c));var t=$('<div class="tm-list-content rsActiveSlide"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-game-history-badges"><img class="backdrop" src="'+MOD_DIR+'Img/Badges/badgesBackdrop.png"></div></div><div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div><div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'.format("Statistics".localize(),"Platforms".localize())),a=t.find(".tm-contract-rating"),i=t.find(".tm-game-history-badges"),s=t.find(".tm-contract-requirements"),n=t.find(".tm-contract-audience"),l=t.find(".tm-contract-platforms"),r=c.revenue;(null==r||isNaN(r))&&(r=0);var m=r-c.costs,o=0<=m?"green":"red",d=tagMod.getAverageGameScore(c);if(c.reviewMessageDisplayed?generateReviewCircle(a,120,d,!0):generateReviewCircle(a,120,null,!0),c.id==GameManager.company.getBestSeller().id&&i.append('<img src="'+MOD_DIR+'Img/Badges/best-seller.png"></img>'),9<=d&&1==c.topSalesRank&&i.append('<img src="'+MOD_DIR+'Img/Badges/game-of-the-year.png"></img>'),c.flags.pirated){var g="?";c.flags.postMortemCompleted&&(g=Math.floor(c.flags.piracyRate)+"%"),s.append(k("Piracy Rate".localize(),g))}if(s.append(k("Game Size".localize(),General.getGameSizeLabel(c.gameSize))),s.append(k("Units Sold".localize(),null!=c.unitsSold?UI.getLongNumberString(c.unitsSold):"0")),s.append(k("Costs".localize(),'<div class="red">'+UI.getShortNumberString(c.costs)+"</div>")),s.append(k("Revenue".localize(),'<div class="green">'+UI.getShortNumberString(r)+"</div>")),s.append(k("Profit".localize(),'<div class="'+o+'">'+UI.getShortNumberString(m)+"</div>")),s.append(k("Released".localize(),tagMod.dateToString(c.releaseWeek))),s.append(k("Fans".localize(),UI.getLongNumberString(Math.max(0,Math.round(c.fansChanged))))),0<c.topSalesRank&&s.append(k("Top Sales Rank".localize(),"#"+c.topSalesRank)),c.targetAudience){var v=MOD_DIR+"Img/Ratings/"+c.targetAudience+".png";n.append('<img class="tm-audience-rating" src="'+v+'" />')}for(var p=0;p<c.platforms.length;p++){var f=c.platforms[p],u=(v=Platforms.getPlatformImage(f,GameManager.company.currentWeek),f.name);l.append('<div class="tm-platform"><div class="tm-platform-img"><img src="'+v+'" /></div><div class="tm-platform-label">'+u+"</div></div>")}var S=N.find(".tm-game-info"),b=N.find(".tm-game-info-actions"),y=S.find(".tm-game-info-engine"),h=S.find(".tm-game-info-features"),z=S.find(".tm-game-info-dev-stages"),M=S.find(".tm-game-info-post-mortem");if(c.canDoPostMortem()){b.show();var G=null!=GameManager.company.staff.find(tagMod.staffAvailableToWork);b.html('<div class="btn-generate-report btn-tm-action btn-tm-action-primary" data-id="'+c.id+'">{0}</div>'.format("Generate Report".localize())),G||b.find(".btn-generate-report").addClass("disabledButton")}else b.hide();if(c.engine){y.html('<div class="tm-engine"><div class="tm-engine-name"></div><div class="tm-engine-details"><div class="tm-engine-current"></div><div class="tm-engine-cost red"></div></div></div>');var D=y.find(".tm-engine-name"),I=y.find(".tm-engine-current"),w=y.find(".tm-engine-cost"),x=GameManager.company.engines.last();D.text(c.engine.name),c.engine.id==x.id?I.addClass("green").text("Current Engine".localize()):I.addClass("red").text("Old Engine".localize()),w.text(UI.getShortNumberString(c.engine.costs))}else y.text("No Engine".localize());h.empty();var R=c.features.slice();R.sort(function(e,t){function a(e){switch(e.categoryDisplayName){case"Engine".localize():return 0;case"Gameplay".localize():return 1;case"Story/Quests".localize():return 2;case"Dialogues".localize():return 3;case"Level Design".localize():return 4;case"A.I.".localize():return 5;case"World Design".localize():return 6;case"Graphic".localize():return 7;case"Sound".localize():return 8}}return a(e)<a(t)?-1:1});for(p=0;p<R.length;p++){var C=R[p];h.append('<div class="tm-feature tm-icon-sm '+tagMod.getIconClassFromCategory(C.categoryDisplayName)+'">'+C.name+"</div>")}function P(e,t){var a=$('<div class="tm-dev-stage"><div class="tm-dev-stage-name"></div><div class="tm-dev-stage-comps"></div></div>'),i=a.find(".tm-dev-stage-name"),s=a.find(".tm-dev-stage-comps");i.text("{0} {1}".format("Stage".localize(),e));for(var n=0;n<t.length;n++){var l=t[n],r=$('<div class="tm-comp"><div class="tm-comp-rating"></div><div class="tm-comp-label"></div></div>'),m=r.find(".tm-comp-rating");r.find(".tm-comp-label").text(l.localize());var o=null;switch(n){case 0:o=["#f64646","#951a74"];break;case 1:o=["#b6cb6b","#16a085"];break;case 2:o=["#29d6dd","#1e79ae"]}var d=0;if(null!=c.flags.tmSliderPercentages&&null!=c.flags.tmSliderPercentages["stage"+e])d=c.flags.tmSliderPercentages["stage"+e][n];else d=100*(c.featureLog.filter(function(e){return"mission"===e.missionType&&e.id==l})[0].duration/General.getGameSizeDurationFactor(c.gameSize)/General.getMultiPlatformDurationFactor(c)/(3*Missions.BASE_DURATION));generateReviewCircle(m,60,d,!0,o,100),s.append(r)}z.append(a)}return z.empty(),P(1,["Engine","Gameplay","Story/Quests"]),P(2,["Dialogs","Level Design","AI"]),P(3,["World Design","Graphic","Sound"]),c.flags.postMortemCompleted?(null==c.flags.tmPostMortem&&(UI.showPostMortemComplete({text:c.id}),GameManager.company.notifications.pop()),M.html(c.flags.tmPostMortem.replace(/\[pause:500\]/g,"").replace(/{n}/g,"<br><br>").replace(/\n/g,"<br>"))):c.canDoPostMortem()?M.text("Need to generate a report first.".localize()):M.text("Time has elapsed to generate a report.".localize()),t.append('<div class="gameId" style="display:none">'+c.id+"</div>"),t},function(e,t){var a=$('<div class="btn-tm-action btn-tm-action-light btn-tm-list-select'+(0==t?" selected":"")+' tm-game-item"><div class="tm-game-item-rating"></div><div class="tm-game-item-title-wrapper"><div class="tm-game-item-title"></div><div class="tm-game-item-subtitle"></div></div><div class="tm-game-item-extra"><div class="tm-game-item-revenue green"></div><div class="tm-game-item-cost red"></div></div></div>'),i=a.find(".tm-game-item-rating"),s=a.find(".tm-game-item-title"),n=a.find(".tm-game-item-subtitle"),l=a.find(".tm-game-item-revenue"),r=a.find(".tm-game-item-cost");e.reviewMessageDisplayed?generateReviewCircle(i,50,tagMod.getAverageGameScore(e),!0):generateReviewCircle(i,50,null,!0),s.text(e.title),n.text(tagMod.getGameTopicGenreString(e));var m=e.revenue;return(null==m||isNaN(m))&&(m=0),l.text(UI.getShortNumberString(m)),r.text(UI.getShortNumberString(e.costs)),a})}function k(e,t){return $('<div class="tm-contract-requirement-item"><div class="tm-contract-requirement-item-label">'+e+':</div><div class="tm-contract-requirement-item-value">'+t+"</div></div>")}})});
+$(function() {
+  tagMod.patch(UI, "showGameHistory", function(notification, sequelPickerMode, onClose) {
+    var games = sequelPickerMode
+      ? (GameManager.flags.createPack === true
+        ? GameManager.company.getPossibleGamesForPack()
+        : GameManager.company.getPossibleGamesForSequel())
+      : GameManager.company.gameLog;
+
+    games = games.slice();
+    if (games.length == 0) {
+      return;
+    }
+
+    games.sort(function(left, right) {
+      return left.releaseWeek < right.releaseWeek ? 1 : -1;
+    });
+
+    var modalContainer = $("#gameHistoryDialog").parent();
+    modalContainer.css("width", "520px").css("left", parseFloat(modalContainer.css("left")) + 70 + "px");
+    modalContainer.append(
+      '<div class="tm-modal-side-panel tm-modal-side-panel-left"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-game-controller-white">{0}</div><div class="tm-modal-side-panel-content tm-game-list"></div></div>' +
+      '<div class="tm-modal-side-panel tm-modal-side-panel-right"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-info">{1}</div><div class="tm-game-info-actions"></div><div class="tm-game-info tm-modal-side-panel-content">' +
+      '<div class="tm-titled-separator tm-icon tm-icon-gear">{2}</div><div class="tm-game-info-engine"></div>' +
+      '<div class="tm-titled-separator tm-icon tm-icon-features">{3}</div><div class="tm-game-info-features tm-feature-list"></div>' +
+      '<div class="tm-titled-separator tm-icon tm-icon-hammer">{4}</div><div class="tm-game-info-dev-stages"></div>' +
+      '<div class="tm-titled-separator tm-icon tm-icon-insights">{5}</div><div class="tm-game-info-post-mortem"></div></div>'
+        .format(
+          "Game History".localize(),
+          "Game Info".localize(),
+          "Engine".localize(),
+          "Features".localize(),
+          "Development".localize(),
+          "Insights".localize()
+        )
+    );
+
+    $("#gameHistoryDialog .windowTitle").removeClass("windowTitle").addClass("tm-modal-title has-subtitle").html(
+      '<div class="tm-modal-title-main"></div><div class="tm-modal-title-sub"></div>'
+    );
+
+    tagMod.setupListDisplay(
+      modalContainer.find(".tm-game-list"),
+      $("#gameHistoryContent"),
+      games,
+      function(game, selectedIndex) {
+        $("#gameHistoryDialog .tm-modal-title-main").text(game.title);
+        $("#gameHistoryDialog .tm-modal-title-sub").text(tagMod.getGameTopicGenreString(game));
+
+        var detailPanel = $(
+          '<div class="tm-list-content rsActiveSlide"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-game-history-badges"><img class="backdrop" src="' +
+          MOD_DIR +
+          'Img/Badges/badgesBackdrop.png"></div></div><div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div><div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'
+            .format("Statistics".localize(), "Platforms".localize())
+        );
+
+        var ratingContainer = detailPanel.find(".tm-contract-rating");
+        var badgeContainer = detailPanel.find(".tm-game-history-badges");
+        var requirementsContainer = detailPanel.find(".tm-contract-requirements");
+        var audienceContainer = detailPanel.find(".tm-contract-audience");
+        var platformsContainer = detailPanel.find(".tm-contract-platforms");
+
+        var revenue = game.revenue;
+        if (revenue == null || isNaN(revenue)) {
+          revenue = 0;
+        }
+
+        var profit = revenue - game.costs;
+        var profitClass = profit >= 0 ? "green" : "red";
+        var averageScore = tagMod.getAverageGameScore(game);
+
+        if (game.reviewMessageDisplayed) {
+          generateReviewCircle(ratingContainer, 120, averageScore, true);
+        } else {
+          generateReviewCircle(ratingContainer, 120, null, true);
+        }
+
+        if (game.id == GameManager.company.getBestSeller().id) {
+          badgeContainer.append('<img src="' + MOD_DIR + 'Img/Badges/best-seller.png"></img>');
+        }
+        if (averageScore >= 9 && game.topSalesRank == 1) {
+          badgeContainer.append('<img src="' + MOD_DIR + 'Img/Badges/game-of-the-year.png"></img>');
+        }
+
+        if (game.flags.pirated) {
+          var piracyRate = "?";
+          if (game.flags.postMortemCompleted) {
+            piracyRate = Math.floor(game.flags.piracyRate) + "%";
+          }
+          requirementsContainer.append(buildRequirementRow("Piracy Rate".localize(), piracyRate));
+        }
+
+        requirementsContainer.append(buildRequirementRow("Game Size".localize(), General.getGameSizeLabel(game.gameSize)));
+        requirementsContainer.append(buildRequirementRow(
+          "Units Sold".localize(),
+          game.unitsSold != null ? UI.getLongNumberString(game.unitsSold) : "0"
+        ));
+        requirementsContainer.append(buildRequirementRow(
+          "Costs".localize(),
+          '<div class="red">' + UI.getShortNumberString(game.costs) + "</div>"
+        ));
+        requirementsContainer.append(buildRequirementRow(
+          "Revenue".localize(),
+          '<div class="green">' + UI.getShortNumberString(revenue) + "</div>"
+        ));
+        requirementsContainer.append(buildRequirementRow(
+          "Profit".localize(),
+          '<div class="' + profitClass + '">' + UI.getShortNumberString(profit) + "</div>"
+        ));
+        requirementsContainer.append(buildRequirementRow("Released".localize(), tagMod.dateToString(game.releaseWeek)));
+        requirementsContainer.append(buildRequirementRow(
+          "Fans".localize(),
+          UI.getLongNumberString(Math.max(0, Math.round(game.fansChanged)))
+        ));
+
+        if (game.topSalesRank > 0) {
+          requirementsContainer.append(buildRequirementRow("Top Sales Rank".localize(), "#" + game.topSalesRank));
+        }
+
+        if (game.targetAudience) {
+          var audienceImage = MOD_DIR + "Img/Ratings/" + game.targetAudience + ".png";
+          audienceContainer.append('<img class="tm-audience-rating" src="' + audienceImage + '" />');
+        }
+
+        for (var platformIndex = 0; platformIndex < game.platforms.length; platformIndex++) {
+          var platform = game.platforms[platformIndex];
+          var platformImage = Platforms.getPlatformImage(platform, GameManager.company.currentWeek);
+          platformsContainer.append(
+            '<div class="tm-platform"><div class="tm-platform-img"><img src="' + platformImage +
+            '" /></div><div class="tm-platform-label">' + platform.name + "</div></div>"
+          );
+        }
+
+        var infoPanel = modalContainer.find(".tm-game-info");
+        var actionsPanel = modalContainer.find(".tm-game-info-actions");
+        var enginePanel = infoPanel.find(".tm-game-info-engine");
+        var featuresPanel = infoPanel.find(".tm-game-info-features");
+        var stagesPanel = infoPanel.find(".tm-game-info-dev-stages");
+        var postMortemPanel = infoPanel.find(".tm-game-info-post-mortem");
+
+        if (game.canDoPostMortem()) {
+          actionsPanel.show();
+          var hasAvailableStaff = GameManager.company.staff.find(tagMod.staffAvailableToWork) != null;
+          actionsPanel.html(
+            '<div class="btn-generate-report btn-tm-action btn-tm-action-primary" data-id="' + game.id +
+            '">{0}</div>'.format("Generate Report".localize())
+          );
+          if (!hasAvailableStaff) {
+            actionsPanel.find(".btn-generate-report").addClass("disabledButton");
+          }
+        } else {
+          actionsPanel.hide();
+        }
+
+        if (game.engine) {
+          enginePanel.html(
+            '<div class="tm-engine"><div class="tm-engine-name"></div><div class="tm-engine-details"><div class="tm-engine-current"></div><div class="tm-engine-cost red"></div></div></div>'
+          );
+
+          var engineName = enginePanel.find(".tm-engine-name");
+          var engineStatus = enginePanel.find(".tm-engine-current");
+          var engineCost = enginePanel.find(".tm-engine-cost");
+          var latestEngine = GameManager.company.engines.last();
+
+          engineName.text(game.engine.name);
+          if (game.engine.id == latestEngine.id) {
+            engineStatus.addClass("green").text("Current Engine".localize());
+          } else {
+            engineStatus.addClass("red").text("Old Engine".localize());
+          }
+          engineCost.text(UI.getShortNumberString(game.engine.costs));
+        } else {
+          enginePanel.text("No Engine".localize());
+        }
+
+        featuresPanel.empty();
+        var sortedFeatures = game.features.slice();
+        sortedFeatures.sort(function(leftFeature, rightFeature) {
+          return getFeatureCategoryOrder(leftFeature) < getFeatureCategoryOrder(rightFeature) ? -1 : 1;
+        });
+
+        for (platformIndex = 0; platformIndex < sortedFeatures.length; platformIndex++) {
+          var feature = sortedFeatures[platformIndex];
+          featuresPanel.append(
+            '<div class="tm-feature tm-icon-sm ' + tagMod.getIconClassFromCategory(feature.categoryDisplayName) +
+            '">' + feature.name + "</div>"
+          );
+        }
+
+        stagesPanel.empty();
+        appendDevelopmentStage(stagesPanel, 1, ["Engine", "Gameplay", "Story/Quests"]);
+        appendDevelopmentStage(stagesPanel, 2, ["Dialogs", "Level Design", "AI"]);
+        appendDevelopmentStage(stagesPanel, 3, ["World Design", "Graphic", "Sound"]);
+
+        if (game.flags.postMortemCompleted) {
+          if (game.flags.tmPostMortem == null) {
+            UI.showPostMortemComplete({ text: game.id });
+            GameManager.company.notifications.pop();
+          }
+          postMortemPanel.html(
+            game.flags.tmPostMortem
+              .replace(/\[pause:500\]/g, "")
+              .replace(/{n}/g, "<br><br>")
+              .replace(/\n/g, "<br>")
+          );
+        } else if (game.canDoPostMortem()) {
+          postMortemPanel.text("Need to generate a report first.".localize());
+        } else {
+          postMortemPanel.text("Time has elapsed to generate a report.".localize());
+        }
+
+        detailPanel.append('<div class="gameId" style="display:none">' + game.id + "</div>");
+        return detailPanel;
+
+        function appendDevelopmentStage(stageContainer, stageNumber, componentIds) {
+          var stagePanel = $(
+            '<div class="tm-dev-stage"><div class="tm-dev-stage-name"></div><div class="tm-dev-stage-comps"></div></div>'
+          );
+          var stageTitle = stagePanel.find(".tm-dev-stage-name");
+          var componentsContainer = stagePanel.find(".tm-dev-stage-comps");
+          stageTitle.text("{0} {1}".format("Stage".localize(), stageNumber));
+
+          for (var componentIndex = 0; componentIndex < componentIds.length; componentIndex++) {
+            var componentId = componentIds[componentIndex];
+            var componentPanel = $(
+              '<div class="tm-comp"><div class="tm-comp-rating"></div><div class="tm-comp-label"></div></div>'
+            );
+            var ratingElement = componentPanel.find(".tm-comp-rating");
+            componentPanel.find(".tm-comp-label").text(componentId.localize());
+
+            var gradientColors = null;
+            switch (componentIndex) {
+              case 0:
+                gradientColors = ["#f64646", "#951a74"];
+                break;
+              case 1:
+                gradientColors = ["#b6cb6b", "#16a085"];
+                break;
+              case 2:
+                gradientColors = ["#29d6dd", "#1e79ae"];
+                break;
+            }
+
+            var completionPercent = 0;
+            if (game.flags.tmSliderPercentages != null && game.flags.tmSliderPercentages["stage" + stageNumber] != null) {
+              completionPercent = game.flags.tmSliderPercentages["stage" + stageNumber][componentIndex];
+            } else {
+              var featureLogEntry = game.featureLog.filter(function(entry) {
+                return entry.missionType === "mission" && entry.id == componentId;
+              })[0];
+              completionPercent = 100 * (
+                featureLogEntry.duration /
+                General.getGameSizeDurationFactor(game.gameSize) /
+                General.getMultiPlatformDurationFactor(game) /
+                (3 * Missions.BASE_DURATION)
+              );
+            }
+
+            generateReviewCircle(ratingElement, 60, completionPercent, true, gradientColors, 100);
+            componentsContainer.append(componentPanel);
+          }
+
+          stageContainer.append(stagePanel);
+        }
+      },
+      function(game, listIndex) {
+        var listItem = $(
+          '<div class="btn-tm-action btn-tm-action-light btn-tm-list-select' + (listIndex == 0 ? " selected" : "") +
+          ' tm-game-item"><div class="tm-game-item-rating"></div><div class="tm-game-item-title-wrapper"><div class="tm-game-item-title"></div><div class="tm-game-item-subtitle"></div></div><div class="tm-game-item-extra"><div class="tm-game-item-revenue green"></div><div class="tm-game-item-cost red"></div></div></div>'
+        );
+
+        var ratingElement = listItem.find(".tm-game-item-rating");
+        var titleElement = listItem.find(".tm-game-item-title");
+        var subtitleElement = listItem.find(".tm-game-item-subtitle");
+        var revenueElement = listItem.find(".tm-game-item-revenue");
+        var costElement = listItem.find(".tm-game-item-cost");
+
+        if (game.reviewMessageDisplayed) {
+          generateReviewCircle(ratingElement, 50, tagMod.getAverageGameScore(game), true);
+        } else {
+          generateReviewCircle(ratingElement, 50, null, true);
+        }
+
+        titleElement.text(game.title);
+        subtitleElement.text(tagMod.getGameTopicGenreString(game));
+
+        var listRevenue = game.revenue;
+        if (listRevenue == null || isNaN(listRevenue)) {
+          listRevenue = 0;
+        }
+
+        revenueElement.text(UI.getShortNumberString(listRevenue));
+        costElement.text(UI.getShortNumberString(game.costs));
+        return listItem;
+      }
+    );
+  });
+
+  function buildRequirementRow(label, value) {
+    return $(
+      '<div class="tm-contract-requirement-item"><div class="tm-contract-requirement-item-label">' + label +
+      ':</div><div class="tm-contract-requirement-item-value">' + value + "</div></div>"
+    );
+  }
+
+  function getFeatureCategoryOrder(feature) {
+    switch (feature.categoryDisplayName) {
+      case "Engine".localize():
+        return 0;
+      case "Gameplay".localize():
+        return 1;
+      case "Story/Quests".localize():
+        return 2;
+      case "Dialogues".localize():
+        return 3;
+      case "Level Design".localize():
+        return 4;
+      case "A.I.".localize():
+        return 5;
+      case "World Design".localize():
+        return 6;
+      case "Graphic".localize():
+        return 7;
+      case "Sound".localize():
+        return 8;
+    }
+    return 9;
+  }
+});

@@ -1,1 +1,97 @@
-$(function(){var t=function(){for(var e=[],o=1;o<5&&(GameManager.company.flags["console"+o+"Used"]||6!==(e=4===o?e.concat(["CustomPlatform"+o+"V1.png","CustomPlatform"+o+"V2.png"]):e.concat(["CustomPlatform"+o+"V1.png","CustomPlatform"+o+"V2.png","CustomPlatform"+o+"V3.png"])).length);o++);if(0!==e.length)return e;for(o=1;o<5;o++)GameManager.company.flags["console"+o+"Used"]=void 0;return t()};tagMod.patch(UI,"showDevelopConsoleMenu",function(){for(var e=t(),o=0;o<e.length;o++)e[o]={name:"Variation {0}".localize().format(o+1),img:e[o]};function n(){var e=$("#createConsoleMenu .windowCostLabel"),o=e.text().trim().substr("Cost: {0}".localize().format("").length);e.html("Cost: {0}".localize().format('<span class="tm-cr">'+o+"</span>"))}tagMod.setupSingleContainerListDisplay($("#createConsoleMenu .consoleSliderContainer"),e,function(e){var o=$('<div class="tm-console-variant-content rsActiveSlide"><img class="tm-console-img" /></div>');return o.find(".tm-console-img").attr("src","images/platforms/superb/"+e.img),o}),$("#createConsoleMenu .dialogNextButton")[0].addEventListener("click",function(){setTimeout(function(){tagMod.convertSelectList($("#createConsoleMenu .dialogScreen2 .featureSelectionContainer"))},0)},!0),$("#createConsoleMenu").on("click",n),$("#createConsoleMenu .budgetSlider").on("slide",function(){setTimeout(n,0)}),n()}),tagMod.patch(GameManager,"finishCustomConsole",function(e){if("custom console"===e.id){var o=GDT.getDataStore("TAGMod").data,n=GameManager.company.licencedPlatforms[GameManager.company.licencedPlatforms.length-1],t=e.features,a=t.map(function(o){return General.getAvailableFeaturesForConsole().find(function(e){return e.id==o})});null==o.consoles&&(o.consoles={}),o.consoles[n.id]={features:t,featureCost:a.sum(function(e){return 100*Research.getEngineCost(e)})}}})});
+$(function() {
+  function getAvailableConsoleImages() {
+    var images = [];
+    for (var generation = 1; generation < 5; generation++) {
+      if (GameManager.company.flags["console" + generation + "Used"]) {
+        if (generation === 4) {
+          images = images.concat([
+            "CustomPlatform" + generation + "V1.png",
+            "CustomPlatform" + generation + "V2.png"
+          ]);
+        } else {
+          images = images.concat([
+            "CustomPlatform" + generation + "V1.png",
+            "CustomPlatform" + generation + "V2.png",
+            "CustomPlatform" + generation + "V3.png"
+          ]);
+        }
+      }
+      if (images.length === 6) {
+        break;
+      }
+    }
+
+    if (images.length !== 0) {
+      return images;
+    }
+
+    for (generation = 1; generation < 5; generation++) {
+      GameManager.company.flags["console" + generation + "Used"] = void 0;
+    }
+    return getAvailableConsoleImages();
+  }
+
+  tagMod.patch(UI, "showDevelopConsoleMenu", function() {
+    var consoleVariants = getAvailableConsoleImages();
+    for (var variantIndex = 0; variantIndex < consoleVariants.length; variantIndex++) {
+      consoleVariants[variantIndex] = {
+        name: "Variation {0}".localize().format(variantIndex + 1),
+        img: consoleVariants[variantIndex]
+      };
+    }
+
+    function updateConsoleCostLabel() {
+      var costLabel = $("#createConsoleMenu .windowCostLabel");
+      var costValue = costLabel.text().trim().substr("Cost: {0}".localize().format("").length);
+      costLabel.html("Cost: {0}".localize().format('<span class="tm-cr">' + costValue + "</span>"));
+    }
+
+    tagMod.setupSingleContainerListDisplay(
+      $("#createConsoleMenu .consoleSliderContainer"),
+      consoleVariants,
+      function(variant) {
+        var variantPanel = $('<div class="tm-console-variant-content rsActiveSlide"><img class="tm-console-img" /></div>');
+        variantPanel.find(".tm-console-img").attr("src", "images/platforms/superb/" + variant.img);
+        return variantPanel;
+      }
+    );
+
+    $("#createConsoleMenu .dialogNextButton")[0].addEventListener("click", function() {
+      setTimeout(function() {
+        tagMod.convertSelectList($("#createConsoleMenu .dialogScreen2 .featureSelectionContainer"));
+      }, 0);
+    }, true);
+
+    $("#createConsoleMenu").on("click", updateConsoleCostLabel);
+    $("#createConsoleMenu .budgetSlider").on("slide", function() {
+      setTimeout(updateConsoleCostLabel, 0);
+    });
+    updateConsoleCostLabel();
+  });
+
+  tagMod.patch(GameManager, "finishCustomConsole", function(consoleDefinition) {
+    if (consoleDefinition.id !== "custom console") {
+      return;
+    }
+
+    var modData = GDT.getDataStore("TAGMod").data;
+    var latestConsole = GameManager.company.licencedPlatforms[GameManager.company.licencedPlatforms.length - 1];
+    var featureIds = consoleDefinition.features;
+    var featureDefinitions = featureIds.map(function(featureId) {
+      return General.getAvailableFeaturesForConsole().find(function(feature) {
+        return feature.id == featureId;
+      });
+    });
+
+    if (modData.consoles == null) {
+      modData.consoles = {};
+    }
+
+    modData.consoles[latestConsole.id] = {
+      features: featureIds,
+      featureCost: featureDefinitions.sum(function(feature) {
+        return 100 * Research.getEngineCost(feature);
+      })
+    };
+  });
+});

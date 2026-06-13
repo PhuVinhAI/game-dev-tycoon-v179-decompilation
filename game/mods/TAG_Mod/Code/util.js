@@ -1,1 +1,527 @@
-function tmCommas(e){return e.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")}function tmPrettyCash(e){return(e<0?"-":"")+"$"+tmCommas(e=Math.abs(e))}function tmPrettyCashHtml(e,t){var a=e<0;return t&&(a=!a),(a?'<span class="red">':'<span class="green">')+tmPrettyCash(e)+"</span>"}function tmPrettyDelta(e){return 0==e?"0":(e<0?"-":"+")+tmCommas(e=Math.abs(e))}function tmPrettyDeltaHtml(e,t){if(0==e)return"<span>0</span>";var a=e<0;return t&&(a=!a),(a?'<span class="red">':'<span class="green">')+tmPrettyDelta(e)+"</span>"}function htmlSmallDec(e,t){var a=Math.roundToDecimals(e,t).toString(),n=a.indexOf(".");return-1!=n?'<span class="tm-dec-big">'+a.substr(0,n+1)+'</span><span class="tm-dec-small">'+a.substr(n+1)+"</span>":a}function applyReviewCircle(e,t,a,n,l,i){null==a&&(a=!1),null==n&&(n=["#ed1c24","#f7941d"]),null==l&&(l=10);var r=2;100==l&&(r=0);var s=null,c=!1;null==t&&(a=!(t=0),s="?"),l<t&&(s=htmlSmallDec(t,r),t=10,c=!0);var o=e.find(".tagReviewCircleOuter").width(),d=e.find(".tagReviewRatingNum");function u(){c&&(n=["#d81b60","#ab47bc","#536dfe","#00e5ff","#00e676"],e.find(".tagReviewRating").append('<div class="tm-review-fancy"></div>'),e.find(".tm-review-fancy").circleProgress({value:t/l,animation:!1,size:.8*o,thickness:.12*o,startAngle:Math.PI/2,emptyFill:"rgba(0,0,0,0)",fill:{gradient:n,gradientAngle:Math.PI/4}}),a&&e.find(".tm-review-fancy").css("-webkit-transition","none"),setTimeout(function(){e.find(".tm-review-fancy").css("-webkit-transform","scale(1.02)")},0))}d.css("font-size",.018*o+"rem"),(a||i)&&d.html(null!=s?s:htmlSmallDec(t,r));var m=e.find(".tagReviewRating").circleProgress({value:t/l,animation:!0,size:.8*o,thickness:.12*o,startAngle:Math.PI/2,animation:a?null:{duration:800},emptyFill:"rgba(0,0,0,0)",fill:{gradient:n,gradientAngle:Math.PI/4}}).on("circle-animation-progress",function(e,t,a){i||d.html(htmlSmallDec(a*l,r))}).on("circle-animation-end",function(e,t,a){u()});return a&&u(),m}function generateReviewCircle(e,t,a,n,l,i){return e.empty().append('<div class="tagReviewCircleOuter" style="width:'+t+"px;height:"+t+'px;"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div>'),applyReviewCircle(e,a,n,l,i)}function escapeRegExp(e){return e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}tagMod.dateToInt=function(e){return 12*(e.year-1)*4+4*(e.month-1)+e.week-1},tagMod.intToDate=function(e){return{year:Math.floor(e/48)+1,month:Math.floor(e%48/4)+1,week:e%4+1}},tagMod.dateToString=function(e,t){"number"==typeof e&&(e=tagMod.intToDate(e)),null==t&&(t="weekly");var a="";switch(t){case"yearly":a="Y{0}".localize("date display").format(e.year);break;case"monthly":a="Y{0} M{1}".localize("date display").format(e.year,e.month);break;default:a="Y{0} M{1} W{2}".localize("date display").format(e.year,e.month,e.week)}return a},tagMod.toPercent=function(e){return Math.round(100*e)+"%"},tagMod.patch=function(t,e,a,n){null==n&&(n=a,a=null);var l=t[e];t[e]=function(){null!=a&&a.apply(t,arguments);var e=l.apply(t,arguments);return null!=n&&n.apply(t,arguments),e}},tagMod.convertSelectItemContent=function(e){var t=e.text().trim(),a="cr.".localize("cr. short for credits"),n="RP".localize("RP short for research points"),l="{0}K".localize().format(""),i="{0}M".localize().format(""),r=new RegExp("^([^\\(]+)\\((([0-9]+) ?"+escapeRegExp(n)+",? ?)? ?(([0-9]+("+escapeRegExp(l)+"|"+escapeRegExp(i)+")?) ?("+escapeRegExp(a)+")?)?\\)$","i"),s=t.indexOf("Req."),c=null,o=null;if(-1!=s){var d=s-1,u="["==t.charAt(s-1)?t.indexOf("]"):t.indexOf(")"),m=t.substr(d,u-d+1);t=t.substr(0,d-1)+t.substr(u+1);for(var f=/(([DT]).?)?([0-9]+)(.?([DT]))?/gi,g=null;null!=(g=f.exec(m));){var p=g[2],v=parseInt(g[3]),h=g[5],b=p||h;null!=b&&("D"==b.toUpperCase()?c=v:o=v)}}var y=r.exec(t);if(null!=y){var M=y[1];null!=M&&(M=M.trim());var C=y[3],R=y[5],w=tagMod.getIconClassFromCategory(M);null!=w&&e.closest(".selectableGameFeatureItem").addClass(w+" tm-icon-bordered"),e.html('<div class="tm-select-content"><div class="tm-select-content-label">'+M+'</div><div class="tm-select-content-req"></div><div class="tm-select-content-cost"></div></div>');var z=e.find(".tm-select-content-req"),S=e.find(".tm-select-content-cost");null!=C&&S.append('<div class="tm-rp">'+C+"</div>"),null!=R&&S.append('<div class="tm-cr">'+R+"</div>"),null!=c&&null!=o?z.append("[Req. {0} / {1}]".localize().format('<span class="tm-d">'+c+"</span>",'<span class="tm-t">'+o+"</span>")):null!=c?z.append("[Req. {0}]".localize().format('<span class="tm-d">'+c+"</span>")):null!=o?z.append("[Req. {0}]".localize().format('<span class="tm-t">'+o+"</span>")):z.remove()}},tagMod.convertSelectItem=function(e){e.find(".selectionPip").remove(),e.find("div").each(function(){var e=$(this);0==e.text().indexOf("Effect: ".localize())&&e.remove()}),tagMod.convertSelectItemContent(e.find(".featureContent"))},tagMod.convertSelectList=function(e,n){if(null==n&&(n={}),e.find(".selectableGameFeatureItem").each(function(){tagMod.convertSelectItem($(this))}),e.find(".featureSelectionCategoryHeading").each(function(){var e=$(this);e.addClass(tagMod.getIconClassFromCategory(e.text().trim()))}),n.tabs){var t=$('<div class="tm-tabs"><ul class="tm-tabs-titles"></ul><div class="tm-tabs-content"></div></div>'),l=t.find(".tm-tabs-titles"),i=t.find(".tm-tabs-content"),r=null;e.find(".featureSelectionCategoryHeading, .selectableGameFeatureItem").each(function(){var e=$(this);if(e.hasClass("featureSelectionCategoryHeading")){var t=e.text().trim();function a(e){var t="tm-tab-"+GameManager.getGUID();l.append('<li><a href="#'+t+'">'+e+"</a></li>"),i.append('<div id="'+t+'" data-label="'+e+'" class="tm-tabs-content-item"></div>'),r=i.find("#"+t)}n.tabMerge&&null!=n.tabMerge[t]?(0==i.find(".tm-tabs-content-item[data-label='"+n.tabMerge[t]+"']").length&&a(n.tabMerge[t]),r.append(e)):(a(t),e.remove())}else null!=r&&r.append(e)}),e.append(t),t.tabs()}},tagMod.getHint=function(e){return 1<=e?"+++":.5<=e?"++":"+"},tagMod.getFriendlyStat=function(e){return Math.floor(500*e).toString()},tagMod.getFriendlyEfficiency=function(e){return Math.floor(100*e).toString()},tagMod.setupListDisplay=function(n,t,a,l,e){n.empty();for(var i=!0,r=0;r<a.length;r++){var s=a[r],c=null;null!=e&&!1===(c=e(s,r))||(null!==c&&!0!==c||(c=$('<div class="btn-tm-action btn-tm-action-light btn-tm-list-select'+(i?" selected":"")+'">'+s.name+"</div>")),function(a){c.click(function(e){var t=$(e.currentTarget);n.find(".btn-tm-list-select").removeClass("selected"),t.addClass("selected"),o(a)})}(s),n.append(c),i=!1)}function o(e){t.empty().append(l(e,a.indexOf(e)))}0<a.length&&o(a[0])},tagMod.setupSingleContainerListDisplay=function(e,t,a,n){e.empty().append('<div class="tm-list-select"><div class="tm-list-select-left"></div><div class="tm-list-select-right"><div class="tm-list-select-list"></div></div></div>'),tagMod.setupListDisplay(e.find(".tm-list-select-list"),e.find(".tm-list-select-left"),t,a,n)},tagMod.getGameTopicGenreString=function(e){return e.secondGenre?e.topic.name+"/"+e.genre.name+"-"+e.secondGenre.name:e.topic.name+"/"+e.genre.name},tagMod.getAverageGameScore=function(e){return e.reviews.average(function(e){return e.score})},tagMod.moveModal=function(e,t,a){(e=e.closest(".simplemodal-container")).css("left",parseFloat(e.css("left"))+t+"px"),e.css("top",parseFloat(e.css("top"))+a+"px")},tagMod.getConsoleGenerationString=function(e){switch(e.version){case 1:return"1st Generation".localize();case 2:return"2nd Generation".localize();case 3:return"3rd Generation".localize();default:return"{0}th Generation".localize().format(e.version)}},tagMod.getConsoleCost=function(e){var t=GDT.getDataStore("TAGMod").data;var a,n,l,i,r=(a=function(e,t,a,n){var l=(e/=n)*e,i=l*e;return t+a*(-.5*i*l+3*l*l+-3.5*i+2*l)},n=1,l=20,i=e.qF,n+(l-n)*a(i,0,1,1));r=Math.floor(r);var s=1e7+(r*=1e6);return null!=t.consoles&&null!=t.consoles[e.id]&&(s+=t.consoles[e.id].featureCost),s},tagMod.staffAvailableToWork=function(e){return e.state!=CharacterState.Researching&&e.state!=CharacterState.Training&&e.state!=CharacterState.Vacation},tagMod.getIconClassFromCategory=function(e){var t=null;switch(e){case"Engine".localize():t="engine";break;case"Gameplay".localize():t="gameplay";break;case"Story/Quests".localize():t="story";break;case"Dialogues".localize():t="dialogues";break;case"Level Design".localize():t="leveldesign";break;case"A.I.".localize():case"Artificial Intelligence".localize():t="ai";break;case"World Design".localize():t="worlddesign";break;case"Graphic".localize():t="graphics";break;case"Sound".localize():t="sound"}return null!=t?"tm-icon tm-icon-"+t:null};
+function tmCommas(value) {
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function tmPrettyCash(value) {
+  var isNegative = value < 0;
+  return (isNegative ? "-" : "") + "$" + tmCommas(Math.abs(value));
+}
+
+function tmPrettyCashHtml(value, invertColors) {
+  var isNegative = value < 0;
+  if (invertColors) {
+    isNegative = !isNegative;
+  }
+  return (isNegative ? '<span class="red">' : '<span class="green">') + tmPrettyCash(value) + "</span>";
+}
+
+function tmPrettyDelta(value) {
+  if (value == 0) {
+    return "0";
+  }
+  return (value < 0 ? "-" : "+") + tmCommas(Math.abs(value));
+}
+
+function tmPrettyDeltaHtml(value, invertColors) {
+  if (value == 0) {
+    return "<span>0</span>";
+  }
+  var isNegative = value < 0;
+  if (invertColors) {
+    isNegative = !isNegative;
+  }
+  return (isNegative ? '<span class="red">' : '<span class="green">') + tmPrettyDelta(value) + "</span>";
+}
+
+function htmlSmallDec(value, decimals) {
+  var text = Math.roundToDecimals(value, decimals).toString();
+  var dotIndex = text.indexOf(".");
+  if (dotIndex != -1) {
+    return (
+      '<span class="tm-dec-big">' + text.substr(0, dotIndex + 1) +
+      '</span><span class="tm-dec-small">' + text.substr(dotIndex + 1) + "</span>"
+    );
+  }
+  return text;
+}
+
+function applyReviewCircle(container, score, skipAnimation, gradientColors, maxScore, updateOnProgress) {
+  if (skipAnimation == null) {
+    skipAnimation = false;
+  }
+  if (gradientColors == null) {
+    gradientColors = ["#ed1c24", "#f7941d"];
+  }
+  if (maxScore == null) {
+    maxScore = 10;
+  }
+
+  var decimals = 2;
+  if (maxScore == 100) {
+    decimals = 0;
+  }
+
+  var displayText = null;
+  var useFancyCircle = false;
+  if (score == null) {
+    skipAnimation = true;
+    score = 0;
+    displayText = "?";
+  }
+
+  if (maxScore < score) {
+    displayText = htmlSmallDec(score, decimals);
+    score = 10;
+    useFancyCircle = true;
+  }
+
+  var outerSize = container.find(".tagReviewCircleOuter").width();
+  var scoreElement = container.find(".tagReviewRatingNum");
+
+  function showFancyCircle() {
+    if (!useFancyCircle) {
+      return;
+    }
+    gradientColors = ["#d81b60", "#ab47bc", "#536dfe", "#00e5ff", "#00e676"];
+    container.find(".tagReviewRating").append('<div class="tm-review-fancy"></div>');
+    container.find(".tm-review-fancy").circleProgress({
+      value: score / maxScore,
+      animation: false,
+      size: outerSize * 0.8,
+      thickness: outerSize * 0.12,
+      startAngle: Math.PI / 2,
+      emptyFill: "rgba(0,0,0,0)",
+      fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 }
+    });
+    if (skipAnimation) {
+      container.find(".tm-review-fancy").css("-webkit-transition", "none");
+    }
+    setTimeout(function() {
+      container.find(".tm-review-fancy").css("-webkit-transform", "scale(1.02)");
+    }, 0);
+  }
+
+  scoreElement.css("font-size", outerSize * 0.018 + "rem");
+  if (skipAnimation || updateOnProgress) {
+    scoreElement.html(displayText != null ? displayText : htmlSmallDec(score, decimals));
+  }
+
+  var progressWidget = container.find(".tagReviewRating").circleProgress({
+    value: score / maxScore,
+    animation: true,
+    size: outerSize * 0.8,
+    thickness: outerSize * 0.12,
+    startAngle: Math.PI / 2,
+    animation: skipAnimation ? null : { duration: 800 },
+    emptyFill: "rgba(0,0,0,0)",
+    fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 }
+  }).on("circle-animation-progress", function(event, animation, progress) {
+    if (!updateOnProgress) {
+      scoreElement.html(htmlSmallDec(progress * maxScore, decimals));
+    }
+  }).on("circle-animation-end", function() {
+    showFancyCircle();
+  });
+
+  if (skipAnimation) {
+    showFancyCircle();
+  }
+
+  return progressWidget;
+}
+
+function generateReviewCircle(container, size, score, skipAnimation, gradientColors, maxScore) {
+  container.empty().append(
+    '<div class="tagReviewCircleOuter" style="width:' + size + "px;height:" + size +
+    'px;"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div>'
+  );
+  return applyReviewCircle(container, score, skipAnimation, gradientColors, maxScore);
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+tagMod.dateToInt = function(date) {
+  return 12 * (date.year - 1) * 4 + 4 * (date.month - 1) + date.week - 1;
+};
+
+tagMod.intToDate = function(dateIndex) {
+  return {
+    year: Math.floor(dateIndex / 48) + 1,
+    month: Math.floor(dateIndex % 48 / 4) + 1,
+    week: dateIndex % 4 + 1
+  };
+};
+
+tagMod.dateToString = function(date, granularity) {
+  if (typeof date == "number") {
+    date = tagMod.intToDate(date);
+  }
+  if (granularity == null) {
+    granularity = "weekly";
+  }
+
+  switch (granularity) {
+    case "yearly":
+      return "Y{0}".localize("date display").format(date.year);
+    case "monthly":
+      return "Y{0} M{1}".localize("date display").format(date.year, date.month);
+    default:
+      return "Y{0} M{1} W{2}".localize("date display").format(date.year, date.month, date.week);
+  }
+};
+
+tagMod.toPercent = function(value) {
+  return Math.round(100 * value) + "%";
+};
+
+// Bọc hàm gốc: chạy beforeCallback, gọi hàm cũ, rồi afterCallback.
+tagMod.patch = function(target, methodName, beforeCallback, afterCallback) {
+  if (afterCallback == null) {
+    afterCallback = beforeCallback;
+    beforeCallback = null;
+  }
+
+  var originalMethod = target[methodName];
+  target[methodName] = function() {
+    if (beforeCallback != null) {
+      beforeCallback.apply(target, arguments);
+    }
+    var result = originalMethod.apply(target, arguments);
+    if (afterCallback != null) {
+      afterCallback.apply(target, arguments);
+    }
+    return result;
+  };
+};
+
+tagMod.convertSelectItemContent = function(contentElement) {
+  var labelText = contentElement.text().trim();
+  var creditsLabel = "cr.".localize("cr. short for credits");
+  var researchLabel = "RP".localize("RP short for research points");
+  var thousandLabel = "{0}K".localize().format("");
+  var millionLabel = "{0}M".localize().format("");
+  var costPattern = new RegExp(
+    "^([^\\(]+)\\((([0-9]+) ?" + escapeRegExp(researchLabel) + ",? ?)? ?(([0-9]+(" +
+    escapeRegExp(thousandLabel) + "|" + escapeRegExp(millionLabel) + ")?) ?(" +
+    escapeRegExp(creditsLabel) + ")?)?\\)$",
+    "i"
+  );
+
+  var reqIndex = labelText.indexOf("Req.");
+  var designReq = null;
+  var techReq = null;
+
+  if (reqIndex != -1) {
+    var reqStart = reqIndex - 1;
+    var reqEnd = labelText.charAt(reqIndex - 1) == "[" ? labelText.indexOf("]") : labelText.indexOf(")");
+    var reqText = labelText.substr(reqStart, reqEnd - reqStart + 1);
+    labelText = labelText.substr(0, reqStart - 1) + labelText.substr(reqEnd + 1);
+
+    var reqPattern = /(([DT]).?)?([0-9]+)(.?([DT]))?/gi;
+    var match = null;
+    while ((match = reqPattern.exec(reqText)) != null) {
+      var prefix = match[2];
+      var value = parseInt(match[3], 10);
+      var suffix = match[5];
+      var statType = prefix || suffix;
+      if (statType != null) {
+        if (statType.toUpperCase() == "D") {
+          designReq = value;
+        } else {
+          techReq = value;
+        }
+      }
+    }
+  }
+
+  var costMatch = costPattern.exec(labelText);
+  if (costMatch == null) {
+    return;
+  }
+
+  var featureName = costMatch[1];
+  if (featureName != null) {
+    featureName = featureName.trim();
+  }
+
+  var researchCost = costMatch[3];
+  var cashCost = costMatch[5];
+  var iconClass = tagMod.getIconClassFromCategory(featureName);
+
+  if (iconClass != null) {
+    contentElement.closest(".selectableGameFeatureItem").addClass(iconClass + " tm-icon-bordered");
+  }
+
+  contentElement.html(
+    '<div class="tm-select-content"><div class="tm-select-content-label">' + featureName +
+    '</div><div class="tm-select-content-req"></div><div class="tm-select-content-cost"></div></div>'
+  );
+
+  var reqElement = contentElement.find(".tm-select-content-req");
+  var costElement = contentElement.find(".tm-select-content-cost");
+
+  if (researchCost != null) {
+    costElement.append('<div class="tm-rp">' + researchCost + "</div>");
+  }
+  if (cashCost != null) {
+    costElement.append('<div class="tm-cr">' + cashCost + "</div>");
+  }
+
+  if (designReq != null && techReq != null) {
+    reqElement.append("[Req. {0} / {1}]".localize().format(
+      '<span class="tm-d">' + designReq + "</span>",
+      '<span class="tm-t">' + techReq + "</span>"
+    ));
+  } else if (designReq != null) {
+    reqElement.append("[Req. {0}]".localize().format('<span class="tm-d">' + designReq + "</span>"));
+  } else if (techReq != null) {
+    reqElement.append("[Req. {0}]".localize().format('<span class="tm-t">' + techReq + "</span>"));
+  } else {
+    reqElement.remove();
+  }
+};
+
+tagMod.convertSelectItem = function(itemElement) {
+  itemElement.find(".selectionPip").remove();
+  itemElement.find("div").each(function() {
+    var row = $(this);
+    if (row.text().indexOf("Effect: ".localize()) == 0) {
+      row.remove();
+    }
+  });
+  tagMod.convertSelectItemContent(itemElement.find(".featureContent"));
+};
+
+tagMod.convertSelectList = function(listElement, options) {
+  if (options == null) {
+    options = {};
+  }
+
+  listElement.find(".selectableGameFeatureItem").each(function() {
+    tagMod.convertSelectItem($(this));
+  });
+
+  listElement.find(".featureSelectionCategoryHeading").each(function() {
+    var heading = $(this);
+    heading.addClass(tagMod.getIconClassFromCategory(heading.text().trim()));
+  });
+
+  if (!options.tabs) {
+    return;
+  }
+
+  var tabsRoot = $(
+    '<div class="tm-tabs"><ul class="tm-tabs-titles"></ul><div class="tm-tabs-content"></div></div>'
+  );
+  var tabTitles = tabsRoot.find(".tm-tabs-titles");
+  var tabPanels = tabsRoot.find(".tm-tabs-content");
+  var activePanel = null;
+
+  listElement.find(".featureSelectionCategoryHeading, .selectableGameFeatureItem").each(function() {
+    var element = $(this);
+    if (element.hasClass("featureSelectionCategoryHeading")) {
+      var categoryLabel = element.text().trim();
+
+      function addTabPanel(label) {
+        var panelId = "tm-tab-" + GameManager.getGUID();
+        tabTitles.append('<li><a href="#' + panelId + '">' + label + "</a></li>");
+        tabPanels.append('<div id="' + panelId + '" data-label="' + label + '" class="tm-tabs-content-item"></div>');
+        activePanel = tabPanels.find("#" + panelId);
+      }
+
+      if (options.tabMerge != null && options.tabMerge[categoryLabel] != null) {
+        if (tabPanels.find(".tm-tabs-content-item[data-label='" + options.tabMerge[categoryLabel] + "']").length == 0) {
+          addTabPanel(options.tabMerge[categoryLabel]);
+        }
+        activePanel.append(element);
+      } else {
+        addTabPanel(categoryLabel);
+        element.remove();
+      }
+    } else if (activePanel != null) {
+      activePanel.append(element);
+    }
+  });
+
+  listElement.append(tabsRoot);
+  tabsRoot.tabs();
+};
+
+tagMod.getHint = function(value) {
+  if (value >= 1) {
+    return "+++";
+  }
+  if (value >= 0.5) {
+    return "++";
+  }
+  return "+";
+};
+
+tagMod.getFriendlyStat = function(value) {
+  return Math.floor(500 * value).toString();
+};
+
+tagMod.getFriendlyEfficiency = function(value) {
+  return Math.floor(100 * value).toString();
+};
+
+tagMod.setupListDisplay = function(listContainer, detailContainer, items, renderDetail, filterItem) {
+  listContainer.empty();
+
+  var isFirstItem = true;
+  for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+    var item = items[itemIndex];
+    var listButton = null;
+    if (filterItem != null) {
+      listButton = filterItem(item, itemIndex);
+      if (listButton === false) {
+        continue;
+      }
+    }
+
+    if (listButton === null || listButton === true) {
+      listButton = $(
+        '<div class="btn-tm-action btn-tm-action-light btn-tm-list-select' + (isFirstItem ? " selected" : "") + '">' +
+        item.name +
+        "</div>"
+      );
+    }
+
+    (function(selectedItem) {
+      listButton.click(function(event) {
+        var button = $(event.currentTarget);
+        listContainer.find(".btn-tm-list-select").removeClass("selected");
+        button.addClass("selected");
+        showSelectedItem(selectedItem);
+      });
+    })(item);
+
+    listContainer.append(listButton);
+    isFirstItem = false;
+  }
+
+  function showSelectedItem(selectedItem) {
+    detailContainer.empty().append(renderDetail(selectedItem, items.indexOf(selectedItem)));
+  }
+
+  if (items.length > 0) {
+    showSelectedItem(items[0]);
+  }
+};
+
+tagMod.setupSingleContainerListDisplay = function(container, items, renderDetail, filterItem) {
+  container.empty().append(
+    '<div class="tm-list-select"><div class="tm-list-select-left"></div>' +
+    '<div class="tm-list-select-right"><div class="tm-list-select-list"></div></div></div>'
+  );
+  tagMod.setupListDisplay(
+    container.find(".tm-list-select-list"),
+    container.find(".tm-list-select-left"),
+    items,
+    renderDetail,
+    filterItem
+  );
+};
+
+tagMod.getGameTopicGenreString = function(game) {
+  if (game.secondGenre) {
+    return game.topic.name + "/" + game.genre.name + "-" + game.secondGenre.name;
+  }
+  return game.topic.name + "/" + game.genre.name;
+};
+
+tagMod.getAverageGameScore = function(game) {
+  return game.reviews.average(function(review) {
+    return review.score;
+  });
+};
+
+tagMod.moveModal = function(element, offsetX, offsetY) {
+  var modal = element.closest(".simplemodal-container");
+  modal.css("left", parseFloat(modal.css("left")) + offsetX + "px");
+  modal.css("top", parseFloat(modal.css("top")) + offsetY + "px");
+};
+
+tagMod.getConsoleGenerationString = function(consolePlatform) {
+  switch (consolePlatform.version) {
+    case 1:
+      return "1st Generation".localize();
+    case 2:
+      return "2nd Generation".localize();
+    case 3:
+      return "3rd Generation".localize();
+    default:
+      return "{0}th Generation".localize().format(consolePlatform.version);
+  }
+};
+
+tagMod.getConsoleCost = function(consolePlatform) {
+  var modData = GDT.getDataStore("TAGMod").data;
+
+  function easeInOutCubic(t, start, change, duration) {
+    var scaled = t / duration;
+    var squared = scaled * scaled;
+    var cubed = squared * scaled;
+    return start + change * (-0.5 * cubed * scaled + 3 * squared * squared + -3.5 * cubed + 2 * squared);
+  }
+
+  var minQuality = 1;
+  var maxQuality = 20;
+  var qualityFactor = consolePlatform.qF;
+  var qualityRatio = minQuality + (maxQuality - minQuality) * easeInOutCubic(qualityFactor, 0, 1, 1);
+  qualityRatio = Math.floor(qualityRatio);
+
+  var baseCost = 1e7 + qualityRatio * 1e6;
+  if (modData.consoles != null && modData.consoles[consolePlatform.id] != null) {
+    baseCost += modData.consoles[consolePlatform.id].featureCost;
+  }
+
+  return baseCost;
+};
+
+tagMod.staffAvailableToWork = function(staffMember) {
+  return staffMember.state != CharacterState.Researching
+    && staffMember.state != CharacterState.Training
+    && staffMember.state != CharacterState.Vacation;
+};
+
+tagMod.getIconClassFromCategory = function(categoryName) {
+  var iconName = null;
+  switch (categoryName) {
+    case "Engine".localize():
+      iconName = "engine";
+      break;
+    case "Gameplay".localize():
+      iconName = "gameplay";
+      break;
+    case "Story/Quests".localize():
+      iconName = "story";
+      break;
+    case "Dialogues".localize():
+      iconName = "dialogues";
+      break;
+    case "Level Design".localize():
+      iconName = "leveldesign";
+      break;
+    case "A.I.".localize():
+    case "Artificial Intelligence".localize():
+      iconName = "ai";
+      break;
+    case "World Design".localize():
+      iconName = "worlddesign";
+      break;
+    case "Graphic".localize():
+      iconName = "graphics";
+      break;
+    case "Sound".localize():
+      iconName = "sound";
+      break;
+  }
+
+  if (iconName != null) {
+    return "tm-icon tm-icon-" + iconName;
+  }
+  return null;
+};
