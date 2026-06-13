@@ -4157,8 +4157,8 @@ var Platforms = {};
       audienceWeightings: [0.8, 0.9, 1]
     }, {
       id: "G64",
-      name: "G64",
-      company: "Govodore",
+      name: "Commodore 64",
+      company: "Commodore",
       startAmount: 0.28,
       marketKeyPoints: [{ date: "2/5/1", amount: 0.36 }, { date: "3/1/1", amount: 0.38 }, { date: "4/1/1", amount: 0.386 }],
       unitsSold: 0.388,
@@ -4169,11 +4169,11 @@ var Platforms = {};
       genreWeightings: [0.9, 1, 0.9, 0.9, 1, 0.7],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 1
-    }, { id: "TES", name: "TES", company: "Ninvento", startAmount: 0.356, marketKeyPoints: [{ date: "2/5/1", amount: 0.41 }, { date: "3/1/1", amount: 0.444 }, { date: "4/1/1", amount: 0.46 }], unitsSold: 0.42, licencePrize: 8E4, published: "2/1/2", platformRetireDate: "6/6/2", developmentCosts: 3E4, genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [1, 0.9, 0.6], techLevel: 2 },
-    { id: "Master V", name: "Master V", company: "Vena", startAmount: 0.43, marketKeyPoints: [{ date: "4/1/1", amount: 0.456 }, { date: "6/6/2", amount: 0.466 }], unitsSold: 0.7, licencePrize: 8E4, published: "3/2/3", platformRetireDate: "11/3/4", developmentCosts: 3E4, genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [0.9, 1, 0.7], techLevel: 2 }, {
+    }, { id: "TES", name: "NES", company: "Nintendo", startAmount: 0.356, marketKeyPoints: [{ date: "2/5/1", amount: 0.41 }, { date: "3/1/1", amount: 0.444 }, { date: "4/1/1", amount: 0.46 }], unitsSold: 0.42, licencePrize: 8E4, published: "2/1/2", platformRetireDate: "6/6/2", developmentCosts: 3E4, genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [1, 0.9, 0.6], techLevel: 2 },
+    { id: "Master V", name: "Master System", company: "Sega", startAmount: 0.43, marketKeyPoints: [{ date: "4/1/1", amount: 0.456 }, { date: "6/6/2", amount: 0.466 }], unitsSold: 0.7, licencePrize: 8E4, published: "3/2/3", platformRetireDate: "11/3/4", developmentCosts: 3E4, genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [0.9, 1, 0.7], techLevel: 2 }, {
       id: "Gameling",
-      name: "Gameling",
-      company: "Ninvento",
+      name: "Game Boy",
+      company: "Nintendo",
       startAmount: 0.8,
       unitsSold: 1,
       licencePrize: 5E4,
@@ -4189,10 +4189,10 @@ var Platforms = {};
   ];
   Platforms.allPlatforms = [];
   Platforms.allPlatforms.addRange(a);
-  Platforms.allPlatforms.addRange([{ id: "Vena Gear", name: "Vena Gear", company: "Vena", startAmount: 0.6, unitsSold: 0.84, licencePrize: 5E4, published: "4/2/4", platformRetireDate: "8/4/1", developmentCosts: 3E4, genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 1], audienceWeightings: [0.9, 1, 0.8], techLevel: 3 }, {
+  Platforms.allPlatforms.addRange([{ id: "Vena Gear", name: "Game Gear", company: "Sega", startAmount: 0.6, unitsSold: 0.84, licencePrize: 5E4, published: "4/2/4", platformRetireDate: "8/4/1", developmentCosts: 3E4, genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 1], audienceWeightings: [0.9, 1, 0.8], techLevel: 3 }, {
       id: "Vena Oasis",
-      name: "Vena Oasis",
-      company: "Vena",
+      name: "Sega Genesis",
+      company: "Sega",
       startAmount: 0.62,
       unitsSold: 0.65,
       licencePrize: 1E5,
@@ -4202,10 +4202,10 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 0.8, 0.9, 0.6, 0.7],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "Super TES", name: "Super TES", company: "Ninvento", startAmount: 0.65, marketKeyPoints: [{ date: "6/6/1", amount: 0.7 }, { date: "8/10/1", amount: 0.73 }], unitsSold: 0.8, licencePrize: 5E4, published: "5/12/4", platformRetireDate: "9/8/1", developmentCosts: 6E4, genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.7], techLevel: 3 }, {
+    }, { id: "Super TES", name: "SNES", company: "Nintendo", startAmount: 0.65, marketKeyPoints: [{ date: "6/6/1", amount: 0.7 }, { date: "8/10/1", amount: 0.73 }], unitsSold: 0.8, licencePrize: 5E4, published: "5/12/4", platformRetireDate: "9/8/1", developmentCosts: 6E4, genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.7], techLevel: 3 }, {
       id: "Playsystem",
-      name: "Playsystem",
-      company: "Vonny",
+      name: "PlayStation",
+      company: "Sony",
       startAmount: 0.85,
       unitsSold: 1.22,
       licencePrize: 2E5,
@@ -4215,11 +4215,11 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.6],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "TES 64", name: "TES 64", company: "Ninvento", startAmount: 0.7, marketKeyPoints: [{ date: "9/7/1", amount: 0.85 }], unitsSold: 1.25, licencePrize: 2E5, published: "9/2/1", platformRetireDate: "13/5/4", developmentCosts: 6E4, genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.9], techLevel: 3 },
-    { id: "DreamVast", name: "DreamVast", company: "Vena", startAmount: 1.1, marketKeyPoints: [{ date: "11/4/2", amount: 1.2 }], unitsSold: 0.9, licencePrize: 25E4, published: "10/8/3", platformRetireDate: "14/1/4", developmentCosts: 6E4, genreWeightings: [1, 0.7, 0.8, 1, 0.7, 0.7], audienceWeightings: [0.7, 1, 1], techLevel: 4 }, {
+    }, { id: "TES 64", name: "Nintendo 64", company: "Nintendo", startAmount: 0.7, marketKeyPoints: [{ date: "9/7/1", amount: 0.85 }], unitsSold: 1.25, licencePrize: 2E5, published: "9/2/1", platformRetireDate: "13/5/4", developmentCosts: 6E4, genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.9], techLevel: 3 },
+    { id: "DreamVast", name: "Dreamcast", company: "Sega", startAmount: 1.1, marketKeyPoints: [{ date: "11/4/2", amount: 1.2 }], unitsSold: 0.9, licencePrize: 25E4, published: "10/8/3", platformRetireDate: "14/1/4", developmentCosts: 6E4, genreWeightings: [1, 0.7, 0.8, 1, 0.7, 0.7], audienceWeightings: [0.7, 1, 1], techLevel: 4 }, {
       id: "Playsystem 2",
-      name: "Playsystem 2",
-      company: "Vonny",
+      name: "PlayStation 2",
+      company: "Sony",
       startAmount: 1.3,
       unitsSold: 2.4,
       licencePrize: 35E4,
@@ -4231,11 +4231,11 @@ var Platforms = {};
         1, 0.8
       ],
       techLevel: 4
-    }, { id: "mBox", name: "mBox", company: "Mirconoft", startAmount: 1.35, marketKeyPoints: [{ date: "12/10/1", amount: 1.6 }, { date: "14/4/1", amount: 1.7 }], unitsSold: 2.1, licencePrize: 35E4, published: "11/12/4", platformRetireDate: "17/2/3", developmentCosts: 7E4, genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.7], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+    }, { id: "mBox", name: "Xbox", company: "Microsoft", startAmount: 1.35, marketKeyPoints: [{ date: "12/10/1", amount: 1.6 }, { date: "14/4/1", amount: 1.7 }], unitsSold: 2.1, licencePrize: 35E4, published: "11/12/4", platformRetireDate: "17/2/3", developmentCosts: 7E4, genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.7], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
       id: "gameSphere",
-      name: "Game Sphere",
+      name: "GameCube",
       iconUri: "./images/platforms/superb/GameSphere.png",
-      company: "Ninvento",
+      company: "Nintendo",
       startAmount: 1,
       unitsSold: 1.7,
       licencePrize: 45E4,
@@ -4245,10 +4245,10 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 0.9, 0.8],
       techLevel: 3
-    }, { id: "GS", name: "GS", company: "Ninvento", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
+    }, { id: "GS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
       id: "PPS",
-      name: "PPS",
-      company: "Vonny",
+      name: "PSP",
+      company: "Sony",
       startAmount: 1.44,
       unitsSold: 3.1,
       licencePrize: 35E4,
@@ -4259,10 +4259,10 @@ var Platforms = {};
       genreWeightings: [1, 0.7, 1, 0.8, 0.8, 0.8],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 4
-    }, { id: "mBox 360", name: "mBox 360", company: "Mirconoft", startAmount: 2.4, unitsSold: 3.7, licencePrize: 5E5, published: "16/8/4", platformRetireDate: "24/2/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 0.9, 1], techLevel: 5 }, {
+    }, { id: "mBox 360", name: "Xbox 360", company: "Microsoft", startAmount: 2.4, unitsSold: 3.7, licencePrize: 5E5, published: "16/8/4", platformRetireDate: "24/2/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 0.9, 1], techLevel: 5 }, {
       id: "Nuu",
-      name: "Nuu",
-      company: "Ninvento",
+      name: "Wii",
+      company: "Nintendo",
       startAmount: 2,
       unitsSold: 2.8,
       licencePrize: 5E5,
@@ -4272,10 +4272,10 @@ var Platforms = {};
       genreWeightings: [0.8, 0.6, 0.7, 1, 0.7, 1],
       audienceWeightings: [1, 1, 0.7],
       techLevel: 4
-    }, { id: "Playsystem 3", name: "Playsystem 3", company: "Vonny", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
+    }, { id: "Playsystem 3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
       id: "grPhone",
-      name: "grPhone",
-      company: "Grapple",
+      name: "iPhone",
+      company: "Apple",
       startAmount: 2.3,
       unitsSold: 3.7,
       licencePrize: 5E5,
@@ -4286,10 +4286,10 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.9, 0.7, 1],
       audienceWeightings: [0.9, 1, 0.6],
       techLevel: 4
-    }, { id: "grPad", name: "grPad", company: "Grapple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
+    }, { id: "grPad", name: "iPad", company: "Apple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
       id: "mPad",
-      name: "mPad",
-      company: "Mirconoft",
+      name: "Surface",
+      company: "Microsoft",
       startAmount: 2.2,
       unitsSold: 3.4,
       licencePrize: 5E5,
@@ -4302,8 +4302,8 @@ var Platforms = {};
       techLevel: 4
     }, {
       id: "Wuu",
-      name: "Wuu",
-      company: "Ninvento",
+      name: "Wii U",
+      company: "Nintendo",
       startAmount: 3,
       unitsSold: 5,
       licencePrize: 1E6,
@@ -4316,10 +4316,10 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.7],
       techLevel: 5
-    }, { id: "OYA", name: "OYA", company: "KickIT", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+    }, { id: "OYA", name: "Ouya", company: "Ouya, Inc.", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
       id: "mBox One",
-      name: "mBox One",
-      company: "Mirconoft",
+      name: "Xbox One",
+      company: "Microsoft",
       startAmount: 3.6,
       marketKeyPoints: [{ date: "23/9/1", amount: 4.1 }, { date: "28/12/4", amount: 5.5 }],
       unitsSold: 5.5,
@@ -4330,10 +4330,10 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.9],
       audienceWeightings: [0.7, 1, 0.8],
       techLevel: 6
-    }, { id: "Playsystem 4", name: "Playsystem 4", company: "Vonny", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
+    }, { id: "Playsystem 4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
       id: "Swap",
-      name: "Swap",
-      company: "Ninvento",
+      name: "Nintendo Switch",
+      company: "Nintendo",
       startAmount: 4.5,
       unitsSold: 6,
       licencePrize: 125E4,
@@ -4346,8 +4346,8 @@ var Platforms = {};
       techLevel: 6
     }, {
       id: "mBox Next",
-      name: "mBox Next",
-      company: "Mirconoft",
+      name: "Xbox Series X",
+      company: "Microsoft",
       startAmount: 5.6,
       marketKeyPoints: [{ date: "28/9/1", amount: 5.8 }, { date: "29/12/4", amount: 6.6 }],
       unitsSold: 6.6,
@@ -4360,7 +4360,7 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 7
-    }, { id: "Playsystem 5", name: "Playsystem 5", company: "Vonny", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
+    }, { id: "Playsystem 5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
   ]);
   Platforms.getPlatformImage = function(b, c) {
     if (b.iconUri) return b.iconUri;
