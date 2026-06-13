@@ -16,6 +16,32 @@ var PlatformShim = {};
     );
   }
 
+  function normalizeAppRootPath(dir) {
+    return dir.replaceAll('\\', '/');
+  }
+
+  function resolveMacAppRoot(execDir) {
+    var searchString = '/Contents/Frameworks/node-webkit';
+    if (-1 < execDir.lastIndexOf(searchString)) {
+      return execDir.substr(0, execDir.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+    }
+    searchString = '/Contents/Frameworks/nwjs Framework.framework';
+    if (-1 < execDir.lastIndexOf(searchString)) {
+      return execDir.substr(0, execDir.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+    }
+    return execDir;
+  }
+
+  function isLikelyAppRoot(dir) {
+    if (!hasNodeRuntime()) return !1;
+    var path = require('path');
+    var fs = require('fs');
+    return (
+      fs.existsSync(path.join(dir, 'package.json')) &&
+      fs.existsSync(path.join(dir, 'defaultBrowser.html'))
+    );
+  }
+
   var browserShim = {};
   (function () {
     browserShim.execUnsafeLocalFunction = function (fn) {
@@ -97,6 +123,16 @@ var PlatformShim = {};
       return file && 0 <= file.lastIndexOf('/')
         ? file.substr(0, file.lastIndexOf('/'))
         : file;
+    };
+    // Thư mục gốc app NW: bản ship (nw.exe cạnh package.json) hoặc dev (cwd = game/).
+    PlatformShim.getAppRoot = function () {
+      if (!hasNodeRuntime()) return '';
+      var path = require('path');
+      var execDir = normalizeAppRootPath(resolveMacAppRoot(path.dirname(process.execPath)));
+      var cwd = normalizeAppRootPath(process.cwd());
+      if (isLikelyAppRoot(cwd)) return cwd;
+      if (isLikelyAppRoot(execDir)) return execDir;
+      return execDir;
     };
 
   PlatformShim.hasNode = hasNodeRuntime;

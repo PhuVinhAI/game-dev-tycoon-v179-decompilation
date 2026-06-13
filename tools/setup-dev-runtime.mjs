@@ -1,27 +1,18 @@
 /**
- * Copy NW.js runtime next to the in-repo game payload.
- *
- * Ưu tiên package npm `nw` (node_modules/nw/nwjs-v*). Fallback: thư mục cài game cha
- * qua biến môi trường GDT_RUNTIME_ROOT.
+ * Copy NW.js SDK runtime next to the in-repo game payload.
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'fs';
-import { basename, dirname, join, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { basename, dirname, join } from 'path';
+import {
+  coreRoot,
+  ensureNwSdk,
+  getExecutableName,
+  loadNwManifest,
+} from './nw-dev-runtime.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const coreRoot = resolve(__dirname, '..');
 const gameRoot = join(coreRoot, 'game');
-const manifest = JSON.parse(readFileSync(join(coreRoot, 'build/nw-runtime.manifest.json'), 'utf8'));
-const defaultRuntimeRoot = resolve(coreRoot, '..');
-const fallbackRuntimeRoot = resolve(process.env[manifest.fallbackEnvVar] || defaultRuntimeRoot);
-const npmPackageRoot = join(coreRoot, 'node_modules', manifest.npmPackage);
+const manifest = loadNwManifest();
 const skipNames = new Set(manifest.skipNames || []);
-
-function findNpmNwjsRoot() {
-  if (!existsSync(npmPackageRoot)) return null;
-  const nwjsDir = readdirSync(npmPackageRoot).find((entry) => entry.startsWith(manifest.sourceDirPattern));
-  return nwjsDir ? join(npmPackageRoot, nwjsDir) : null;
-}
 
 function shouldSkip(name) {
   return skipNames.has(name) || name.endsWith('.zip');
@@ -49,30 +40,17 @@ function copyRuntimeEntry(sourceRoot, relativePath = '') {
   }
 }
 
-function resolveRuntimeRoot() {
-  const npmRoot = findNpmNwjsRoot();
-  if (npmRoot) {
-    console.log(`[setup-dev-runtime] using npm package at ${npmRoot}`);
-    return npmRoot;
-  }
-  console.log(`[setup-dev-runtime] npm runtime missing, fallback ${fallbackRuntimeRoot}`);
-  return fallbackRuntimeRoot;
-}
-
-function assertExecutablePresent(sourceRoot) {
-  const executableName = manifest.executables[process.platform] || manifest.executables.linux;
-  const executablePath = join(sourceRoot, executableName);
-  if (!existsSync(executablePath)) {
-    throw new Error(`Missing runtime executable: ${executablePath}`);
-  }
-}
-
 if (!existsSync(gameRoot)) {
   throw new Error(`Missing game payload: ${gameRoot}`);
 }
 
-const runtimeRoot = resolveRuntimeRoot();
-assertExecutablePresent(runtimeRoot);
+const runtimeRoot = await ensureNwSdk(manifest);
+const executableName = getExecutableName(manifest);
+if (!existsSync(join(runtimeRoot, executableName))) {
+  throw new Error(`Missing runtime executable: ${join(runtimeRoot, executableName)}`);
+}
+
+console.log(`[setup-dev-runtime] using NW.js SDK at ${runtimeRoot}`);
 copyRuntimeEntry(runtimeRoot);
 
 for (const dirName of ['temp']) {
@@ -81,4 +59,4 @@ for (const dirName of ['temp']) {
   console.log(`[setup-dev-runtime] ensured ${basename(dir)}/`);
 }
 
-console.log(`[setup-dev-runtime] NW ${manifest.nwVersion} ready in ${gameRoot}`);
+console.log(`[setup-dev-runtime] NW ${manifest.nwVersion} SDK ready in ${gameRoot}`);

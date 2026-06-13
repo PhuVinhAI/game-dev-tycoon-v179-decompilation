@@ -121,7 +121,8 @@ Phạm vi: chỉ save **v8** (format hiện tại). Save v1–v7 không regressi
 - [x] Thay `require("nw.gui").Shell.openExternal(...)` bằng adapter (qua `PlatformShim.openUrlExternal`).
 - [x] Thêm dependency dev `nw@0.112.0` và manifest `build/nw-runtime.manifest.json`.
 - [x] Cập nhật `tools/setup-dev-runtime.mjs` đọc manifest và ưu tiên runtime từ npm package.
-- [x] Cập nhật `tools/run-dev-game.mjs` launch NW qua `nw.cmd` hoặc binary đã copy.
+- [x] Cập nhật `tools/run-dev-game.mjs` launch NW SDK, DevTools gắn trong cửa sổ game (`--auto-open-devtools-for-tabs`); port 9222 cho `chrome://inspect`.
+- [x] Thêm `tools/nw-dev-runtime.mjs` và `.npmrc` (`nwjs_build_type=sdk`) để đảm bảo bản SDK (có DevTools).
 - [x] Cập nhật `game/package.json` chromium-args cho remote debugging NW mới.
 - [x] Test unit `tests/platform-runtime.test.js` cho RuntimeEnv và NwAdapter.
 - [ ] Smoke desktop NW 0.112: menu, new game, save/load v8, UI flow, audio cơ bản, canvas level 1 chạy như cũ.

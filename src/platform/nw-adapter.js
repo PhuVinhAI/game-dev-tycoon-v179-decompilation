@@ -77,4 +77,13 @@ var NwAdapter = {};
     var win = NwAdapter.getWindow();
     win && win.on && win.on('close', handler);
   };
+
+  NwAdapter.showDevTools = function () {
+    var win = NwAdapter.getWindow();
+    if (win && win.showDevTools) {
+      win.showDevTools();
+      return true;
+    }
+    return false;
+  };
 })();

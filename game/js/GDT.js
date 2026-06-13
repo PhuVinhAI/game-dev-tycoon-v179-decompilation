@@ -460,10 +460,12 @@
 		var cwd = PlatformShim.getScriptPath(false);
 		if (cwd == "") {
 			var path = require('path');
-			cwd = path.dirname(process.execPath);
-			var searchString = '/Contents/Frameworks/node-webkit';
-			if (cwd.lastIndexOf(searchString) > -1) {
-				cwd = cwd.substr(0, cwd.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+			cwd = PlatformShim.getAppRoot ? PlatformShim.getAppRoot() : path.dirname(process.execPath);
+			if (!PlatformShim.getAppRoot) {
+				var searchString = '/Contents/Frameworks/node-webkit';
+				if (cwd.lastIndexOf(searchString) > -1) {
+					cwd = cwd.substr(0, cwd.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+				}
 			}
 		}
 		cwd = cwd.replaceAll('\\', '/');

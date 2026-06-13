@@ -233,17 +233,24 @@ ModSupport.init = function () {
 
 	if (!PlatformShim.ISWIN8 && require) {
 		var path = require('path');
-		var cwd = path.dirname(process.execPath);
-		var searchString = '/Contents/Frameworks/node-webkit';
-		if (cwd.lastIndexOf(searchString) > -1) {
-			cwd = cwd.substr(0, cwd.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+		var cwd = PlatformShim.getAppRoot ? PlatformShim.getAppRoot() : path.dirname(process.execPath);
+		if (!PlatformShim.getAppRoot) {
+			var searchString = '/Contents/Frameworks/node-webkit';
+			if (cwd.lastIndexOf(searchString) > -1) {
+				cwd = cwd.substr(0, cwd.lastIndexOf(searchString)) + '/Contents/Resources/app.nw';
+			}
+			cwd = cwd.replaceAll('\\', '/');
 		}
-		cwd = cwd.replaceAll('\\', '/');
 		var fs = require('fs');
 
 		var modFolder = cwd + '/mods/';
 
-		var folders = fs.readdirSync(modFolder);
+		var folders = [];
+		try {
+			folders = fs.readdirSync(modFolder);
+		} catch (e) {
+			Logger.LogModError('Could not read mods folder: {0}'.format(modFolder), e, 'Could not read mods folder: {0}'.format(modFolder));
+		}
 		for (var i = 0; i < folders.length; i++) {
 			try {
 				var files = fs.readdirSync(modFolder + folders[i]);

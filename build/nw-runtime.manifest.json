@@ -1,7 +1,9 @@
 {
   "nwVersion": "0.112.0",
+  "flavor": "sdk",
   "npmPackage": "nw",
-  "sourceDirPattern": "nwjs-v",
+  "sdkDirPattern": "nwjs-sdk-v",
+  "normalDirPattern": "nwjs-v",
   "executables": {
     "win32": "nw.exe",
     "darwin": "nw.app/Contents/MacOS/nwjs",

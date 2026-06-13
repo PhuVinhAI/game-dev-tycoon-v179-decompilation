@@ -27,7 +27,7 @@ npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`npm run dev:game` mặc định bật remote debugging ở `http://127.0.0.1:9222` và tự mở DevTools. Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug nhưng không tự mở trình duyệt, dùng `npm run dev:game -- --no-open-devtools`.
+`npm run dev:game` mặc định bật remote debugging ở `http://127.0.0.1:9222` và mở DevTools **gắn trong cửa sổ game** (`--auto-open-devtools-for-tabs`). Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug (cho `chrome://inspect`) nhưng không tự mở DevTools, dùng `npm run dev:game -- --no-open-devtools`. Trong game: **F12** để mở/đóng DevTools.
 
 8. Khi cần smoke test bản web tĩnh không mod đọc thư mục:
 

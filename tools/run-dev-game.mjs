@@ -1,22 +1,31 @@
 /**
- * Build and launch the in-repo Game Dev Tycoon payload with NW.js.
+ * Build and launch the in-repo Game Dev Tycoon payload with NW.js SDK.
  */
-import { existsSync, mkdirSync, readFileSync } from 'fs';
-import http from 'http';
-import { dirname, join, resolve } from 'path';
+import { existsSync, mkdirSync } from 'fs';
+import { join } from 'path';
 import { spawnSync, spawn } from 'child_process';
-import { fileURLToPath } from 'url';
+import {
+  coreRoot,
+  getExecutableName,
+  getSdkExecutable,
+  loadNwManifest,
+} from './nw-dev-runtime.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const coreRoot = resolve(__dirname, '..');
 const gameRoot = join(coreRoot, 'game');
-const manifest = JSON.parse(readFileSync(join(coreRoot, 'build/nw-runtime.manifest.json'), 'utf8'));
+const manifest = loadNwManifest();
 const rawArgs = process.argv.slice(2);
 const args = new Set(rawArgs);
 const devtoolsEnabled = !args.has('--no-devtools');
 const shouldOpenDevtools = devtoolsEnabled && !args.has('--no-open-devtools');
 const debugPort = getArgValue('--debug-port', '9222');
-const nwArgs = devtoolsEnabled ? [`--remote-debugging-port=${debugPort}`, '.'] : ['.'];
+const chromiumDebugArgs = devtoolsEnabled
+  ? [
+      `--remote-debugging-port=${debugPort}`,
+      '--remote-allow-origins=*',
+      ...(shouldOpenDevtools ? ['--auto-open-devtools-for-tabs'] : []),
+    ]
+  : [];
+const nwArgs = [...chromiumDebugArgs, '.'];
 
 function getArgValue(name, fallback) {
   const inlinePrefix = `${name}=`;
@@ -33,47 +42,29 @@ function getArgValue(name, fallback) {
   return fallback;
 }
 
-function getNwCliPath() {
-  return join(coreRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'nw.cmd' : 'nw');
-}
-
-function getCopiedNwExePath() {
-  const executableName = manifest.executables[process.platform] || manifest.executables.linux;
-  return join(gameRoot, pathBasename(executableName));
-}
-
-function pathBasename(filePath) {
-  return filePath.replace(/\\/g, '/').split('/').pop();
-}
-
-function resolveNwLaunchCommand() {
-  const copiedExe = getCopiedNwExePath();
-  if (existsSync(copiedExe)) {
-    return { command: copiedExe, args: nwArgs, cwd: gameRoot, label: copiedExe };
+async function resolveNwLaunchCommand() {
+  if (args.has('--use-local-runtime')) {
+    const localExe = join(gameRoot, getExecutableName(manifest));
+    if (!existsSync(localExe)) {
+      throw new Error(`Không tìm thấy ${localExe}. Chạy npm run setup-dev-runtime trước.`);
+    }
+    console.log('[dev:game] --use-local-runtime: dùng game/nw.exe (có thể không có DevTools nếu là bản cũ).');
+    return { command: localExe, args: nwArgs, cwd: gameRoot, label: `${localExe} (game)` };
   }
 
-  const nwCli = getNwCliPath();
-  if (existsSync(nwCli)) {
-    return { command: nwCli, args: [...nwArgs], cwd: gameRoot, label: nwCli };
+  const sdkExe = await getSdkExecutable(manifest);
+  const localExe = join(gameRoot, getExecutableName(manifest));
+  if (existsSync(localExe)) {
+    console.log('[dev:game] bỏ qua game/nw.exe (bản ship/cũ); dev dùng NW SDK 0.112 có DevTools.');
   }
-
-  return null;
+  return { command: sdkExe, args: nwArgs, cwd: gameRoot, label: `${sdkExe} (sdk)` };
 }
 
-function ensureRuntimeReady() {
+async function ensureRuntimeReady() {
   if (args.has('--setup-runtime')) {
     runNodeScript('setup-dev-runtime.mjs');
   }
-
-  let launch = resolveNwLaunchCommand();
-  if (launch) return launch;
-
-  runNodeScript('setup-dev-runtime.mjs');
-  launch = resolveNwLaunchCommand();
-  if (!launch) {
-    throw new Error('Không tìm thấy NW.js runtime. Chạy npm install và thử lại.');
-  }
-  return launch;
+  return resolveNwLaunchCommand();
 }
 
 function runNodeScript(scriptName, scriptArgs = []) {
@@ -100,118 +91,8 @@ function runBuild() {
   }
 }
 
-function sleep(ms) {
-  return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
-}
-
 function getDebugRootUrl() {
   return `http://127.0.0.1:${debugPort}`;
-}
-
-function getJson(pathName) {
-  return new Promise((resolveJson, rejectJson) => {
-    const request = http.get(
-      {
-        hostname: '127.0.0.1',
-        port: debugPort,
-        path: pathName,
-        timeout: 1000,
-      },
-      (response) => {
-        let body = '';
-        response.setEncoding('utf8');
-        response.on('data', (chunk) => {
-          body += chunk;
-        });
-        response.on('end', () => {
-          if (response.statusCode < 200 || response.statusCode >= 300) {
-            rejectJson(new Error(`HTTP ${response.statusCode}`));
-            return;
-          }
-
-          try {
-            resolveJson(JSON.parse(body));
-          } catch (error) {
-            rejectJson(error);
-          }
-        });
-      }
-    );
-
-    request.on('timeout', () => request.destroy(new Error('timeout')));
-    request.on('error', rejectJson);
-  });
-}
-
-async function getDebugTargets() {
-  try {
-    return await getJson('/json/list');
-  } catch (error) {
-    return getJson('/json');
-  }
-}
-
-function toDevtoolsUrl(target) {
-  if (!target || !target.devtoolsFrontendUrl) {
-    return null;
-  }
-
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(target.devtoolsFrontendUrl)) {
-    return target.devtoolsFrontendUrl;
-  }
-
-  return `${getDebugRootUrl()}${target.devtoolsFrontendUrl}`;
-}
-
-async function waitForDevtoolsUrl() {
-  const deadline = Date.now() + 10000;
-  while (Date.now() < deadline) {
-    try {
-      const targets = await getDebugTargets();
-      const target = Array.isArray(targets)
-        ? targets.find((item) => item.type === 'page' && item.url && item.url.includes('defaultBrowser.html')) ||
-          targets.find((item) => item.type === 'page') ||
-          targets[0]
-        : null;
-      const devtoolsUrl = toDevtoolsUrl(target);
-      if (devtoolsUrl) {
-        return devtoolsUrl;
-      }
-    } catch (error) {}
-
-    await sleep(400);
-  }
-
-  return getDebugRootUrl();
-}
-
-function openUrl(url) {
-  let command;
-  let commandArgs;
-
-  if (process.platform === 'win32') {
-    command = 'rundll32.exe';
-    commandArgs = ['url.dll,FileProtocolHandler', url];
-  } else if (process.platform === 'darwin') {
-    command = 'open';
-    commandArgs = [url];
-  } else {
-    command = 'xdg-open';
-    commandArgs = [url];
-  }
-
-  const opener = spawn(command, commandArgs, {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-  });
-  opener.unref();
-}
-
-async function openDevtoolsPage() {
-  const url = await waitForDevtoolsUrl();
-  console.log(`[dev:game] DevTools ${url}`);
-  openUrl(url);
 }
 
 function spawnGame(launch, stdio) {
@@ -220,6 +101,7 @@ function spawnGame(launch, stdio) {
     detached: stdio === 'ignore',
     stdio,
     windowsHide: false,
+    env: { ...process.env, NWJS_BUILD_TYPE: 'sdk' },
   });
 }
 
@@ -227,7 +109,7 @@ if (!existsSync(gameRoot)) {
   throw new Error(`Missing game payload: ${gameRoot}`);
 }
 
-const launch = ensureRuntimeReady();
+const launch = await ensureRuntimeReady();
 
 if (!args.has('--no-build')) {
   runBuild();
@@ -241,15 +123,13 @@ console.log(`[dev:game] launch ${launch.label}`);
 console.log(`[dev:game] cwd ${gameRoot}`);
 if (devtoolsEnabled) {
   console.log(`[dev:game] remote debugging ${getDebugRootUrl()}`);
+  if (shouldOpenDevtools) {
+    console.log('[dev:game] DevTools gắn trong cửa sổ game (--auto-open-devtools-for-tabs). F12 nếu cần mở lại.');
+  }
 }
 
 if (args.has('--wait')) {
   const child = spawnGame(launch, 'inherit');
-  if (shouldOpenDevtools) {
-    openDevtoolsPage().catch((error) => {
-      console.log(`[dev:game] không tự mở được DevTools: ${error.message}`);
-    });
-  }
   const exitCode = await new Promise((resolveExit, rejectExit) => {
     child.on('error', rejectExit);
     child.on('exit', (code) => resolveExit(code ?? 0));
@@ -259,10 +139,3 @@ if (args.has('--wait')) {
 
 const child = spawnGame(launch, 'ignore');
 child.unref();
-
-if (shouldOpenDevtools) {
-  await openDevtoolsPage().catch((error) => {
-    console.log(`[dev:game] không tự mở được DevTools: ${error.message}`);
-    console.log(`[dev:game] mở thủ công: ${getDebugRootUrl()}`);
-  });
-}

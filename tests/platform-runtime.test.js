@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { join } from 'node:path';
 import { loadRefactorRuntime } from './helpers/game-runtime.js';
 
 describe('Giai đoạn 2: runtime-env', () => {
@@ -76,6 +77,9 @@ describe('Giai đoạn 2: nw-adapter', () => {
       on(event, handler) {
         calls.push(['on', event, handler]);
       },
+      showDevTools() {
+        calls.push('showDevTools');
+      },
     };
     const ctx = loadRefactorRuntime(['src/platform/nw-adapter.js'], {
       require(moduleId) {
@@ -110,6 +114,7 @@ describe('Giai đoạn 2: nw-adapter', () => {
     ctx.NwAdapter.focusWindow();
     ctx.NwAdapter.clearCache();
     ctx.NwAdapter.closeAllWindows();
+    expect(ctx.NwAdapter.showDevTools()).toBe(true);
 
     expect(calls).toEqual([
       'toggle',
@@ -118,6 +123,56 @@ describe('Giai đoạn 2: nw-adapter', () => {
       'focus',
       'clearCache',
       'closeAllWindows',
+      'showDevTools',
     ]);
+  });
+});
+
+describe('Giai đoạn 2: platform-shim getAppRoot', () => {
+  it('ưu tiên process.cwd() khi chạy NW SDK tách khỏi thư mục game', () => {
+    const gameRoot = 'C:/gdt-core/game';
+    const sdkRoot = 'C:/gdt-core/node_modules/nw/nwjs-sdk-v0.112.0-win-x64';
+    const ctx = loadRefactorRuntime(
+      ['src/platform/runtime-env.js', 'src/platform/nw-adapter.js', 'src/core/platform-shim.js'],
+      {
+        window: {},
+        navigator: { userAgent: 'Mozilla/5.0' },
+        process: {
+          cwd() {
+            return gameRoot;
+          },
+          execPath: join(sdkRoot, 'nw.exe'),
+          versions: { node: '22.0.0', nw: '0.112.0' },
+        },
+        require(moduleId) {
+          if (moduleId === 'path') {
+            return {
+              dirname(p) {
+                const idx = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+                return idx >= 0 ? p.slice(0, idx) : p;
+              },
+              join(...parts) {
+                return parts.join('/').replace(/\/+/g, '/');
+              },
+            };
+          }
+          if (moduleId === 'fs') {
+            return {
+              existsSync(p) {
+                const normalized = String(p).replace(/\\/g, '/');
+                return (
+                  normalized === `${gameRoot}/package.json` ||
+                  normalized === `${gameRoot}/defaultBrowser.html`
+                );
+              },
+            };
+          }
+          if (moduleId === 'nw.gui') return {};
+          throw new Error(`unexpected require: ${moduleId}`);
+        },
+      }
+    );
+
+    expect(ctx.PlatformShim.getAppRoot()).toBe(gameRoot.replace(/\\/g, '/'));
   });
 });
