@@ -1,11 +1,11 @@
 {
-  "id": "gdt-quickTest",
+  "id": "techtycoon-quickTest",
   "name": "Quick Test (Decompile Dev)",
   "version": "1.0.0",
-  "author": "gdt-core",
+  "author": "tech-industry-tycoon-core",
   "description": "Decompile smoke-test helper: fast speed, extra cash, console hints. Auto-deployed by npm run build.",
   "main": "./main.js",
   "dependencies": {
-    "gdt-modAPI": "0.1.2"
+    "techtycoon-modAPI": "0.1.2"
   }
 }

@@ -453,7 +453,7 @@ var Media = {};
   // QUIRK gốc: biến edition bị tái sử dụng làm nội dung chào mừng.
   media.createWelcomeNotifications = function() {
     var company = GameManager.company;
-    var edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
+    var edition = "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
     company.notifications.push(new Notification("Welcome".localize("heading to greet the player"),
       edition, { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{enterCompanyName}"))
@@ -509,7 +509,7 @@ var Media = {};
     message.setFlag("dTSpecialistTrainingEnabled", !0);
     company.notifications.push(message);
     Tutorial.designSpecialist(delay);
-    delay = "Greenheart" == company.name ? "Lone Tree" : "Greenheart";
+    delay = "Tech Industry" == company.name ? "Lone Tree" : "Tech Industry";
     message = new Notification("Training".localize("heading"), "Hello {0},\nWe have just learned that you have opened your new headquarters not too far away from our university! We are just about to start a special course about game development and could really use your help.{n}Unfortunately we cannot offer any pay but I think you will find that teaching students about game development will be a great exercise to refine your own skills.\n{1} University{n}New training options available.".localize().format(company.name,
       delay));
     message.weeksUntilFired = 0.5;
@@ -590,7 +590,7 @@ var Media = {};
       customConsole = company.getLatestCustomConsole();
     customConsole && (bestSeller += " They are also known for their console {0} which has done very well on the market.".localize().format(customConsole.name));
     company.notifications.push(new Notification(Media.industryNewsHeadline, bestSeller, { type: NotificationType.AutoPopup }));
-    company.notifications.push(new Notification("Game finished".localize(), "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.".localize(), { type: NotificationType.AutoPopup }));
+    company.notifications.push(new Notification("Game finished".localize(), "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.".localize(), { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{GameEnd}"))
   };
   // Tin "muốn mua lại công ty" cuối game (bản Win8 dùng decision khác bản native).

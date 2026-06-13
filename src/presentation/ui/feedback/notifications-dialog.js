@@ -28,7 +28,7 @@
    * theo notification.header sang dialog chuyên dụng. */
   UI._showNotification = function(notification, onDone) {
     GameManager.pause(!0);
-    GDT.fire(GameManager, GDT.eventKeys.ui.beforeShowingNotification, { notification: notification });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.ui.beforeShowingNotification, { notification: notification });
     switch (notification.header) {
       case "{Reviews}":
         // Đánh dấu game mới nhất đã xem review TRƯỚC khi mở cửa sổ review.

@@ -31,7 +31,7 @@ var Sound = {},
           id: "fly-like-a-butterfly",
           src: audioPath + "/fly-like-a-butterfly" + fileExtension,
           type: "sound"
-        }, { id: "startup", src: audioPath + "/startup" + fileExtension, type: "sound" }, { id: "GameDevTycoonTitle", src: audioPath + "/GameDevTycoonTitle" + fileExtension, type: "sound" }, { id: "clickSound", src: audioPath + "/button-50" + fileExtension, type: "sound" }, { id: "designSpawn", src: audioPath + "/designSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "researchSpawn", src: audioPath + "/researchSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "techSpawn", src: audioPath + "/techSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, {
+        }, { id: "titleTheme", src: audioPath + "/TechIndustryTycoonTitle" + fileExtension, type: "sound" }, { id: "startup", src: audioPath + "/startup" + fileExtension, type: "sound" }, { id: "clickSound", src: audioPath + "/button-50" + fileExtension, type: "sound" }, { id: "designSpawn", src: audioPath + "/designSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "researchSpawn", src: audioPath + "/researchSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "techSpawn", src: audioPath + "/techSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, {
           id: "bugSpawn",
           src: audioPath + "/bugSpawn" + fileExtension,
           type: "sound",
@@ -91,10 +91,10 @@ var Sound = {},
   var preloadComplete = !1;
   // Sau khi preload xong: ở splash thì chơi nhạc hiệu title, không thì vào nhạc nền
   Sound.playJingle = function() { preloadComplete = !0;
-    SOUND_DISABLED || Sound._backgroundMusicIsPlaying || (Sound.setMasterVolume(Sound.getMasterVolume()), $("#splashScreen").is(":visible") ? (Sound.GameDevTycoonTitle = createjs.Sound.play("GameDevTycoonTitle", null, 0, 0, !1, 0.5, 0), Sound.getMusicAllowed() || Sound.GameDevTycoonTitle.setMute(!0)) : Sound.playBackgroundMusic()) };
+    SOUND_DISABLED || Sound._backgroundMusicIsPlaying || (Sound.setMasterVolume(Sound.getMasterVolume()), $("#splashScreen").is(":visible") ? (Sound.titleTheme = createjs.Sound.play("titleTheme", null, 0, 0, !1, 0.5, 0), Sound.getMusicAllowed() || Sound.titleTheme.setMute(!0)) : Sound.playBackgroundMusic()) };
   Sound.playBackgroundMusic = function() {
     !SOUND_DISABLED &&
-      preloadComplete && (Sound._backgroundMusicIsPlaying = !0, Sound.setMasterVolume(Sound.getMasterVolume()), Sound.playBackgroundMusicIsCalled || (Sound.GameDevTycoonTitle && Sound.GameDevTycoonTitle.stop(), Sound.changeBackgroundMusic(!0)), Sound.playBackgroundMusicIsCalled = !0)
+      preloadComplete && (Sound._backgroundMusicIsPlaying = !0, Sound.setMasterVolume(Sound.getMasterVolume()), Sound.playBackgroundMusicIsCalled || (Sound.titleTheme && Sound.titleTheme.stop(), Sound.changeBackgroundMusic(!0)), Sound.playBackgroundMusicIsCalled = !0)
   };
   Sound.startBackgroundMusic = function(trackId, startOffset) {
     SOUND_DISABLED || (Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].stop(), Sound._currentBackgroundMusic = trackId, Sound[Sound._currentBackgroundMusic] = createjs.Sound.play(trackId, null, startOffset, 0, !1, 0.15, 0),
@@ -130,5 +130,5 @@ var Sound = {},
       for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed)
     }
   };
-  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed)) }
+  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.titleTheme.setMute(!allowed)) }
 })();

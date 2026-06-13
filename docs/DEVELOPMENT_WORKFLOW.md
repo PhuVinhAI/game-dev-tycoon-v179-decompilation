@@ -88,7 +88,7 @@ Runtime vẫn load `game/i18n/languages.js` một lần như game hiện tại, 
 
 ## Khi Export Desktop
 
-`npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `GameDevTycoon.exe`, DLL NW hoặc temp runtime.
+`npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `TechIndustryTycoon.exe`, DLL NW hoặc temp runtime.
 
 ## Khi Build APK
 
@@ -108,4 +108,4 @@ APK debug nằm tại:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Trong APK hiện tại, WebView dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Game Dev Tycoon/mods` khi người dùng cấp quyền quản lý tệp.
+Trong APK hiện tại, WebView dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Tech Industry Tycoon/mods` khi người dùng cấp quyền quản lý tệp.

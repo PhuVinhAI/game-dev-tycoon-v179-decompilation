@@ -34,7 +34,7 @@ $(function() {
       },
       onClose: function() {
         GameManager.company.activeNotifications.remove(notification);
-        GDT.fire(GameManager, GDT.eventKeys.gameplay.reviewWindowClose, { company: GameManager.company });
+        TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.reviewWindowClose, { company: GameManager.company });
       }
     };
 
@@ -118,7 +118,7 @@ $(function() {
 
   reviewAnimator.animateReviews = function() {
     reviewAnimator.reviewSpeedModifier = 1;
-    if (GDT.getDataStore("TAGMod").settings["insta-reviews"]) {
+    if (TechTycoon.getDataStore("TAGMod").settings["insta-reviews"]) {
       reviewAnimator.reviewSpeedModifier = 300;
     }
 

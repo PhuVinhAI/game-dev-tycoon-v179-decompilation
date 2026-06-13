@@ -8,11 +8,11 @@
  *
  * CẢNH BÁO FORMAT SAVE: object ghi trong save() (gameTime, timeModifier, state,
  * currentResearches, missionXP, featureXP…) + header slot là format save game.
- * Các tên ghg0–ghg7 là tên nội bộ GDT (chống crack/analytics) — KHÔNG đổi.
+ * Các tên ghg0–ghg7 là tên nội bộ TechTycoon (chống crack/analytics) — KHÔNG đổi.
  *
  * Phụ thuộc chính: Company/Game/Character, General (tick tuần), Missions,
  * Research, Training, DataStore, SavegameMigrator, UI, VisualsManager,
- * CanvasManager, createjs, GDT (mod API events).
+ * CanvasManager, createjs, TechTycoon (mod API events).
  */
 var GameManager = { VERSION: 8 };
 (function() {
@@ -22,7 +22,7 @@ var GameManager = { VERSION: 8 };
   function initializeLoadedGame(data, onSuccess, onError) {
     try {
       $("#splashScreen").remove();
-      GDT.fire(manager, GDT.eventKeys.saves.loading, { data: data });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.loading, { data: data });
       Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
       Research.getAllItems().forEach(function(item) { item.experience = 0 });
       data.version != manager.VERSION && (data = SavegameMigrator.migrate(data));
@@ -62,7 +62,7 @@ var GameManager = { VERSION: 8 };
       manager.plannedFeatures = null;
       data.plannedFeatures && (manager.plannedFeatures = data.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.load(item) }));
       manager.gameId = Math.random();
-      GDT.fire(manager, GDT.eventKeys.saves.loaded);
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.loaded);
       onSuccess && onSuccess()
     } catch (error) { Logger.LogError("Could not initialize loaded game! ", error, "Could not initialize loaded game".localize()), onError && onError(error) }
   }
@@ -189,7 +189,7 @@ var GameManager = { VERSION: 8 };
     Media.createWelcomeNotifications();
     manager.showPendingNotifications(function() { Tutorial.AppbarAndHelp();
       manager.showPendingNotifications(function() { Tutorial.createdCompany();
-        manager.showPendingNotifications(function() { "Greenheart Games" == manager.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(manager.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
+        manager.showPendingNotifications(function() { "Tech Industry Labs" == manager.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(manager.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
   };
   // Dựng company mới tinh: seed RNG, 70k tiền, 4 topic đầu, feature miễn phí
   // (research duration 0), reset trạng thái manager rồi chạy tuần 0.
@@ -225,7 +225,7 @@ var GameManager = { VERSION: 8 };
     manager.gameId = manager.company.getRandom();
     VisualsManager.reset();
     GameManager.state = State.GameStarting;
-    GDT.fire(manager, GDT.eventKeys.saves.newGame)
+    TechTycoon.fire(manager, TechTycoon.eventKeys.saves.newGame)
   };
   manager.decreaseSpawnedPoints = function() { 0 < manager.spawnedPoints && manager.spawnedPoints-- };
   manager.increaseSpawnedPoints = function() { manager.spawnedPoints++ };
@@ -276,7 +276,7 @@ var GameManager = { VERSION: 8 };
       newState === State.Idle && (manager.state = newState)
     }
   };
-  manager.gameDefinitionCancelled = function() { GDT.fire(manager, GDT.eventKeys.gameplay.gameDefinitionCanceled, { company: manager.company });
+  manager.gameDefinitionCancelled = function() { TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.gameDefinitionCanceled, { company: manager.company });
     manager.company.currentGame = null;
     manager.currentContract && manager.contractCancelled();
     manager.transitionToState(State.Idle) };
@@ -339,7 +339,7 @@ var GameManager = { VERSION: 8 };
     var research = { id: researchItem.id, type: researchType, progress: 0, duration: Research.getDuration(researchItem), isTraining: researchItem.isTraining, progressColor: researchItem.progressColor };
     manager.currentResearches.push(research);
     manager.startResearch(research);
-    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, { company: manager.company, researchItem: research })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchStarted, { company: manager.company, researchItem: research })
   };
   var preferredLanguage;
   manager.getPreferredLanguage = function() { void 0 == preferredLanguage && (preferredLanguage = DataStore.getValue("language"), void 0 == preferredLanguage && manager.setPreferredLanguage("en")); return preferredLanguage };
@@ -360,7 +360,7 @@ var GameManager = { VERSION: 8 };
     topic = { id: topicResearch.id, type: "research", topicId: topic.id, progress: 0, duration: Research.ResearchTopicItem.duration };
     manager.currentResearches.push(topic);
     manager.startResearch(topic);
-    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, {
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchStarted, {
       company: manager.company,
       researchItem: topic
     })
@@ -413,7 +413,7 @@ var GameManager = { VERSION: 8 };
       } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
         1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
           notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
-      GDT.fire(manager, GDT.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
       manager.autoSave()
     }
@@ -425,7 +425,7 @@ var GameManager = { VERSION: 8 };
     staffMember.finishTraining(training);
     training && training.complete && training.complete(staffMember);
     training.isSkillTraining && Knowledge.setTrainingKnowledge(training);
-    GDT.fire(manager, GDT.eventKeys.gameplay.trainingFinished, { staff: staffMember, training: training });
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.trainingFinished, { staff: staffMember, training: training });
     Research.checkForNewResearch();
     manager.autoSave();
     manager.showPendingNotifications()
@@ -452,7 +452,7 @@ var GameManager = { VERSION: 8 };
       VisualsManager.startCreateEngine();
       tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle });
       for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].startWorking();
-      GDT.fire(manager, GDT.eventKeys.gameplay.engineStarted, { company: manager.company })
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.engineStarted, { company: manager.company })
     }
   };
   manager.increaseEnginePoints = function() { manager.currentEngineDev && manager.currentEngineDev.remainingPoints-- };
@@ -506,7 +506,7 @@ var GameManager = { VERSION: 8 };
       manager.company.notifications.push(new Notification("Engine complete!".localize("heading"), "Your new game engine '{0}' is now complete!".localize().format(tmpA.name), { type: NotificationType.AutoPopup }));
       Tutorial.firstEngine();
       VisualsManager.finishEngine();
-      GDT.fire(manager, GDT.eventKeys.gameplay.engineFinished, {
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.engineFinished, {
         company: manager.company,
         engine: tmpA
       });
@@ -536,7 +536,7 @@ var GameManager = { VERSION: 8 };
       0 < manager.plannedFeatures.length ? manager.currentFeature = manager.plannedFeatures.shift() :
         (manager.currentFeature = null, manager.notifyIdleState())
     }
-    GDT.fire(manager, GDT.eventKeys.gameplay.featureFinished, { company: manager.company, feature: feature })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.featureFinished, { company: manager.company, feature: feature })
   };
   // Hiện hết notification đang chờ rồi gọi callback. Callback được bọc guard
   // gameId: nếu người chơi đã load/new game khác thì callback cũ bị bỏ qua.
@@ -634,7 +634,7 @@ var GameManager = { VERSION: 8 };
       manager.currentFeature && (data.currentFeature = manager.currentFeature);
       manager.plannedFeatures && (data.plannedFeatures = manager.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.save(item) }));
       Knowledge.savePlayerKnowledge();
-      GDT.fire(manager, GDT.eventKeys.saves.saving, { company: manager.company, data: data });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.saving, { company: manager.company, data: data });
       data = JSON.stringify(data);
       DataStore.saveToSlotAsync(slot, data, function() { var header = {};
           header.name = company.name;

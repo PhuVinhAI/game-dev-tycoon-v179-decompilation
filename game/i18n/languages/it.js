@@ -688,9 +688,9 @@ Languages["it"] = {
       "translation": "Okay, sei tu il capo."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
       "comment": "gameFinishMsg, either stops with a . or continues with fragment",
-      "translation": "Congratulazioni per aver terminato Game Dev Tycoon e grazie per aver giocato! Se ti è piaciuto il nostro piccolo gioco per favore valuta l'idea di votarlo nel Negozio. Puoi anche mandarci alcuni commenti"
+      "translation": "Congratulazioni per aver terminato Tech Industry Tycoon e grazie per aver giocato! Se ti è piaciuto il nostro piccolo gioco per favore valuta l'idea di votarlo nel Negozio. Puoi anche mandarci alcuni commenti"
     },
     {
       "value": " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.",
@@ -1450,8 +1450,8 @@ Languages["it"] = {
       "translation": "Gioco finito"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
-      "translation": "Congratulazioni. Hai portato a termine Game Dev Tycoon. Adesso calcoleremo il tuo punteggio finale e ti mostreremo alcune statistiche. In seguito potrai continuare a giocare."
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "translation": "Congratulazioni. Hai portato a termine Tech Industry Tycoon. Adesso calcoleremo il tuo punteggio finale e ti mostreremo alcune statistiche. In seguito potrai continuare a giocare."
     },
     {
       "value": "Goal reached",
@@ -3076,9 +3076,9 @@ Languages["it"] = {
       "translation": "Legale"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "comment": "game topic",
-      "translation": "Game Dev"
+      "translation": "Tech Industry"
     },
     {
       "value": "City",
@@ -4959,13 +4959,13 @@ Languages["it"] = {
       "translation": "Assumi il massimo numero di impiegati."
     },
     {
-      "value": "Game Dev Tycoon",
-      "translation": "Game Dev Tycoon"
+      "value": "Tech Industry Tycoon",
+      "translation": "Tech Industry Tycoon"
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
-      "translation": "Finisci Game Dev Tycoon."
+      "translation": "Finisci Tech Industry Tycoon."
     },
     {
       "value": "Perfect Game",
@@ -5372,9 +5372,9 @@ Languages["it"] = {
       "translation": "Molti si aspettavano che Sony annunciasse una nuova piattaforma prima che la Xbox Series X di Microsoft arrivasse sul mercato e, oggi, Sony ha fatto proprio questo. Mantenendo la tradizione della società, ed in contrasto con le pratiche di denominazione della concorrente Microsoft, la nuova console si chiamerà giustamente PlayStation 5.{n}La PlayStation 5 sembra un aggiornamento incrementale, uscendo {0} con un form-factor che ricorda le precedenti PlayStation 3. Il nuovo sistema sembra promettere un solido aggiornamento"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
-      "translation": "Questa è la versione {0} di Game Dev Tycoon in cui tu potrai giocare fino all'anno cinque."
+      "translation": "Questa è la versione {0} di Tech Industry Tycoon in cui tu potrai giocare fino all'anno cinque."
     },
     {
       "value": "Looking at our past multi-platform games it becomes clear that we should be able to drastically reduce the cost of developing a single game for multiple platforms if we could better optimize our game engines for multi-platform development.",
@@ -5697,8 +5697,8 @@ Languages["it"] = {
       "translation": "Caricamento delle impostazioni remote non riuscito"
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
-      "translation": "Congratulazioni! Hai finito Game Dev Tycoon, grazie per avere giocato! Se ti è piaciuto il nostro piccolo videogioco, dillo ai tuoi amici."
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "translation": "Congratulazioni! Hai finito Tech Industry Tycoon, grazie per avere giocato! Se ti è piaciuto il nostro piccolo videogioco, dillo ai tuoi amici."
     },
     {
       "value": "{0} has declined a request for an interview about their current project.\n",
@@ -5952,8 +5952,8 @@ Languages["it"] = {
       "translation": "Mentre l'industria sembrava aver silenziosamente accettato il lento declinare dei videogiochi per PC aumentando l'impegno nello sviluppo dei titoli per console, pare che ci sia una rinascita nel mercato dei PC.{n}Il nuovo hardware più potente e accessibile, una sempre più fiorente comunità di sviluppatori indipendenti e la crescita del finanziamento popolare hanno prodotto una massa di eccitanti nuovi progetti che hanno invaso il mercato videoludico su PC.\nA quanto pare, ci si aspetta che questo mercato possa solo crescere e diventare più forte nei prossimi anni.{n}Per gli amanti delle console, comunque, non è una cattiva notizia, in quanto moltissimi titoli usciranno anche sulle migliori piattaforme."
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
-      "translation": "Benvenuti a Game Dev Tycoon!\nIn questa simulazione sei stato trasportato indietro nel tempo per fondare la tua società di sviluppo videogiochi, proprio all'inizio della rivoluzione dei PC. Nei prossimi {0} anni potrai costruire la società dei tuoi sogni, sviluppare giochi bestseller, ottenere sempre più fans e diventare il leader del mercato.{n}Ora, prima di iniziare la tua avventura, devi dare un nome alla tua società."
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "translation": "Benvenuti a Tech Industry Tycoon!\nIn questa simulazione sei stato trasportato indietro nel tempo per fondare la tua società di sviluppo videogiochi, proprio all'inizio della rivoluzione dei PC. Nei prossimi {0} anni potrai costruire la società dei tuoi sogni, sviluppare giochi bestseller, ottenere sempre più fans e diventare il leader del mercato.{n}Ora, prima di iniziare la tua avventura, devi dare un nome alla tua società."
     },
     {
       "value": "It seems that {0} has recently moved into an office in a well known technology park and is now searching for employees.{n}The company, which is known for games such as {1}, has reportedly operated out of a garage until now.{n}One of the many fans of {2} commented: 'I can't believe that they didn't even have a proper office until now and that those games were created by only one person!\nI am really looking forward to their future games!",
@@ -5981,8 +5981,8 @@ Languages["it"] = {
       "translation": "I rapporti finali sul gioco sono un'ottima maniera di guadagnare punti ricerca e nuovi consigli. Conviene sicuramente generare un rapporto per ogni gioco che hai rilasciato.\nOra che hai completato il tuo primo rapporto sul gioco è una buona idea dare un'occhiata al Menu Ricerca.\nPer aprire il menu Ricerca chiudi questo messaggio e {0} ovunque sullo schermo per aprire il Menu Azioni."
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
-      "translation": "A: {0}\nDa: Patrick & Daniel Klug (Greenheart Games).\nCiao {0}, siamo i creatori di Game Dev Tycoon e ti vogliamo ringraziare tantissimo di aver comprato il gioco e averci così aiutato.{n}Game Dev Tycoon è il nostro primo gioco e significa molto per noi che tu ti stia divertendo. Grazie al tuo acquisto stai supportando la nostra piccola start-up e questo significa che potremo offrirti nuovi giochi in futuro (speriamo!).{n}Davvero, sei un grande! Ancora mille grazie, e divertiti con Game Dev Tycoon."
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
+      "translation": "A: {0}\nDa: Patrick & Daniel Klug (Tech Industry Labs).\nCiao {0}, siamo i creatori di Tech Industry Tycoon e ti vogliamo ringraziare tantissimo di aver comprato il gioco e averci così aiutato.{n}Tech Industry Tycoon è il nostro primo gioco e significa molto per noi che tu ti stia divertendo. Grazie al tuo acquisto stai supportando la nostra piccola start-up e questo significa che potremo offrirti nuovi giochi in futuro (speriamo!).{n}Davvero, sei un grande! Ancora mille grazie, e divertiti con Tech Industry Tycoon."
     },
     {
       "value": "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.",
@@ -6041,8 +6041,8 @@ Languages["it"] = {
       "translation": "Usa le mod a tuo rischio!"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
-      "translation": "Greenheart Games non è responsabile per i contenuti delle mod, queste possono corrompere i file di salvataggio o arrecare altri danni. Usale a tuo rischio! Visto che le mod possono introdurre gravi bug o corrompere dei dati, non possiamo offrire supporto quando esse vengono utilizzate."
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "translation": "Tech Industry Labs non è responsabile per i contenuti delle mod, queste possono corrompere i file di salvataggio o arrecare altri danni. Usale a tuo rischio! Visto che le mod possono introdurre gravi bug o corrompere dei dati, non possiamo offrire supporto quando esse vengono utilizzate."
     },
     {
       "value": "patch complete",
@@ -6263,8 +6263,8 @@ Languages["it"] = {
       "translation": "{0} e {1} sono una pessima combinazione."
     },
     {
-      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Game Dev Tycoon so far?",
-      "translation": "I resoconti del settore indicano che i feedback dei giocatori è uno strumento importante per uno sviluppatore, perché aiuta a comprendere il livello di divertimento offerto dal gioco. Ciò considerato, sei d'accordo a dirci se finora ti piace giocare a Game Dev Tycoon?"
+      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Tech Industry Tycoon so far?",
+      "translation": "I resoconti del settore indicano che i feedback dei giocatori è uno strumento importante per uno sviluppatore, perché aiuta a comprendere il livello di divertimento offerto dal gioco. Ciò considerato, sei d'accordo a dirci se finora ti piace giocare a Tech Industry Tycoon?"
     },
     {
       "value": "Yes, love it!",

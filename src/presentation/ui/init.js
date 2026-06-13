@@ -95,7 +95,7 @@ var UI = {};
     }
   };
   UI._showContextMenu = function(type, items, x, y) {
-    canProcessClick() && (GDT.fire(this, GDT.eventKeys.ui.contextMenuShowing, { type: type, items: items }), 0 < items.length && (GameManager.pause(!0), Sound.click(), UI.showContextMenu(items, { x: x, y: y })))
+    canProcessClick() && (TechTycoon.fire(this, TechTycoon.eventKeys.ui.contextMenuShowing, { type: type, items: items }), 0 < items.length && (GameManager.pause(!0), Sound.click(), UI.showContextMenu(items, { x: x, y: y })))
   };
   // Guard chung cho click canvas: menu đang mở → đóng menu + resume rồi nuốt click;
   // đang cuộn zone → nuốt click; còn lại cho xử lý.
@@ -334,7 +334,7 @@ var UI = {};
     if (PlatformShim.IS_MOBILE_WEBVIEW && ModSupport.androidModsNeedPermission) {
       var permissionPanel = $("<div></div>").addClass("modsDisclaimer");
       permissionPanel.append($("<p></p>").text("Android cần quyền quản lý tệp để đọc thư mục mod ngoài app.".localize()));
-      permissionPanel.append($("<p></p>").text("Thư mục mod: {0}".format(ModSupport.androidModsRoot || "/sdcard/Game Dev Tycoon/mods")));
+      permissionPanel.append($("<p></p>").text("Thư mục mod: {0}".format(ModSupport.androidModsRoot || "/sdcard/Tech Industry Tycoon/mods")));
       var permissionButton = $("<div></div>").addClass("selectorButton orangeButton windowLargeOkButton").text("Cấp quyền đọc thư mục mod".localize());
       permissionButton.clickExcl(function() {
         Sound.click();

@@ -165,7 +165,7 @@ function snapshotGameManager(ctx) {
               company: saveBody.company,
             },
             header: saveHeader,
-            events: GDT.events,
+            events: TechTycoon.events,
             knowledgeSaved: Knowledge.saved,
             committed: DataStore.committed,
           },
@@ -231,7 +231,7 @@ function createGameManagerGlobals() {
       LogError() {},
     },
     DataStore: createManagerDataStore(),
-    GDT: {
+    TechTycoon: {
       events: [],
       eventKeys: {
         saves: { saving: 'saving' },
@@ -337,7 +337,7 @@ function gameManagerPrelude() {
       GameManager.plannedFeatures = [{ id: 'Planned', type: 'feature' }];
       GameManager.currentFeature = null;
       VisualsManager.gameStatusBar.calls = [];
-      GDT.events = [];
+      TechTycoon.events = [];
       Knowledge.saved = 0;
       DataStore.reset();
       DataStore.values.auto = JSON.stringify({ name: 'Auto', saveTime: 10 });

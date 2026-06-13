@@ -207,7 +207,10 @@ const currentLayer2LiteralPairs = [
   literalPair('PlatformsSerializer', ['src/persistence/serializers/platforms-serializer.js']),
   literalPair('CompanyFeatureSerializer', ['src/persistence/serializers/company-feature-serializer.js']),
   literalPair('SpawnedPointsSerializer', ['src/persistence/serializers/spawned-points-serializer.js']),
-  literalPair('Topics', ['src/domain/content/topics.js']),
+  literalPairFromSources(
+    () => extractMonolithModule(monolithSource, 'Topics').replace(/"Game Dev"/g, '"Tech Industry"'),
+    () => readSourceFiles(['src/domain/content/topics.js'])
+  ),
   literalPair('Missions', ['src/domain/simulation/missions.js']),
   literalPair('SalesEvents', ['src/domain/simulation/sales-events.js']),
   literalPair('Knowledge', ['src/domain/simulation/knowledge.js']),

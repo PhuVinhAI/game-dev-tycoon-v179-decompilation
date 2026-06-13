@@ -688,7 +688,7 @@ Languages["zhcn"] = {
       "translation": "好吧，你是老板。"
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
       "comment": "gameFinishMsg, either stops with a . or continues with fragment",
       "translation": "恭喜你在 游戏发展大亨 中通关并对你在此游戏中花费的精力表示感谢！如果你喜欢我们的这个小游戏，请考虑在商店内给我们的游戏评分。你也可以告诉我们你的想法"
     },
@@ -1305,9 +1305,9 @@ Languages["zhcn"] = {
       "translation": "试用版"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
-      "translation": "这是游戏发展大亨[Game Dev Tycoon]的{0}，因此，您的游戏体验将在第五年终止。"
+      "translation": "这是游戏发展大亨[Tech Industry Tycoon]的{0}，因此，您的游戏体验将在第五年终止。"
     },
     {
       "value": "Welcome",
@@ -1472,7 +1472,7 @@ Languages["zhcn"] = {
       "translation": "游戏完成"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
       "translation": "恭喜！你已经将游戏发展大亨通关了。我们将会计算你的最后成绩并给你一些统计图表。在此之后，你可以继续享受这款游戏。"
     },
     {
@@ -3111,7 +3111,7 @@ Languages["zhcn"] = {
       "translation": "法律"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "comment": "game topic",
       "translation": "游戏开发"
     },
@@ -5027,11 +5027,11 @@ Languages["zhcn"] = {
       "translation": "达到最大雇佣人数。"
     },
     {
-      "value": "Game Dev Tycoon",
+      "value": "Tech Industry Tycoon",
       "translation": "游戏发展大亨"
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
       "translation": "完成游戏发展大亨。"
     },
@@ -5241,7 +5241,7 @@ Languages["zhcn"] = {
       "translation": "您好, 我是Denise Ried，{0}同人游戏的主要开发者。遵从贵公司发来律师函的要求，我已经取消了这个项目。{n}虽然我已经在这上面附注了巨大的心血。过去一直是贵公司的粉丝，但我现在向您保证从今以后本人不会再麻烦或是支持你们了。"
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
       "translation": "恭喜通关游戏开发大亨，感谢您的支持！如果您喜欢我们的小游戏那么就考虑分享给他人吧。"
     },
     {
@@ -5953,7 +5953,7 @@ Languages["zhcn"] = {
       "translation": "正如业界似乎已经接受了缓慢消亡的PC游戏，因为越来越多的游戏是为主机开发。缓慢消亡的PC游戏似乎有死灰复燃的趋势。{n}新的强大又实惠的硬件越来越独立。开发人员和人们的投资意味着新的PC市场会崛起。\n似乎在未来几年，PC市场只会越来越强大。对{n}的主机爱好者来说，这也不是坏消息，许多PC游戏也会移植到热门的主机上。"
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
       "translation": "欢迎来到游戏发展大亨！\n在这里可以模拟你自己的游戏开发公司，在PC革命的开始之前。接下来的{0}年中，你可以建造自己梦想的公司，创建最畅销的游戏，增加自己的粉丝，成为市场的领导者。{n}之前你就可以开始你的冒险，不过你先得给自己的公司取个名字。"
     },
     {
@@ -5982,8 +5982,8 @@ Languages["zhcn"] = {
       "translation": "游戏报告是获得研发点数和新经验的捷径，而且你每一个发售的游戏都能产生游戏报告。\n快看你的研发菜单，里面有你完成的第一份游戏报告。\n只要关闭这个提示并且在屏幕上随便什么位置{0}就行了。"
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
-      "translation": "致: {0}\n发件人: Patrick & Daniel Klug (Greenheart Games).\n您好{0},我们是Game Dev Tycoon的开发团队，很高兴您购买了我们开发的游戏，谢谢您的支持。{n}Game Dev Tycoon是我们开发的第一款游戏，您的支持对我们来说很重要，因为您的支持将促使我们可以更好的成长并开发出更多更好的游戏。{n}总之，您太酷了！谢谢您的支持并祝您游戏愉快。"
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
+      "translation": "致: {0}\n发件人: Patrick & Daniel Klug (Tech Industry Labs).\n您好{0},我们是Tech Industry Tycoon的开发团队，很高兴您购买了我们开发的游戏，谢谢您的支持。{n}Tech Industry Tycoon是我们开发的第一款游戏，您的支持对我们来说很重要，因为您的支持将促使我们可以更好的成长并开发出更多更好的游戏。{n}总之，您太酷了！谢谢您的支持并祝您游戏愉快。"
     },
     {
       "value": "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.",
@@ -6042,8 +6042,8 @@ Languages["zhcn"] = {
       "translation": "使用模组需要您自行承担风险！"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
-      "translation": "Greenheart游戏没有对模组的内容负责。 模组可能会损坏你的存档，或产生其他的危害。使用他们需要你承担自己的风险！由于模组可以引入严重的错误或数据损坏，使用模组时我们不提供用户支持。"
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "translation": "Tech Industry游戏没有对模组的内容负责。 模组可能会损坏你的存档，或产生其他的危害。使用他们需要你承担自己的风险！由于模组可以引入严重的错误或数据损坏，使用模组时我们不提供用户支持。"
     },
     {
       "value": "patch complete",

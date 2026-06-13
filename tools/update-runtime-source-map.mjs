@@ -108,7 +108,7 @@ function generateDocument() {
     '',
     '## Load Order HTML',
     '',
-    '`game/defaultBrowser.html` load vendor trước: jQuery 1.7.2, jQuery UI 1.8.19, html5Preloader, SimpleModal, WipeTouch, Transit, Timeago, ArcText, Touch Punch, EaselJS, TweenJS, SoundJS, PreloadJS, Mersenne Twister, GreenSock, JSZip, RequireJS, mkdirp, RoyalSlider. Sau đó load `i18n/languages.js`, `compressed/codeNw.js`, `js/GDT.js`, `js/modSupport.js`.',
+    '`game/defaultBrowser.html` load vendor trước: jQuery 1.7.2, jQuery UI 1.8.19, html5Preloader, SimpleModal, WipeTouch, Transit, Timeago, ArcText, Touch Punch, EaselJS, TweenJS, SoundJS, PreloadJS, Mersenne Twister, GreenSock, JSZip, RequireJS, mkdirp, RoyalSlider. Sau đó load `i18n/languages.js`, `compressed/codeNw.js`, `js/TechTycoon.js`, `js/modSupport.js`.',
     '',
     '## Game Runtime Ngoài Source Bundle',
     '',
@@ -226,7 +226,7 @@ function collectGlobalNames(parsedFiles) {
   for (const name of VENDOR_GLOBALS) {
     names.add(name);
   }
-  names.add('GDT');
+  names.add('TechTycoon');
   names.add('ModSupport');
   return names;
 }
@@ -420,9 +420,9 @@ function cleanComment(value) {
 function runtimeOutsideBundleTable() {
   const rows = [
     ['`game/package.json`', 'Manifest NW.js của game local: `main`, cấu hình cửa sổ, quota storage, `chromium-args`.', 'Khi đổi entry app, cửa sổ, fullscreen, storage quota hoặc flag Chromium/NW.', 'Runtime config, không phải package npm của repo.'],
-    ['`game/defaultBrowser.html`', 'HTML entry của game: load vendor CSS/JS, `i18n/languages.js`, `compressed/codeNw.js`, `js/GDT.js`, `js/modSupport.js`, rồi chứa template DOM/UI runtime.', 'Luôn đọc khi đổi load order, CSS/JS runtime, selector/template UI, hoặc thêm vendor runtime.', 'Inline `ll:{}` token được `Localization` xử lý sau khi bundle load.'],
+    ['`game/defaultBrowser.html`', 'HTML entry của game: load vendor CSS/JS, `i18n/languages.js`, `compressed/codeNw.js`, `js/TechTycoon.js`, `js/modSupport.js`, rồi chứa template DOM/UI runtime.', 'Luôn đọc khi đổi load order, CSS/JS runtime, selector/template UI, hoặc thêm vendor runtime.', 'Inline `ll:{}` token được `Localization` xử lý sau khi bundle load.'],
     ['`game/compressed/codeNw.js`', 'Bundle runtime sinh từ `src/` theo thứ tự `build/parts.json`.', 'Chỉ dùng để đối chiếu bản build đang chạy.', 'Không sửa trực tiếp; sửa `src/` và build lại.'],
-    ['`game/js/GDT.js`', 'Loader/event bus nằm trong game runtime: khai báo `GDT`, event keys, `on/off/fire`, load script phụ, helper path và settings tab.', 'Khi sửa event hook runtime, script loader, bridge desktop/Android hoặc integration sau khi core bundle đã load.', 'File thuộc game runtime dù nó phục vụ API mở rộng.'],
+    ['`game/js/TechTycoon.js`', 'Loader/event bus nằm trong game runtime: khai báo `TechTycoon`, event keys, `on/off/fire`, load script phụ, helper path và settings tab.', 'Khi sửa event hook runtime, script loader, bridge desktop/Android hoặc integration sau khi core bundle đã load.', 'File thuộc game runtime dù nó phục vụ API mở rộng.'],
     ['`game/js/modSupport.js`', 'Loader mở rộng nằm trong game runtime: scan `game/mods` trên NW hoặc thư mục mod Android, quản lý package mở rộng, bật/tắt, dependency order, mismatch dialog và metadata lưu kèm save.', 'Khi sửa luồng khởi động sau bundle, trạng thái mở rộng, hoặc cảnh báo mismatch liên quan save.', 'Biết thư mục mod tồn tại, nhưng không dùng file này để liệt kê source của từng mod.'],
     ['`game/i18n/languages.js`', 'Bundle ngôn ngữ được HTML load trực tiếp; tạo global `Languages` cho `Localization`.', 'Khi đổi cách game nạp bản dịch hoặc debug lỗi thiếu chuỗi sau khi build i18n.', 'Thường là output tổng hợp; tránh sửa tay nếu có nguồn lẻ tương ứng.'],
     ['`game/i18n/languages/manifest.json` và `game/i18n/languages/*.js`', 'Dữ liệu ngôn ngữ lẻ theo locale, gồm `vi.js` và các locale khác.', 'Khi sửa bản dịch hoặc thêm/bớt ngôn ngữ.', 'Cần giữ format mà `Localization` và bước build i18n đang đọc.'],
@@ -475,7 +475,7 @@ function buildGlobalGroups(files) {
     }
   }
 
-  result.set('Mod runtime', new Set(['GDT', 'ModSupport']));
+  result.set('Mod runtime', new Set(['TechTycoon', 'ModSupport']));
   return result;
 }
 

@@ -1,8 +1,8 @@
 /**
- * Export the in-repo dev game payload to the installed Game Dev Tycoon folder.
+ * Export the in-repo dev game payload to the installed Tech Industry Tycoon folder.
  *
  * This intentionally copies web assets, scripts and local mods only.
- * Runtime binaries such as nw.exe/GameDevTycoon.exe/DLLs stay owned by the installed game.
+ * Runtime binaries such as nw.exe/TechIndustryTycoon.exe/DLLs stay owned by the installed game.
  */
 import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'fs';
 import { dirname, join, resolve } from 'path';
@@ -44,11 +44,11 @@ const payloadFiles = [
 ];
 
 const overlayDirs = [
-  'mods/gdt-modAPI',
+  'mods/techtycoon-modAPI',
 ];
 
 const optionalOverlayDirs = [
-  'mods/gdt-quickTest',
+  'mods/techtycoon-quickTest',
 ];
 
 const overlayFiles = [

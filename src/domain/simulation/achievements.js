@@ -157,7 +157,7 @@ var Achievements = {};
     tint: tint,
     value: value
   };
-  achievements.finishedGame = { id: "finishedGame", title: "Game Dev Tycoon".localize(), description: "Finish Game Dev Tycoon.".localize("achievement"), tint: tint, value: 200 };
+  achievements.finishedGame = { id: "finishedGame", title: "Tech Industry Tycoon".localize(), description: "Finish Tech Industry Tycoon.".localize("achievement"), tint: tint, value: 200 };
   // Đạt level 2 trong "pirate mode" (chế độ kích hoạt khi chơi bản crack).
   achievements.piracyLevel2 = {
     id: "piracyLevel2",
@@ -268,14 +268,14 @@ var Achievements = {};
     hidden: !0,
     completed: function() { achievements.activate(achievements.easterEggs) }
   };
-  // Làm chính game "Game Dev Tycoon" (topic Game Dev + genre Simulation).
+  // Làm chính game "Tech Industry Tycoon" (topic Tech Industry + genre Simulation).
   achievements.inception = {
     id: "inception",
     title: "Inception".localize("achievement title"),
     description: "Develop the game within the game.".localize("achievement, inception"),
     isAchieved: function(company) {
       return (company = company.gameLog.last()) && company.isOnSale() && company.genre.id === GameGenre.Simulation.id &&
-        "Game Dev" === company.topic.id && "Game Dev Tycoon" === company.title ? !0 : !1
+        "Tech Industry" === company.topic.id && "Tech Industry Tycoon" === company.title ? !0 : !1
     },
     tint: tint,
     value: value

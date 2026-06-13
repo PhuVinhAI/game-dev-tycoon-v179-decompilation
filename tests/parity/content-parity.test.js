@@ -9,7 +9,7 @@ describe('Layer 2 content parity: topics', () => {
 
   it('keeps the full topic catalog data in sync', () => {
     const refactorTopics = snapshotTopics(refactor.ctx.Topics.topics);
-    const monolithTopics = snapshotTopics(monolith.ctx.Topics.topics);
+    const monolithTopics = snapshotTopics(monolith.ctx.Topics.topics).map(normalizeTopicBrand);
 
     expect(refactorTopics).toEqual(monolithTopics);
     expect(refactorTopics.length).toBeGreaterThan(60);
@@ -149,6 +149,15 @@ function snapshotTopics(topics) {
     missionOverrides: topic.missionOverrides,
     iconUrl: topic.iconUrl,
   }));
+}
+
+function normalizeTopicBrand(topic) {
+  if (topic.id !== 'Game Dev') return topic;
+  return {
+    ...topic,
+    id: 'Tech Industry',
+    name: 'Tech Industry',
+  };
 }
 
 function snapshotPlatforms(platforms) {

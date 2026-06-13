@@ -97,7 +97,7 @@ var Reviews = {};
       positives = [],
       rawScore = 1,
       game = company.currentGame;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeGameReview, { company: company, game: game });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeGameReview, { company: company, game: game });
     // rawScore khởi đầu là HỆ SỐ nhân (MMO = 2), sau mới thành điểm chất lượng thô.
     game.flags.mmo && (rawScore = 2);
     var sequelSource = null;
@@ -266,8 +266,8 @@ var Reviews = {};
     sequelSource && (0.5 >= company.getRandom() || !company.gameLog.some(function(loggedGame) { return null != loggedGame.sequelTo })) && (game.flags.isExtensionPack ? Media.createExtensionPackStory(company, game) : Media.createSequelStory(company, game));
     // QUIRK gốc: negatives bị tái sử dụng làm mảng review kết quả trả về.
     negatives = Reviews.getReviews(game, score, positives, negatives);
-    GDT.fire(GameManager,
-      GDT.eventKeys.gameplay.afterGameReview, { company: company, game: game, reviews: negatives });
+    TechTycoon.fire(GameManager,
+      TechTycoon.eventKeys.gameplay.afterGameReview, { company: company, game: game, reviews: negatives });
     return negatives
   };
   // Nhân viên "mới" có đóng góp vào game: đã làm 0.2..2 game (bỏ qua founder

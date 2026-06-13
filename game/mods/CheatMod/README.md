@@ -1,6 +1,6 @@
 #CheatMod By Kristof1104	
 
-This is a mod for Game Dev Tycoon, it enables users to use cheats through an in-game menu.
+This is a mod for Tech Industry Tycoon, it enables users to use cheats through an in-game menu.
 Using this mod is a safer method then changing the save game directly with an editor.
 
 version 0.1.1
@@ -12,7 +12,7 @@ Features:
 	
 version 0.1.2
 New Features:
-    - Goto last level of Game Dev tycoon (Hardware and RnD lab included)
+    - Goto last level of Tech Industry tycoon (Hardware and RnD lab included)
 
 version 0.1.3
 New Features:
@@ -33,7 +33,7 @@ New Features:
 	
 version 0.1.7
 BugFix:
-	- Works with latest Game Dev Tycoon Version
+	- Works with latest Tech Industry Tycoon Version
 	
 version 0.1.8
 New Features:
@@ -83,14 +83,14 @@ version 1.0.4
 version 1.0.5
 	- Added simple way to set money and fans for mod testing.
 	
-How to add CheatMod to your Game Dev Tycoon:
+How to add CheatMod to your Tech Industry Tycoon:
 
 	
 
-    First of all you need to have the beta version of Game Dev Tycoon on steam. 
+    First of all you need to have the beta version of Tech Industry Tycoon on steam. 
 	To do so:
         -Go to your Steam library
-        -Right-click on Game Dev Tycoon
+        -Right-click on Tech Industry Tycoon
         -Select properties
         -Go to the 'BETA's' tab
         -Select 'Beta - beta' from the list
@@ -98,18 +98,18 @@ How to add CheatMod to your Game Dev Tycoon:
 		
 	Next download the latest version of Cheatmod normally cheatmod.zip on Github.
 	
-    Now you have to go to you steamapps folder  (STEAM INSTALL PATH) /steamapps/common/Game Dev Tycoon/mods
+    Now you have to go to you steamapps folder  (STEAM INSTALL PATH) /steamapps/common/Tech Industry Tycoon/mods
 
     Paste the Cheatmod folder in the mods folder
 	
 	Now startup the game and open the main menu.
 	In the main menu open up the mods screen.
-	Select Cheatmod and reboot Game Dev Tycoon.
+	Select Cheatmod and reboot Tech Industry Tycoon.
 	
 Now when you press the left mouse button a new option called "cheatmode..." is added.
 
 That's it :)
 For questions or feedback
-send me(Kristof1104) a message at http://forum.greenheartgames.com
+send me(Kristof1104) a message at http://forum.techindustrylabs.com
 
 	

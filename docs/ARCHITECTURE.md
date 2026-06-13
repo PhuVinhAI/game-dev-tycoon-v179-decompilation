@@ -8,8 +8,8 @@
 | Shell Android | Capacitor WebView |
 | HTML vào game | `game/defaultBrowser.html` |
 | Logic game | `game/compressed/codeNw.js`, build từ `src/` |
-| Mod loader desktop | `game/js/GDT.js`, `game/js/modSupport.js` |
-| Mod loader Android | `AndroidModBridge` + `game/js/modSupport.js` đọc `/sdcard/Game Dev Tycoon/mods` khi có quyền |
+| Mod loader desktop | `game/js/TechTycoon.js`, `game/js/modSupport.js` |
+| Mod loader Android | `AndroidModBridge` + `game/js/modSupport.js` đọc `/sdcard/Tech Industry Tycoon/mods` khi có quyền |
 | Render | EaselJS / Canvas 2D |
 | UI | jQuery 1.7 + jQuery UI 1.8 |
 | Audio | SoundJS / PreloadJS |
@@ -22,7 +22,7 @@
 ```text
 i18n/languages.js
 compressed/codeNw.js
-js/GDT.js
+js/TechTycoon.js
 js/modSupport.js
 ```
 

@@ -453,7 +453,7 @@ function snapshotRateGame(ctx) {
       `${reviewPrelude()}
       (${function () {
         installReviewStubs();
-        GDT.events = [];
+        TechTycoon.events = [];
         var company = createReviewCompany([
           0.05, 0.25, 0.45, 0.65, 0.85,
           0.15, 0.35, 0.55, 0.75, 0.95,
@@ -477,7 +477,7 @@ function snapshotRateGame(ctx) {
             gameFlag: game.flags.topScore || false,
           },
           reviews: reviews,
-          events: GDT.events,
+          events: TechTycoon.events,
         });
       }})()`,
       ctx
@@ -582,11 +582,13 @@ function snapshotAchievementPredicates(ctx) {
         var perfectCompany = createAchievementCompany();
         perfectCompany.gameLog = [perfectGame];
 
+        var inceptionTitle = Achievements.finishedGame.title;
+        var inceptionTopicId = "Tech Industry Tycoon" === inceptionTitle ? "Tech Industry" : "Game Dev";
         var inceptionCompany = createAchievementCompany();
         inceptionCompany.gameLog = [createAchievementGame({
-          title: 'Game Dev Tycoon',
+          title: inceptionTitle,
           genre: GameGenre.Simulation,
-          topic: { id: 'Game Dev', genreWeightings: [1, 1, 1, 1, 1, 1] },
+          topic: { id: inceptionTopicId, genreWeightings: [1, 1, 1, 1, 1, 1] },
           onSale: true,
         })];
 
@@ -827,7 +829,7 @@ function createSalesGlobals() {
       firstSales() {},
       mmoOnSale() {},
     },
-    GDT: {
+    TechTycoon: {
       eventKeys: { gameplay: { salesCalculated: 'salesCalculated' } },
       fire() {},
     },
@@ -965,7 +967,7 @@ function createReviewGlobals() {
       company: null,
       eventKeys: { gameplay: { beforeGameReview: 'beforeGameReview', afterGameReview: 'afterGameReview' } },
     },
-    GDT: {
+    TechTycoon: {
       events: [],
       fire(target, eventKey) {
         this.events.push(eventKey);
@@ -1073,9 +1075,9 @@ function reviewPrelude() {
   return `
     function installReviewStubs() {
       GameManager.eventKeys = { gameplay: { beforeGameReview: 'beforeGameReview', afterGameReview: 'afterGameReview' } };
-      GDT.eventKeys = { gameplay: { beforeGameReview: 'beforeGameReview', afterGameReview: 'afterGameReview' } };
-      GDT.events = [];
-      GDT.fire = function (target, eventKey) { this.events.push(eventKey); };
+      TechTycoon.eventKeys = { gameplay: { beforeGameReview: 'beforeGameReview', afterGameReview: 'afterGameReview' } };
+      TechTycoon.events = [];
+      TechTycoon.fire = function (target, eventKey) { this.events.push(eventKey); };
       General.getGameSizeDurationFactor = function (size) {
         return size === 'medium' ? 2 : size === 'large' ? 3 : size === 'aaa' ? 6 : 1;
       };

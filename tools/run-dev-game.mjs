@@ -1,5 +1,5 @@
 /**
- * Build and launch the in-repo Game Dev Tycoon payload with NW.js SDK.
+ * Build and launch the in-repo Tech Industry Tycoon payload with NW.js SDK.
  */
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';

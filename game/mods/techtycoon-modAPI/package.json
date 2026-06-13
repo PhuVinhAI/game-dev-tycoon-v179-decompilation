@@ -1,0 +1,10 @@
+{
+	"id" : "techtycoon-modAPI",
+	"name" : "Tech Industry Tycoon Mod API",
+	"version":"0.1.2",
+	"author":"support@techindustrylabs.com",
+	"url":"https://github.com/techindustrylabs/techtycoon-modAPI",
+	"description" : "The Official Tech Industry Tycoon Mod API which is commonly used by other mods.",
+	"main" : "./modAPI.js",
+	"image" : "image.png"
+}

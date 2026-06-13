@@ -1,4 +1,4 @@
-package com.phuvinhai.gdtcore;
+package com.phuvinhai.techindustrytycoon;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -43,7 +43,7 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends BridgeActivity {
     private AlertDialog activeInputDialog;
     private long lastWebViewTapTime;
-    private static final String MODS_ROOT_NAME = "Game Dev Tycoon";
+    private static final String MODS_ROOT_NAME = "Tech Industry Tycoon";
     private static final int GAME_WEBVIEW_INITIAL_SCALE = 50;
     private static final long DOUBLE_TAP_TIMEOUT_MS = 300L;
     private static final String GAME_VIEWPORT_SCRIPT =

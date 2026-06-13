@@ -33,7 +33,7 @@
     });
   };
 
-  // Log chuỗi ra console khi bật cờ debug (ghg6 — tên nội bộ GDT, giữ nguyên).
+  // Log chuỗi ra console khi bật cờ debug (ghg6 — tên nội bộ TechTycoon, giữ nguyên).
   String.prototype.log = function () {
     GameFlags.ghg6 && console.log(this);
   };

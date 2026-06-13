@@ -138,13 +138,13 @@ Languages["uk"] = {
       "translation": "Найміть максимальну кількість робітників."
     },
     {
-      "value": "Game Dev Tycoon",
-      "translation": "Game Dev Tycoon"
+      "value": "Tech Industry Tycoon",
+      "translation": "Tech Industry Tycoon"
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
-      "translation": "Завершіть гру Game Dev Tycoon."
+      "translation": "Завершіть гру Tech Industry Tycoon."
     },
     {
       "value": "Perfect Game",
@@ -1001,9 +1001,9 @@ Languages["uk"] = {
       "translation": "Гаразд, ви бос."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
       "comment": "gameFinishMsg, either stops with a . or continues with fragment",
-      "translation": "Вітаємо з проходженням Game Dev Tycoon і спасибі за участь! Якщо вам сподобалася наша невеличка гра, то, будь ласка, оцініть її в Магазині. Ви також можете надіслати нам свої відгуки та пропозиції"
+      "translation": "Вітаємо з проходженням Tech Industry Tycoon і спасибі за участь! Якщо вам сподобалася наша невеличка гра, то, будь ласка, оцініть її в Магазині. Ви також можете надіслати нам свої відгуки та пропозиції"
     },
     {
       "value": " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.",
@@ -1618,9 +1618,9 @@ Languages["uk"] = {
       "translation": "демо"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
-      "translation": "Це {0} версія Game Dev Tycoon, в яку ви можете грати лише 5 ігрових років."
+      "translation": "Це {0} версія Tech Industry Tycoon, в яку ви можете грати лише 5 ігрових років."
     },
     {
       "value": "Welcome",
@@ -1785,8 +1785,8 @@ Languages["uk"] = {
       "translation": "Гру завершено"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
-      "translation": "Вітаємо. Ви завершили Game Dev Tycoon. Зараз ми підрахуємо ваш остаточний рахунок та покажемо невеличку статистику. Після цього ви зможете продовжити грати."
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "translation": "Вітаємо. Ви завершили Tech Industry Tycoon. Зараз ми підрахуємо ваш остаточний рахунок та покажемо невеличку статистику. Після цього ви зможете продовжити грати."
     },
     {
       "value": "Goal reached",
@@ -3424,7 +3424,7 @@ Languages["uk"] = {
       "translation": "Закон"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "comment": "game topic",
       "translation": "Розробка ігор"
     },
@@ -5241,8 +5241,8 @@ Languages["uk"] = {
       "translation": "Вітаю! Мене звуть Деніз Рід. Я ведучий розробник фанатської гри {0}. Хочу повідомити вам, що через ваш недавній запит до вашого юридичного відділу мій проект був закритий.{n}Я вклав у нього немало зусиль, і ваша компанія мені завжди подобалась, але відсьогодні гарантую, що більше ніколи не турбуватиму вас. Підтримки від мене теж не чекайте."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
-      "translation": "Вітаємо з проходженням Game Dev Tycoon і спасибі за гру! Якщо вам сподобався наш маленький доробок, то, будь ласка, розкажіть про неї друзям."
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "translation": "Вітаємо з проходженням Tech Industry Tycoon і спасибі за гру! Якщо вам сподобався наш маленький доробок, то, будь ласка, розкажіть про неї друзям."
     },
     {
       "value": "Agree",
@@ -5953,8 +5953,8 @@ Languages["uk"] = {
       "translation": "Хоча ринок мовчки проковтнув повільний занепад ігор на ПК (оскільки все більше і більше проектів розробляється в першу чергу для консолей), однак, здається, наразі відбувається відродження цього сегменту.{n}Нове потужне і доступне апаратне забезпечення, зростання кількості незалежних розробників та популяризація спільнокошту, призвели до появи безлічі цікавих проектів на ігровому ринку ПК.\nСхоже, найближчими роками цей сегмент буде тільки зміцнюватись.{n}Для фанатів консолей це не є поганою новиною, оскільки багато ігор для ПК портуються також і на найпопулярніші консолі."
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
-      "translation": "Ласкаво просимо у Game Dev Tycoon!\nЦей бізнес-симулятор перенесе вас у минуле, до початку комп'ютерної революції, де ви зможете створити власну студію розробки відеоігор. За наступні {0} років ви зможете побудувати справжню компанію мрії, створити ігрові бестселери, здобути прихильність фанатів та очолити ринок.{n}Але перед тим, як поринути в ці пригоди, вам необхідно дати вашій майбутній компанії ім'я."
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "translation": "Ласкаво просимо у Tech Industry Tycoon!\nЦей бізнес-симулятор перенесе вас у минуле, до початку комп'ютерної революції, де ви зможете створити власну студію розробки відеоігор. За наступні {0} років ви зможете побудувати справжню компанію мрії, створити ігрові бестселери, здобути прихильність фанатів та очолити ринок.{n}Але перед тим, як поринути в ці пригоди, вам необхідно дати вашій майбутній компанії ім'я."
     },
     {
       "value": "It seems that {0} has recently moved into an office in a well known technology park and is now searching for employees.{n}The company, which is known for games such as {1}, has reportedly operated out of a garage until now.{n}One of the many fans of {2} commented: 'I can't believe that they didn't even have a proper office until now and that those games were created by only one person!\nI am really looking forward to their future games!",
@@ -5982,8 +5982,8 @@ Languages["uk"] = {
       "translation": "Ігрові звіти - чудовий спосіб отримати додаткові бали досліджень та зібрати ігрову аналітику. Будьте певні, формування звітів для кожної випущеної вами гри окупиться.\nТепер, коли ви отримали свій перший ігровий звіт, було б добре поглянути на меню досліджень.\nЩоб потрапити в меню досліджень, закрийте це повідомлення, а потім {0} будь-де на екрані для виклику меню дій."
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
-      "translation": "Кому: {0}\nВід: Патріка та Деніела Клугів (Patrick & Daniel Klug) з Greenheart Games.\nПривіт, {0}. Як розробники Game Dev Tycoon ми хотіли б подякувати вам за купівлю цієї гри.{n}Game Dev Tycoon є нашою першою розробкою, тож те, що вона вам сподобалась, багато значить для нас. Придбавши гру, ви підтримали наш маленький стартап, і це дає надію, що у майбутньому ми зможемо створювати більше відеоігор.{n}Це насправді крутий вчинок! Дуже дякуємо і бажаємо гарно провести час з нашою Game Dev Tycoon."
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
+      "translation": "Кому: {0}\nВід: Патріка та Деніела Клугів (Patrick & Daniel Klug) з Tech Industry Labs.\nПривіт, {0}. Як розробники Tech Industry Tycoon ми хотіли б подякувати вам за купівлю цієї гри.{n}Tech Industry Tycoon є нашою першою розробкою, тож те, що вона вам сподобалась, багато значить для нас. Придбавши гру, ви підтримали наш маленький стартап, і це дає надію, що у майбутньому ми зможемо створювати більше відеоігор.{n}Це насправді крутий вчинок! Дуже дякуємо і бажаємо гарно провести час з нашою Tech Industry Tycoon."
     },
     {
       "value": "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.",
@@ -6042,8 +6042,8 @@ Languages["uk"] = {
       "translation": "Використати моди на власний ризик!"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
-      "translation": "Greenheart Games не несе відповідальності за вміст модів. Моди можуть зіпсувати файли збереження чи завдати іншої шкоди. Користуйтеся модами на свій страх і ризик! Оскільки моди можуть призвести до серйозних помилок чи втрати даних, ми не зможемо надавати вам підтримку у випадку використання модів."
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "translation": "Tech Industry Labs не несе відповідальності за вміст модів. Моди можуть зіпсувати файли збереження чи завдати іншої шкоди. Користуйтеся модами на свій страх і ризик! Оскільки моди можуть призвести до серйозних помилок чи втрати даних, ми не зможемо надавати вам підтримку у випадку використання модів."
     },
     {
       "value": "patch complete",
@@ -6276,8 +6276,8 @@ Languages["uk"] = {
       "translation": "Читання package.json..."
     },
     {
-      "value": "Error. Invalid Game Dev Tycoon Mod!",
-      "translation": "Помилка. Неприпустимий мод для Game Dev Tycoon!"
+      "value": "Error. Invalid Tech Industry Tycoon Mod!",
+      "translation": "Помилка. Неприпустимий мод для Tech Industry Tycoon!"
     },
     {
       "value": "No Mods found.",
@@ -6453,8 +6453,8 @@ Languages["uk"] = {
       "translation": "{0} і {1} — жахлива комбінація."
     },
     {
-      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Game Dev Tycoon so far?",
-      "translation": "Згідно з галузевими звітами, відгуки гравців дуже важливі для розробників, оскільки показують, які ігри подобаються гравцям, а які ні. У зв'язку з цим дозвольте вас запитати: вам подобається грати в Game Dev Tycoon?"
+      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Tech Industry Tycoon so far?",
+      "translation": "Згідно з галузевими звітами, відгуки гравців дуже важливі для розробників, оскільки показують, які ігри подобаються гравцям, а які ні. У зв'язку з цим дозвольте вас запитати: вам подобається грати в Tech Industry Tycoon?"
     },
     {
       "value": "Yes, love it!",

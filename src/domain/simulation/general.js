@@ -53,7 +53,7 @@ var LOGWEEKSALES = !1,
       // được gán chồng chéo đúng như monolith.
       1 < company.currentLevel && 5 === date.month && 1 === date.week && 7 < date.year ? GameFlags.CONFERENCE_DISABLED || (company.flags.customConference ? (date = company.booths.first(function(booth) { return 4 === booth.id }), company.conferenceStandFactor = date.standFactor, company.flags.customConference = !1, company.notifications.push(new Notification("News".localize("heading"),
         "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), company.flags.isCustomConference = !0, company.flags.customConference = !1) : company.notifications.push(new Notification("{BoothPicker}"))) : 6 === date.month && 2 === date.week && company.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(company);
-      GDT.fire(GameManager, GDT.eventKeys.gameplay.weekProceeded, { company: company })
+      TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.weekProceeded, { company: company })
     }
     // Platform mới phát hành đúng tuần này: thêm vào danh sách (miễn phí -> có ngay,
     // có phí licence -> chỉ "available"), báo tin + ép làm mới hợp đồng publisher.
@@ -157,7 +157,7 @@ var LOGWEEKSALES = !1,
   // "ghg141kph"/"ghgnogfc" là tên game cheat nội bộ (giữ nguyên).
   General.releaseGame = function(company) {
     var game = company.currentGame;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeReleaseGame, { company: company, game: game });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeReleaseGame, { company: company, game: game });
     game.state = GameState.released;
     game.releaseWeek = Math.floor(company.currentWeek) + 1;
     for (var i = 0; i < company.staff.length; i++) {
@@ -178,7 +178,7 @@ var LOGWEEKSALES = !1,
     game.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(game, game.releaseWeek - company.currentWeek);
     "ghg141kph" == game.title && (company.flags.ghg141 = !0);
     "ghgnogfc" == game.title && (company.flags.ghgnogfc = !0);
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
   };
   // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
   // kích hoạt trả nợ miniBailout ngay.

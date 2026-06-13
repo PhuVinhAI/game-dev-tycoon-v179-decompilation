@@ -1,5 +1,5 @@
 /*
-Copyright 2012-2025 Greenheart Games Pty. Ltd.
+Copyright 2012-2025 Tech Industry Labs Pty. Ltd.
 Reverse engineering or code re-use prohibited.
 
 Local build for offline play.
@@ -85,7 +85,7 @@ GameFlags = Object.freeze(GameFlags);
     });
   };
 
-  // Log chuỗi ra console khi bật cờ debug (ghg6 — tên nội bộ GDT, giữ nguyên).
+  // Log chuỗi ra console khi bật cờ debug (ghg6 — tên nội bộ TechTycoon, giữ nguyên).
   String.prototype.log = function () {
     GameFlags.ghg6 && console.log(this);
   };
@@ -894,11 +894,11 @@ State = { GameStarting: "GameStarting", Idle: "Idle", CreateGame: "CreateGame", 
  *
  * CẢNH BÁO FORMAT SAVE: object ghi trong save() (gameTime, timeModifier, state,
  * currentResearches, missionXP, featureXP…) + header slot là format save game.
- * Các tên ghg0–ghg7 là tên nội bộ GDT (chống crack/analytics) — KHÔNG đổi.
+ * Các tên ghg0–ghg7 là tên nội bộ TechTycoon (chống crack/analytics) — KHÔNG đổi.
  *
  * Phụ thuộc chính: Company/Game/Character, General (tick tuần), Missions,
  * Research, Training, DataStore, SavegameMigrator, UI, VisualsManager,
- * CanvasManager, createjs, GDT (mod API events).
+ * CanvasManager, createjs, TechTycoon (mod API events).
  */
 var GameManager = { VERSION: 8 };
 (function() {
@@ -908,7 +908,7 @@ var GameManager = { VERSION: 8 };
   function initializeLoadedGame(data, onSuccess, onError) {
     try {
       $("#splashScreen").remove();
-      GDT.fire(manager, GDT.eventKeys.saves.loading, { data: data });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.loading, { data: data });
       Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
       Research.getAllItems().forEach(function(item) { item.experience = 0 });
       data.version != manager.VERSION && (data = SavegameMigrator.migrate(data));
@@ -948,7 +948,7 @@ var GameManager = { VERSION: 8 };
       manager.plannedFeatures = null;
       data.plannedFeatures && (manager.plannedFeatures = data.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.load(item) }));
       manager.gameId = Math.random();
-      GDT.fire(manager, GDT.eventKeys.saves.loaded);
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.loaded);
       onSuccess && onSuccess()
     } catch (error) { Logger.LogError("Could not initialize loaded game! ", error, "Could not initialize loaded game".localize()), onError && onError(error) }
   }
@@ -1075,7 +1075,7 @@ var GameManager = { VERSION: 8 };
     Media.createWelcomeNotifications();
     manager.showPendingNotifications(function() { Tutorial.AppbarAndHelp();
       manager.showPendingNotifications(function() { Tutorial.createdCompany();
-        manager.showPendingNotifications(function() { "Greenheart Games" == manager.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(manager.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
+        manager.showPendingNotifications(function() { "Tech Industry Labs" == manager.company.name ? Achievements.activate(Achievements.admirer) : Achievements.hasAchieved(Achievements.fanBoy) || -1 == RealCompanyNames.indexOf(manager.company.name) || Achievements.activate(Achievements.fanBoy) }) }) })
   };
   // Dựng company mới tinh: seed RNG, 70k tiền, 4 topic đầu, feature miễn phí
   // (research duration 0), reset trạng thái manager rồi chạy tuần 0.
@@ -1111,7 +1111,7 @@ var GameManager = { VERSION: 8 };
     manager.gameId = manager.company.getRandom();
     VisualsManager.reset();
     GameManager.state = State.GameStarting;
-    GDT.fire(manager, GDT.eventKeys.saves.newGame)
+    TechTycoon.fire(manager, TechTycoon.eventKeys.saves.newGame)
   };
   manager.decreaseSpawnedPoints = function() { 0 < manager.spawnedPoints && manager.spawnedPoints-- };
   manager.increaseSpawnedPoints = function() { manager.spawnedPoints++ };
@@ -1162,7 +1162,7 @@ var GameManager = { VERSION: 8 };
       newState === State.Idle && (manager.state = newState)
     }
   };
-  manager.gameDefinitionCancelled = function() { GDT.fire(manager, GDT.eventKeys.gameplay.gameDefinitionCanceled, { company: manager.company });
+  manager.gameDefinitionCancelled = function() { TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.gameDefinitionCanceled, { company: manager.company });
     manager.company.currentGame = null;
     manager.currentContract && manager.contractCancelled();
     manager.transitionToState(State.Idle) };
@@ -1225,7 +1225,7 @@ var GameManager = { VERSION: 8 };
     var research = { id: researchItem.id, type: researchType, progress: 0, duration: Research.getDuration(researchItem), isTraining: researchItem.isTraining, progressColor: researchItem.progressColor };
     manager.currentResearches.push(research);
     manager.startResearch(research);
-    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, { company: manager.company, researchItem: research })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchStarted, { company: manager.company, researchItem: research })
   };
   var preferredLanguage;
   manager.getPreferredLanguage = function() { void 0 == preferredLanguage && (preferredLanguage = DataStore.getValue("language"), void 0 == preferredLanguage && manager.setPreferredLanguage("en")); return preferredLanguage };
@@ -1246,7 +1246,7 @@ var GameManager = { VERSION: 8 };
     topic = { id: topicResearch.id, type: "research", topicId: topic.id, progress: 0, duration: Research.ResearchTopicItem.duration };
     manager.currentResearches.push(topic);
     manager.startResearch(topic);
-    GDT.fire(manager, GDT.eventKeys.gameplay.researchStarted, {
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchStarted, {
       company: manager.company,
       researchItem: topic
     })
@@ -1299,7 +1299,7 @@ var GameManager = { VERSION: 8 };
       } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
         1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
           notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
-      GDT.fire(manager, GDT.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
       manager.autoSave()
     }
@@ -1311,7 +1311,7 @@ var GameManager = { VERSION: 8 };
     staffMember.finishTraining(training);
     training && training.complete && training.complete(staffMember);
     training.isSkillTraining && Knowledge.setTrainingKnowledge(training);
-    GDT.fire(manager, GDT.eventKeys.gameplay.trainingFinished, { staff: staffMember, training: training });
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.trainingFinished, { staff: staffMember, training: training });
     Research.checkForNewResearch();
     manager.autoSave();
     manager.showPendingNotifications()
@@ -1338,7 +1338,7 @@ var GameManager = { VERSION: 8 };
       VisualsManager.startCreateEngine();
       tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle });
       for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].startWorking();
-      GDT.fire(manager, GDT.eventKeys.gameplay.engineStarted, { company: manager.company })
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.engineStarted, { company: manager.company })
     }
   };
   manager.increaseEnginePoints = function() { manager.currentEngineDev && manager.currentEngineDev.remainingPoints-- };
@@ -1392,7 +1392,7 @@ var GameManager = { VERSION: 8 };
       manager.company.notifications.push(new Notification("Engine complete!".localize("heading"), "Your new game engine '{0}' is now complete!".localize().format(tmpA.name), { type: NotificationType.AutoPopup }));
       Tutorial.firstEngine();
       VisualsManager.finishEngine();
-      GDT.fire(manager, GDT.eventKeys.gameplay.engineFinished, {
+      TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.engineFinished, {
         company: manager.company,
         engine: tmpA
       });
@@ -1422,7 +1422,7 @@ var GameManager = { VERSION: 8 };
       0 < manager.plannedFeatures.length ? manager.currentFeature = manager.plannedFeatures.shift() :
         (manager.currentFeature = null, manager.notifyIdleState())
     }
-    GDT.fire(manager, GDT.eventKeys.gameplay.featureFinished, { company: manager.company, feature: feature })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.featureFinished, { company: manager.company, feature: feature })
   };
   // Hiện hết notification đang chờ rồi gọi callback. Callback được bọc guard
   // gameId: nếu người chơi đã load/new game khác thì callback cũ bị bỏ qua.
@@ -1520,7 +1520,7 @@ var GameManager = { VERSION: 8 };
       manager.currentFeature && (data.currentFeature = manager.currentFeature);
       manager.plannedFeatures && (data.plannedFeatures = manager.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.save(item) }));
       Knowledge.savePlayerKnowledge();
-      GDT.fire(manager, GDT.eventKeys.saves.saving, { company: manager.company, data: data });
+      TechTycoon.fire(manager, TechTycoon.eventKeys.saves.saving, { company: manager.company, data: data });
       data = JSON.stringify(data);
       DataStore.saveToSlotAsync(slot, data, function() { var header = {};
           header.name = company.name;
@@ -1975,7 +1975,7 @@ var GameManager = { VERSION: 8 };
     manager.currentContract = tmpC;
     "gameContract" === tmpC.type ? (manager.company.adjustCash(tmpC.payment, "Up-front payment".localize("heading")), UI.updateStatusBar(manager.company), manager.transitionToState(State.CreateGame)) :
       VisualsManager.startContract();
-    GDT.fire(manager, GDT.eventKeys.gameplay.contractStarted, { company: manager.company, contract: manager.currentContract })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.contractStarted, { company: manager.company, contract: manager.currentContract })
   };
   // Huỷ hợp đồng; hợp đồng game phải hoàn lại tiền ứng trước.
   manager.contractCancelled = function() { var contract = manager.currentContract;
@@ -2000,7 +2000,7 @@ var GameManager = { VERSION: 8 };
     manager.currentContract = null;
     contract.isGenericContract && VisualsManager.gameStatusBar.finishContract(); var definition = ProjectContracts.getAllContracts().first(function(item) { return item.id === contract.id });
     definition && definition.complete && definition.complete(manager.company, !failed, contract);
-    GDT.fire(manager, GDT.eventKeys.gameplay.contractFinished, { company: manager.company, contract: contract }) };
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.contractFinished, { company: manager.company, contract: contract }) };
   // Theo dõi hạn hợp đồng thường: xong điểm -> finish; quá hạn -> finish(failed);
   // còn hạn -> cập nhật progress bar (1 - tỉ lệ thời gian đã trôi).
   manager.updateContractProgress = function() {
@@ -2547,7 +2547,7 @@ var Sound = {},
           id: "fly-like-a-butterfly",
           src: audioPath + "/fly-like-a-butterfly" + fileExtension,
           type: "sound"
-        }, { id: "startup", src: audioPath + "/startup" + fileExtension, type: "sound" }, { id: "GameDevTycoonTitle", src: audioPath + "/GameDevTycoonTitle" + fileExtension, type: "sound" }, { id: "clickSound", src: audioPath + "/button-50" + fileExtension, type: "sound" }, { id: "designSpawn", src: audioPath + "/designSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "researchSpawn", src: audioPath + "/researchSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "techSpawn", src: audioPath + "/techSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, {
+        }, { id: "titleTheme", src: audioPath + "/TechIndustryTycoonTitle" + fileExtension, type: "sound" }, { id: "startup", src: audioPath + "/startup" + fileExtension, type: "sound" }, { id: "clickSound", src: audioPath + "/button-50" + fileExtension, type: "sound" }, { id: "designSpawn", src: audioPath + "/designSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "researchSpawn", src: audioPath + "/researchSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, { id: "techSpawn", src: audioPath + "/techSpawn" + fileExtension, type: "sound", data: GameFlags.LIMIT_SOUND_INSTANCE ? 2 : 4 }, {
           id: "bugSpawn",
           src: audioPath + "/bugSpawn" + fileExtension,
           type: "sound",
@@ -2607,10 +2607,10 @@ var Sound = {},
   var preloadComplete = !1;
   // Sau khi preload xong: ở splash thì chơi nhạc hiệu title, không thì vào nhạc nền
   Sound.playJingle = function() { preloadComplete = !0;
-    SOUND_DISABLED || Sound._backgroundMusicIsPlaying || (Sound.setMasterVolume(Sound.getMasterVolume()), $("#splashScreen").is(":visible") ? (Sound.GameDevTycoonTitle = createjs.Sound.play("GameDevTycoonTitle", null, 0, 0, !1, 0.5, 0), Sound.getMusicAllowed() || Sound.GameDevTycoonTitle.setMute(!0)) : Sound.playBackgroundMusic()) };
+    SOUND_DISABLED || Sound._backgroundMusicIsPlaying || (Sound.setMasterVolume(Sound.getMasterVolume()), $("#splashScreen").is(":visible") ? (Sound.titleTheme = createjs.Sound.play("titleTheme", null, 0, 0, !1, 0.5, 0), Sound.getMusicAllowed() || Sound.titleTheme.setMute(!0)) : Sound.playBackgroundMusic()) };
   Sound.playBackgroundMusic = function() {
     !SOUND_DISABLED &&
-      preloadComplete && (Sound._backgroundMusicIsPlaying = !0, Sound.setMasterVolume(Sound.getMasterVolume()), Sound.playBackgroundMusicIsCalled || (Sound.GameDevTycoonTitle && Sound.GameDevTycoonTitle.stop(), Sound.changeBackgroundMusic(!0)), Sound.playBackgroundMusicIsCalled = !0)
+      preloadComplete && (Sound._backgroundMusicIsPlaying = !0, Sound.setMasterVolume(Sound.getMasterVolume()), Sound.playBackgroundMusicIsCalled || (Sound.titleTheme && Sound.titleTheme.stop(), Sound.changeBackgroundMusic(!0)), Sound.playBackgroundMusicIsCalled = !0)
   };
   Sound.startBackgroundMusic = function(trackId, startOffset) {
     SOUND_DISABLED || (Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].stop(), Sound._currentBackgroundMusic = trackId, Sound[Sound._currentBackgroundMusic] = createjs.Sound.play(trackId, null, startOffset, 0, !1, 0.15, 0),
@@ -2646,7 +2646,7 @@ var Sound = {},
       for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed)
     }
   };
-  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed)) }
+  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.titleTheme.setMute(!allowed)) }
 })();
 
 /**
@@ -4150,7 +4150,7 @@ var LOGWEEKSALES = !1,
       // được gán chồng chéo đúng như monolith.
       1 < company.currentLevel && 5 === date.month && 1 === date.week && 7 < date.year ? GameFlags.CONFERENCE_DISABLED || (company.flags.customConference ? (date = company.booths.first(function(booth) { return 4 === booth.id }), company.conferenceStandFactor = date.standFactor, company.flags.customConference = !1, company.notifications.push(new Notification("News".localize("heading"),
         "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), company.flags.isCustomConference = !0, company.flags.customConference = !1) : company.notifications.push(new Notification("{BoothPicker}"))) : 6 === date.month && 2 === date.week && company.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(company);
-      GDT.fire(GameManager, GDT.eventKeys.gameplay.weekProceeded, { company: company })
+      TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.weekProceeded, { company: company })
     }
     // Platform mới phát hành đúng tuần này: thêm vào danh sách (miễn phí -> có ngay,
     // có phí licence -> chỉ "available"), báo tin + ép làm mới hợp đồng publisher.
@@ -4254,7 +4254,7 @@ var LOGWEEKSALES = !1,
   // "ghg141kph"/"ghgnogfc" là tên game cheat nội bộ (giữ nguyên).
   General.releaseGame = function(company) {
     var game = company.currentGame;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeReleaseGame, { company: company, game: game });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeReleaseGame, { company: company, game: game });
     game.state = GameState.released;
     game.releaseWeek = Math.floor(company.currentWeek) + 1;
     for (var i = 0; i < company.staff.length; i++) {
@@ -4275,7 +4275,7 @@ var LOGWEEKSALES = !1,
     game.flags.miniBailoutAmount && DecisionNotifications.inDevBailout.triggerPayBack(game, game.releaseWeek - company.currentWeek);
     "ghg141kph" == game.title && (company.flags.ghg141 = !0);
     "ghgnogfc" == game.title && (company.flags.ghgnogfc = !0);
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
   };
   // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
   // kích hoạt trả nợ miniBailout ngay.
@@ -4971,7 +4971,7 @@ var Media = {};
   // QUIRK gốc: biến edition bị tái sử dụng làm nội dung chào mừng.
   media.createWelcomeNotifications = function() {
     var company = GameManager.company;
-    var edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
+    var edition = "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
     company.notifications.push(new Notification("Welcome".localize("heading to greet the player"),
       edition, { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{enterCompanyName}"))
@@ -5027,7 +5027,7 @@ var Media = {};
     message.setFlag("dTSpecialistTrainingEnabled", !0);
     company.notifications.push(message);
     Tutorial.designSpecialist(delay);
-    delay = "Greenheart" == company.name ? "Lone Tree" : "Greenheart";
+    delay = "Tech Industry" == company.name ? "Lone Tree" : "Tech Industry";
     message = new Notification("Training".localize("heading"), "Hello {0},\nWe have just learned that you have opened your new headquarters not too far away from our university! We are just about to start a special course about game development and could really use your help.{n}Unfortunately we cannot offer any pay but I think you will find that teaching students about game development will be a great exercise to refine your own skills.\n{1} University{n}New training options available.".localize().format(company.name,
       delay));
     message.weeksUntilFired = 0.5;
@@ -5108,7 +5108,7 @@ var Media = {};
       customConsole = company.getLatestCustomConsole();
     customConsole && (bestSeller += " They are also known for their console {0} which has done very well on the market.".localize().format(customConsole.name));
     company.notifications.push(new Notification(Media.industryNewsHeadline, bestSeller, { type: NotificationType.AutoPopup }));
-    company.notifications.push(new Notification("Game finished".localize(), "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.".localize(), { type: NotificationType.AutoPopup }));
+    company.notifications.push(new Notification("Game finished".localize(), "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.".localize(), { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{GameEnd}"))
   };
   // Tin "muốn mua lại công ty" cuối game (bản Win8 dùng decision khác bản native).
@@ -5717,8 +5717,8 @@ Topics.topics = [{ id: "Sports", name: "Sports".localize("game topic"), genreWei
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 1, 0.9, 0, 0, 0, 0]
   ] }, {
-  id: "Game Dev",
-  name: "Game Dev".localize("game topic"),
+  id: "Tech Industry",
+  name: "Tech Industry".localize("game topic"),
   genreWeightings: [0.6,
     0.7, 0.6, 1, 0.6, 0.8
   ],
@@ -5890,7 +5890,7 @@ var Reviews = {};
       positives = [],
       rawScore = 1,
       game = company.currentGame;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.beforeGameReview, { company: company, game: game });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeGameReview, { company: company, game: game });
     // rawScore khởi đầu là HỆ SỐ nhân (MMO = 2), sau mới thành điểm chất lượng thô.
     game.flags.mmo && (rawScore = 2);
     var sequelSource = null;
@@ -6059,8 +6059,8 @@ var Reviews = {};
     sequelSource && (0.5 >= company.getRandom() || !company.gameLog.some(function(loggedGame) { return null != loggedGame.sequelTo })) && (game.flags.isExtensionPack ? Media.createExtensionPackStory(company, game) : Media.createSequelStory(company, game));
     // QUIRK gốc: negatives bị tái sử dụng làm mảng review kết quả trả về.
     negatives = Reviews.getReviews(game, score, positives, negatives);
-    GDT.fire(GameManager,
-      GDT.eventKeys.gameplay.afterGameReview, { company: company, game: game, reviews: negatives });
+    TechTycoon.fire(GameManager,
+      TechTycoon.eventKeys.gameplay.afterGameReview, { company: company, game: game, reviews: negatives });
     return negatives
   };
   // Nhân viên "mới" có đóng góp vào game: đã làm 0.2..2 game (bỏ qua founder
@@ -6277,7 +6277,7 @@ var Sales = {};
     game.fansChangeTarget = tmpC;
     game.initialSalesRank = Sales.getInitialSalesRank(company, game);
     game.topSalesRank = game.initialSalesRank;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.salesCalculated, { company: company, game: game })
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.salesCalculated, { company: company, game: game })
   };
   // (gốc: var d) Chọn câu chào mở đầu thư. QUIRK gốc: tham số game không dùng.
   var pickGreeting = function(company, game) { return ["Hey {0},".localize("email greeting, where {0} is company name").format(company.name), "Hi there,".localize("email greeting"), "Greetings,".localize("email greeting"), "Dear developers,".localize("email greeting"), "Hello {0},".localize("email greeting, where {0} is CEO name").format(company.staff[0].name)].pickRandom() },
@@ -7156,7 +7156,7 @@ var DecisionNotifications = {};
       })
     },
     // Tái sử dụng biến (quirk gốc): choice (0 = Yes) -> object nhân viên tìm được
-    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), GDT.fire(GameManager, GDT.eventKeys.gameplay.staffFired, { character: choice })) }
+    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffFired, { character: choice })) }
   };
   decisions.securityUpgrade = {
     id: "securityUpgrade1",
@@ -7718,8 +7718,8 @@ var DecisionNotifications = {};
     trigger: function() { return !1 },
     isRandom: !1,
     getNotification: function(company) {
-      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
-      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/techindustry.png", type: NotificationType.AutoPopup })
     },
     complete: function(choice) {
       var company = GameManager.company,
@@ -7733,8 +7733,8 @@ var DecisionNotifications = {};
     isRandom: !1,
     getNotification: function(company) {
       // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
-      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
-      return new Notification({ header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ header: "Thank you".localize("heading"), text: company, image: "images/techindustry.png", type: NotificationType.AutoPopup })
     }
   };
   decisions.gameinterview = {
@@ -8724,7 +8724,7 @@ var Knowledge = {};
   }
 })();
 
-/**
+﻿/**
  * CompanyNames / RealCompanyNames — kho tên công ty đối thủ (data thuần,
  * chuỗi phân tách bằng dấu ";"). Dùng cho tin tức ngành và sự kiện ngẫu nhiên.
  *
@@ -8869,7 +8869,7 @@ var UI = {};
     }
   };
   UI._showContextMenu = function(type, items, x, y) {
-    canProcessClick() && (GDT.fire(this, GDT.eventKeys.ui.contextMenuShowing, { type: type, items: items }), 0 < items.length && (GameManager.pause(!0), Sound.click(), UI.showContextMenu(items, { x: x, y: y })))
+    canProcessClick() && (TechTycoon.fire(this, TechTycoon.eventKeys.ui.contextMenuShowing, { type: type, items: items }), 0 < items.length && (GameManager.pause(!0), Sound.click(), UI.showContextMenu(items, { x: x, y: y })))
   };
   // Guard chung cho click canvas: menu đang mở → đóng menu + resume rồi nuốt click;
   // đang cuộn zone → nuốt click; còn lại cho xử lý.
@@ -9108,7 +9108,7 @@ var UI = {};
     if (PlatformShim.IS_MOBILE_WEBVIEW && ModSupport.androidModsNeedPermission) {
       var permissionPanel = $("<div></div>").addClass("modsDisclaimer");
       permissionPanel.append($("<p></p>").text("Android cần quyền quản lý tệp để đọc thư mục mod ngoài app.".localize()));
-      permissionPanel.append($("<p></p>").text("Thư mục mod: {0}".format(ModSupport.androidModsRoot || "/sdcard/Game Dev Tycoon/mods")));
+      permissionPanel.append($("<p></p>").text("Thư mục mod: {0}".format(ModSupport.androidModsRoot || "/sdcard/Tech Industry Tycoon/mods")));
       var permissionButton = $("<div></div>").addClass("selectorButton orangeButton windowLargeOkButton").text("Cấp quyền đọc thư mục mod".localize());
       permissionButton.clickExcl(function() {
         Sound.click();
@@ -10084,7 +10084,7 @@ var UI = {};
             closeButton.clickExcl(function() { Sound.click(); var selectionOverlay = $(".simplemodal-data").find(".selectionOverlayContainer");
               0 < selectionOverlay.length && selectionOverlay.is(":visible") ? selectionOverlay.fadeOut("fast") : UI.closeModal() });
             $(".simplemodal-container").append(closeButton);
-            GDT.fire(modal, GDT.eventKeys.ui.dialogOpen)
+            TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogOpen)
           }
           UI._isModalContentOpen = !0;
           UI._supressModalAnimations || modal.container.addClass("windowStyleStartState");
@@ -10112,7 +10112,7 @@ var UI = {};
             GameManager.resume(!0)
           };
           UI._supressModalAnimations ? finishClose() : setTimeout(finishClose, 100);
-          GDT.fire(modal, GDT.eventKeys.ui.dialogClose)
+          TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogClose)
         },
         escClose: allowClose,
         zIndex: 4500
@@ -10204,7 +10204,7 @@ var UI = {};
         contentElement.parents(".ui-dialog:first").removeClass("ui-widget-content");
         if (options && options.onOpen) options.onOpen();
         options.disableOverlayFix || ($(".ui-widget-overlay:last").css("z-index", options.zIndex - 50), contentElement.parents(".ui-dialog:first").css("z-index", options.zIndex));
-        GDT.fire(contentElement, GDT.eventKeys.ui.dialogOpen)
+        TechTycoon.fire(contentElement, TechTycoon.eventKeys.ui.dialogOpen)
       },
       close: function() {
         options.popout && $("#gameContainerWrapper").removeClass("popout-active").addClass("popout-inactive");
@@ -10212,7 +10212,7 @@ var UI = {};
         this.style.cssText =
           "display:none;"; - 1 != openGdDialogs.indexOf(dialogElement) && openGdDialogs.remove(dialogElement);
         if (options.onClose && !suppressOnClose) options.onClose();
-        GDT.fire($(this), GDT.eventKeys.ui.dialogClose)
+        TechTycoon.fire($(this), TechTycoon.eventKeys.ui.dialogClose)
       }
     })
   }
@@ -10248,7 +10248,7 @@ var UI = {};
    * theo notification.header sang dialog chuyên dụng. */
   UI._showNotification = function(notification, onDone) {
     GameManager.pause(!0);
-    GDT.fire(GameManager, GDT.eventKeys.ui.beforeShowingNotification, { notification: notification });
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.ui.beforeShowingNotification, { notification: notification });
     switch (notification.header) {
       case "{Reviews}":
         // Đánh dấu game mới nhất đã xem review TRƯỚC khi mở cửa sổ review.
@@ -12049,7 +12049,7 @@ var UI = {};
           remainingModCount = saveHeader.mods.length,
           modsContainer = saveButton.find(".mods");
         modsContainer.find(".listTitle").html("Mods: ".localize());
-        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("gdt-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
+        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("techtycoon-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
               tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
               statusClass = currentMods.first(function(activeModId) { return activeModId === modInfo.id }) ? "green" : "red";
             modBadge.addClass(statusClass);
@@ -13170,7 +13170,7 @@ var UI = {};
         applicants.push({ name: pickedName, qualityFactor: qualityFactor, technologyFactor: tmpS / 500, designFactor: tmpM / 500, researchFactor: tmpR, speedFactor: speedFactor, salary: tmpO, isFamous: tmpP, sex: tmpI })
       }
     }
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.staffApplicantsGenerated, {
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffApplicantsGenerated, {
       applicants: applicants,
       settings: searchData,
       rng: rng
@@ -13255,7 +13255,7 @@ var UI = {};
       company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) });
       company.staff.push(tmpC);
       Tutorial.staffHired();
-      GDT.fire(GameManager, GDT.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
+      TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
       VisualsManager.reloadAllCharacters();
       GameManager.company.staff[GameManager.company.staff.length - 1].startAnimations();
       Research.checkForNewResearch();
@@ -16245,7 +16245,7 @@ var Achievements = {};
     tint: tint,
     value: value
   };
-  achievements.finishedGame = { id: "finishedGame", title: "Game Dev Tycoon".localize(), description: "Finish Game Dev Tycoon.".localize("achievement"), tint: tint, value: 200 };
+  achievements.finishedGame = { id: "finishedGame", title: "Tech Industry Tycoon".localize(), description: "Finish Tech Industry Tycoon.".localize("achievement"), tint: tint, value: 200 };
   // Đạt level 2 trong "pirate mode" (chế độ kích hoạt khi chơi bản crack).
   achievements.piracyLevel2 = {
     id: "piracyLevel2",
@@ -16356,14 +16356,14 @@ var Achievements = {};
     hidden: !0,
     completed: function() { achievements.activate(achievements.easterEggs) }
   };
-  // Làm chính game "Game Dev Tycoon" (topic Game Dev + genre Simulation).
+  // Làm chính game "Tech Industry Tycoon" (topic Tech Industry + genre Simulation).
   achievements.inception = {
     id: "inception",
     title: "Inception".localize("achievement title"),
     description: "Develop the game within the game.".localize("achievement, inception"),
     isAchieved: function(company) {
       return (company = company.gameLog.last()) && company.isOnSale() && company.genre.id === GameGenre.Simulation.id &&
-        "Game Dev" === company.topic.id && "Game Dev Tycoon" === company.title ? !0 : !1
+        "Tech Industry" === company.topic.id && "Tech Industry Tycoon" === company.title ? !0 : !1
     },
     tint: tint,
     value: value
@@ -19563,14 +19563,14 @@ var SavegameMigrator = {};
       // currentResearch (số ít, format cũ) -> currentResearches (mảng), gán cho người chơi.
       data.currentResearches || (data.currentResearches = [], data.currentResearch && (data.currentResearch.staffId = data.company.staff[0].id, data.currentResearches.push(data.currentResearch), data.currentResearch = null));
       isNaN(data.company.cash) && (data.company.cash = 0);
-      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
+      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Tech Industry Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
       recordUpgrade(data, 1, 2);
       data.version = 2
     }
     2 == data.version && (data = migrateV2toV3(data));
     3 == data.version && (data.flags.gameLengthModifier = 1, recordUpgrade(data, 3, 4), data.version = 4);
     4 == data.version && (data.company && (tmpB = data.company.activeNotifications) &&
-      0 < tmpB.length && "{Support" + "GreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
+      0 < tmpB.length && "{Support" + "TechIndustryLabs}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
     if (5 == data.version) {
       renamePlatform(data, "XboxSeriesX", "XboxOne");
       if (tmpB = data.company.scheduledStoriesShown)
@@ -19582,7 +19582,7 @@ var SavegameMigrator = {};
       (tmpB = data.company.currentGame) && convertGamePlatforms(tmpB);
       addNewResearchItems(data);
       renameStartupsTopic(data);
-      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
+      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Tech Industry Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
       recordUpgrade(data, 5, 6);
       data.version = 6
     }

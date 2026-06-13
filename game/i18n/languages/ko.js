@@ -138,11 +138,11 @@ Languages["ko"] = {
       "translation": "고용가능한 최대 수의 직원 고용."
     },
     {
-      "value": "Game Dev Tycoon",
+      "value": "Tech Industry Tycoon",
       "translation": "게임 데브 타이쿤"
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
       "translation": "게임 데브 타이쿤 클리어."
     },
@@ -1001,7 +1001,7 @@ Languages["ko"] = {
       "translation": "알겠습니다. 사장님 결정에 따르죠."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
       "comment": "gameFinishMsg, either stops with a . or continues with fragment",
       "translation": "축하드립니다. 당신은 게임 데브 타이쿤을 성공적으로 클리어했습니다. 플레이 해 주셔서 감사합니다! 저희 작은 게임을 재밌게 즐기셨다면 상점에서 평가를 해주시길 부탁드릴게요. 아니면 저희한테 피드백을 보내주셔도 되구요."
     },
@@ -1618,7 +1618,7 @@ Languages["ko"] = {
       "translation": "체험판"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
       "translation": "이것은 게임 데브 타이쿤의 {0} 버전으로, 5년까지 플레이할 수 있습니다."
     },
@@ -1785,7 +1785,7 @@ Languages["ko"] = {
       "translation": "게임 클리어"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
       "translation": "축하드립니다. 게임 데브 타이쿤을 클리어하셨군요. 이제 당신의 최종점수를 계산하고 통계기록을 보여드리겠습니다. 이 후에도 계속 플레이 할 수 있습니다."
     },
     {
@@ -3424,7 +3424,7 @@ Languages["ko"] = {
       "translation": "법"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "comment": "game topic",
       "translation": "게임 개발"
     },
@@ -5246,7 +5246,7 @@ Languages["ko"] = {
       "translation": "안녕하세요, {0} 팬게임을 만들고 있는 메인 개발자 데니스 라이드라고 합니다. 방금 법률 고문으로부터 팬게임 개발을 중지시키라는 '권유'를 받아서, 프로젝트를 중단했어요.{n}전 당신의 회사를 사랑했고, 이 팬게임에 엄청난 노력을 부었지만 이제 당신네 회사를 '귀찮게' 후원하는 일은 절대 없을 겁니다."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
       "translation": "게임 데브 타이쿤을 클리어하신 것을 축하드리며, 플레이 해 주셔서 감사드립니다! 저희의 작은 게임이 마음에 드셨다면 친구들에게 추천해주시길 부탁드릴게요."
     },
     {
@@ -5954,7 +5954,7 @@ Languages["ko"] = {
       "translation": "업계가 더 많은 콘솔독점게임을 출시하면서 천천히 지속되는 PC게임 시장의 소멸을 암묵적으로 받아들이고 있는 상황에서, PC 시장이 부활하려는 조짐이 보이고 있습니다.{n}성능 좋고 저렴한 최신 하드웨어와 성장하는 인디게임씬에 더불어 크라우드 펀딩의 등장으로 PC 시장을 강타하는 흥미로운 새 프로젝트들이 돌아가고 있습니다.\nPC 시장은 계속해서 커질 전망인데요.{n}많은 PC게임이 메이저 콘솔기기로 포팅되고 있는 만큼 이것은 콘솔 애호가들에게 있어서도 나쁜 소식이 아닙니다."
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
       "translation": "게임 데브 타이쿤에 어서오세요!\n이 비즈니스 시뮬레이션에서 당신은 PC가 막 등장하던 옛 시절로 돌아가 당신만의 게임 개발사를 시작하게 됩니다. 다가오는 {0}년 동안 당신은 꿈꾸던 회사를 만들고, 베스트 셀러 게임을 제작하여 팬을 모으로 시장의 선두주자가 될 수 있습니다.{n}이 모험을 시작하기 전에, 우선 회사 이름을 지어주세요."
     },
     {
@@ -5983,7 +5983,7 @@ Languages["ko"] = {
       "translation": "게임 리포트는 새로운 개발정보와 연구 포인트를 얻을 수 있는 좋은 수단입니다. 출시하는 게임마다 꼬박꼬박 리포트를 작성할 만한 가치가 있죠.\n이제 첫번째 게임 리포트를 완료했으니 연구 메뉴를 한번 살펴보시는게 좋겠군요.\n연구 메뉴를 열려면 메세지를 딛고 화면을 {0}하여 액션 메뉴를 불러오세요."
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
       "translation": "받는 사람 : {0}\n보내는 사람 : 패트릭 & 다니엘 클럭(그린하트 게임즈).\n안녕하세요 {0}님, 저희는 게임 데브 타이쿤의 개발자이며 게임을 구매하고 저희를 후원해 주셔서 감사하다는 말씀을 드리고 싶습니다.{n}게임 데브 타이쿤은 저희의 첫 게임이며 이 게임을 재밌게 즐겨주시는 것은 저희에게 큰 의미가 됩니다. 이 게임을 구매해 저희 작은 스타트업 개발사를 후원해주신 덕분에 저희는 앞으로 더 많은 게임을 개발할 수 있을 겁니다.{n}진짜 당신이 최고에요! 다시 한 번 감사드리고 게임 데브 타이쿤을 재밌게 즐기시길 바라겠습니다."
     },
     {
@@ -6043,7 +6043,7 @@ Languages["ko"] = {
       "translation": "모드 사용의 결과는 본인 책임입니다!"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
       "translation": "그린하트 게임즈는 모드의 컨텐츠에 대한 책임을 지지 않습니다. 모드는 세이브 파일을 깨지게 하거나 다른 문제를 일으킬 가능성이 있습니다. 모드사용의 결과는 사용자의 책임입니다! 모드로 일어난 버그나 데이터 깨짐 현상에 대해서, 해당 모드를 사용하시는 중에는 저희가 도움을 드릴 수 없습니다."
     },
     {
@@ -6277,7 +6277,7 @@ Languages["ko"] = {
       "translation": "package.json 읽는중..."
     },
     {
-      "value": "Error. Invalid Game Dev Tycoon Mod!",
+      "value": "Error. Invalid Tech Industry Tycoon Mod!",
       "translation": "에러. 호환되지 않는 게임 데브 타이쿤 모드입니다!"
     },
     {
@@ -6470,8 +6470,8 @@ Languages["ko"] = {
       "translation": "{0}과 {1}은 부실한 콤보입니다."
     },
     {
-      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Game Dev Tycoon so far?",
-      "translation": "업계 보고서에 따르면 플레이어 피드백이 개발자들에게 어떤 방식으로 사람들이 게임을 플레이하는지 이해할 수 있도록 하는 좋은 자료를 제공한다고 합니다. 그런 의미에서 여러분께 질문을 드립니다. Game Dev Tycoon을 즐기고 계신가요?"
+      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Tech Industry Tycoon so far?",
+      "translation": "업계 보고서에 따르면 플레이어 피드백이 개발자들에게 어떤 방식으로 사람들이 게임을 플레이하는지 이해할 수 있도록 하는 좋은 자료를 제공한다고 합니다. 그런 의미에서 여러분께 질문을 드립니다. Tech Industry Tycoon을 즐기고 계신가요?"
     },
     {
       "value": "Yes, love it!",

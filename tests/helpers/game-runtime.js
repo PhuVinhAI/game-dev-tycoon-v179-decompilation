@@ -112,6 +112,9 @@ export function loadRefactorRuntime(paths, extraGlobals = {}) {
 
 export function loadMonolithRuntime(moduleNames, extraGlobals = {}) {
   const sandbox = createGameSandbox(extraGlobals);
+  // Monolith gốc vẫn gọi global GDT. Shim này chỉ dùng trong test parity
+  // để đối chiếu hành vi lịch sử; runtime refactor không nhận lại global GDT.
+  if (!sandbox.GDT && sandbox.TechTycoon) sandbox.GDT = sandbox.TechTycoon;
   const source = readFileSync(join(repoRoot, 'src/_monolith/beautified.js'), 'utf8');
   for (const moduleName of moduleNames) {
     vm.runInContext(extractMonolithModule(source, moduleName), sandbox, {

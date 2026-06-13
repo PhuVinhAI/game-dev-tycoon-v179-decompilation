@@ -1,4 +1,4 @@
-/**
+﻿/**
  * CompanyNames / RealCompanyNames — kho tên công ty đối thủ (data thuần,
  * chuỗi phân tách bằng dấu ";"). Dùng cho tin tức ngành và sự kiện ngẫu nhiên.
  *

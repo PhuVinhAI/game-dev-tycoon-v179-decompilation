@@ -63,5 +63,5 @@ Checklist APK:
 ## Pending Có Chủ Ý
 
 - Runtime NW.js/browser/canvas/audio thật chưa được tự động hóa đầy đủ.
-- APK dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Game Dev Tycoon/mods`; khi test mod cần kiểm tra quyền quản lý tệp.
+- APK dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Tech Industry Tycoon/mods`; khi test mod cần kiểm tra quyền quản lý tệp.
 - Runtime binary và temp runtime không track trong repo.

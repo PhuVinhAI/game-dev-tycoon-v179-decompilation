@@ -30,7 +30,7 @@ const excludedTopLevel = new Set([
 
 const excludedFiles = new Set([
   'nw.exe',
-  'GameDevTycoon.exe',
+  'TechIndustryTycoon.exe',
   'nw.pak',
   'debug.log',
 ]);
@@ -170,7 +170,7 @@ function assertPayload() {
     'defaultBrowser.html',
     'index.html',
     'compressed/codeNw.js',
-    'js/GDT.js',
+    'js/TechTycoon.js',
     'js/modSupport.js',
     'i18n/languages.js',
     'css/web-static.css',

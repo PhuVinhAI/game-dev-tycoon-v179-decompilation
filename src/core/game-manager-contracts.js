@@ -63,7 +63,7 @@
     manager.currentContract = tmpC;
     "gameContract" === tmpC.type ? (manager.company.adjustCash(tmpC.payment, "Up-front payment".localize("heading")), UI.updateStatusBar(manager.company), manager.transitionToState(State.CreateGame)) :
       VisualsManager.startContract();
-    GDT.fire(manager, GDT.eventKeys.gameplay.contractStarted, { company: manager.company, contract: manager.currentContract })
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.contractStarted, { company: manager.company, contract: manager.currentContract })
   };
   // Huỷ hợp đồng; hợp đồng game phải hoàn lại tiền ứng trước.
   manager.contractCancelled = function() { var contract = manager.currentContract;
@@ -88,7 +88,7 @@
     manager.currentContract = null;
     contract.isGenericContract && VisualsManager.gameStatusBar.finishContract(); var definition = ProjectContracts.getAllContracts().first(function(item) { return item.id === contract.id });
     definition && definition.complete && definition.complete(manager.company, !failed, contract);
-    GDT.fire(manager, GDT.eventKeys.gameplay.contractFinished, { company: manager.company, contract: contract }) };
+    TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.contractFinished, { company: manager.company, contract: contract }) };
   // Theo dõi hạn hợp đồng thường: xong điểm -> finish; quá hạn -> finish(failed);
   // còn hạn -> cập nhật progress bar (1 - tỉ lệ thời gian đã trôi).
   manager.updateContractProgress = function() {

@@ -1,8 +1,8 @@
 {
-  "name": "gdt-core",
+  "name": "tech-industry-tycoon-core",
   "version": "0.1.0",
   "private": true,
-  "description": "Game Dev Tycoon v1.7.9 core development workspace",
+  "description": "Tech Industry Tycoon v1.7.9 core development workspace",
   "scripts": {
     "build": "node build.mjs",
     "build:prod": "node build.mjs --prod",

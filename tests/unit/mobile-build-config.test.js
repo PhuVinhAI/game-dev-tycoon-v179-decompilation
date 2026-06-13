@@ -24,7 +24,7 @@ describe('mobile build config', () => {
 
   it('uses Android native input without a web overlay', () => {
     const source = readFileSync(join(repoRoot, 'src/mobile/android-native-input.js'), 'utf8');
-    const activity = readFileSync(join(repoRoot, 'android/app/src/main/java/com/phuvinhai/gdtcore/MainActivity.java'), 'utf8');
+    const activity = readFileSync(join(repoRoot, 'android/app/src/main/java/com/phuvinhai/techindustrytycoon/MainActivity.java'), 'utf8');
 
     expect(source).toContain('window.AndroidInputBridge');
     expect(source).toContain('bridge.openInput(id, getNativeTitle(target)');

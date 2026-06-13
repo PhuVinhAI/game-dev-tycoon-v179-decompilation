@@ -116,8 +116,8 @@ Topics.topics = [{ id: "Sports", name: "Sports".localize("game topic"), genreWei
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 1, 0.9, 0, 0, 0, 0]
   ] }, {
-  id: "Game Dev",
-  name: "Game Dev".localize("game topic"),
+  id: "Tech Industry",
+  name: "Tech Industry".localize("game topic"),
   genreWeightings: [0.6,
     0.7, 0.6, 1, 0.6, 0.8
   ],

@@ -1,12 +1,12 @@
 /**
- * gdt-core smoke-test mod.
- * Deployed to game/mods/gdt-quickTest on each build.
+ * tech-industry-tycoon-core smoke-test mod.
+ * Deployed to game/mods/techtycoon-quickTest on each build.
  *
  * Enable in-game: Mod API + this mod → restart game.
  */
 (function () {
   var STARTING_CASH = 500000;
-  var TAG = '[gdt-quickTest]';
+  var TAG = '[techtycoon-quickTest]';
 
   function log() {
     if (typeof console !== 'undefined' && console.log) {
@@ -20,7 +20,7 @@
       log(TAG, 'build:', PlatformShim.getFullVersionString());
     }
 
-    GDT.on(GDT.eventKeys.saves.newGame, function () {
+    TechTycoon.on(TechTycoon.eventKeys.saves.newGame, function () {
       var c = GameManager.company;
       if (!c) return;
       c.cash = STARTING_CASH;
@@ -28,19 +28,19 @@
       log(TAG, 'new game — cash', STARTING_CASH, '| keys: ` pause, 4/5 turbo, S save, L reload');
     });
 
-    GDT.on(GDT.eventKeys.saves.loaded, function () {
+    TechTycoon.on(TechTycoon.eventKeys.saves.loaded, function () {
       GameManager.setGameSpeed('fast');
       log(TAG, 'save loaded — fast speed');
     });
 
-    GDT.on(GDT.eventKeys.mod.loadError, function (e) {
+    TechTycoon.on(TechTycoon.eventKeys.mod.loadError, function (e) {
       log(TAG, 'mod load error', e);
     });
   }
 
-  if (typeof GDT !== 'undefined') {
+  if (typeof TechTycoon !== 'undefined') {
     onReady();
   } else {
-    log(TAG, 'GDT missing — is gdt-modAPI enabled?');
+    log(TAG, 'TechTycoon missing — is techtycoon-modAPI enabled?');
   }
 })();

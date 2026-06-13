@@ -172,7 +172,7 @@
         applicants.push({ name: pickedName, qualityFactor: qualityFactor, technologyFactor: tmpS / 500, designFactor: tmpM / 500, researchFactor: tmpR, speedFactor: speedFactor, salary: tmpO, isFamous: tmpP, sex: tmpI })
       }
     }
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.staffApplicantsGenerated, {
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffApplicantsGenerated, {
       applicants: applicants,
       settings: searchData,
       rng: rng
@@ -257,7 +257,7 @@
       company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) });
       company.staff.push(tmpC);
       Tutorial.staffHired();
-      GDT.fire(GameManager, GDT.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
+      TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
       VisualsManager.reloadAllCharacters();
       GameManager.company.staff[GameManager.company.staff.length - 1].startAnimations();
       Research.checkForNewResearch();

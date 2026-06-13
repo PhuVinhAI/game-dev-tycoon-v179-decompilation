@@ -159,7 +159,7 @@
           remainingModCount = saveHeader.mods.length,
           modsContainer = saveButton.find(".mods");
         modsContainer.find(".listTitle").html("Mods: ".localize());
-        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("gdt-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
+        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("techtycoon-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
               tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
               statusClass = currentMods.first(function(activeModId) { return activeModId === modInfo.id }) ? "green" : "red";
             modBadge.addClass(statusClass);

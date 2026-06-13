@@ -36,7 +36,7 @@
             closeButton.clickExcl(function() { Sound.click(); var selectionOverlay = $(".simplemodal-data").find(".selectionOverlayContainer");
               0 < selectionOverlay.length && selectionOverlay.is(":visible") ? selectionOverlay.fadeOut("fast") : UI.closeModal() });
             $(".simplemodal-container").append(closeButton);
-            GDT.fire(modal, GDT.eventKeys.ui.dialogOpen)
+            TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogOpen)
           }
           UI._isModalContentOpen = !0;
           UI._supressModalAnimations || modal.container.addClass("windowStyleStartState");
@@ -64,7 +64,7 @@
             GameManager.resume(!0)
           };
           UI._supressModalAnimations ? finishClose() : setTimeout(finishClose, 100);
-          GDT.fire(modal, GDT.eventKeys.ui.dialogClose)
+          TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogClose)
         },
         escClose: allowClose,
         zIndex: 4500
@@ -156,7 +156,7 @@
         contentElement.parents(".ui-dialog:first").removeClass("ui-widget-content");
         if (options && options.onOpen) options.onOpen();
         options.disableOverlayFix || ($(".ui-widget-overlay:last").css("z-index", options.zIndex - 50), contentElement.parents(".ui-dialog:first").css("z-index", options.zIndex));
-        GDT.fire(contentElement, GDT.eventKeys.ui.dialogOpen)
+        TechTycoon.fire(contentElement, TechTycoon.eventKeys.ui.dialogOpen)
       },
       close: function() {
         options.popout && $("#gameContainerWrapper").removeClass("popout-active").addClass("popout-inactive");
@@ -164,7 +164,7 @@
         this.style.cssText =
           "display:none;"; - 1 != openGdDialogs.indexOf(dialogElement) && openGdDialogs.remove(dialogElement);
         if (options.onClose && !suppressOnClose) options.onClose();
-        GDT.fire($(this), GDT.eventKeys.ui.dialogClose)
+        TechTycoon.fire($(this), TechTycoon.eventKeys.ui.dialogClose)
       }
     })
   }

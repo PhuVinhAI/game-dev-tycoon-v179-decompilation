@@ -47,14 +47,14 @@ var SavegameMigrator = {};
       // currentResearch (số ít, format cũ) -> currentResearches (mảng), gán cho người chơi.
       data.currentResearches || (data.currentResearches = [], data.currentResearch && (data.currentResearch.staffId = data.company.staff[0].id, data.currentResearches.push(data.currentResearch), data.currentResearch = null));
       isNaN(data.company.cash) && (data.company.cash = 0);
-      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
+      data.company.activeNotifications.insertAt(0, { header: "Warning".localize(), text: "This savegame has been imported from a preview version of Tech Industry Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.".localize() });
       recordUpgrade(data, 1, 2);
       data.version = 2
     }
     2 == data.version && (data = migrateV2toV3(data));
     3 == data.version && (data.flags.gameLengthModifier = 1, recordUpgrade(data, 3, 4), data.version = 4);
     4 == data.version && (data.company && (tmpB = data.company.activeNotifications) &&
-      0 < tmpB.length && "{Support" + "GreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
+      0 < tmpB.length && "{Support" + "TechIndustryLabs}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
     if (5 == data.version) {
       renamePlatform(data, "XboxSeriesX", "XboxOne");
       if (tmpB = data.company.scheduledStoriesShown)
@@ -66,7 +66,7 @@ var SavegameMigrator = {};
       (tmpB = data.company.currentGame) && convertGamePlatforms(tmpB);
       addNewResearchItems(data);
       renameStartupsTopic(data);
-      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
+      data.company.activeNotifications.insertAt(0, { header: "Updated Version".localize(), text: "This save game has been imported from an older version of Tech Industry Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.".localize() });
       recordUpgrade(data, 5, 6);
       data.version = 6
     }

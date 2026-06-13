@@ -12,7 +12,7 @@ $(function() {
   }
 
   function getRevenueDataStore() {
-    var data = GDT.getDataStore("TAGMod").data;
+    var data = TechTycoon.getDataStore("TAGMod").data;
     if (data.revenue === void 0) {
       data.revenue = [];
     }
@@ -211,9 +211,9 @@ $(function() {
     recordRevenueStat("cost", null, cachedCompany.tmMonthlyCost);
   }
 
-  GDT.on(GDT.eventKeys.saves.loading, ensureCompanyCache);
+  TechTycoon.on(TechTycoon.eventKeys.saves.loading, ensureCompanyCache);
 
-  GDT.on(GDT.eventKeys.gameplay.weekProceeded, function() {
+  TechTycoon.on(TechTycoon.eventKeys.gameplay.weekProceeded, function() {
     ensureCompanyCache();
     if (cachedCompany == null) {
       return;

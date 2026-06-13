@@ -376,13 +376,13 @@ Languages["ru"] = {
       "translation": "пробная"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
-      "translation": "Это {0} версия Game Dev Tycoon, позволяющая играть только до пятого года."
+      "translation": "Это {0} версия Tech Industry Tycoon, позволяющая играть только до пятого года."
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
-      "translation": "Добро пожаловать в Game Dev Tycoon!\nЭта игра переносит вас назад во времени, в самое начало эпохи персональных компьютеров. Вам предстоит основать и развивать компанию своей мечты, создавая лучшие в мире игры, завоёвывая сердца и кошельки фанатов, покоряя вершины игрового рынка.{n}Для начала придумайте название своей компании."
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "translation": "Добро пожаловать в Tech Industry Tycoon!\nЭта игра переносит вас назад во времени, в самое начало эпохи персональных компьютеров. Вам предстоит основать и развивать компанию своей мечты, создавая лучшие в мире игры, завоёвывая сердца и кошельки фанатов, покоряя вершины игрового рынка.{n}Для начала придумайте название своей компании."
     },
     {
       "value": "Sales Report",
@@ -521,8 +521,8 @@ Languages["ru"] = {
       "translation": "Игра завершена"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
-      "translation": "Поздравляем, вы прошли Game Dev Tycoon! Сейчас мы подсчитаем ваши очки и покажем немного статистики. После этого, если захотите, вы сможете продолжить игру."
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "translation": "Поздравляем, вы прошли Tech Industry Tycoon! Сейчас мы подсчитаем ваши очки и покажем немного статистики. После этого, если захотите, вы сможете продолжить игру."
     },
     {
       "value": "Engine",
@@ -1447,8 +1447,8 @@ Languages["ru"] = {
       "translation": "Если хотите, можете продолжать играть, но обратите внимание, что релизов новых платформ или какого-то иного развития сюжета больше не будет."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
-      "translation": "Поздравляем с прохождением Game Dev Tycoon и спасибо, что были с нами! Если игра вам понравилась, возможно, вы захотите рассказать о ней друзьям."
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "translation": "Поздравляем с прохождением Tech Industry Tycoon и спасибо, что были с нами! Если игра вам понравилась, возможно, вы захотите рассказать о ней друзьям."
     },
     {
       "value": "Hi, this is {0} from {1}. I got word that {2} is working on a new game.\nWould you be willing to share some information on your current game project and do an interview about it?",
@@ -2238,8 +2238,8 @@ Languages["ru"] = {
       "translation": "Собственные игровые консоли: {0}"
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
-      "translation": "Кому: {0}\nОт: Patrick и Daniel Klug, компания «Greenheart Games».\nПривет, {0}! Мы, авторы «Game Dev Tycoon», хотели бы поблагодарить Вас за то, что Вы купили нашу игру, поддержав нас.{n}«Game Dev Tycoon» — самая первая наша игра, и то, что Вы играете в неё, очень много значит для нас. Своей покупкой Вы поддерживаете нашу начинающую компанию, которая, как мы надеемся, ещё не раз порадует Вас новыми играми.{n}Серьезно, Вы молодец, огромное Вам спасибо! А теперь — наслаждайтесь игрой!"
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
+      "translation": "Кому: {0}\nОт: Patrick и Daniel Klug, компания «Tech Industry Labs».\nПривет, {0}! Мы, авторы «Tech Industry Tycoon», хотели бы поблагодарить Вас за то, что Вы купили нашу игру, поддержав нас.{n}«Tech Industry Tycoon» — самая первая наша игра, и то, что Вы играете в неё, очень много значит для нас. Своей покупкой Вы поддерживаете нашу начинающую компанию, которая, как мы надеемся, ещё не раз порадует Вас новыми играми.{n}Серьезно, Вы молодец, огромное Вам спасибо! А теперь — наслаждайтесь игрой!"
     },
     {
       "value": "It seems that something went wrong when purchasing the app.\nPlease close the app and try again later.\n If the issue persists please contact\n\n{0}",
@@ -3512,8 +3512,8 @@ Languages["ru"] = {
       "translation": "Учебники"
     },
     {
-      "value": "Game Dev Tycoon",
-      "translation": "Game Dev Tycoon"
+      "value": "Tech Industry Tycoon",
+      "translation": "Tech Industry Tycoon"
     },
     {
       "value": "Fan",
@@ -4047,7 +4047,7 @@ Languages["ru"] = {
       "translation": "Закон"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "translation": "Разработка игр"
     },
     {
@@ -4575,8 +4575,8 @@ Languages["ru"] = {
       "translation": "Компания «{0}» объявила, что готовит к выпуску новую игровую консоль. Предполагается, что устройство под названием «{1}» заменит своего предшественника, «{2}», "
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
-      "translation": "Поздравляем с прохождением Game Dev Tycoon и благодарим за игру! Мы будем рады получить ваши отзывы. Если игра вам понравилась, возможно, вы захотите оценить её в Магазине"
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "translation": "Поздравляем с прохождением Tech Industry Tycoon и благодарим за игру! Мы будем рады получить ваши отзывы. Если игра вам понравилась, возможно, вы захотите оценить её в Магазине"
     },
     {
       "value": " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.",
@@ -5027,9 +5027,9 @@ Languages["ru"] = {
       "translation": "Наймите максимальное количество сотрудников."
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
-      "translation": "Пройдите Game Dev Tycoon."
+      "translation": "Пройдите Tech Industry Tycoon."
     },
     {
       "value": "Perfect Game",
@@ -5848,8 +5848,8 @@ Languages["ru"] = {
       "translation": "Вы используете моды на свой страх и риск!"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
-      "translation": "Greenheart Games не несёт ответственности за моды. Вы используете их на свой страх и риск! Помните, что моды могут повредить ваши сохранения или причинить другой ущерб, и в этом случае мы никак не сможем вам помочь."
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "translation": "Tech Industry Labs не несёт ответственности за моды. Вы используете их на свой страх и риск! Помните, что моды могут повредить ваши сохранения или причинить другой ущерб, и в этом случае мы никак не сможем вам помочь."
     },
     {
       "value": "patch complete",
@@ -6071,8 +6071,8 @@ Languages["ru"] = {
       "translation": "Чтение файла package.json..."
     },
     {
-      "value": "Error. Invalid Game Dev Tycoon Mod!",
-      "translation": "Ошибка. Некорректный мод Game Dev Tycoon!"
+      "value": "Error. Invalid Tech Industry Tycoon Mod!",
+      "translation": "Ошибка. Некорректный мод Tech Industry Tycoon!"
     },
     {
       "value": "No Mods found.",
@@ -6264,8 +6264,8 @@ Languages["ru"] = {
       "translation": "{0} и {1} — ужасная комбинация."
     },
     {
-      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Game Dev Tycoon so far?",
-      "translation": "Судя по отраслевым отчетам, отзывы игроков — важнейший инструмент для разработчиков, который показывает, какие игры нравятся публике, а какие нет. В связи с этим позвольте вас спросить: вам нравится играть в Game Dev Tycoon?"
+      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Tech Industry Tycoon so far?",
+      "translation": "Судя по отраслевым отчетам, отзывы игроков — важнейший инструмент для разработчиков, который показывает, какие игры нравятся публике, а какие нет. В связи с этим позвольте вас спросить: вам нравится играть в Tech Industry Tycoon?"
     },
     {
       "value": "Yes, love it!",

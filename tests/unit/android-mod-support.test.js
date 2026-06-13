@@ -17,12 +17,12 @@ describe('Android mod support', () => {
           description: 'Android test mod',
           main: './main.js',
           image: 'image.png',
-          folder: '/sdcard/Game Dev Tycoon/mods/TestMod',
+          folder: '/sdcard/Tech Industry Tycoon/mods/TestMod',
         },
       ],
     });
 
-    loadScript(sandbox, 'game/js/GDT.js');
+    loadScript(sandbox, 'game/js/TechTycoon.js');
     loadScript(sandbox, 'game/js/modSupport.js');
     sandbox.ModSupport.init();
 
@@ -31,25 +31,25 @@ describe('Android mod support', () => {
     expect(sandbox.ModSupport.currentMods).toEqual(['test-mod']);
     expect(sandbox.__createdScripts).toHaveLength(1);
     expect(sandbox.__createdScripts[0].text).toContain('android test mod loaded');
-    expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Game Dev Tycoon/mods/TestMod');
+    expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Tech Industry Tycoon/mods/TestMod');
     expect(sandbox.__stored.enabledMods).toBe(JSON.stringify(['test-mod']));
   });
 
   it('resolves Android mod child scripts relative to the currently executing mod script', () => {
     const sandbox = createAndroidModSandbox({ enabledMods: [], mods: [] });
 
-    loadScript(sandbox, 'game/js/GDT.js');
+    loadScript(sandbox, 'game/js/TechTycoon.js');
     sandbox.document.currentScript = {
       getAttribute(name) {
-        return name === 'data-android-mod-dir' ? '/sdcard/Game Dev Tycoon/mods/CheatMod' : null;
+        return name === 'data-android-mod-dir' ? '/sdcard/Tech Industry Tycoon/mods/CheatMod' : null;
       },
     };
 
-    sandbox.GDT.loadJs(['source/source.js']);
+    sandbox.TechTycoon.loadJs(['source/source.js']);
 
     expect(sandbox.__createdScripts).toHaveLength(1);
-    expect(sandbox.__readFiles).toEqual(['/sdcard/Game Dev Tycoon/mods/CheatMod/source/source.js']);
-    expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Game Dev Tycoon/mods/CheatMod/source');
+    expect(sandbox.__readFiles).toEqual(['/sdcard/Tech Industry Tycoon/mods/CheatMod/source/source.js']);
+    expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Tech Industry Tycoon/mods/CheatMod/source');
   });
 
   it('provides Android WebView shims for common Node/NW calls used by mods without opening external URLs', () => {
@@ -57,18 +57,18 @@ describe('Android mod support', () => {
       enabledMods: [],
       mods: [],
       scriptSources: {
-        '/sdcard/Game Dev Tycoon/mods/TAG_Mod/Main.js': [
+        '/sdcard/Tech Industry Tycoon/mods/TAG_Mod/Main.js': [
           'var fs = require("fs");',
           'var nw = require("nw.gui");',
-          'window.__modText = fs.readFileSync("/sdcard/Game Dev Tycoon/mods/TAG_Mod/translations/tagmod-translations.json");',
+          'window.__modText = fs.readFileSync("/sdcard/Tech Industry Tycoon/mods/TAG_Mod/translations/tagmod-translations.json");',
           'window.__openExternalResult = nw.Shell.openExternal("ignored");',
         ].join('\n'),
-        '/sdcard/Game Dev Tycoon/mods/TAG_Mod/translations/tagmod-translations.json': '{"ok":true}',
+        '/sdcard/Tech Industry Tycoon/mods/TAG_Mod/translations/tagmod-translations.json': '{"ok":true}',
       },
     });
 
-    loadScript(sandbox, 'game/js/GDT.js');
-    sandbox.GDT.loadJs(['/sdcard/Game Dev Tycoon/mods/TAG_Mod/Main.js']);
+    loadScript(sandbox, 'game/js/TechTycoon.js');
+    sandbox.TechTycoon.loadJs(['/sdcard/Tech Industry Tycoon/mods/TAG_Mod/Main.js']);
 
     expect(sandbox.window.__modText).toBe('{"ok":true}');
     expect(sandbox.window.__openExternalResult).toBe(false);
@@ -82,12 +82,12 @@ describe('Android mod support', () => {
       needsPermission: true,
     });
 
-    loadScript(sandbox, 'game/js/GDT.js');
+    loadScript(sandbox, 'game/js/TechTycoon.js');
     loadScript(sandbox, 'game/js/modSupport.js');
     sandbox.ModSupport.init();
 
     expect(sandbox.ModSupport.androidModsNeedPermission).toBe(true);
-    expect(sandbox.ModSupport.androidModsRoot).toBe('/sdcard/Game Dev Tycoon/mods');
+    expect(sandbox.ModSupport.androidModsRoot).toBe('/sdcard/Tech Industry Tycoon/mods');
     expect(sandbox.ModSupport.availableMods).toEqual([]);
     expect(sandbox.ModSupport.currentMods).toEqual([]);
     expect(sandbox.__createdScripts).toEqual([]);
@@ -134,7 +134,7 @@ function createAndroidModSandbox({ enabledMods, mods, needsPermission = false, s
     window: {
       AndroidModBridge: {
         listMods() {
-          return JSON.stringify({ root: '/sdcard/Game Dev Tycoon/mods', mods, needsPermission });
+          return JSON.stringify({ root: '/sdcard/Tech Industry Tycoon/mods', mods, needsPermission });
         },
         fileExists() {
           return true;
@@ -174,7 +174,7 @@ function createAndroidModSandbox({ enabledMods, mods, needsPermission = false, s
   sandbox.window.AndroidModBridge = sandbox.window.AndroidModBridge;
   sandbox.window.PlatformShim = sandbox.PlatformShim;
   sandbox.window.Logger = sandbox.Logger;
-  sandbox.window.GDT = undefined;
+  sandbox.window.TechTycoon = undefined;
   sandbox.AndroidModBridge = sandbox.window.AndroidModBridge;
   sandbox.require = undefined;
   vm.runInContext(

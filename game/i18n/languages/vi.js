@@ -138,13 +138,13 @@ Languages["vi"] = {
       "translation": "Có số lượng nhân viên tối đa."
     },
     {
-      "value": "Game Dev Tycoon",
-      "translation": "Game Dev Tycoon"
+      "value": "Tech Industry Tycoon",
+      "translation": "Tech Industry Tycoon"
     },
     {
-      "value": "Finish Game Dev Tycoon.",
+      "value": "Finish Tech Industry Tycoon.",
       "comment": "achievement",
-      "translation": "Hoàn thành Game Dev Tycoon."
+      "translation": "Hoàn thành Tech Industry Tycoon."
     },
     {
       "value": "Perfect Game",
@@ -1001,9 +1001,9 @@ Languages["vi"] = {
       "translation": "Được thôi, anh là sếp."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback",
       "comment": "gameFinishMsg, either stops with a . or continues with fragment",
-      "translation": "Chúc mừng bạn đã hoàn thành Game Dev Tycoon và cảm ơn bạn đã chơi! Nếu bạn thích tựa game nhỏ của chúng tôi thì hãy cân nhắc đánh giá game trên Cửa hàng nhé. Bạn cũng có thể gửi phản hồi cho chúng tôi"
+      "translation": "Chúc mừng bạn đã hoàn thành Tech Industry Tycoon và cảm ơn bạn đã chơi! Nếu bạn thích tựa game nhỏ của chúng tôi thì hãy cân nhắc đánh giá game trên Cửa hàng nhé. Bạn cũng có thể gửi phản hồi cho chúng tôi"
     },
     {
       "value": " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.",
@@ -1618,9 +1618,9 @@ Languages["vi"] = {
       "translation": "bản dùng thử"
     },
     {
-      "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
+      "value": "This is the {0} version of Tech Industry Tycoon in which you can play until year five.",
       "comment": "{0} is either lite or trial",
-      "translation": "Đây là phiên bản {0} của Game Dev Tycoon, trong đó bạn có thể chơi đến năm thứ năm."
+      "translation": "Đây là phiên bản {0} của Tech Industry Tycoon, trong đó bạn có thể chơi đến năm thứ năm."
     },
     {
       "value": "Welcome",
@@ -1785,8 +1785,8 @@ Languages["vi"] = {
       "translation": "Game đã hoàn thành"
     },
     {
-      "value": "Congratulations. You have finished Game Dev Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
-      "translation": "Chúc mừng. Bạn đã hoàn thành Game Dev Tycoon. Chúng tôi sẽ tính điểm cuối cùng của bạn và hiển thị một số thống kê. Bạn có thể tiếp tục chơi sau đó."
+      "value": "Congratulations. You have finished Tech Industry Tycoon. We will now calculate your final score and show you some statistics. You may continue playing after that.",
+      "translation": "Chúc mừng. Bạn đã hoàn thành Tech Industry Tycoon. Chúng tôi sẽ tính điểm cuối cùng của bạn và hiển thị một số thống kê. Bạn có thể tiếp tục chơi sau đó."
     },
     {
       "value": "Goal reached",
@@ -3424,7 +3424,7 @@ Languages["vi"] = {
       "translation": "Luật pháp"
     },
     {
-      "value": "Game Dev",
+      "value": "Tech Industry",
       "comment": "game topic",
       "translation": "Phát triển game"
     },
@@ -5246,8 +5246,8 @@ Languages["vi"] = {
       "translation": "Xin chào, tôi là Denise Ried, nhà phát triển chính của game fan {0}. Tôi chỉ muốn thông báo rằng theo 'yêu cầu' gần đây từ bộ phận pháp lý của công ty, dự án của tôi đã phải đóng cửa.{n}Tôi đã bỏ rất nhiều công sức vào dự án này và luôn yêu quý công ty của các bạn, nhưng tôi đảm bảo rằng sẽ không 'làm phiền' cũng như hỗ trợ các bạn nữa."
     },
     {
-      "value": "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
-      "translation": "Chúc mừng bạn đã hoàn thành Game Dev Tycoon và cảm ơn bạn đã chơi! Nếu bạn thấy trò chơi nhỏ của chúng tôi thú vị, hãy cân nhắc kể cho bạn bè nghe về nó."
+      "value": "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.",
+      "translation": "Chúc mừng bạn đã hoàn thành Tech Industry Tycoon và cảm ơn bạn đã chơi! Nếu bạn thấy trò chơi nhỏ của chúng tôi thú vị, hãy cân nhắc kể cho bạn bè nghe về nó."
     },
     {
       "value": "Agree",
@@ -5954,8 +5954,8 @@ Languages["vi"] = {
       "translation": "Ngay khi ngành công nghiệp dường như đã âm thầm chấp nhận sự suy thoái chậm chạp của game PC khi ngày càng nhiều game được phát triển chủ yếu cho console, thì thị trường PC dường như đang hồi sinh.{n}Phần cứng mới mạnh mẽ và giá cả phải chăng, cộng đồng nhà phát triển indie ngày càng lớn và sự phát triển của hình thức gọi vốn cộng đồng đã khiến hàng loạt dự án mới thú vị đổ vào thị trường PC. Có vẻ như thị trường PC sẽ chỉ ngày càng mạnh mẽ hơn trong những năm tới.{n}Đối với những người yêu thích console, đây cũng không phải là tin xấu vì nhiều game PC cũng được chuyển sang các console thành công nhất."
     },
     {
-      "value": "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
-      "translation": "Chào mừng đến với Game Dev Tycoon! Trong trò chơi mô phỏng kinh doanh này, bạn được đưa về quá khứ để thành lập công ty phát triển game của riêng mình ngay tại giai đoạn đầu của cuộc cách mạng PC. Trong {0} năm tới, bạn có thể xây dựng công ty mơ ước của mình, tạo ra các game bán chạy nhất, thu hút người hâm mộ và trở thành người dẫn đầu thị trường.{n}Trước khi bắt đầu cuộc phiêu lưu, bạn phải đặt tên cho công ty sắp thành lập của mình."
+      "value": "Welcome to Tech Industry Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.",
+      "translation": "Chào mừng đến với Tech Industry Tycoon! Trong trò chơi mô phỏng kinh doanh này, bạn được đưa về quá khứ để thành lập công ty phát triển game của riêng mình ngay tại giai đoạn đầu của cuộc cách mạng PC. Trong {0} năm tới, bạn có thể xây dựng công ty mơ ước của mình, tạo ra các game bán chạy nhất, thu hút người hâm mộ và trở thành người dẫn đầu thị trường.{n}Trước khi bắt đầu cuộc phiêu lưu, bạn phải đặt tên cho công ty sắp thành lập của mình."
     },
     {
       "value": "It seems that {0} has recently moved into an office in a well known technology park and is now searching for employees.{n}The company, which is known for games such as {1}, has reportedly operated out of a garage until now.{n}One of the many fans of {2} commented: 'I can't believe that they didn't even have a proper office until now and that those games were created by only one person!\nI am really looking forward to their future games!",
@@ -5983,8 +5983,8 @@ Languages["vi"] = {
       "translation": "Báo cáo game là cách tuyệt vời để kiếm thêm điểm nghiên cứu và hiểu biết mới. Bạn nên tạo báo cáo cho mỗi game bạn phát hành. Bây giờ bạn đã hoàn thành báo cáo game đầu tiên, bạn nên xem menu nghiên cứu. Để mở menu nghiên cứu, đóng thông báo này rồi {0} bất kỳ đâu trên màn hình để hiện menu hành động."
     },
     {
-      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.",
-      "translation": "Đến: {0} Từ: Patrick & Daniel Klug (Greenheart Games). Chào {0}, chúng tôi là những người tạo ra Game Dev Tycoon và muốn cảm ơn bạn rất nhiều vì đã mua game và ủng hộ chúng tôi.{n}Game Dev Tycoon là game đầu tiên của chúng tôi và việc bạn thích nó có ý nghĩa rất lớn với chúng tôi. Với khoản mua của bạn, bạn đã ủng hộ startup nhỏ của chúng tôi và điều này hy vọng sẽ đảm bảo chúng tôi có thể mang đến cho bạn nhiều game hơn trong tương lai.{n}Thật sự, bạn quá tuyệt vời! Cảm ơn bạn rất nhiều và chúc bạn chơi Game Dev Tycoon vui vẻ."
+      "value": "To: {0}\nFrom: Patrick & Daniel Klug (Tech Industry Labs).\nHi {0}, we are the creators of Tech Industry Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Tech Industry Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Tech Industry Tycoon.",
+      "translation": "Đến: {0} Từ: Patrick & Daniel Klug (Tech Industry Labs). Chào {0}, chúng tôi là những người tạo ra Tech Industry Tycoon và muốn cảm ơn bạn rất nhiều vì đã mua game và ủng hộ chúng tôi.{n}Tech Industry Tycoon là game đầu tiên của chúng tôi và việc bạn thích nó có ý nghĩa rất lớn với chúng tôi. Với khoản mua của bạn, bạn đã ủng hộ startup nhỏ của chúng tôi và điều này hy vọng sẽ đảm bảo chúng tôi có thể mang đến cho bạn nhiều game hơn trong tương lai.{n}Thật sự, bạn quá tuyệt vời! Cảm ơn bạn rất nhiều và chúc bạn chơi Tech Industry Tycoon vui vẻ."
     },
     {
       "value": "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.",
@@ -6043,8 +6043,8 @@ Languages["vi"] = {
       "translation": "Sử dụng mod tự chịu rủi ro!"
     },
     {
-      "value": "Greenheart Games is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
-      "translation": "Greenheart Games không chịu trách nhiệm về nội dung của các mod. Mod có thể làm hỏng tệp lưu game của bạn hoặc gây ra các tổn thất khác. Sử dụng chúng tự chịu rủi ro! Vì mod có thể gây ra lỗi nghiêm trọng hoặc hỏng dữ liệu, chúng tôi không thể cung cấp hỗ trợ người dùng khi bạn đang sử dụng mod."
+      "value": "Tech Industry Labs is not responsible for the contents of mods. Mods may corrupt your save files or do other harm. Use them at your own risk! Since mods can introduce severe bugs or data corruption we cannot offer user support when mods are in use.",
+      "translation": "Tech Industry Labs không chịu trách nhiệm về nội dung của các mod. Mod có thể làm hỏng tệp lưu game của bạn hoặc gây ra các tổn thất khác. Sử dụng chúng tự chịu rủi ro! Vì mod có thể gây ra lỗi nghiêm trọng hoặc hỏng dữ liệu, chúng tôi không thể cung cấp hỗ trợ người dùng khi bạn đang sử dụng mod."
     },
     {
       "value": "patch complete",
@@ -6273,8 +6273,8 @@ Languages["vi"] = {
       "translation": "Đang đọc package.json..."
     },
     {
-      "value": "Error. Invalid Game Dev Tycoon Mod!",
-      "translation": "Lỗi. Mod Game Dev Tycoon không hợp lệ!"
+      "value": "Error. Invalid Tech Industry Tycoon Mod!",
+      "translation": "Lỗi. Mod Tech Industry Tycoon không hợp lệ!"
     },
     {
       "value": "No Mods found.",
@@ -6466,8 +6466,8 @@ Languages["vi"] = {
       "translation": "{0} và {1} là một kết hợp tồi tệ."
     },
     {
-      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Game Dev Tycoon so far?",
-      "translation": "Báo cáo ngành cho thấy phản hồi của người chơi là công cụ quan trọng giúp nhà phát triển hiểu rõ hơn người chơi đánh giá game của họ như thế nào. Với suy nghĩ đó, chúng tôi hy vọng có thể hỏi bạn: Bạn có đang thích Game Dev Tycoon cho đến lúc này không?"
+      "value": "Industry reports indicate that player feedback is an important tool for developers to better understand how players are enjoying their games. With that in mind we hope it is okay to ask you: Are you enjoying Tech Industry Tycoon so far?",
+      "translation": "Báo cáo ngành cho thấy phản hồi của người chơi là công cụ quan trọng giúp nhà phát triển hiểu rõ hơn người chơi đánh giá game của họ như thế nào. Với suy nghĩ đó, chúng tôi hy vọng có thể hỏi bạn: Bạn có đang thích Tech Industry Tycoon cho đến lúc này không?"
     },
     {
       "value": "Yes, love it!",
@@ -7280,8 +7280,8 @@ Languages["vi"] = {
       "translation": "Không thể xác thực Tài khoản Nintendo của bạn. Vui lòng thử lại."
     },
     {
-      "value": "by Greenheart Games",
-      "translation": "bởi Greenheart Games"
+      "value": "by Tech Industry Labs",
+      "translation": "bởi Tech Industry Labs"
     },
     {
       "value": "By submitting this item, you agree to our",
@@ -7308,8 +7308,8 @@ Languages["vi"] = {
       "translation": "Ghi chú nâng cấp"
     },
     {
-      "value": "It seems that you have played the preview version of Game Dev Tycoon before.",
-      "translation": "Có vẻ như trước đây bạn đã chơi bản xem trước của Game Dev Tycoon."
+      "value": "It seems that you have played the preview version of Tech Industry Tycoon before.",
+      "translation": "Có vẻ như trước đây bạn đã chơi bản xem trước của Tech Industry Tycoon."
     },
     {
       "value": "to prevent a naming conflict.",
@@ -7329,12 +7329,12 @@ Languages["vi"] = {
       "translation": "Phiên bản đã cập nhật"
     },
     {
-      "value": "This savegame has been imported from a preview version of Game Dev Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.",
-      "translation": "Bản lưu này được nhập từ phiên bản xem trước của Game Dev Tycoon. Bạn có thể thử tiếp tục chơi, nhưng chúng tôi *khuyến nghị mạnh mẽ* rằng bạn nên bắt đầu game mới. Chúng tôi đã thay đổi rất nhiều kể từ bản xem trước đầu tiên và bạn có thể gặp lỗi nếu tiếp tục bản lưu này."
+      "value": "This savegame has been imported from a preview version of Tech Industry Tycoon. You can try to continue this game but we *strongly recommend* that you start a new game. We have made many changes to the game since the first preview and you might run into issues if you continue this save game.",
+      "translation": "Bản lưu này được nhập từ phiên bản xem trước của Tech Industry Tycoon. Bạn có thể thử tiếp tục chơi, nhưng chúng tôi *khuyến nghị mạnh mẽ* rằng bạn nên bắt đầu game mới. Chúng tôi đã thay đổi rất nhiều kể từ bản xem trước đầu tiên và bạn có thể gặp lỗi nếu tiếp tục bản lưu này."
     },
     {
-      "value": "This save game has been imported from an older version of Game Dev Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.",
-      "translation": "Bản lưu này được nhập từ một phiên bản Game Dev Tycoon cũ hơn. Chúng tôi đã cân bằng lại game, thêm console mới, kéo dài mạch truyện (chạy trong 35 năm) và thêm một vài tính năng mới. Bạn vẫn có thể tiếp tục bản lưu này mà không gặp vấn đề, nhưng nếu muốn có trải nghiệm được làm lại đầy đủ, hãy cân nhắc bắt đầu game mới."
+      "value": "This save game has been imported from an older version of Tech Industry Tycoon. We have re-balanced the game, added new consoles, increased the story-line (runs for 35 years) and added a couple of new features. You should be able to continue this save game without issues but if you want to get the full re-worked experience, please consider starting a new game.",
+      "translation": "Bản lưu này được nhập từ một phiên bản Tech Industry Tycoon cũ hơn. Chúng tôi đã cân bằng lại game, thêm console mới, kéo dài mạch truyện (chạy trong 35 năm) và thêm một vài tính năng mới. Bạn vẫn có thể tiếp tục bản lưu này mà không gặp vấn đề, nhưng nếu muốn có trải nghiệm được làm lại đầy đủ, hãy cân nhắc bắt đầu game mới."
     },
     {
       "value": "We have identified that a console project in this save game was not making any progress. This was caused by a bug in the previous version. We have fixed this bug in the version you are running now but you will need to start a new console project. The costs for the old project have been refunded.",
@@ -7401,8 +7401,8 @@ Languages["vi"] = {
       "translation": "Phiên bản: "
     },
     {
-      "value": "New From Greenheart Games",
-      "translation": "Mới từ Greenheart Games"
+      "value": "New From Tech Industry Labs",
+      "translation": "Mới từ Tech Industry Labs"
     },
     {
       "value": "Do you want to hide this banner permanently?",
@@ -7422,8 +7422,8 @@ Languages["vi"] = {
       "translation": "Tác giả"
     },
     {
-      "value": "Game Dev Tycoon is best enjoyed in full screen :) - But it will also run with a minimum resolution of 1024x768.",
-      "translation": "Game Dev Tycoon chơi tốt nhất ở chế độ toàn màn hình :) - Nhưng game vẫn chạy với độ phân giải tối thiểu 1024x768."
+      "value": "Tech Industry Tycoon is best enjoyed in full screen :) - But it will also run with a minimum resolution of 1024x768.",
+      "translation": "Tech Industry Tycoon chơi tốt nhất ở chế độ toàn màn hình :) - Nhưng game vẫn chạy với độ phân giải tối thiểu 1024x768."
     },
     {
       "value": "Missing Mod(s)",

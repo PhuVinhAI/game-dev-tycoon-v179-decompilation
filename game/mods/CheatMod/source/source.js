@@ -1,4 +1,4 @@
-﻿var CheatModKristof1104 = {};
+var CheatModKristof1104 = {};
 (function () {
 	var new_date = 0;
 	var perfectScores = false;
@@ -516,12 +516,12 @@
 	
 	var setPerfectScoreEnabled = function(){
 		if(perfectScores){
-			GDT.off(GDT.eventKeys.gameplay.afterGameReview, setPerfectScores);
+			TechTycoon.off(TechTycoon.eventKeys.gameplay.afterGameReview, setPerfectScores);
 			var div = $("#CheatContainer");
 			div.find("#setPerfectScoreEnabled").html("Bật luôn đạt điểm hoàn hảo");
 			perfectScores = false;
 		}else{
-			GDT.on(GDT.eventKeys.gameplay.afterGameReview, setPerfectScores);
+			TechTycoon.on(TechTycoon.eventKeys.gameplay.afterGameReview, setPerfectScores);
 			var div = $("#CheatContainer");
 			div.find("#setPerfectScoreEnabled").html("Tắt luôn đạt điểm hoàn hảo");
 			perfectScores = true;
@@ -776,7 +776,7 @@
 			designAndTechAdded = true;
 		}
 	}
-	GDT.on(GDT.eventKeys.gameplay.weekProceeded,initTechAndDesignButtons);
+	TechTycoon.on(TechTycoon.eventKeys.gameplay.weekProceeded,initTechAndDesignButtons);
 	
 	
 	//knowledge

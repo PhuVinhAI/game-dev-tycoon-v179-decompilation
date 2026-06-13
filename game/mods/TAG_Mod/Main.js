@@ -13,7 +13,7 @@ for (var modIndex = 0; modIndex < ModSupport.availableMods.length; modIndex++) {
 (function() {
   function loadModScript(relativePath) {
     return new Promise(function(resolve, reject) {
-      GDT.loadJs(["{0}/{1}".format(mod.folder, relativePath)], function() {
+      TechTycoon.loadJs(["{0}/{1}".format(mod.folder, relativePath)], function() {
         resolve();
       }, function() {
         alert("TAG Mod: Failed to load '" + relativePath + "'");
@@ -111,7 +111,7 @@ for (var modIndex = 0; modIndex < ModSupport.availableMods.length; modIndex++) {
       loadModScript(modules[moduleIndex]);
     }
 
-    if (GDT.getDataStore("TAGMod").settings["dark-mode"]) {
+    if (TechTycoon.getDataStore("TAGMod").settings["dark-mode"]) {
       $("body").addClass("dark-mode");
     }
   }
@@ -119,7 +119,7 @@ for (var modIndex = 0; modIndex < ModSupport.availableMods.length; modIndex++) {
   appendTagStylesheets();
   appendSharedTemplates();
 
-  GDT.loadJs(["{0}/{1}".format(mod.folder, "libs/promise.js")], function() {
+  TechTycoon.loadJs(["{0}/{1}".format(mod.folder, "libs/promise.js")], function() {
     Promise.all([
       loadModScript("libs/circle-progress.js"),
       loadModScript("libs/Chart.min.js"),

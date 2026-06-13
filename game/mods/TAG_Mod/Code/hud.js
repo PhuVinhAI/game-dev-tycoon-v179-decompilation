@@ -1,12 +1,12 @@
 $(function() {
   // Màu nền gradient theo chế độ tối/sáng
   function getBackgroundGradientColors() {
-    return GDT.getDataStore("TAGMod").settings["dark-mode"] ? ["#363940", "#474b53"] : ["#f2f2f2", "#e5eef3"];
+    return TechTycoon.getDataStore("TAGMod").settings["dark-mode"] ? ["#363940", "#474b53"] : ["#f2f2f2", "#e5eef3"];
   }
 
   // Màu chữ chính theo chế độ tối/sáng
   function getPrimaryTextColor() {
-    return GDT.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#4c5660";
+    return TechTycoon.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#4c5660";
   }
 
   DESIGN_POINTS_COLOR = "#c22e5e";

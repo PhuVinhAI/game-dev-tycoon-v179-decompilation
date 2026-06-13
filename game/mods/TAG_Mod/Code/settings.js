@@ -1,12 +1,12 @@
 $(function() {
-  GDT.on(GDT.eventKeys.mod.loaded, function() {
+  TechTycoon.on(TechTycoon.eventKeys.mod.loaded, function() {
     var settingsConfig = [
       { name: "dark-mode", label: "Dark Mode".localize(), defaultValue: false, group: "display" },
       { name: "insta-reviews", label: "Insta Reviews".localize(), defaultValue: false, group: "instant" },
       { name: "insta-convention", label: "Insta Convention".localize(), defaultValue: false, group: "instant" },
       { name: "insta-typewriter", label: "Insta Typewriter".localize(), defaultValue: false, group: "instant" }
     ];
-    var storedSettings = GDT.getDataStore("TAGMod").settings;
+    var storedSettings = TechTycoon.getDataStore("TAGMod").settings;
     var settingsPanel = $('<div class="tm-settings-tab"></div>');
 
     for (var settingIndex = 0; settingIndex < settingsConfig.length; settingIndex++) {
@@ -15,7 +15,7 @@ $(function() {
       appendSettingsSelect(settingsPanel, setting, storedSettings);
     }
 
-    GDT.addSettingsTab("TAG Mod".localize(), settingsPanel);
+    TechTycoon.addSettingsTab("TAG Mod".localize(), settingsPanel);
   });
 });
 
@@ -53,7 +53,7 @@ function appendSettingsSelect(settingsPanel, setting, storedSettings) {
 }
 
 function applyDarkModeSetting() {
-  $("body").toggleClass("dark-mode", GDT.getDataStore("TAGMod").settings["dark-mode"]);
+  $("body").toggleClass("dark-mode", TechTycoon.getDataStore("TAGMod").settings["dark-mode"]);
 
   if (VisualsManager.gameStatusBar) {
     VisualsManager.gameStatusBar.redraw();

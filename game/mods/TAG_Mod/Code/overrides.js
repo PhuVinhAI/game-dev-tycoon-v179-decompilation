@@ -50,7 +50,7 @@ $(function() {
 
   var baseTypewrite = jQuery.fn.typewrite;
   jQuery.fn.typewrite = function() {
-    if (GDT.getDataStore("TAGMod").settings["insta-typewriter"]) {
+    if (TechTycoon.getDataStore("TAGMod").settings["insta-typewriter"]) {
       arguments[0].delay = 0;
     }
     return baseTypewrite.apply(this, arguments);

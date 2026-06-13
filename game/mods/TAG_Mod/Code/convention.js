@@ -57,7 +57,7 @@ $(function() {
   });
 
   tagMod.patch(UI, "_startGameConferenceAnimations", function() {
-    if (!GDT.getDataStore("TAGMod").settings["insta-convention"]) {
+    if (!TechTycoon.getDataStore("TAGMod").settings["insta-convention"]) {
       return;
     }
     var activeTweens = FlippingCounter._activeUITweens;

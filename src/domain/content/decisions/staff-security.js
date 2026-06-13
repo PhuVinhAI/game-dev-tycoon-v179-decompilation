@@ -27,7 +27,7 @@
       })
     },
     // Tái sử dụng biến (quirk gốc): choice (0 = Yes) -> object nhân viên tìm được
-    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), GDT.fire(GameManager, GDT.eventKeys.gameplay.staffFired, { character: choice })) }
+    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffFired, { character: choice })) }
   };
   decisions.securityUpgrade = {
     id: "securityUpgrade1",

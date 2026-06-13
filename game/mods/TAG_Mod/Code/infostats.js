@@ -150,7 +150,7 @@ $(function() {
       scaleFontFamily: "'Roboto', sans-serif",
       scaleFontSize: 12,
       scaleFontStyle: "normal",
-      scaleFontColor: GDT.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#666",
+      scaleFontColor: TechTycoon.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#666",
       pointDotRadius: 4,
       datasetStrokeWidth: 2,
       bezierCurve: false

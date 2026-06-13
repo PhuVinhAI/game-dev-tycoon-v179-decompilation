@@ -458,7 +458,7 @@ tagMod.getConsoleGenerationString = function(consolePlatform) {
 };
 
 tagMod.getConsoleCost = function(consolePlatform) {
-  var modData = GDT.getDataStore("TAGMod").data;
+  var modData = TechTycoon.getDataStore("TAGMod").data;
 
   function easeInOutCubic(t, start, change, duration) {
     var scaled = t / duration;

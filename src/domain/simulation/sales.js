@@ -151,7 +151,7 @@ var Sales = {};
     game.fansChangeTarget = tmpC;
     game.initialSalesRank = Sales.getInitialSalesRank(company, game);
     game.topSalesRank = game.initialSalesRank;
-    GDT.fire(GameManager, GDT.eventKeys.gameplay.salesCalculated, { company: company, game: game })
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.salesCalculated, { company: company, game: game })
   };
   // (gốc: var d) Chọn câu chào mở đầu thư. QUIRK gốc: tham số game không dùng.
   var pickGreeting = function(company, game) { return ["Hey {0},".localize("email greeting, where {0} is company name").format(company.name), "Hi there,".localize("email greeting"), "Greetings,".localize("email greeting"), "Dear developers,".localize("email greeting"), "Hello {0},".localize("email greeting, where {0} is CEO name").format(company.staff[0].name)].pickRandom() },

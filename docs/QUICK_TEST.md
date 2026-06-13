@@ -33,14 +33,14 @@ File `src/boot/game-flags.js` có `ghg6: !0` — phím tắt khi **không** mở
 
 Sau khi sửa `src/boot/game-flags.js`: chạy lại `npm run dev:game`.
 
-## Mod `gdt-quickTest` Tùy Chọn
+## Mod `techtycoon-quickTest` Tùy Chọn
 
-Source mod: `gdt-core/dev-mods/gdt-quickTest/`
+Source mod: `tech-industry-tycoon-core/dev-mods/techtycoon-quickTest/`
 
-Deploy: tự copy → `game/mods/gdt-quickTest/` mỗi lần `npm run build`.
+Deploy: tự copy → `game/mods/techtycoon-quickTest/` mỗi lần `npm run build`.
 
 1. Main menu → **Mods**
-2. Bật **Game Dev Tycoon Mod API** (`gdt-modAPI`)
+2. Bật **Tech Industry Tycoon Mod API** (`techtycoon-modAPI`)
 3. Bật **Quick Test (Dev)**
 4. **Restart game** một lần
 

@@ -109,7 +109,7 @@ describe('Giai đoạn 2: nw-adapter', () => {
 
     expect(ctx.NwAdapter.isAvailable()).toBe(true);
     expect(ctx.NwAdapter.toggleFullscreen()).toBe(true);
-    ctx.NwAdapter.openExternal('https://greenheartgames.com');
+    ctx.NwAdapter.openExternal('https://techindustrylabs.com');
     ctx.NwAdapter.reloadApp(3);
     ctx.NwAdapter.focusWindow();
     ctx.NwAdapter.clearCache();
@@ -118,7 +118,7 @@ describe('Giai đoạn 2: nw-adapter', () => {
 
     expect(calls).toEqual([
       'toggle',
-      ['openExternal', 'https://greenheartgames.com'],
+      ['openExternal', 'https://techindustrylabs.com'],
       ['reload', 3],
       'focus',
       'clearCache',
@@ -130,8 +130,8 @@ describe('Giai đoạn 2: nw-adapter', () => {
 
 describe('Giai đoạn 2: platform-shim getAppRoot', () => {
   it('ưu tiên process.cwd() khi chạy NW SDK tách khỏi thư mục game', () => {
-    const gameRoot = 'C:/gdt-core/game';
-    const sdkRoot = 'C:/gdt-core/node_modules/nw/nwjs-sdk-v0.112.0-win-x64';
+    const gameRoot = 'C:/tech-industry-tycoon-core/game';
+    const sdkRoot = 'C:/tech-industry-tycoon-core/node_modules/nw/nwjs-sdk-v0.112.0-win-x64';
     const ctx = loadRefactorRuntime(
       ['src/platform/runtime-env.js', 'src/platform/nw-adapter.js', 'src/core/platform-shim.js'],
       {

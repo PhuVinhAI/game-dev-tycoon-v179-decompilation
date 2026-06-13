@@ -1,4 +1,4 @@
-﻿var ModSupport = {};
+var ModSupport = {};
 
 //superb start
 
@@ -16,10 +16,10 @@ ModSupport.loadMods = function () {
 			ModSupport.availableMods[i].active = enabledMods.first(function (f) { return f == ModSupport.availableMods[i].id; }) != undefined;
 		}
 		var i = 0;
-		GDT.on(GDT.eventKeys.mod.loaded, function (e) {
+		TechTycoon.on(TechTycoon.eventKeys.mod.loaded, function (e) {
 			ModSupport.loadMod(enabledMods, ++i);
 		});
-		GDT.on(GDT.eventKeys.mod.loadError, function (e) {
+		TechTycoon.on(TechTycoon.eventKeys.mod.loadError, function (e) {
 		});
 		ModSupport.loadMod(enabledMods, i);
 	}
@@ -32,7 +32,7 @@ ModSupport.loadMod = function (enabledMods, i) {
 			var mod = ModSupport.availableMods.first(function (f) {
 				return f.id == enabledMods[i];
 			});
-			GDT.loadJs(['{0}/{1}'.format(mod.folder, mod.main)], function (util) {
+			TechTycoon.loadJs(['{0}/{1}'.format(mod.folder, mod.main)], function (util) {
 				return;
 			}, function (util) {
 				var text = 'Could not load mod';
@@ -40,7 +40,7 @@ ModSupport.loadMod = function (enabledMods, i) {
 			});
 		} else {
 			//all mods loaded
-			GDT.fire({}, GDT.eventKeys.mod.allLoaded);
+			TechTycoon.fire({}, TechTycoon.eventKeys.mod.allLoaded);
 		}
 	} catch (e) {
 		Logger.LogModError('Could not load mod: {0}.'.format(enabledMods[i]), e, "Could not load mod: {0}.".format(enabledMods[i]));
@@ -143,7 +143,7 @@ ModSupport.enableMod = function (mod) {
 ModSupport.checkMissingMods = function (companyMods, activeMods) {
 	var missingMods = [];
 	if (companyMods.length == 1) {
-		if (companyMods[0].id == "gdt-modAPI") {
+		if (companyMods[0].id == "techtycoon-modAPI") {
 			return missingMods;
 		}
 	}
@@ -165,7 +165,7 @@ ModSupport.checkAdditionalMods = function (companyMods, activeMods) {
 	var additionalMods = [];
 
 	if (activeMods.length == 1) {
-		if (activeMods[0] == "gdt-modAPI") {
+		if (activeMods[0] == "techtycoon-modAPI") {
 			return additionalMods;
 		}
 	} else if (activeMods.length < 1) {
@@ -214,7 +214,7 @@ ModSupport.init = function () {
 
 	if (PlatformShim.IS_MOBILE_WEBVIEW && window.AndroidModBridge) {
 		loadAndroidMods();
-		GDT.on(GDT.eventKeys.saves.saving, setActiveModsInfo);
+		TechTycoon.on(TechTycoon.eventKeys.saves.saving, setActiveModsInfo);
 		return;
 	}
 
@@ -222,12 +222,12 @@ ModSupport.init = function () {
 		ModSupport.availableMods = [];
 		ModSupport.currentMods = [];
 		DataStore.setValue('enabledMods', JSON.stringify([]));
-		GDT.on(GDT.eventKeys.saves.saving, function () {
+		TechTycoon.on(TechTycoon.eventKeys.saves.saving, function () {
 			if (GameManager.company) {
 				GameManager.company.mods = [];
 			}
 		});
-		GDT.fire({}, GDT.eventKeys.mod.allLoaded);
+		TechTycoon.fire({}, TechTycoon.eventKeys.mod.allLoaded);
 		return;
 	}
 
@@ -295,7 +295,7 @@ ModSupport.init = function () {
 		}
 		ModSupport.loadMods();
 	}
-	GDT.on(GDT.eventKeys.saves.saving, setActiveModsInfo);
+	TechTycoon.on(TechTycoon.eventKeys.saves.saving, setActiveModsInfo);
 };
 
 function loadAndroidMods() {
@@ -311,7 +311,7 @@ function loadAndroidMods() {
 	ModSupport.androidModsNeedPermission = !!result.needsPermission;
 	if (ModSupport.androidModsNeedPermission) {
 		ModSupport.currentMods = [];
-		GDT.fire({}, GDT.eventKeys.mod.allLoaded);
+		TechTycoon.fire({}, TechTycoon.eventKeys.mod.allLoaded);
 		return;
 	}
 	var mods = result.mods || [];

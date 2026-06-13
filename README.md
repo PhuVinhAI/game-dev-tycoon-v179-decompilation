@@ -1,6 +1,6 @@
-# gdt-core
+# tech-industry-tycoon-core
 
-Workspace phát triển core Game Dev Tycoon v1.7.9.
+Workspace phát triển core Tech Industry Tycoon v1.7.9.
 
 Repo này chứa:
 
@@ -84,7 +84,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 Payload Android được sinh từ `game/` vào `build/mobile-www/`, sau đó sync vào Capacitor. Các output sinh ra, `android/local.properties` và assets sync trong `android/app/src/main/assets/public/` đều bị ignore.
 
-Bản APK hiện tại chạy WebView Android, save dùng storage của WebView và có `AndroidModBridge` để đọc mod từ `/sdcard/Game Dev Tycoon/mods` khi app có quyền quản lý tệp.
+Bản APK hiện tại chạy WebView Android, save dùng storage của WebView và có `AndroidModBridge` để đọc mod từ `/sdcard/Tech Industry Tycoon/mods` khi app có quyền quản lý tệp.
 
 ## Lệnh
 
@@ -119,10 +119,12 @@ Bản APK hiện tại chạy WebView Android, save dùng storage của WebView 
 
 Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 
+Branding, định danh mới và prompt icon: [docs/BRANDING.md](docs/BRANDING.md)
+
 ## Bố Cục
 
 ```text
-gdt-core/
+tech-industry-tycoon-core/
 ├── android/
 ├── build/parts.json
 ├── game/

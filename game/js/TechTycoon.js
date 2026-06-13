@@ -1,9 +1,9 @@
-﻿var GDT = {};
+var TechTycoon = {};
 (function () {
 	var fs = PlatformShim.hasNode && PlatformShim.hasNode() ? require('fs') : null;
 
 	//dont' go more than one level deep.
-	GDT.eventKeys = {
+	TechTycoon.eventKeys = {
 		gameplay: {
 			afterGameReview: 'gameplay.afterGameReview', //{ company, game, reviews}
 			beforeGameReview: 'gameplay.beforeGameReview', //{ company, game}
@@ -51,22 +51,22 @@
 		return _subscribers[key];
 	};
 
-	GDT.on = function (key, handler) {
+	TechTycoon.on = function (key, handler) {
 		getSubscribers(key).push(handler);
 	};
 
-	GDT.off = function (key, handler) {
+	TechTycoon.off = function (key, handler) {
 		getSubscribers(key).remove(handler);
 	};
 
-	GDT.fire = function (obj, key, data) {
+	TechTycoon.fire = function (obj, key, data) {
 		var subs = getSubscribers(key).slice();
 		for (var i = 0; i < subs.length ; i++) {
 			if (subs[i] != null) {
 				try {
 					subs[i].call(obj, data);
 				} catch (e) {
-					Logger.LogWarning('GDT event handler error', e);
+					Logger.LogWarning('TechTycoon event handler error', e);
 				}
 			}
 		}
@@ -392,19 +392,19 @@
 		loadNext();
 	}
 
-	GDT.loadJs = function (scriptFiles, ready, error) {
+	TechTycoon.loadJs = function (scriptFiles, ready, error) {
 		if (isAndroidModRuntime()) {
 			_scriptsToLoad++;
 			loadAndroidScripts(scriptFiles, function () {
 				_scriptsToLoad--;
 				if (_scriptsToLoad == 0) {
-					GDT.fire(this, GDT.eventKeys.mod.loaded);
+					TechTycoon.fire(this, TechTycoon.eventKeys.mod.loaded);
 				}
 				ready && ready();
 			}, function () {
 				_scriptsToLoad--;
 				if (_scriptsToLoad == 0) {
-					GDT.fire(this, GDT.eventKeys.mod.loadError);
+					TechTycoon.fire(this, TechTycoon.eventKeys.mod.loadError);
 				}
 				error && error();
 			});
@@ -488,7 +488,7 @@
 		requireLoad(scriptFiles, function () {
 			_scriptsToLoad--;
 			if (_scriptsToLoad == 0) {
-				GDT.fire(this, GDT.eventKeys.mod.loaded);
+				TechTycoon.fire(this, TechTycoon.eventKeys.mod.loaded);
 			}
 			if (ready) {
 				ready();
@@ -497,7 +497,7 @@
 			Logger.LogModError('Could not load mod one of the scripts {0} is missing or invalid!'.format(scriptFiles), undefined, 'Could not load mod one of the scripts {0} is missing or invalid!'.format(scriptFiles));
 			_scriptsToLoad--;
 			if (_scriptsToLoad == 0) {
-				GDT.fire(this, GDT.eventKeys.mod.loadError);
+				TechTycoon.fire(this, TechTycoon.eventKeys.mod.loadError);
 			}
 			if (error) {
 				error();
@@ -505,7 +505,7 @@
 		});
 	};
 
-	GDT.getRelativePath = function () {
+	TechTycoon.getRelativePath = function () {
 		var currentScript = document.currentScript;
 		if (isAndroidModRuntime() && currentScript && currentScript.getAttribute && currentScript.getAttribute('data-android-mod-dir')) {
 			return currentScript.getAttribute('data-android-mod-dir');
@@ -519,7 +519,7 @@
 		return cwd;
 	};
 
-	GDT.addSettingsTab = function (text, content) {
+	TechTycoon.addSettingsTab = function (text, content) {
 		var id = GameManager.getGUID();
 		var panel = $(document.createElement('div'));
 		panel.attr({ id: id });
@@ -557,10 +557,10 @@
 			tabs.tabs('select', 0);
 			//by now, we restored the original game content to our main settingsPanel and removed the ultimate lib custom tabs.
 			//now we hook the addTab feature to add any modded content to the vanilla games panels.
-			UltimateLib.Configuration.addTab = function (name, text, content) { GDT.addSettingsTab(text, content); };
-			GDT.off(GDT.eventKeys.mod.loaded, ultimateLibFix);
+			UltimateLib.Configuration.addTab = function (name, text, content) { TechTycoon.addSettingsTab(text, content); };
+			TechTycoon.off(TechTycoon.eventKeys.mod.loaded, ultimateLibFix);
 		};
 	};
 
-	GDT.on(GDT.eventKeys.mod.loaded, ultimateLibFix);
+	TechTycoon.on(TechTycoon.eventKeys.mod.loaded, ultimateLibFix);
 })();

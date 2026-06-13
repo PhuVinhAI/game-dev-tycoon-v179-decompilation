@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.phuvinhai.gdtcore"
+    namespace = "com.phuvinhai.techindustrytycoon"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.phuvinhai.gdtcore"
+        applicationId "com.phuvinhai.techindustrytycoon"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -4,7 +4,7 @@
     "version": "1.0.6",
     "author": "kristof1104",
     "url": "https://github.com/kristof1104/CheatMod",
-    "description": "Phiên bản 1.0.5c\n\nCheatMod của Kristof1104\t\n\nĐây là mod cho Game Dev Tycoon, cho phép người chơi dùng các tính năng gian lận qua menu trong game.\nDùng mod này an toàn hơn so với việc chỉnh trực tiếp file lưu bằng trình biên tập.",
+    "description": "Phiên bản 1.0.5c\n\nCheatMod của Kristof1104\t\n\nĐây là mod cho Tech Industry Tycoon, cho phép người chơi dùng các tính năng gian lận qua menu trong game.\nDùng mod này an toàn hơn so với việc chỉnh trực tiếp file lưu bằng trình biên tập.",
     "main": "./CheatMod.js",
     "image": "cheatmod_pic-Thumbnail.png"
 }

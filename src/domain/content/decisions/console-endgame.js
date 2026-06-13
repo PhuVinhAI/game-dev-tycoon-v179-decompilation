@@ -42,8 +42,8 @@
     trigger: function() { return !1 },
     isRandom: !1,
     getNotification: function(company) {
-      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
-      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/techindustry.png", type: NotificationType.AutoPopup })
     },
     complete: function(choice) {
       var company = GameManager.company,
@@ -57,8 +57,8 @@
     isRandom: !1,
     getNotification: function(company) {
       // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp
-      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
-      return new Notification({ header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Tech Industry Tycoon and thank you for playing! If you enjoyed our little game then please consider telling your friends about it.".localize() + "{n}" + "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ header: "Thank you".localize("heading"), text: company, image: "images/techindustry.png", type: NotificationType.AutoPopup })
     }
   };
   decisions.gameinterview = {

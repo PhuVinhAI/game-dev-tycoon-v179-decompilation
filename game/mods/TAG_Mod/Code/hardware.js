@@ -74,7 +74,7 @@ $(function() {
       return;
     }
 
-    var modData = GDT.getDataStore("TAGMod").data;
+    var modData = TechTycoon.getDataStore("TAGMod").data;
     var latestConsole = GameManager.company.licencedPlatforms[GameManager.company.licencedPlatforms.length - 1];
     var featureIds = consoleDefinition.features;
     var featureDefinitions = featureIds.map(function(featureId) {
