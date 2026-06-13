@@ -2,6 +2,8 @@ node_modules/
 *.map
 .DS_Store
 build/mobile-www/
+build/web/
+build/web-*.log
 android/.gradle/
 android/build/
 android/app/build/

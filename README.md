@@ -39,6 +39,28 @@ npm run dev:game
 
 `setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build và chạy payload trong repo trực tiếp.
 
+## Web Static
+
+Chạy bản web tĩnh không Steam/mod:
+
+```powershell
+npm run web
+```
+
+Mặc định mở tại:
+
+```text
+http://127.0.0.1:4179/
+```
+
+Đổi cổng:
+
+```powershell
+npm run web -- --port 4200
+```
+
+Output web nằm trong `build/web/` và bị ignore.
+
 ## Android APK
 
 Build APK debug:
@@ -63,6 +85,8 @@ Bản APK hiện tại chạy WebView Android, tạm tắt Steam/Greenworks/Work
 |---|---|
 | `npm run build` | Build `src/` vào `game/compressed/codeNw.js` và deploy `dev-mods/*` vào `game/mods/`. |
 | `node build.mjs --no-deploy` | Build bundle nhưng không deploy dev mods. |
+| `npm run web` | Build và serve bản web tĩnh tại `http://127.0.0.1:4179/`. |
+| `npm run build:web` | Build payload web tĩnh vào `build/web/`. |
 | `npm run build:mobile` | Build payload WebView vào `build/mobile-www/`. |
 | `npm run mobile:sync` | Build payload mobile và sync Android Capacitor. |
 | `npm run apk:debug` | Build APK debug. |

@@ -12,6 +12,8 @@
     "dev:game:wait": "node tools/run-dev-game.mjs --wait",
     "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "export:game": "node tools/export-game.mjs",
+    "web": "node tools/run-web.mjs",
+    "build:web": "node tools/build-web.mjs",
     "build:mobile": "node tools/build-mobile.mjs",
     "mobile:sync": "npm run build:mobile && npx cap sync android",
     "apk:debug": "npm run mobile:sync && cd android && gradlew.bat assembleDebug",

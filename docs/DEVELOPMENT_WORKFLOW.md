@@ -27,13 +27,33 @@ npm run setup:dev-runtime
 npm run dev:game
 ```
 
-8. Khi cần kiểm tra APK:
+8. Khi cần smoke test bản web tĩnh không Steam/mod:
+
+```powershell
+npm run web
+```
+
+9. Khi cần kiểm tra APK:
 
 ```powershell
 npm run apk:debug
 ```
 
 `setup:dev-runtime` copy runtime NW.js vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
+
+## Khi Chạy Bản Web Tĩnh
+
+`npm run web` build payload vào `build/web/` rồi serve qua HTTP tại `http://127.0.0.1:4179/`.
+
+Tuỳ chọn thường dùng:
+
+```powershell
+npm run web -- --port 4200
+npm run web -- --no-build --port 4179
+npm run build:web
+```
+
+Bản web tĩnh không dùng runtime NW.js, tắt Steam/Greenworks, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
 
 ## Quy Tắc Source
 
