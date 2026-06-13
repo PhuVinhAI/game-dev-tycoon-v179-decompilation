@@ -19,6 +19,8 @@
     "apk:debug": "npm run mobile:sync && cd android && gradlew.bat assembleDebug",
     "beautify": "node tools/beautify.mjs",
     "build:i18n": "node tools/build-i18n.mjs",
+    "docs:runtime-map": "node tools/update-runtime-source-map.mjs",
+    "docs:runtime-map:check": "node tools/update-runtime-source-map.mjs --check",
     "validate-assets": "node tools/validate-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
