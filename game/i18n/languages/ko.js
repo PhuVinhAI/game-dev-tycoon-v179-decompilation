@@ -979,7 +979,7 @@ Languages["ko"] = {
       "translation": "발표하지마"
     },
     {
-      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.",
+      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.",
       "translation": "{1} 등을 제작한 게임사 {0} 사의 깜짝 발표가 있었는데, 그들은 자체 콘솔기기를 개발하고 있었다고 합니다. {2}(이)라고 명명된 이 콘솔은 마이크로소프트나 소니의 현세대기와 경쟁할 것이라고 합니다.{n}우리는 이 새 콘솔이 시장에 어떤 영향을 줄 것인가를 관심있게 지켜볼 예정입니다."
     },
     {
@@ -1366,24 +1366,24 @@ Languages["ko"] = {
       "translation": "올해 안에"
     },
     {
-      "value": "Recent market studies suggest that the Govodore G64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
+      "value": "Recent market studies suggest that the Commodore 64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
       "translation": "최근 게임시장에서는 코모도어 C64가 PC 시장의 강력한 경쟁자로 군림하고 있다는 조사결과가 나왔습니다. 고객들은 낮은 가격에 뛰어난 성능, 유연한 하드웨어 설정 등을 이유로 이것을 선호하고 있다고 합니다.{n} 전문가들은 이것이 하드웨어 제조사들의 경쟁을 끝장낼 수도 있다는 의견을 내놓고 있습니다."
     },
     {
-      "value": "Recent market data shows that the Govodore G64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a G64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
+      "value": "Recent market data shows that the Commodore 64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a Commodore 64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
       "translation": "최근의 시장정보에 따르면 코모도어 C64가 다른 PC 제조사들에게 조금씩 점유율을 잃고 있다고 합니다.{n}공식 발표는 아니지만, C64 직원중 한 명으로부터 회사가 타 회사의 최신 PC와 경쟁할 새로운 고급형 컴퓨터 출시에 어려움을 겪고 있다는 언급이 있었다고 합니다."
     },
     {
-      "value": "Hardware manufacturers around the world were surprised today as Govodore, the creator of the popular G64, has filed for bankruptcy.{n}Govodore failed to introduce a higher priced alternative and was forced to shut down production of the G64. The platform will retire from the market {0}.",
+      "value": "Hardware manufacturers around the world were surprised today as Commodore, the creator of the popular Commodore 64, has filed for bankruptcy.{n}Commodore failed to introduce a higher priced alternative and was forced to shut down production of the Commodore 64. The platform will retire from the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "전세계의 하드웨어 제조사들은 C64의 제작사인 코모도어가 파산했다는 소식에 충격을 금치 못했습니다. {n}코모도어는 고급형 차기 모델을 출시하는데 실패하였고, C64의 생산을 중단할 수밖에 없게 되었다고 합니다. 플랫폼은 {0} 시장에서 철수한다고 합니다."
     },
     {
-      "value": "According to rumours the Japanese company Ninvento is planning to launch its very own home gaming console. Ninvento is known for the widely successful arcade game 'Dinkey King'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Ninvento will deliver.",
+      "value": "According to rumours the Japanese company Nintendo is planning to launch its very own home gaming console. Nintendo is known for the widely successful arcade game 'Donkey Kong'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Nintendo will deliver.",
       "translation": "일본 기업인 닌텐도가 가정용 게임 콘솔을 출시할 계획이라는 소문이 있습니다. 닌텐도는 아케이드 게임 동킹콩으로 유명한 회사입니다.{n}업계 전문가들은 대부분 성공을 점치지는 않았지만 닌텐도가 개발할 콘솔이 어떤 것인지에 대해서는 많은 관심을 표하고 있습니다."
     },
     {
-      "value": "Today, Ninvento has confirmed recent rumours and announced their plans to release a new home gaming console called 'TES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
+      "value": "Today, Nintendo has confirmed recent rumours and announced their plans to release a new home gaming console called 'NES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘, 닌텐도는 최근 소문으로 돌았던 새 가정용 콘솔, NES를 출시했습니다.\n이 콘솔은 카트리지로 게임을 실행할 수 있으며 독특한 디자인의 컨트롤러를 가지고 있습니다."
     },
@@ -1392,20 +1392,20 @@ Languages["ko"] = {
       "translation": "최근 시장조사에서 게임기기의 다양화가 특화된 게임에 대한 시장을 개척하는 결과를 낳았다고 합니다.\n일부 플랫폼이 어린 게이머들에게 인기를 끌고 있는 동시에 다른 플랫폼은 성인층을 수용하고 있다는 겁니다.{n} 더 많은 개발자들이 시장에 발을 들이고 있는 지금, 우리는 개발자들이 특정 연령대를 타겟으로 한 게임을 발매하여 시장에 변화를 가져올 것으로 보고 있습니다."
     },
     {
-      "value": "The recently released TES home console by Ninvento has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the TES and playing with a controller is so much more fun than on a keyboard.'",
+      "value": "The recently released NES home console by Nintendo has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the NES and playing with a controller is so much more fun than on a keyboard.'",
       "translation": "최근 닌텐도가 출시한 NES가 대성공을 거둔 것으로 나타났습니다. 현재 판매량이 예상치를 훨씬 웃돌고 있습니다.{n} 한 고객은 '난 NES로 나온 게임을 좋아하고, 키보드보다 컨트롤러를 잡고 게임하는게 좋아요.' 라고 밝혔습니다."
     },
     {
-      "value": "Following the massive success of the TES console there are now rumours circulating that Vena, another Japanese company, is planning to release a home gaming console on their own.",
+      "value": "Following the massive success of the NES console there are now rumours circulating that Sega, another Japanese company, is planning to release a home gaming console on their own.",
       "translation": "NES의 성공에 발맞춰, 또 다른 일본 기업인 세가에서 게임 콘솔을 출시한다는 소문이 돌고 있습니다."
     },
     {
-      "value": "Today, Vena has confirmed recent rumours about a new gaming console and announced the Master V.\nThe company claims that the Master V is technically superior to the massively successful TES by Ninvento and plans to release it {0}.",
+      "value": "Today, Sega has confirmed recent rumours about a new gaming console and announced the Master System.\nThe company claims that the Master System is technically superior to the massively successful NES by Nintendo and plans to release it {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 세가는 새 콘솔 개발에 대한 소문을 인정하고 세가 마스터 시스템이라는 새 콘솔을 발표했습니다.\n회사는 세가 마스터 시스템이 닌텐도의 인기 콘솔인 NES보다 기술적으로 더 뛰어난 콘솔이라고 설명하며 {0} 출시할 것이라고 밝혔습니다."
     },
     {
-      "value": "The recently released gaming console, Master V by Vena, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
+      "value": "The recently released gaming console, Master System by Sega, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
       "translation": "최근 출시된 세가의 세가 마스터 시스템은 세계 시장을 흔들어놓고 있습니다.\n업계 전문가들은 북미 마케팅에는 다소 실패했지만, 다른 국가에서는 인기몰이를 할 수 있을 것이라고 보고 있습니다."
     },
     {
@@ -1413,133 +1413,133 @@ Languages["ko"] = {
       "translation": "비디오게임 시장이 성장함에 따라 비디오게임 잡지 구독자들 역시 늘어나고 있습니다. 이 잡지들은 개발자들에게 새롭고 강력한 신작 홍보수단이 되고 있습니다."
     },
     {
-      "value": "Today, Ninvento has announced that they will introduce a portable gaming device called Gameling. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Gameling is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Gameling is said to hit shelves {0}.",
+      "value": "Today, Nintendo has announced that they will introduce a portable gaming device called Game Boy. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Game Boy is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Game Boy is said to hit shelves {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘, 닌텐도는 게임보이라고 명명된 휴대용 게임기를 발표했습니다. 갈아끼울 수 있는 게임 카트리지 시스템과 녹색 백보드의 모노크롬 스크린, 내장 스피커와 케이블 연결을 통한 멀티플레이어 기능까지 내장하고 있다고 합니다.{n}PC와 다른 게임 콘솔과 비교하면 성능이 다소 떨어지지만, 싼 가격과 휴대성은 많은 팬을 확보할 수 있을 것입니다. 게임보이는 {0} 매장에 입하될 예정입니다."
     },
     {
-      "value": "Vena, creator of the Master V console, has announced the Vena Gear, a portable console to directly compete against the Gameling from Ninvento.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Vena Gear has basically the full power of the Master V, except that you can take it with you. The Vena Gear also has a full color screen'.{n}Will this device topple the Gameling? We will see. The Vena Gear will debut {0}.",
+      "value": "Sega, creator of the Master System console, has announced the Game Gear, a portable console to directly compete against the Game Boy from Nintendo.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Game Gear has basically the full power of the Master System, except that you can take it with you. The Game Gear also has a full color screen'.{n}Will this device topple the Game Boy? We will see. The Game Gear will debut {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "세가 마스터 시스템 개발사인 세가는 게임보이의 대항마로 휴대용 게임기, 게임기어를 발표했습니다. {n}회사 대변인은 '시장에 있는 다른 기계와는 달리 게임기어는 세가 마스터 시스템과 성능차이가 없습니다. 또한 휴대가 가능하며 풀컬러 스크린을 장착하고 있습니다.' 라고 밝혔습니다.{n} 이 콘솔이 게임보이를 앞지를 수 있을까요? 게임기어는 {0} 데뷔합니다."
     },
     {
-      "value": "Vena has announced that they will release a new gaming console {0}. The Vena Oasis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Vena said at the announcement, 'The Oasis is a new start, it will be the genesis of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
+      "value": "Sega has announced that they will release a new gaming console {0}. The Sega Genesis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Sega said at the announcement, 'The Genesis is a new start, the beginning of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "세가는 새로운 게임 콘솔을 {0} 출시한다고 발표했습니다. 세가 제네시스는 16비트 그래픽과 사운드로 무장하여 새로운 게이밍 경험을 제공할 것이라고 합니다.{n}세가는 '제네시스는 새로운 출발입니다. 이것은 게이밍 콘솔의 새시대를 열 것이며 시장에서 인기를 끌 것이라 확신합니다.' 라고 밝혔습니다. 일부 게임은 성인용으로 출시될 것이라고 이미 발표된 상태입니다."
     },
     {
-      "value": "Today, Ninvento announced the much anticipated successor to the popular TES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the Super TES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
+      "value": "Today, Nintendo announced the much anticipated successor to the popular NES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the SNES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
       "translation": "오늘, 닌텐도는 NES의 후계기를 발표하며 '이것은 우리가 만든 콘솔 중 최고의 작품입니다. 최신 16비트 그래픽과 사운드를 장착한 이 콘솔의 강력함을 따서 이 콘솔을 슈퍼 NES라고 이름지었습니다!' 라고 하였습니다.{n}이 때만을 기다리고 있던 전세계 팬들은 아마 실망하지 않을 것입니다."
     },
     {
-      "value": "The media is abuzz with the latest news from this year's Entertainment Conference. In a surprise announcement Vonny, a company known for general electronics has presented a prototype console called the Play System.{n}Apparently Vonny has collaborated with Ninvento, creators of the beloved and successful TES and Super TES consoles to develop what is basically a Super TES with a CD drive.{n}This would be the world's first console using a CD drive.",
+      "value": "The media is abuzz with the latest news from this year's E3. In a surprise announcement Sony, a company known for general electronics has presented a prototype console called the PlayStation.{n}Apparently Sony has collaborated with Nintendo, creators of the beloved and successful NES and SNES consoles to develop what is basically a SNES with a CD drive.{n}This would be the world's first console using a CD drive.",
       "translation": "미디어가 올해의 엔터테인먼트 컨퍼런스의 새소식에 술렁이고 있습니다. 일반 전자 업체로 일려져있는 소니가 플레이스테이션이라는 시제 콘솔을 깜짝 발표했기 때문인데요.{n}소니는 NES와 슈퍼 NES를 개발한 유명기업 닌텐도와 협력하여 CD 드라이브가 장착된 슈퍼 NES 형태의 콘솔을 내놓을 것으로 보입니다.{n} 이것은 CD를 사용하는 최초의 게임콘솔이 될 것입니다."
     },
     {
-      "value": "Journalists around the world are baffled as only one day after Vonny and Ninvento jointly announced the Play System at the Entertainment Conference things have turned sour.{n}Ninvento announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Ninvento handing over much of the control to Vonny.{n}This seems to be the end of the Play System.",
+      "value": "Journalists around the world are baffled as only one day after Sony and Nintendo jointly announced the PlayStation at the E3 things have turned sour.{n}Nintendo announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Nintendo handing over much of the control to Sony.{n}This seems to be the end of the PlayStation.",
       "translation": "전세계 기자들은 닌텐도와 소니가 컨퍼런스에서 플레이스테이션 개발 발표를 한 다음날 바로 사이가 틀어진 것에 대해 당혹감을 표하고 있습니다.{n}닌텐도는 오늘 해당 프로젝트를 취소하고 다른 파트너와 콘솔을 개발할 것이라고 밝혔습니다.{n}소문으로는 유통 관련 협약을 진행함에 있어 소니가 주도권을 과도하게 요구하여 닌텐도의 심기를 건드렸다고 합니다.{n}플레이스테이션은 아마 발매되지 않을 수도 있겠군요."
     },
     {
-      "value": "Today, Vonny has announced their very own console called the Playsystem. Apparently the company has completely reworked their earlier Play System prototype after Ninvento cancelled the project.{n}The new Playsystem comes with a CD-ROM drive and 32-bit processors and is wholly owned by Vonny. Industry professionals say that this might be the beginning of a new generation of consoles. Ninvento declined to comment. The Playsystem will enter the market {0}.",
+      "value": "Today, Sony has announced their very own console called the PlayStation. Apparently the company has completely reworked their earlier PlayStation prototype after Nintendo cancelled the project.{n}The new PlayStation comes with a CD-ROM drive and 32-bit processors and is wholly owned by Sony. Industry professionals say that this might be the beginning of a new generation of consoles. Nintendo declined to comment. The PlayStation will enter the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘, 소니는 독자개발한 플레이스테이션을 발표했습니다. 닌텐도가 프로젝트를 취소한 뒤, 예전의 시제기를 완전히 새로 개발한 것으로 보입니다.{n}새 플레이스테이션은 소니가 자체적으로 개발한 CD롬 드라이브와 32비트 프로세서를 장착하고 있습니다. 업계 전문가들은 이것이 콘솔 세대교체의 서막일 것이라고 보고 있으며, 닌텐도는 관련된 질문에 응답하지 않았습니다. 플레이스테이션은 {0} 시장에 출하됩니다."
     },
     {
-      "value": "Ninvento announced their next generation console called TES 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Ninvento said this will allow never-before-seen 3D realism.{n}In recent years the Super TES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the TES 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the TES 64 seems like an impressive console and Ninvento has said that it plans to aggressively price it against Vonny's Playsystem.",
+      "value": "Nintendo announced their next generation console called Nintendo 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Nintendo said this will allow never-before-seen 3D realism.{n}In recent years the SNES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the Nintendo 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the Nintendo 64 seems like an impressive console and Nintendo has said that it plans to aggressively price it against Sony's PlayStation.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "닌텐도는 닌텐도 64로 명명된 차세대 콘솔을 오늘 발표했습니다. {0} 발매될 예정인 이 콘솔은 최초로 그래픽 및 오디오용 64비트 프로세서를 탑재시킨 콘솔입니다. 닌텐도는 전에 없던 3D 리얼리티를 선보일 수 있을 것이라고 자신했습니다.{n}최근 슈퍼 NES는 다른 차세대 콘솔에 점유율을 많이 잃은 상태인데요. 시장 전문가들은 닌텐도 64가 확실히 인상적인 콘솔이긴 하지만 저렴하고 용량도 큰 CD-ROM포맷을 놔두고 여전히 롬팩을 고집하는 것이 다소 놀랍다는 의견입니다.{n}그렇다고 해도, 닌텐도 64는 분명 인상적인 콘솔이며 닌텐도는 공격적인 가격정책으로 소니의 플레이스테이션과 경쟁할 것이라고 밝혔습니다."
     },
     {
-      "value": "The day Vena fans have waited a long time for has arrived, as Vena has announced their next generation console, the DreamVast. A company spokesperson said, 'The DreamVast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The DreamVast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
+      "value": "The day Sega fans have waited a long time for has arrived, as Sega has announced their next generation console, the Dreamcast. A company spokesperson said, 'The Dreamcast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The Dreamcast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "세가 팬들이 오랫동안 기다렸던 것이 드디어 나왔습니다. 세가가 오늘 차세대 콘솔인 드림캐스트를 발표했습니다. 대변인은 '드림캐스트는 말 그대로 꿈이 현실이 된 콘솔입니다. 이 콘솔은 역사상 가장 진보된 게임콘솔일 것입니다!' 라고 발표했습니다.{n}이 새 콘솔은 강력한 그래픽 하드웨어를 장착하여 고성능 PC에 준하는 성능을 발휘하며, 또한 사용이 간편한 모뎀과 함께 출시되어 온라인 플레이 역시 가능하다고 합니다. 드림캐스트는 {0} 출시됩니다."
     },
     {
-      "value": "Today, Vonny has announced the much anticipated successor to their popular Playsystem console. The Playsystem 2 will have upgraded hardware to compete with newer generation consoles such as the DreamVast.{n}Unlike the DreamVast the Playsystem 2 does not focus much on online play but instead seems to focus on the strengths of the previous Playsystem. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with Playsystem 1 games.",
+      "value": "Today, Sony has announced the much anticipated successor to their popular PlayStation console. The PlayStation 2 will have upgraded hardware to compete with newer generation consoles such as the Dreamcast.{n}Unlike the Dreamcast the PlayStation 2 does not focus much on online play but instead seems to focus on the strengths of the previous PlayStation. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with PlayStation 1 games.",
       "translation": "오늘 소니는 플레이스테이션 콘솔의 차세대기인 플레이스테이션 2를 발표했습니다. 플레이스테이션 2는 드림캐스트와 같은 차세대 콘솔들과 경쟁하기 위해 업그레이드 된 하드웨어로 무장했습니다.{n} 드림캐스트와는 달리 플레이스테이션 2는 온라인 플레이보다는 이전 콘솔인 플레이스테이션의 강점에 좀 더 집중한 것으로 보입니다. 플레이스테이션 2는 잘 업그레이드된 진동기능이 포함된 컨트롤러, 상향된 그래픽, DVD 지원 및 플레이스테션 1 게임과의 호환성까지 갖추고있습니다."
     },
     {
-      "value": "Since release, the DreamVast from Vena has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming Playsystem 2 release is slowing down sales.{n}If the Playsystem 2 can hold up to the hype when it is released then Vena could be in deep trouble.",
+      "value": "Since release, the Dreamcast from Sega has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming PlayStation 2 release is slowing down sales.{n}If the PlayStation 2 can hold up to the hype when it is released then Sega could be in deep trouble.",
       "translation": "출시 당시 세가의 드림캐스트는 역사상 가장 빠르게 팔려나간 콘솔이었지만 최근 플레스테이션 2의 출시소식에 판매량이 줄고 있는 것으로 보입니다.{n}플레이스테이션 2가 광고한 대로의 성능을 보여준다면 세가는 큰 위기에 빠질지도 모릅니다."
     },
     {
-      "value": "PC software juggernaut Mirconoft has announced today that they will enter the game console market with their very own gaming console called the mBox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular DreamVast, as well as against the recently announced and much anticipated Playsystem 2. The new console is said to debut {0}.",
+      "value": "PC software juggernaut Microsoft has announced today that they will enter the game console market with their very own gaming console called the Xbox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular Dreamcast, as well as against the recently announced and much anticipated PlayStation 2. The new console is said to debut {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "PC 소프트 산업의 거물인 마이크로소프트가 오늘 엑스박스라는 자체개발 콘솔로 콘솔시장에 뛰어들 것이라고 발표했습니다.{n}첫 시연은 굉장히 인상적이었습니다만, 이미 시장에서 유명세를 떨치고 있는 드림캐스트 및 플레이스테이션 2와의 경쟁이 어떻게 될 것인지 귀추가 주목됩니다. 새로운 콘솔은 {0} 데뷔할 예정입니다."
     },
     {
-      "value": "Mirconoft has announced the delay of their new gaming console, mBox. The new release date is '{0}'. Rumour has it that the incredible success of the Playsystem 2 launch has prompted Mirconoft to delay their own debut.",
+      "value": "Microsoft has announced the delay of their new gaming console, Xbox. The new release date is '{0}'. Rumour has it that the incredible success of the PlayStation 2 launch has prompted Microsoft to delay their own debut.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "마이크로소프트는 엑스박스 출시를 연기하겠다고 선언했으며, {0} 발매할 예정이라고 하였습니다. 플레이스테이션 2의 엄청난 성공 때문에 엑스박스 출시를 미룬 것이 아닌가 하는 소문이 업계에 떠돌고 있습니다."
     },
     {
-      "value": "The launch of the Playsystem 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Vonny has managed to have the most successful launch in history, sales of Vena's DreamVast have plummeted.",
+      "value": "The launch of the PlayStation 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Sony has managed to have the most successful launch in history, sales of Sega's Dreamcast have plummeted.",
       "translation": "플레이스테이션 2는 런칭 후 그야말로 대박을 쳤습니다. 매장은 연일 매진이며 공급이 수요를 겨우 따라잡는 형국입니다. 팬들은 인터넷 경매사이트에서 정가의 5배나 되는 웃돈을 주고 콘솔을 구매하는것도 불사하고 있습니다.{n}소니가 유래없는 성공가도를 달리는 동안, 세가의 드림캐스트는 침몰하고 있습니다."
     },
     {
-      "value": "In a sobering announcement, Vena has today confirmed the discontinuation of the DreamVast. Vena's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Vena fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
+      "value": "In a sobering announcement, Sega has today confirmed the discontinuation of the Dreamcast. Sega's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Sega fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
       "translation": "세가는 오늘 놀랍게도 드림캐스트의 지원중단을 발표했습니다. 세가의 회장은 현 플랫폼으로 아직 개발은 할 수 있겠지만, 추후 차세대 콘솔을 개발하는 일은 없을 것이라 밝혔습니다.{n}전세계 세가의 팬들은 콘솔 계의 한 축을 담당했던 세가가 역사의 뒤안길로 사라지는 것에 큰 실망감을 표했습니다."
     },
     {
-      "value": "Today, Ninvento announced the new Ninvento Game Sphere, with which it will try to compete with Vonny's market leading Playsystem 2 and Mirconoft's strong alternative, the mBox. The curiously shaped console has similar hardware specifications as other consoles.{n}The Game Sphere is Ninvento's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. Game Spheres will start rolling into stores {0}.",
+      "value": "Today, Nintendo announced the new Nintendo GameCube, with which it will try to compete with Sony's market leading PlayStation 2 and Microsoft's strong alternative, the Xbox. The curiously shaped console has similar hardware specifications as other consoles.{n}The GameCube is Nintendo's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. GameCubes will start rolling into stores {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 닌텐도는 시장을 리드하는 소니의 플레이스테이션 2 및 마이크로소프트의 엑스박스와 경쟁할 새로운 콘솔, 닌텐도 게임큐브를 발표했습니다. 묘하게 생긴 이 콘솔은 다른 콘솔과 유사한 스펙을 가지고 있습니다.{n} 게임큐브는 카트리지가 아닌 광학 디스크를 사용하는 닌텐도의 첫 콘솔인데요, 경쟁업체들처럼 풀사이즈 CD 혹은 DVD를 사용하지 않고, 미니DVD를 사용한다고 합니다. 게임 큐브는 {0} 매장에 출시됩니다."
     },
     {
-      "value": "Rumours are spreading that Ninvento is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing Game Sphere but instead a new console in the mobile market.{n}Ninvento's Gameling has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
+      "value": "Rumours are spreading that Nintendo is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing GameCube but instead a new console in the mobile market.{n}Nintendo's Game Boy has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
       "translation": "닌텐도가 새로운 콘솔 개발에 착수했다는 소문이 돌고 있습니다."
     },
     {
-      "value": "Today, Vonny announced that they are launching a new mobile gaming console called Portable Playsystem, or PPS for short, {0}. Media analysts speculate that this announcement is meant to distract users from Ninvento's launch of the Ninvento GS.{n}While the Ninvento GS utilizes an innovative dual screen, the PPS instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
+      "value": "Today, Sony announced that they are launching a new mobile gaming console called PlayStation Portable, or PSP for short, {0}. Media analysts speculate that this announcement is meant to distract users from Nintendo's launch of the Nintendo DS.{n}While the Nintendo DS utilizes an innovative dual screen, the PSP instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 소니는 새 휴대용 콘솔인 플레이스테이션 포터블, 약자로 PSP를{0}출시한다고 발표했습니다. 미디어 분석가들은 이 발표가 닌텐도 DS의 런칭에 따른 유저들의 주목을 흩뜨릴 목적으로 발표했으리라 짐작하고 있습니다.{n} 닌텐도 DS가 창의적인 듀얼스크린을 활용하는 반면, PSP는 단일 스크린으로 좀 더 강력한 하드웨어를 개발자들에게 제공할 것으로 보입니다."
     },
     {
-      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Mirconoft and Vonny are in a race to introduce the next-generation console, with Mirconoft apparently already collaborating with partners to prepare titles for what is called the 'mBox 360.'",
+      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Microsoft and Sony are in a race to introduce the next-generation console, with Microsoft apparently already collaborating with partners to prepare titles for what is called the 'Xbox 360.'",
       "translation": "업계 전문가들은 비디오게임 콘솔이 내년을 기점으로 차세대로 넘어갈 것으로 예측하고 있습니다. 한 전문가는 'PC업계의 하드웨어적 발전을 콘솔이 따라잡지 못하고 있지만, 차세대 기기에서 분명 놀랄만한 기술적 발전을 기대할 수 있을 것이다.' 라고 밝혔습니다.{n}소문으로는 이미 마이크로소프트와 소니 모두 차세대 콘솔 개발 경쟁을 벌이고 있다고 하는데요, 마이크로소프트는 이미 엑스박스 360이라 불리는 차세대 콘솔의 런칭타이틀 개발을 위해 파트너와 협업하고 있다고 합니다."
     },
     {
-      "value": "Today, Mirconoft presented their new console called the mBox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Mirconoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the mBox 360 will have a massive impact on the console market.",
+      "value": "Today, Microsoft presented their new console called the Xbox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Microsoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the Xbox 360 will have a massive impact on the console market.",
       "translation": "오늘 마이크로소프트는 엑스박스 360으로 명명된 새 콘솔을 발표했습니다. 차세대 콘솔의 첫 주자인 이 콘솔은 현재의 중고급형 PC와 유사한 하드웨어 성능을 가지면서 PC보다 훨씬 싼 가격으로 판매할 예정이라고 합니다. 마이크로소프트는 손해를 보며 기계를 팔더라도 시장 점유율을 높인다는 장기적 계획을 세운 것으로 보입니다.{n}세계의 게이머들은  새로운 콘솔의 출시에 기뻐하고 있으며, 엑스박스 360이 콘솔 시장을 뒤흔들 것으로 기대하고 있습니다."
     },
     {
-      "value": "Today, Ninvento has announced their bid in the next-generation console market by announcing the Nuu. Instead of trying to compete with Mirconoft and Vonny on hardware strength and graphical power, Ninvento has decided to deliver a truly unique gaming experience.{n}The Nuu features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
+      "value": "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
       "translation": "오늘 닌텐도는 위를 발표하며 차세대 콘솔 시장에 도전장을 던졌습니다. 하드웨어적 강점이나 그래픽으로 소니 및 마이크로소프트와 경쟁하는 대신, 닌텐도는 새롭고 독특한 게이밍 경험으로 승부하기로 한 모양입니다. 위의 모션 센서가 내장된 컨트롤러를 이용해 TV 앞에 서서 그것을 테니스 라켓같은 게임 속 물체를 실제처럼 조작할 수 있습니다.{n}초기 플레이테스터들의 함박웃음으로 볼때, 굉장히 재미있는 것으로 보입니다."
     },
     {
-      "value": "Today, Vonny has announced the successor to the massively successful Playsystem 2. The new console is predictably called 'Playsystem 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Vonny hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the Playsystem 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the Playsystem 2, Vonny can be hopeful.\nThe console is expected to ship {0}.",
+      "value": "Today, Sony has announced the successor to the massively successful PlayStation 2. The new console is predictably called 'PlayStation 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Sony hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the PlayStation 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the PlayStation 2, Sony can be hopeful.\nThe console is expected to ship {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 소니에서 플레이스테이션 2의 흥행을 이어갈 차세대 콘솔을 발표했습니다. 새 콘솔의 이름은 흔히들 예상한 대로 '플레이스테이션 3'이며, 훌륭한 하드웨어 구성을 갖추고 있어 사상 최고성능의 게이밍 콘솔로 등극하게 될 것으로 보입니다.{n}또한 이 콘솔은 소니에서 DVD를 대체할 신매체로 개발한 블루레이 플레이어로도 사용할 수 있습니다. 하지만 이런 성능 덕분인지 가격이 꽤 높아서 가격 역시도 사상 최고가 될 것으로 보입니다.{n}저가의 대체 콘솔이 있는 현시점에서 소비자들이 어떤 선택을 할지가 주목되지만, 플레이스테이션 2의 성공에 비추어 볼 때 낙관적인 예상이 가능할 것입니다.\n콘솔은 {0}출하됩니다."
     },
     {
-      "value": "In what some call a bizarre show of arrogance Vonny representatives have been trash-talking Mirconoft's successful mBox 360 while praising their own upcoming Playsystem 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the Playsystem 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the Playsystem 3. It might be a while before developers are able to take full advantage of the powerful new console.",
+      "value": "In what some call a bizarre show of arrogance Sony representatives have been trash-talking Microsoft's successful Xbox 360 while praising their own upcoming PlayStation 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the PlayStation 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the PlayStation 3. It might be a while before developers are able to take full advantage of the powerful new console.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "소니 대표가 {0} 출시될 플레이스테이션 3을 치켜세우면서 엑스박스 360에 대한 트래쉬 토크를 쏟아내는 괴이한 거만함을 보였습니다.{n}플레이스테이션 3의 비정상적으로 높은 가격에 대한 질문에 회사 고위직 중 한 명이 '사람은 우리 게임기를 사기 위해 더 많은 시간을 일하게 될 겁니다. 우리는 사람들이 그 무엇보다도 이것을 원하기를 바랍니다.' 라고 답했습니다.{n}하지만 지금까지 플레이스테이션 3을 위한 메이저 타이틀이 하나도 나오지 않은 상황에서, 우리는 정말로 소비자들이 그것을 애타게 원할지 다소 의문스러운 입장입니다. 이 새로운 콘솔의 성능을 개발자들이 제대로 활용하려면 시간이 좀 걸릴테니까요."
     },
     {
-      "value": "Today, Grapple, a company well known for their role in the early PC industry and, more recently, for their portable music player, grPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The grPhone will be available {0}.",
+      "value": "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 초창기 PC 업계에서 명성을 떨친, 그리고 휴대용 음악 플레이어 아이팟으로 유명한 애플에서 우수한 성능의 새 휴대전화를 출시할 것이라 발표했습니다. 이 휴대전화는 터치스크린을 탑재하였고 매우 강력한 CPU가 장착되어있습니다.{n}내장 그래픽 칩셋 덕분에 전화기에서 게임을 구동하는 것이 가능하며, 독자적 어플리케이션 구매 플랫폼 역시 구축되어있기 때문에 모바일 게임을 위한 강력한 기기가 될 것으로 보입니다. 아이폰은 {0} 출시됩니다."
     },
     {
-      "value": "Today, Grapple, the company responsible for the massively successful grPhone has announced their plans to release a tablet device called the grPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the grPad to do very well.",
+      "value": "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.",
       "translation": "아이폰의 개발사인 애플에서 새로운 타블렛 기기인 아이패드를 발매할 것이고 발표했습니다. 컴퓨터 업계에서 타블렛이 새로운 아이디어는 아니지만 이전까지의 시도는 전부 실패로 돌아갔었습니다. 많은 전문가들은 아이패드의 성공을 점치고 있습니다."
     },
     {
-      "value": "The mPad has received mixed reviews at launch, with many of them highlighting the fact that the mPad is indeed not the same as the grPad from Grapple. We will see what the future holds for this platform.",
+      "value": "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.",
       "translation": "서피스의 발매 리뷰 평가는 복합적으로 나타났는데, 다수의 리뷰에서 서피스는 애플의 아이패드와는 전혀 다르다는 점을 지적했습니다. 우리는 이 플랫폼에 어떤 미래가 기다리고 있을지 주목하고 있습니다."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox Next will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox Series X will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "엑스박스 팬들의 오랜 기다림을 끝내 줄 새로운 기기인 엑스박스 넥스트가 {0} 출시될 것이라고 마이크로소프트가 발표했습니다."
     },
     {
-      "value": " Mirconoft has lost a substantial share of the market since {0} released their {1} console.{n}",
+      "value": " Microsoft has lost a substantial share of the market since {0} released their {1} console.{n}",
       "translation": "마이크로소프트는 {0} 에서 {1} (을)를 출시하면서부터 실질적인 시장 점유율을 잃었습니다.{n}"
     },
     {
-      "value": "The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox into one small package. The strength of the hardware seems to match expectations.",
+      "value": "The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox into one small package. The strength of the hardware seems to match expectations.",
       "translation": "새 콘솔은 마이크로소프트의 엑스박스 애드온 장비였던 모션 센서를 작은 패키지 내에 탑재하는 현명한 결정을 한 것으로 보입니다. 하드웨어의 성능 역시도 기대치를 만족하고 있는 것으로 보입니다."
     },
     {
@@ -1825,7 +1825,7 @@ Languages["ko"] = {
       "translation": "게임 컨벤션"
     },
     {
-      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.",
+      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.",
       "translation": "{0}님께,\n우리는 당신의 근 몇년간의 업적을 지켜보고 있었으며, 이제 당신에게 지구상 최고의 게임 컨벤션인 Electronic Entertainment Expo, 줄여서 E3로 알려져 있는 컨벤션에 정식으로 초청장을 보내드립니다.{n}E3에 회사 부스를 입주시키면 많은 팬들을 모을 수도 있고 당신의 게임을 홍보할 수도 있습니다. 게이머들 역시도 당신이 E3에 부스를 입주시키기를 고대할 것이라고 생각합니다.\n매년마다 부스 옵션 결정에 관한 협의를 하도록 하죠. 그럼 E3 행사장에서 만납시다.\nE3 위원회"
     },
     {
@@ -1976,7 +1976,7 @@ Languages["ko"] = {
       "translation": "컴퓨터 설치"
     },
     {
-      "value": "Install Mirconoft BOSS on computers",
+      "value": "Install Microsoft Windows on computers",
       "translation": "컴퓨터에 마이크로소프트 OS를 설치해주세요."
     },
     {
@@ -2618,7 +2618,7 @@ Languages["ko"] = {
       "translation": "소프트웨어는 하드웨어 없이는 돌아가지 않습니다. 우린 소프트웨어 개발의 전문가지만, 하드웨어 개발 전문가도 될 수 있잖아요?"
     },
     {
-      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!",
+      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!",
       "translation": "연구가 완료되었습니다. 이건 우리에게 주어진 엄청난 기회임이 분명합니다. 우리의 하드웨어 연구실을 열고 그곳에 근무할 적절한 기술 전문가들을 고용하면 우리의 독자 콘솔을 만들 수 있을 겁니다!{n}결코 싸게 먹히진 않을 것이고 몇 년이 걸릴수도 있지만 엑스박스나 플레이스테이션과 같은 승리를 거머쥘 수도 있잖아요!"
     },
     {
@@ -3625,24 +3625,24 @@ Languages["ko"] = {
       "translation": "연습, 연습, 연습"
     },
     {
-      "value": "G3 Pixel Cup",
-      "translation": "G3 픽셀 컵"
+      "value": "E3 Pixel Cup",
+      "translation": "E3 픽셀 컵"
     },
     {
-      "value": "G3 Code Jam",
-      "translation": "G3 코드 잼"
+      "value": "E3 Code Jam",
+      "translation": "E3 코드 잼"
     },
     {
-      "value": "G3 Game Jam",
-      "translation": "G3 게임 잼"
+      "value": "E3 Game Jam",
+      "translation": "E3 게임 잼"
     },
     {
-      "value": "G3 Time Trials",
-      "translation": "G3 속도 경쟁"
+      "value": "E3 Time Trials",
+      "translation": "E3 속도 경쟁"
     },
     {
-      "value": "G3 Innovation Challenge",
-      "translation": "G3 창의력 대회"
+      "value": "E3 Innovation Challenge",
+      "translation": "E3 창의력 대회"
     },
     {
       "value": "Book studies",
@@ -4062,7 +4062,7 @@ Languages["ko"] = {
       "translation": "소형 부스"
     },
     {
-      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.",
+      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.",
       "translation": "우리 마케팅용 물품을 전시할 수 있는 작은 팝업 스탠드입니다. 별다른 것 없는 그저 그런 E3 부스입니다."
     },
     {
@@ -4080,7 +4080,7 @@ Languages["ko"] = {
       "translation": "대형 부스"
     },
     {
-      "value": "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.",
+      "value": "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.",
       "translation": "이 패키지를 신청하면 E3 행사장 메인 홀에 우리의 자리를 얻게 됩니다. 매우 많은 방문객을 기대할 수 있습니다."
     },
     {
@@ -4258,9 +4258,9 @@ Languages["ko"] = {
       "translation": "비용:{0}"
     },
     {
-      "value": "Game Convention: G3",
+      "value": "Game Convention: E3",
       "comment": "heading",
-      "translation": "게임 컨벤션 : G3"
+      "translation": "게임 컨벤션 : E3"
     },
     {
       "value": "{0} Convention",
@@ -5461,44 +5461,44 @@ Languages["ko"] = {
       "translation": "에러"
     },
     {
-      "value": "Today, Ninvento has announced a new mobile console called the Ninvento GS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Ninvento has been struggling to regain their market lead ever since the TES 64 they still have a very strong position on the mobile market.{n}The Ninvento GS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
+      "value": "Today, Nintendo has announced a new mobile console called the Nintendo DS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Nintendo has been struggling to regain their market lead ever since the Nintendo 64 they still have a very strong position on the mobile market.{n}The Nintendo DS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘 닌텐도는 새로운 휴대용 콘솔인 닌텐도 DS를 발표했습니다. 터치입력이 가능 한 개의 스크린을 포함한 듀얼 스크린을 통해 독특한 게임플레이를 제공할 것으로 보입니다. 닌텐도는 닌텐도 64 이후 시장 선두를 재탈환하고자 노력하고 있지만 휴대기기 시장에서는 여전히 강자로 자리하고 있습니다.{n}닌텐도 DS는 그 자리를 공고히 할 것이며 정체되어가는 휴대기기 시장에 활력을 불어넣을 거으로 기대됩니다. 이 기기는 {0} 출시됩니다."
     },
     {
-      "value": "Today, Mirconoft has announced their very own tablet device to combat the massive marketshare of Grapple's grPad device. The mPad features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The mPad seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
+      "value": "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "오늘, 마이크로소프트에서 시장을 잠식하고 있는 애플의 아이패드에 대적할 새로운 타블렛 기기를 발표했습니다. 서피스는 커버에 정교하게 제작된 초 슬림 키보드가 장착되어 있으며, 와이드 스크린 디스플레이와 내장 스탠드를 포함하고 있습니다.{n}서피스는 기존의 노트북과 타블렛을 합친 것 같은 형태를 하고 있으며, 시장에 큰 영향을 끼칠 것으로 보입니다. 이 신제품은 {0} 출시됩니다."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox One will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox One will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "엑스박스의 팬들이 오랜 세월 목말라 해온 차세대 콘솔, 엑스박스 원이 {0} 발매됩니다."
     },
     {
-      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous mBox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Mirconoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Micronoft's vision.",
+      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous Xbox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Microsoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Microsoft's vision.",
       "translation": "새 콘솔은 음성인식 명령과 항상 켜져있는 카메라를 통한 제스쳐 컨트롤이 가능한 통합 엔터테인먼트 플랫폼으로 디자인되었습니다. 논쟁거리는 카메라가 항상 켜져있다는 부분 뿐만이 아닙니다. 기기가 하루에 최소 한 번씩 인터넷 접속을 해야 정상동작한다고 하며, 이전 엑스박스 플랫폼과의 호환도 되지 않으면서 게임 공유나 중고판매에 제약까지 한다고 합니다.{n} 마이크로소프트는 현 상태로 밀어붙여 미래의 게이밍 환경에 맞는 콘솔을 출시하려하고 있지만, 게이머들이 그런 마이크로소프트의 비전에 동의할지는 의문입니다."
     },
     {
-      "value": "Just after Mirconoft have announced their new bet in the upcoming console generation, Vonny has announced that they will release their new, long-awaited console, the Playsystem 4, {0}. The console seems to do everything that the Playsystem 3 did, only better.{n}Unlike the mBox One, the Playsystem 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Vonny fans being disappointed",
+      "value": "Just after Microsoft have announced their new bet in the upcoming console generation, Sony has announced that they will release their new, long-awaited console, the PlayStation 4, {0}. The console seems to do everything that the PlayStation 3 did, only better.{n}Unlike the Xbox One, the PlayStation 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Sony fans being disappointed",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "마이크로소프트가 차세대 콘솔을 향한 비전을 발표한 직후, 소니 역시 팬들이 기다려온 차세대 콘솔, 플레이스테이션 4를 {0} 출시한다고 발표했습니다. 이 콘솔은 모든 면에서 플레이스테이션 3보다 월등한 것으로 보입니다.{n}엑스박스 원과는 달리 플레이스테이션 4는 온라인 접속을 필요로 하지도 않고 정책이 게이머 친화적인 모습입니다. 소니 팬들은 실망할 일이 별로 없을 것 같군요."
     },
     {
-      "value": "Vonny and {0}",
+      "value": "Sony and {0}",
       "translation": "소니와 {0}"
     },
     {
-      "value": "A company by the name of RiseVR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Visorius looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
+      "value": "A company by the name of Oculus VR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Oculus Rift looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
       "translation": "오큘러스VR 이라는 이름을 가진 회사가 진정한 몰입형 3D의 길을 보여주는 가상현실 헤드셋을 개발했다고 합니다. 오큘러스라고 불리는 이 새로운 헤드셋은 거대한 스키고글처럼 생겼으며 넓은 시야각과 완벽에 가까운 모션 트래킹 성능을 보여주고 있습니다."
     },
     {
-      "value": "Mirconoft has announced their plans to release a completely revamped version of the mBox {0} called mBox Next. The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox One into one small package.{n}Visually, the mBox Next is reminiscent of the earlier mBox 360 with a much lighter tone marking a departure from the bulky and dark style of the mBox One. The technology of the mBox Next seems promising  ",
+      "value": "Microsoft has announced their plans to release a completely revamped version of the Xbox {0} called Xbox Series X. The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox One into one small package.{n}Visually, the Xbox Series X is reminiscent of the earlier Xbox 360 with a much lighter tone marking a departure from the bulky and dark style of the Xbox One. The technology of the Xbox Series X seems promising  ",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "마이크로소프트는 완전히 새롭게 제작된 엑스박스 시리즈의 최신작, 엑스박스 넥스트가 {0} 출시될 것이라고 발표했습니다. 새 콘솔은 마이크로소프트 사의 엑스박스 원 용 모션 센서를 작은 패키지 안에 탑재하는 현명한 선택을 한 것으로 보입니다.{n}엑스박스 넥스트의 외관은 전세대기인 엑스박스 360의 모습을 떠올리게 하는 밝은 톤으로 제작되어 굵직하고 어두운 느낌의 엑스박스 원과 차별화를 시킨 것으로 보입니다. 기기의 성능 역시도 기대되고 있습니다만"
     },
     {
-      "value": "Many have expected that Vonny will announce a new platform before Mirconoft's mBox Next will hit the market and, today, Vonny did just that. Keeping with company tradition, and in contrast to competitor Mirconoft's naming practices, the newly announced console is aptly named Playsystem 5.{n}The Playsystem 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early Playsystem 3. The new system promises to be a solid update",
+      "value": "Many have expected that Sony will announce a new platform before Microsoft's Xbox Series X will hit the market and, today, Sony did just that. Keeping with company tradition, and in contrast to competitor Microsoft's naming practices, the newly announced console is aptly named PlayStation 5.{n}The PlayStation 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early PlayStation 3. The new system promises to be a solid update",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "많은 이들이 마이크로소프트의 엑스박스 넥스트가 대박을 치기 전에 소니 역시 차세대기를 발매할 것이라 예상했는데, 오늘 소니가 그 예상대로 차세대기 발표를 하였습니다. 해당 콘솔은 마이크로소프트의 네이밍 센스와는 다른 전통적 네이밍 방식 대로 플레이스테이션 5라고 명명되었습니다.{n}{0} 출시되는 플레이스테이션 5는 플레이스테이션 3가 생각나는 폼 팩터 안에 진보된 기술을 탑재한 것으로 보이지만"
     },
@@ -5894,7 +5894,7 @@ Languages["ko"] = {
       "translation": "꽤 중요한"
     },
     {
-      "value": "After a massive public backlash to the controversial features announced for the upcoming mBox One, Mirconoft has today published a letter outlining their change of plans. The mBox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
+      "value": "After a massive public backlash to the controversial features announced for the upcoming Xbox One, Microsoft has today published a letter outlining their change of plans. The Xbox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
       "translation": "엑스박스 원에서 논란이 되었던 기능들에 대한 대중의 막대한 반발 후, 마이크로소프트는 계획 변경에 대한 안내문을 발표했습니다. 엑스박스 원은 이제 구동에 인터넷 접속을 요구하지 않으며 게임 중고매매나 공유에 대해 어떠한 제한도 하지 않을 것이라고 합니다.{n}그들의 정책은 이제 {0} 사 처럼  익숙한 형태로 변했고, 그러한 변화의 중심에는 목소리를 높인 게이머들이 있었습니다."
     },
     {
@@ -5906,7 +5906,7 @@ Languages["ko"] = {
       "translation": "향상된 유저 경험"
     },
     {
-      "value": "Visorius Support",
+      "value": "Oculus Rift Support",
       "translation": "오큘러스 지원"
     },
     {
@@ -6010,7 +6010,7 @@ Languages["ko"] = {
       "translation": "사장님. 우리 사무실은 개선이 필요하고, 컴퓨터도 너무 오래됐어요. 조금만 투자하면 근사한 현대적 사무실에 짱짱한 컴퓨터를 쓸 수 있을거에요.\n사무실을 개선할까요?"
     },
     {
-      "value": "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.",
+      "value": "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.",
       "comment": "{0} company name",
       "translation": "{0} 님께!\n이제 E3가 매년 열리는 최고의 게임 개발자 모임이 된 만큼, 우리는 우리의 이름을 더 좋은 일에 쓰기로 했습니다. 오늘부터 우리는 새로운 연간 게임 개발 대회를 제공하여 전세계의 게임 개발자들이 경쟁을 할 수 있게 할 것입니다.{n}이것은 개발자들이 새로운 것을 배울 수 있는 좋은 기회가 될 겁니다. 여기 참가하시겠다면 언제든지 환영입니다. 상금같은것은 없지만 참가자의 능력을 계발하는데엔 큰 도움이 되겠죠.\nE3 위원회."
     },
@@ -6048,7 +6048,7 @@ Languages["ko"] = {
       "translation": "{0} 의 지원이 끊겼습니다.\n당신은 해당 플랫폼으로 {1}개의 게임을 출시해 {2} 만큼의 수익을 냈습니다!"
     },
     {
-      "value": "Ninvento has revealed that their bid in the next generation of consoles will be called the Wuu. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Ninvento has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wuu is said to be available {0}.",
+      "value": "Nintendo has revealed that their bid in the next generation of consoles will be called the Wii U. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Nintendo has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wii U is said to be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "닌텐도에서 위유라고 명명된 차세대 콘솔 개발을 발표했습니다. 이 새 콘솔은 내장 디스플레이가 달린 컨트롤러를 포함하고 있습니다.{n}이를 통해 로컬 멀티플레이 게임을 할 때 플레이어가 각자의 스크린을 볼 수 있어 좀 더 흥미로운 게임을 가능케 할 것이라고 합니다. 닌텐도는 항상 혁신의 선두주자였던 만큼, 이 콘솔 역시 그들의 과감한 시도인 것으로 보입니다.\n위유는 {0} 출시된다고 밝혔습니다."
     },
@@ -6166,7 +6166,7 @@ Languages["ko"] = {
       "translation": "거절한다"
     },
     {
-      "value": "Out of nowhere, a new company called KickIT has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'OYA', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe OYA is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the OYA will be under 100cr.{n} KickIT also stated that every game on the OYA will offer a free DEMO. The OYA will be available {0}.",
+      "value": "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.",
       "translation": "킥스타터라는 업체가 새 게이밍 콘솔의 크라우드 펀딩 목표액을 단 8시간만에 달성하면서 미디어의 놀라운 주목을 받고 있습니다.{n}'우야' 라는 이름이 붙은 이 콘솔은 최신 스마트폰이나 타블렛기기와 유사한 메커니즘을 가지고 있으며 독자적 온라인 스토어를 통해 게임을 유통할 것이라고 합니다.\n우야는 큐브형 디자인을 하여 대부분의 컨트롤러보다도 작은 몸체를 가지고 있지만, 크기만 작은 것이 아닙니다. 게발자는 우야의 가격이 10만원 이하가 될 것이라고 공언했습니다.{n}또한 킥스타터에서는 우야로 개발되는 모든 게임은 공짜 데모를 제공할 것이라고 밝혔습니다. 우야는 {0} 출시될 예정입니다."
     },
     {
@@ -6492,8 +6492,8 @@ Languages["ko"] = {
       "translation": "게임을 구입하고 우리를 후원해주신{0}님께 감사드립니다!"
     },
     {
-      "value": "G3 Training",
-      "translation": "G3 훈련"
+      "value": "E3 Training",
+      "translation": "E3 훈련"
     },
     {
       "value": "Messages",
@@ -6816,9 +6816,9 @@ Languages["ko"] = {
       "translation": "구제금융"
     },
     {
-      "value": "G3 training",
+      "value": "E3 training",
       "comment": "heading",
-      "translation": "G3 트레이닝"
+      "translation": "E3 트레이닝"
     },
     {
       "value": "R&D lab",
@@ -7188,8 +7188,8 @@ Languages["ko"] = {
       "translation": "좌우지간 제 친구들한테 소문을 냈으니 공짜로 홍보가 된 셈이겠군요!"
     },
     {
-      "value": "- Sent from my grPhone.",
-      "translation": "- 내 grPhone에서 보냄"
+      "value": "- Sent from my iPhone.",
+      "translation": "- 내 iPhone에서 보냄"
     },
     {
       "value": "PS: I want to work in the games industry. Do you have a job for me?",
@@ -7337,12 +7337,12 @@ Languages["ko"] = {
       "translation": "기술"
     },
     {
-      "value": "Ninvento has today revealed their upcoming game console: The Ninvento Swap. The device seems to function both as a portable console and as a home console. When the Swap is removed from its docking station, unique controller pads called 'Fun-Pads' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Ninvento has frequently managed to land successes with odd devices in the past. The Swap is said to hit markets {0}.",
+      "value": "Nintendo has today revealed their upcoming game console: The Nintendo Switch. The device seems to function both as a portable console and as a home console. When the Nintendo Switch is removed from its docking station, unique controller pads called 'Joy-Con' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Nintendo has frequently managed to land successes with odd devices in the past. The Nintendo Switch is said to hit markets {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "닌벤토는 오늘 최신형 게임 콘솔 '닌벤토 스왑'을 공개했습니다. 닌벤토 스왑은 휴대용 콘솔 겸 가정용 콘솔로 모두 사용할 수 있는 것 같습니다. 도킹 스테이션에서 탈거하면 '펀-패드'라는 전용 콘트롤러를 화면 양쪽에 부착해서 스왑 콘솔을 모바일 게임기로 사용할 수 있습니다.{n}이번 신제품 발표에 대한 반응은 다소 반반입니다. 업계 관계자 다수는 스왑 콘솔이 목표로 하는 핵심 소비자층이 뚜렷하지 않기 때문에 열성 게이머들과 보통 수준의 게이머들 양쪽 모두에게 어필하기가 쉽지 않을 것이라는 전망을 내놓고 있습니다. 또 다른 쪽에서는 기기의 독특한 디자인에 호평을 내놓기도 했고, 닌벤토가 과거에도 다소 이질적인 제품을 선보였지만 결국 성공을 이끌어낸 사례를 들기도 했습니다. 스왑 콘솔은 {0} 후 시판 예정이라고 합니다."
     },
     {
-      "value": "The recently released Ninvento Swap console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Ninvento has now published an official statement to confirm that game cartridges for the Swap are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Swap is turning out to be quite popular with gamers around the globe.",
+      "value": "The recently released Nintendo Switch console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Nintendo has now published an official statement to confirm that game cartridges for the Nintendo Switch are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Nintendo Switch is turning out to be quite popular with gamers around the globe.",
       "translation": "최근 출시된 닌벤토 스왑 콘솔이 소셜 미디어에서 아주 이상한 방향으로 화제가 되고 있습니다. 한 소비자가 게임 카트리지를 혀로 핥았더니 아주 끔찍한 맛이 났다는 내용의 글을 올렸는데요. 이런 글이 올라온 후 뒤이어 수천 명의 소비자들이 덩달아 똑같은 실험을 벌였고, 다른 사람들에게도 한번 해보라는 식의 권유 글을 계속해서 올리고 있는 상황입니다.{n}논란이 거세지자 제조사인 닌벤토에서는 공식 입장문을 통해 스왑 콘솔의 게임 카트리지는 제조 과정에서 쓴맛을 내는 무독성 물질인 데나토늄 벤조트 코팅이 이루어진다고 밝혔습니다. 닌벤토에서는 어린 아이들이 소형 카트리지를 함부로 입에 물거나 삼키는 행위를 하지 못하도록 예방 차원에서 이러한 조치를 취했다고 합니다.{n}스왑 콘솔에 대한 시장의 초기 반응은 일단 카트리지에서 느껴지는 맛보다는 훨씬 좋은 편입니다. 전 세계에서 스왑 콘솔에 대한 인기가 높아지고 있습니다."
     },
     {

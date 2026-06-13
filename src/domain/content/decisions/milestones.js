@@ -160,14 +160,14 @@
       var text = "Boss, our office could really do with some renovation work and our computer systems are also out of date. Investing a little bit in a more modern office and upgraded computers would be a great.\nDo you want to renovate the office?".localize();
       return new Notification({ sourceId: "moveToLevel3", header: company.name, text: text, options: ["Invest (pay {0})".localize("decision action button").format(UI.getShortNumberString(15E4)), "Not yet".localize("decision action button")] })
     },
-    // Nâng cấp: -150k, level 3, mở G3 training challenges (trainingV2), lưu save mốc "L3"
+    // Nâng cấp: -150k, level 3, mở E3 training challenges (trainingV2), lưu save mốc "L3"
     complete: function(choice) {
       var company = GameManager.company;
       if (0 === choice) {
         company.currentLevel = 3;
         company.adjustCash(-15E4, "New equipment".localize());
         VisualsManager.nextLevel();
-        var g3Notification = new Notification("G3 Training".localize(), "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
+        var g3Notification = new Notification("E3 Training".localize(), "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
         g3Notification.setFlag("trainingV2Enabled", !0);
         company.notifications.push(g3Notification);
         GameManager.save(GameManager.company.slot + "L3")

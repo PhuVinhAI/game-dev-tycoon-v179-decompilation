@@ -186,7 +186,7 @@ var Sales = {};
     ].pickRandom());
     var senderName = 0.9 > company.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
       psPool = ["PS: I want to work in the games industry. Do you have a job for me?".localize()];
-    company.isLaterOrEqualThan(18, 9, 1) && psPool.push("- Sent from my grPhone.".localize());
+    company.isLaterOrEqualThan(18, 9, 1) && psPool.push("- Sent from my iPhone.".localize());
     var psText = "";
     0.2 > company.getRandom() && (psText = "\n\n" + psPool.pickRandom());
     message = "{0}\n{1} {2} {3}\n{4}\n{5}{6}".format(message,

@@ -173,7 +173,7 @@ var Research = {};
     categoryDisplayName: categoryName
   };
   research.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
-  research.vrHeadset = { id: "vrHeadset", name: "Visorius Support".localize(), v: 8, canResearch: function(company) { return company.flags.visoriusAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.vrHeadset = { id: "vrHeadset", name: "Oculus Rift Support".localize(), v: 8, canResearch: function(company) { return company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset];
   categoryId = "Engine";
   categoryName = "Engine".localize();

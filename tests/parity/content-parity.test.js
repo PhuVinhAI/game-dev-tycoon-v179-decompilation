@@ -150,7 +150,7 @@ function snapshotPlatforms(platforms) {
 function snapshotPlatformHelpers(ctx) {
   const platforms = ctx.Platforms;
   const pc = platforms.allPlatforms.first((platform) => platform.id === 'PC');
-  const g64 = platforms.allPlatforms.first((platform) => platform.id === 'G64');
+  const g64 = platforms.allPlatforms.first((platform) => platform.id === 'C64');
 
   return {
     normalizedAudience: [

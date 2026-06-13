@@ -14,7 +14,7 @@ const topics = [
 
 const platforms = [
   { id: 'PC', name: 'PC' },
-  { id: 'G64', name: 'G64' },
+  { id: 'C64', name: 'C64' },
 ];
 
 describe('Layer 2 behavioral parity: serializers', () => {
@@ -108,7 +108,7 @@ describe('Layer 2 behavioral parity: serializers', () => {
 
   it.each(runtimes)('$name serializes official and custom platforms', ({ ctx }) => {
     expect(ctx.PlatformsSerializer.save(platforms[0])).toEqual({ id: 'PC' });
-    expect(ctx.PlatformsSerializer.load({ id: 'G64' })).toEqual({ id: 'G64', name: 'G64' });
+    expect(ctx.PlatformsSerializer.load({ id: 'C64' })).toEqual({ id: 'C64', name: 'C64' });
 
     const customPlatform = { id: 'custom-1', name: 'Custom', isCustom: true, published: '1/1/1' };
     expect(ctx.PlatformsSerializer.save(customPlatform)).toBe(customPlatform);

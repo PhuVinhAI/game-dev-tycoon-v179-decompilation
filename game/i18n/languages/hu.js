@@ -979,8 +979,8 @@ Languages["hu"] = {
       "translation": "Nem jelentjük be"
     },
     {
-      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.",
-      "translation": "Meglepetés bejelentésében {0}, egy cég, ami olyan játékokról ismert, mint a(z) {1} felfedte, hogy a saját játékkonzolján dolgozik. A konzol neve {2} és azt állítják, hogy olyan cégek, mint a Mirconoft és Vonny legfejlettebb konzoljaival fog vetekedni.{n}Alig várjuk, hogy kiderüljön, mekkora hatással bír majd ez az új konzol."
+      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.",
+      "translation": "Meglepetés bejelentésében {0}, egy cég, ami olyan játékokról ismert, mint a(z) {1} felfedte, hogy a saját játékkonzolján dolgozik. A konzol neve {2} és azt állítják, hogy olyan cégek, mint a Microsoft és Sony legfejlettebb konzoljaival fog vetekedni.{n}Alig várjuk, hogy kiderüljön, mekkora hatással bír majd ez az új konzol."
     },
     {
       "value": " which had only limited commercial success.",
@@ -1366,181 +1366,181 @@ Languages["hu"] = {
       "translation": "később még idén"
     },
     {
-      "value": "Recent market studies suggest that the Govodore G64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
-      "translation": "A nemrég készített piaci felmérések szerint a Govodore G64 eladásokban egyenletesen lehagyja kihívóit a PC szektorban. A fogyasztók az alacsonyabb árat, jobb elérhetőséget és a flexibilis hardverkonfigurációkat választják a többi otthoni számítógép helyett.{n}A szakértők szerint ez jelentheti a konkurens hardvergyártók végét."
+      "value": "Recent market studies suggest that the Commodore 64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
+      "translation": "A nemrég készített piaci felmérések szerint a Commodore 64 eladásokban egyenletesen lehagyja kihívóit a PC szektorban. A fogyasztók az alacsonyabb árat, jobb elérhetőséget és a flexibilis hardverkonfigurációkat választják a többi otthoni számítógép helyett.{n}A szakértők szerint ez jelentheti a konkurens hardvergyártók végét."
     },
     {
-      "value": "Recent market data shows that the Govodore G64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a G64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
-      "translation": "A nemrég készített piaci felmérések szerint a Govodore G64 lassan elveszíti piaci részesedését a kihívói ellen a PC szektorban. Egy nem hivatalos bejelentésében egy G64 alkalmazott azt állította, hogy a vállalat nem járt sikerrel a magasabb árú számítógépek bevezetésében az újabb és fejlettebb PC-k ellen."
+      "value": "Recent market data shows that the Commodore 64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a Commodore 64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
+      "translation": "A nemrég készített piaci felmérések szerint a Commodore 64 lassan elveszíti piaci részesedését a kihívói ellen a PC szektorban. Egy nem hivatalos bejelentésében egy Commodore 64 alkalmazott azt állította, hogy a vállalat nem járt sikerrel a magasabb árú számítógépek bevezetésében az újabb és fejlettebb PC-k ellen."
     },
     {
-      "value": "Hardware manufacturers around the world were surprised today as Govodore, the creator of the popular G64, has filed for bankruptcy.{n}Govodore failed to introduce a higher priced alternative and was forced to shut down production of the G64. The platform will retire from the market {0}.",
+      "value": "Hardware manufacturers around the world were surprised today as Commodore, the creator of the popular Commodore 64, has filed for bankruptcy.{n}Commodore failed to introduce a higher priced alternative and was forced to shut down production of the Commodore 64. The platform will retire from the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A hardvergyártók az egész világon ma meglepődve vették tudomásul, hogy a Govodore, a népszerű G64 gyártója csődöt jelentett.{n}A Govodore-nak nem sikerült egy magasabb árú alternatívát bemutatnia és kénytelen volt leállítani a G64 előállítását. A platform leköszönésének ideje a piacról: {0}."
+      "translation": "A hardvergyártók az egész világon ma meglepődve vették tudomásul, hogy a Commodore, a népszerű Commodore 64 gyártója csődöt jelentett.{n}A Commodore-nak nem sikerült egy magasabb árú alternatívát bemutatnia és kénytelen volt leállítani a Commodore 64 előállítását. A platform leköszönésének ideje a piacról: {0}."
     },
     {
-      "value": "According to rumours the Japanese company Ninvento is planning to launch its very own home gaming console. Ninvento is known for the widely successful arcade game 'Dinkey King'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Ninvento will deliver.",
-      "translation": "A szóbeszéd szerint a japán vállalat, a Ninvento a saját otthoni játékkonzoljának kiadását tervezi. A Ninvento a széles körben sikeres árkád játék, a 'Dinkey King' készítőjeként ismert.{n}Számos ipari szakértő kétli, hogy az otthoni játékkonzolok sikeresek lehetnek, de mi már alig várjuk, hogy mivel hozakodik elő a Ninvento."
+      "value": "According to rumours the Japanese company Nintendo is planning to launch its very own home gaming console. Nintendo is known for the widely successful arcade game 'Donkey Kong'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Nintendo will deliver.",
+      "translation": "A szóbeszéd szerint a japán vállalat, a Nintendo a saját otthoni játékkonzoljának kiadását tervezi. A Nintendo a széles körben sikeres árkád játék, a 'Donkey Kong' készítőjeként ismert.{n}Számos ipari szakértő kétli, hogy az otthoni játékkonzolok sikeresek lehetnek, de mi már alig várjuk, hogy mivel hozakodik elő a Nintendo."
     },
     {
-      "value": "Today, Ninvento has confirmed recent rumours and announced their plans to release a new home gaming console called 'TES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
+      "value": "Today, Nintendo has confirmed recent rumours and announced their plans to release a new home gaming console called 'NES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A mai napon a Ninvento megerősítette a korábbi pletykákat, és bejelentették, hogy egy új otthoni játékkonzolt fognak kiadni, 'TES' néven, ekkor: {0}.\nA konzol kazettás alapú játékokat és egyedileg tervezett kontrollert fog használni."
+      "translation": "A mai napon a Nintendo megerősítette a korábbi pletykákat, és bejelentették, hogy egy új otthoni játékkonzolt fognak kiadni, 'NES' néven, ekkor: {0}.\nA konzol kazettás alapú játékokat és egyedileg tervezett kontrollert fog használni."
     },
     {
       "value": "Recent studies suggest that the increasing variety of gaming devices also creates a market for more specialized games.\nSome platforms become more popular with younger gamers while others cater for the more mature age groups.{n}As more and more developers enter the market we expect developers to focus their games on specific age groups to really make an impact.",
       "translation": "A nemrég készített felmérések szerint az egyre változatosabb játékeszközök egyre részletesebb játékok piacát nyitják meg.\nNéhány platform a fiatalabb játékosok körében lett népszerűbb, míg mások idősebb korcsoportokat látnak el.{n}Miközben egyre több fejlesztő lép be a piacra, azt várjuk, hogy a fejlesztők a játékaikkal bizonyos korcsoportokra koncentrálnak a nagyobb hatás érdekében."
     },
     {
-      "value": "The recently released TES home console by Ninvento has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the TES and playing with a controller is so much more fun than on a keyboard.'",
-      "translation": "A Ninvento által nemrég megjelentetett TES otthoni konzol hatalmas sikernek bizonyult. Az eladási értékek eddig minden várakozást felülmúltak.{n}Ahogyan egy vásárló is mondta: 'Imádom a TES-hez járó játékokat és kontroller játszani őket sokkal jobb szórakozás, mint billentyűzettel.'"
+      "value": "The recently released NES home console by Nintendo has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the NES and playing with a controller is so much more fun than on a keyboard.'",
+      "translation": "A Nintendo által nemrég megjelentetett NES otthoni konzol hatalmas sikernek bizonyult. Az eladási értékek eddig minden várakozást felülmúltak.{n}Ahogyan egy vásárló is mondta: 'Imádom a NES-hez járó játékokat és kontroller játszani őket sokkal jobb szórakozás, mint billentyűzettel.'"
     },
     {
-      "value": "Following the massive success of the TES console there are now rumours circulating that Vena, another Japanese company, is planning to release a home gaming console on their own.",
-      "translation": "A TES konzol hatalmas sikerét követően szóbeszédek keltek szárnyra arról, hogy a Vena, egy másik japán vállalat a saját otthoni játékkonzoljának kiadását tervezi."
+      "value": "Following the massive success of the NES console there are now rumours circulating that Sega, another Japanese company, is planning to release a home gaming console on their own.",
+      "translation": "A NES konzol hatalmas sikerét követően szóbeszédek keltek szárnyra arról, hogy a Sega, egy másik japán vállalat a saját otthoni játékkonzoljának kiadását tervezi."
     },
     {
-      "value": "Today, Vena has confirmed recent rumours about a new gaming console and announced the Master V.\nThe company claims that the Master V is technically superior to the massively successful TES by Ninvento and plans to release it {0}.",
+      "value": "Today, Sega has confirmed recent rumours about a new gaming console and announced the Master System.\nThe company claims that the Master System is technically superior to the massively successful NES by Nintendo and plans to release it {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A mai nap a Vena megerősítette a korábbi pletykákat az új játékkonzolról, és bejelentették a Master V érkezését.\nA cég szerint a Master V, amely technikailag fejlettebb a nagyon sikeres Ninvento TES konzoljánál, a(z) {0} dátumon fog megjelenni."
+      "translation": "A mai nap a Sega megerősítette a korábbi pletykákat az új játékkonzolról, és bejelentették a Master System érkezését.\nA cég szerint a Master System, amely technikailag fejlettebb a nagyon sikeres Nintendo NES konzoljánál, a(z) {0} dátumon fog megjelenni."
     },
     {
-      "value": "The recently released gaming console, Master V by Vena, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
-      "translation": "A nemrég kiadott játékkonzol, a Master V a Venától, teljesen felforgatta a piacot az egész világon.\nAz ipar szakértői szerint a konzol nem kap túl jó marketinget Észak-Amerikában, de a világ többi részén nagyszerű eladásokat fog elérni."
+      "value": "The recently released gaming console, Master System by Sega, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
+      "translation": "A nemrég kiadott játékkonzol, a Master System a Venától, teljesen felforgatta a piacot az egész világon.\nAz ipar szakértői szerint a konzol nem kap túl jó marketinget Észak-Amerikában, de a világ többi részén nagyszerű eladásokat fog elérni."
     },
     {
       "value": "With the growing interest in video games there is also a growing audience for video game magazines. These magazines offer a great new way for game developers to market their upcoming games.",
       "translation": "A videójátékok egyre növekvő érdeklődési körével a videójáték magazinok közönsége is folyamatosan nő. Ezek a magazinok nagyszerű új lehetőségeket nyújtanak a játékfejlesztőknek, hogy közelgő játékaikat hirdessék."
     },
     {
-      "value": "Today, Ninvento has announced that they will introduce a portable gaming device called Gameling. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Gameling is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Gameling is said to hit shelves {0}.",
+      "value": "Today, Nintendo has announced that they will introduce a portable gaming device called Game Boy. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Game Boy is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Game Boy is said to hit shelves {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Ninvento bejelentette, hogy egy új hordozható játékeszközt fognak bemutatni Gameling néven. Az eszköz cserélhető játékkazettákkal, monokróm képernyővel egy zöld háttéren, beépített hangszórókkal, sőt kapcsolókábellel használható többjátékos móddal fog rendelkezni.{n}A PC-khez és más játékkonzolokhoz képest a Gameling gyengébb teljesítményű, de az alacsonyabb ár és a nagyszerű hordozhatóság miatt rengeteg követője akadhat.{n}Úgy tudjuk a Gameling a(z) {0} dátumon jelenik meg."
+      "translation": "Ma a Nintendo bejelentette, hogy egy új hordozható játékeszközt fognak bemutatni Game Boy néven. Az eszköz cserélhető játékkazettákkal, monokróm képernyővel egy zöld háttéren, beépített hangszórókkal, sőt kapcsolókábellel használható többjátékos móddal fog rendelkezni.{n}A PC-khez és más játékkonzolokhoz képest a Game Boy gyengébb teljesítményű, de az alacsonyabb ár és a nagyszerű hordozhatóság miatt rengeteg követője akadhat.{n}Úgy tudjuk a Game Boy a(z) {0} dátumon jelenik meg."
     },
     {
-      "value": "Vena, creator of the Master V console, has announced the Vena Gear, a portable console to directly compete against the Gameling from Ninvento.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Vena Gear has basically the full power of the Master V, except that you can take it with you. The Vena Gear also has a full color screen'.{n}Will this device topple the Gameling? We will see. The Vena Gear will debut {0}.",
+      "value": "Sega, creator of the Master System console, has announced the Game Gear, a portable console to directly compete against the Game Boy from Nintendo.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Game Gear has basically the full power of the Master System, except that you can take it with you. The Game Gear also has a full color screen'.{n}Will this device topple the Game Boy? We will see. The Game Gear will debut {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Vena, a Master V konzol alkotója ma bejelentette a Vena Geart, egy hordozható konzolt, amit közvetlenül a Ninvento Gameling versenytársának szánnak.{n}A vállalat egyik szóvivője a következőképpen fogalmazott: -A piacon jelenleg megtalálható hasonló eszközökkel ellentétben, amelyek meg sem közelítik a játékkonzolokat, a Vena Gear gyakorlatilag a Master V teljesítményével rendelkezik, leszámítva azt, hogy magaddal viheted. A Vena Gear emellett teljesen színes képernyővel rendelkezik.{n}Sikerülhet ennek az eszköznek legyőzni a Gamelinget? Majd meglátjuk. A Vena Gear a(z) {0} dátumon mutatkozik be."
+      "translation": "Sega, a Master System konzol alkotója ma bejelentette a Game Geart, egy hordozható konzolt, amit közvetlenül a Nintendo Game Boy versenytársának szánnak.{n}A vállalat egyik szóvivője a következőképpen fogalmazott: -A piacon jelenleg megtalálható hasonló eszközökkel ellentétben, amelyek meg sem közelítik a játékkonzolokat, a Game Gear gyakorlatilag a Master System teljesítményével rendelkezik, leszámítva azt, hogy magaddal viheted. A Game Gear emellett teljesen színes képernyővel rendelkezik.{n}Sikerülhet ennek az eszköznek legyőzni a Game Boyet? Majd meglátjuk. A Game Gear a(z) {0} dátumon mutatkozik be."
     },
     {
-      "value": "Vena has announced that they will release a new gaming console {0}. The Vena Oasis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Vena said at the announcement, 'The Oasis is a new start, it will be the genesis of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
+      "value": "Sega has announced that they will release a new gaming console {0}. The Sega Genesis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Sega said at the announcement, 'The Genesis is a new start, the beginning of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Vena bejelentette, hogy egy új játékkonzolt ad ki a(z) {0} dátumon. A Vena Oasis 16 bites grafikával és hanggal rendelkezik, amely újfajta játékélményt ígér.{n}A Vena a bejelentéskor a következőket mondta: - Az Oasis egy új kezdet, a játékkonzolok új generációjának nyitódarabja és úgy véljük, nagyszerűen fog teljesíteni a piacon. A konzolhoz már bejelentett játékok alapján úgy tűnik a felnőttebb közönségnek fog kedvezni."
+      "translation": "A Sega bejelentette, hogy egy új játékkonzolt ad ki a(z) {0} dátumon. A Sega Genesis 16 bites grafikával és hanggal rendelkezik, amely újfajta játékélményt ígér.{n}A Sega a bejelentéskor a következőket mondta: - Az Genesis egy új kezdet, a játékkonzolok új generációjának nyitódarabja és úgy véljük, nagyszerűen fog teljesíteni a piacon. A konzolhoz már bejelentett játékok alapján úgy tűnik a felnőttebb közönségnek fog kedvezni."
     },
     {
-      "value": "Today, Ninvento announced the much anticipated successor to the popular TES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the Super TES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
-      "translation": "Ma a Ninvento bejelentette a népszerű TES konzol alig várt utódját. - Ez a legjobb konzol, amit valaha is építettünk. Csúcstechnológiájú 16 bites grafikával és hanggal rendelkezik. Egyszerűen szuper és ezért is neveztük el Super TES-nek!{n}Rajongók az egész világon erre a pillanatra vártak és úgy tűnik nem fognak csalódni."
+      "value": "Today, Nintendo announced the much anticipated successor to the popular NES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the SNES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
+      "translation": "Ma a Nintendo bejelentette a népszerű NES konzol alig várt utódját. - Ez a legjobb konzol, amit valaha is építettünk. Csúcstechnológiájú 16 bites grafikával és hanggal rendelkezik. Egyszerűen szuper és ezért is neveztük el SNES-nek!{n}Rajongók az egész világon erre a pillanatra vártak és úgy tűnik nem fognak csalódni."
     },
     {
-      "value": "The media is abuzz with the latest news from this year's Entertainment Conference. In a surprise announcement Vonny, a company known for general electronics has presented a prototype console called the Play System.{n}Apparently Vonny has collaborated with Ninvento, creators of the beloved and successful TES and Super TES consoles to develop what is basically a Super TES with a CD drive.{n}This would be the world's first console using a CD drive.",
-      "translation": "A média az ez évi Entertainment Conference legfrissebb híreitől hangos. Meglepetés bejelentésében a Vonny, a főként általános műszaki cikkeiről ismert vállalat bejelentette a konzol prototípusát, a Play Systemet.{n}Úgy tűnik a Vonny együttműködik a Ninventoval, a sikeres és szeretett TES és Super TES konzolok  készítőjével, hogy kifejlesszenek egy gyakorlatilag CD-meghajtós Super TES-t.{n}Ez lehet a világ első CD-meghajtós konzolja."
+      "value": "The media is abuzz with the latest news from this year's E3. In a surprise announcement Sony, a company known for general electronics has presented a prototype console called the PlayStation.{n}Apparently Sony has collaborated with Nintendo, creators of the beloved and successful NES and SNES consoles to develop what is basically a SNES with a CD drive.{n}This would be the world's first console using a CD drive.",
+      "translation": "A média az ez évi E3 legfrissebb híreitől hangos. Meglepetés bejelentésében a Sony, a főként általános műszaki cikkeiről ismert vállalat bejelentette a konzol prototípusát, a PlayStationet.{n}Úgy tűnik a Sony együttműködik a Nintendoval, a sikeres és szeretett NES és SNES konzolok  készítőjével, hogy kifejlesszenek egy gyakorlatilag CD-meghajtós SNES-t.{n}Ez lehet a világ első CD-meghajtós konzolja."
     },
     {
-      "value": "Journalists around the world are baffled as only one day after Vonny and Ninvento jointly announced the Play System at the Entertainment Conference things have turned sour.{n}Ninvento announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Ninvento handing over much of the control to Vonny.{n}This seems to be the end of the Play System.",
-      "translation": "Újságírók az egész világon zavartan vették tudomásul, hogy mindössze egyetlen nappal azután, hogy a Vonny és Ninvento együtt bejelentette a Play Systemet az Entertainment Conference-n, a dolgokra rosszra fordultak.{n}A Ninvento ma bejelentette, hogy megszakítják a projektet és inkább egy új konzol kifejlesztése mellett döntenek egy másik partnerrel.{n}A szóbeszéd szerint a vállalatok által megbeszélt terjesztés a Ninventora túl kedvezőtlen lett volna, amiért túl sok irányítást adott volna a Vonny kezébe.{n}Úgy tűnik ez jelenti a Play System halálát."
+      "value": "Journalists around the world are baffled as only one day after Sony and Nintendo jointly announced the PlayStation at the E3 things have turned sour.{n}Nintendo announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Nintendo handing over much of the control to Sony.{n}This seems to be the end of the PlayStation.",
+      "translation": "Újságírók az egész világon zavartan vették tudomásul, hogy mindössze egyetlen nappal azután, hogy a Sony és Nintendo együtt bejelentette a PlayStationet az E3-n, a dolgokra rosszra fordultak.{n}A Nintendo ma bejelentette, hogy megszakítják a projektet és inkább egy új konzol kifejlesztése mellett döntenek egy másik partnerrel.{n}A szóbeszéd szerint a vállalatok által megbeszélt terjesztés a Nintendora túl kedvezőtlen lett volna, amiért túl sok irányítást adott volna a Sony kezébe.{n}Úgy tűnik ez jelenti a PlayStation halálát."
     },
     {
-      "value": "Today, Vonny has announced their very own console called the Playsystem. Apparently the company has completely reworked their earlier Play System prototype after Ninvento cancelled the project.{n}The new Playsystem comes with a CD-ROM drive and 32-bit processors and is wholly owned by Vonny. Industry professionals say that this might be the beginning of a new generation of consoles. Ninvento declined to comment. The Playsystem will enter the market {0}.",
+      "value": "Today, Sony has announced their very own console called the PlayStation. Apparently the company has completely reworked their earlier PlayStation prototype after Nintendo cancelled the project.{n}The new PlayStation comes with a CD-ROM drive and 32-bit processors and is wholly owned by Sony. Industry professionals say that this might be the beginning of a new generation of consoles. Nintendo declined to comment. The PlayStation will enter the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Vonny bejelentette a saját konzolját Playsystem néven. Úgy tűnik a vállalat teljesen átdolgozta a korábbi Play System prototípusát, miután a Ninvento megszakította a projektet.{n}Az új Playsystem CD-ROM meghajtóval és 32 bites processzorral rendelkezik és teljesen a Vonny tulajdona. Az ipar szakértői szerint ez lehet a konzolok új generációjának kezdete. A Ninvento nem nyilatkozott. A Playsystem a(z) {0} dátumon lép piacra."
+      "translation": "Ma a Sony bejelentette a saját konzolját PlayStation néven. Úgy tűnik a vállalat teljesen átdolgozta a korábbi PlayStation prototípusát, miután a Nintendo megszakította a projektet.{n}Az új PlayStation CD-ROM meghajtóval és 32 bites processzorral rendelkezik és teljesen a Sony tulajdona. Az ipar szakértői szerint ez lehet a konzolok új generációjának kezdete. A Nintendo nem nyilatkozott. A PlayStation a(z) {0} dátumon lép piacra."
     },
     {
-      "value": "Ninvento announced their next generation console called TES 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Ninvento said this will allow never-before-seen 3D realism.{n}In recent years the Super TES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the TES 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the TES 64 seems like an impressive console and Ninvento has said that it plans to aggressively price it against Vonny's Playsystem.",
+      "value": "Nintendo announced their next generation console called Nintendo 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Nintendo said this will allow never-before-seen 3D realism.{n}In recent years the SNES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the Nintendo 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the Nintendo 64 seems like an impressive console and Nintendo has said that it plans to aggressively price it against Sony's PlayStation.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Ninvento ma bejelentette a következő generációs konzolját, a TES 64-et. A világ első 64 bites grafikus és hangprocesszorát használó játékkonzol megjelenésére a(z) {0} dátumon számítanak. A Ninvento szerint ez soha nem látott 3D-s valósághűségre ad majd lehetőséget.{n}Az utóbbi években a Super TES sok piaci részesedését vesztette el a modernebb konzolokkal szemben. A piaci szakértők szerint a TES 64 hardvere igen lenyűgöző, de megdöbbenésüknek adtak hangot, hogy még mindig ROM kazettákat használ az olcsóbb és nagyobb kapacitású CD-ROM formátum helyett.{n}Ettől függetlenül a TES 64 lenyűgöző konzolnak tűnik és a Ninvento szerint agresszívan a Vonny Playsystem árára lövik be."
+      "translation": "A Nintendo ma bejelentette a következő generációs konzolját, a Nintendo 64-et. A világ első 64 bites grafikus és hangprocesszorát használó játékkonzol megjelenésére a(z) {0} dátumon számítanak. A Nintendo szerint ez soha nem látott 3D-s valósághűségre ad majd lehetőséget.{n}Az utóbbi években a SNES sok piaci részesedését vesztette el a modernebb konzolokkal szemben. A piaci szakértők szerint a Nintendo 64 hardvere igen lenyűgöző, de megdöbbenésüknek adtak hangot, hogy még mindig ROM kazettákat használ az olcsóbb és nagyobb kapacitású CD-ROM formátum helyett.{n}Ettől függetlenül a Nintendo 64 lenyűgöző konzolnak tűnik és a Nintendo szerint agresszívan a Sony PlayStation árára lövik be."
     },
     {
-      "value": "The day Vena fans have waited a long time for has arrived, as Vena has announced their next generation console, the DreamVast. A company spokesperson said, 'The DreamVast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The DreamVast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
+      "value": "The day Sega fans have waited a long time for has arrived, as Sega has announced their next generation console, the Dreamcast. A company spokesperson said, 'The Dreamcast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The Dreamcast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Vena rajongók várva várt ideje eljött, ugyanis a Vena bejelentette következő generációs konzolját, a DreamVastot. A vállalat szóvivője a következőket mondta: - A DreamVast egy megvalósult álom. Ez a konzol a legfejlettebb játékkonzol a történelem során!{n}Az új konzol erős grafikus hardverrel rendelkezik, amely a legjobb PC grafikus teljesítményét ígéri. A DreamVast emellett az első olyan konzol, amely azonnal használható modemmel bír, ezáltal lehetővé téve az internetes játékot. A konzol a(z) {0} dátumtól lesz elérhető."
+      "translation": "Ma a Sega rajongók várva várt ideje eljött, ugyanis a Sega bejelentette következő generációs konzolját, a Dreamcastot. A vállalat szóvivője a következőket mondta: - A Dreamcast egy megvalósult álom. Ez a konzol a legfejlettebb játékkonzol a történelem során!{n}Az új konzol erős grafikus hardverrel rendelkezik, amely a legjobb PC grafikus teljesítményét ígéri. A Dreamcast emellett az első olyan konzol, amely azonnal használható modemmel bír, ezáltal lehetővé téve az internetes játékot. A konzol a(z) {0} dátumtól lesz elérhető."
     },
     {
-      "value": "Today, Vonny has announced the much anticipated successor to their popular Playsystem console. The Playsystem 2 will have upgraded hardware to compete with newer generation consoles such as the DreamVast.{n}Unlike the DreamVast the Playsystem 2 does not focus much on online play but instead seems to focus on the strengths of the previous Playsystem. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with Playsystem 1 games.",
-      "translation": "Ma a Vonny bejelentette népszerű Playsystem konzoljuk alig várt utódját. A Playsystem 2 fejlettebb hardverrel fog rendelkezni, ami a DreamVasthoz hasonló újabb generációs konzolokkal felveszi a harcot.{n}A DreamVasttal ellentétben a Playsystem 2 nem igazán az internetes játékra, hanem az előző Playsystem erősségeire koncentrál. Tartós és feljavított kontrollert rezgő funkcióval, fejlettebb grafikát, DVD címek támogatását és Playsystem 1-es játékok kompatibilitását ígéri."
+      "value": "Today, Sony has announced the much anticipated successor to their popular PlayStation console. The PlayStation 2 will have upgraded hardware to compete with newer generation consoles such as the Dreamcast.{n}Unlike the Dreamcast the PlayStation 2 does not focus much on online play but instead seems to focus on the strengths of the previous PlayStation. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with PlayStation 1 games.",
+      "translation": "Ma a Sony bejelentette népszerű PlayStation konzoljuk alig várt utódját. A PlayStation 2 fejlettebb hardverrel fog rendelkezni, ami a Dreamcasthoz hasonló újabb generációs konzolokkal felveszi a harcot.{n}A Dreamcasttal ellentétben a PlayStation 2 nem igazán az internetes játékra, hanem az előző PlayStation erősségeire koncentrál. Tartós és feljavított kontrollert rezgő funkcióval, fejlettebb grafikát, DVD címek támogatását és PlayStation 1-es játékok kompatibilitását ígéri."
     },
     {
-      "value": "Since release, the DreamVast from Vena has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming Playsystem 2 release is slowing down sales.{n}If the Playsystem 2 can hold up to the hype when it is released then Vena could be in deep trouble.",
-      "translation": "Megjelenése óta a Vena DreamVastja egyike a legkelendőbb konzoloknak a történelem során, de mostanában a közeledő Playsystem 2 izgalma lelassította az eladásokat.{n}Ha a Playsystem nem okoz csalódást megjelenésekor, a Vena nagy bajba kerülhet."
+      "value": "Since release, the Dreamcast from Sega has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming PlayStation 2 release is slowing down sales.{n}If the PlayStation 2 can hold up to the hype when it is released then Sega could be in deep trouble.",
+      "translation": "Megjelenése óta a Sega Dreamcastja egyike a legkelendőbb konzoloknak a történelem során, de mostanában a közeledő PlayStation 2 izgalma lelassította az eladásokat.{n}Ha a PlayStation nem okoz csalódást megjelenésekor, a Sega nagy bajba kerülhet."
     },
     {
-      "value": "PC software juggernaut Mirconoft has announced today that they will enter the game console market with their very own gaming console called the mBox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular DreamVast, as well as against the recently announced and much anticipated Playsystem 2. The new console is said to debut {0}.",
+      "value": "PC software juggernaut Microsoft has announced today that they will enter the game console market with their very own gaming console called the Xbox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular Dreamcast, as well as against the recently announced and much anticipated PlayStation 2. The new console is said to debut {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A PC szoftverek vezető ereje, a Mirconoft ma bejelentette, hogy belépnek a játékkonzol piacra a saját játékkonzoljukkal, az mBox-szal.{n}Az első bemutatók lenyűgözőek voltak, de ki kell várnunk, mégis hogyan áll helyt a népszerű DreamVasttal és a nemrég bejelentett és izgalommal várt Playsystem 2-vel szemben. Az új konzol debütálására a(z) {0} dátumon számíthatunk."
+      "translation": "A PC szoftverek vezető ereje, a Microsoft ma bejelentette, hogy belépnek a játékkonzol piacra a saját játékkonzoljukkal, az Xbox-szal.{n}Az első bemutatók lenyűgözőek voltak, de ki kell várnunk, mégis hogyan áll helyt a népszerű Dreamcasttal és a nemrég bejelentett és izgalommal várt PlayStation 2-vel szemben. Az új konzol debütálására a(z) {0} dátumon számíthatunk."
     },
     {
-      "value": "Mirconoft has announced the delay of their new gaming console, mBox. The new release date is '{0}'. Rumour has it that the incredible success of the Playsystem 2 launch has prompted Mirconoft to delay their own debut.",
+      "value": "Microsoft has announced the delay of their new gaming console, Xbox. The new release date is '{0}'. Rumour has it that the incredible success of the PlayStation 2 launch has prompted Microsoft to delay their own debut.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Mirconoft bejelentette új játékkonzoljuk, az mBox elhalasztását. Az új kiadási dátum '{0}'. A szóbeszéd szerint a Playsystem 2 hihetetlenül sikeres indulása késztette a Mirconoftot saját debütálásuk eltolására."
+      "translation": "A Microsoft bejelentette új játékkonzoljuk, az Xbox elhalasztását. Az új kiadási dátum '{0}'. A szóbeszéd szerint a PlayStation 2 hihetetlenül sikeres indulása késztette a Microsoftot saját debütálásuk eltolására."
     },
     {
-      "value": "The launch of the Playsystem 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Vonny has managed to have the most successful launch in history, sales of Vena's DreamVast have plummeted.",
-      "translation": "A Playsystem megjelenése hatalmas sikernek bizonyult. A boltok mindenhol kifogytak, ugyanis a gyártók alig bírják tartani az iramot. A rajongók már internetes aukciós oldalakon vásárolják meg a konzolt akár az eredeti ár ötszöröséért is.{n}Míg a Vonnyé a legsikeresebb megjelenés a történelem során, a Vena DreamVast eladásai meredeken estek."
+      "value": "The launch of the PlayStation 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Sony has managed to have the most successful launch in history, sales of Sega's Dreamcast have plummeted.",
+      "translation": "A PlayStation megjelenése hatalmas sikernek bizonyult. A boltok mindenhol kifogytak, ugyanis a gyártók alig bírják tartani az iramot. A rajongók már internetes aukciós oldalakon vásárolják meg a konzolt akár az eredeti ár ötszöröséért is.{n}Míg a Sonyé a legsikeresebb megjelenés a történelem során, a Sega Dreamcast eladásai meredeken estek."
     },
     {
-      "value": "In a sobering announcement, Vena has today confirmed the discontinuation of the DreamVast. Vena's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Vena fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
-      "translation": "Kijózanító bejelentésében a Vena ma megerősítette a DreamVast gyártásának leállítását. A Vena igazgatója szerint habár sok cég még gyárt játékokat a platformra, a vállalat már új példányokat nem gyárt a jövőben.{n}A Vena rajongók az egész világon csalódottak, mivel a játékkonzol történelem egyik szeretett darabja a végéhez közeledik."
+      "value": "In a sobering announcement, Sega has today confirmed the discontinuation of the Dreamcast. Sega's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Sega fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
+      "translation": "Kijózanító bejelentésében a Sega ma megerősítette a Dreamcast gyártásának leállítását. A Sega igazgatója szerint habár sok cég még gyárt játékokat a platformra, a vállalat már új példányokat nem gyárt a jövőben.{n}A Sega rajongók az egész világon csalódottak, mivel a játékkonzol történelem egyik szeretett darabja a végéhez közeledik."
     },
     {
-      "value": "Today, Ninvento announced the new Ninvento Game Sphere, with which it will try to compete with Vonny's market leading Playsystem 2 and Mirconoft's strong alternative, the mBox. The curiously shaped console has similar hardware specifications as other consoles.{n}The Game Sphere is Ninvento's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. Game Spheres will start rolling into stores {0}.",
+      "value": "Today, Nintendo announced the new Nintendo GameCube, with which it will try to compete with Sony's market leading PlayStation 2 and Microsoft's strong alternative, the Xbox. The curiously shaped console has similar hardware specifications as other consoles.{n}The GameCube is Nintendo's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. GameCubes will start rolling into stores {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Ninvento bejelentette az új Ninvento Game Sphere-t, amely megpróbál vetekedni a Vonny piacvezető Playsystem 2-jével és a Mirconoft erős alternatívájával, az mBox-szal. Az érdekes formájú konzol a többi konzolhoz hasonló hardvertulajdonságokkal bír.{n}A Game Sphere a Ninvento első olyan konzolja, amely optikai lemezmeghajtóval rendelkezik kazetták helyett. Azonban teljes méretű CD-k vagy DVD-k helyett a konzolt mini-DVD meghajtóval szerelik fel. A Game Sphere-k a(z) {0} dátumtól kezdve érkeznek a boltokba."
+      "translation": "Ma a Nintendo bejelentette az új Nintendo GameCube-t, amely megpróbál vetekedni a Sony piacvezető PlayStation 2-jével és a Microsoft erős alternatívájával, az Xbox-szal. Az érdekes formájú konzol a többi konzolhoz hasonló hardvertulajdonságokkal bír.{n}A GameCube a Nintendo első olyan konzolja, amely optikai lemezmeghajtóval rendelkezik kazetták helyett. Azonban teljes méretű CD-k vagy DVD-k helyett a konzolt mini-DVD meghajtóval szerelik fel. A GameCube-k a(z) {0} dátumtól kezdve érkeznek a boltokba."
     },
     {
-      "value": "Rumours are spreading that Ninvento is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing Game Sphere but instead a new console in the mobile market.{n}Ninvento's Gameling has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
-      "translation": "A terjedő szóbeszédek szerint a Ninvento egy új játékkonzolon dolgozik. A legtöbb szóbeszéd azt állítja, hogy nem a némileg csalódást okozó Game Sphere utódjáról van szó, hanem egy új konzolról a hordozható piacra.{n}A Ninvento Gamelinge vezeti a hordozható piacot, köszönhetően a számos frissítésnek és a platformra elérhető nagyon népszerű játékoknak, de a hardver gyorsan öregszik és sok játékos pedig a következő lépést várja."
+      "value": "Rumours are spreading that Nintendo is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing GameCube but instead a new console in the mobile market.{n}Nintendo's Game Boy has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
+      "translation": "A terjedő szóbeszédek szerint a Nintendo egy új játékkonzolon dolgozik. A legtöbb szóbeszéd azt állítja, hogy nem a némileg csalódást okozó GameCube utódjáról van szó, hanem egy új konzolról a hordozható piacra.{n}A Nintendo Game Boye vezeti a hordozható piacot, köszönhetően a számos frissítésnek és a platformra elérhető nagyon népszerű játékoknak, de a hardver gyorsan öregszik és sok játékos pedig a következő lépést várja."
     },
     {
-      "value": "Today, Vonny announced that they are launching a new mobile gaming console called Portable Playsystem, or PPS for short, {0}. Media analysts speculate that this announcement is meant to distract users from Ninvento's launch of the Ninvento GS.{n}While the Ninvento GS utilizes an innovative dual screen, the PPS instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
+      "value": "Today, Sony announced that they are launching a new mobile gaming console called PlayStation Portable, or PSP for short, {0}. Media analysts speculate that this announcement is meant to distract users from Nintendo's launch of the Nintendo DS.{n}While the Nintendo DS utilizes an innovative dual screen, the PSP instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Vonny bejelentette, hogy egy új hordozható játékkonzolt adnak ki Portable Playsystem néven, röviden PPS a(z) {} dátumon. A médiaelemzők szerint ez a bejelentés a felhasználók figyelmének elterelésére szolgál a Ninvento Ninvento GS-ének megjelenéséről.{n}Míg a Ninvento GS innovatív duplaképernyőt használ, a PPS inkább egyetlen képernyőre koncentrál és a fejlesztők számára sokkal erősebb hardver fog kínálni."
+      "translation": "Ma a Sony bejelentette, hogy egy új hordozható játékkonzolt adnak ki PlayStation Portable néven, röviden PSP a(z) {} dátumon. A médiaelemzők szerint ez a bejelentés a felhasználók figyelmének elterelésére szolgál a Nintendo Nintendo DS-ének megjelenéséről.{n}Míg a Nintendo DS innovatív duplaképernyőt használ, a PSP inkább egyetlen képernyőre koncentrál és a fejlesztők számára sokkal erősebb hardver fog kínálni."
     },
     {
-      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Mirconoft and Vonny are in a race to introduce the next-generation console, with Mirconoft apparently already collaborating with partners to prepare titles for what is called the 'mBox 360.'",
-      "translation": "Az ipari szakértők azt jósolják, hogy már a következő évben megismerhetjük a videójáték konzolok következő generációját. - A hardverfejlődés a PC iparban még nem tükröződött a játékkonzolokon és emiatt a következő generáció tényleges hatalmas előrelépésre számíthat.{n}A szóbeszédek szerint a Mirconoft és a Vonny is versenyez egy következő generációs konzol bemutatásán, miközben a Mirconoft már partnereivel együtt már az úgynevezett 'mBox 360'-ra szánt címek előkészítésén dolgozik."
+      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Microsoft and Sony are in a race to introduce the next-generation console, with Microsoft apparently already collaborating with partners to prepare titles for what is called the 'Xbox 360.'",
+      "translation": "Az ipari szakértők azt jósolják, hogy már a következő évben megismerhetjük a videójáték konzolok következő generációját. - A hardverfejlődés a PC iparban még nem tükröződött a játékkonzolokon és emiatt a következő generáció tényleges hatalmas előrelépésre számíthat.{n}A szóbeszédek szerint a Microsoft és a Sony is versenyez egy következő generációs konzol bemutatásán, miközben a Microsoft már partnereivel együtt már az úgynevezett 'Xbox 360'-ra szánt címek előkészítésén dolgozik."
     },
     {
-      "value": "Today, Mirconoft presented their new console called the mBox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Mirconoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the mBox 360 will have a massive impact on the console market.",
-      "translation": "Ma a Mirconoft bemutatta legújabb konzoljukat, az mBox 360-at. Az elkövetkezendő konzolok következő generációjának első tagja, hardvere pedig vetekedik a közép-felső szintű számítógépekével. Viszonylag olcsó ára miatt a Mirconoft veszteséggel árulná egy hosszútávú stratégia részeként piaci részesedése növeléséhez.{n}A játékosok az egész világon izgatottak az új konzol miatt és azt jósolják, hogy az mBox 360 hatalmas hatással lesz a konzolpiacra."
+      "value": "Today, Microsoft presented their new console called the Xbox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Microsoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the Xbox 360 will have a massive impact on the console market.",
+      "translation": "Ma a Microsoft bemutatta legújabb konzoljukat, az Xbox 360-at. Az elkövetkezendő konzolok következő generációjának első tagja, hardvere pedig vetekedik a közép-felső szintű számítógépekével. Viszonylag olcsó ára miatt a Microsoft veszteséggel árulná egy hosszútávú stratégia részeként piaci részesedése növeléséhez.{n}A játékosok az egész világon izgatottak az új konzol miatt és azt jósolják, hogy az Xbox 360 hatalmas hatással lesz a konzolpiacra."
     },
     {
-      "value": "Today, Ninvento has announced their bid in the next-generation console market by announcing the Nuu. Instead of trying to compete with Mirconoft and Vonny on hardware strength and graphical power, Ninvento has decided to deliver a truly unique gaming experience.{n}The Nuu features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
-      "translation": "Ma a Ninvento bejelentette saját résztvevőjét a Nuu bejelentésével a következő generációs konzolpiacra. Ahelyett, hogy a hardver és grafikus erejének szempontjából harcra kelne a Mirconofttal és a Vonnyval, a Ninvento egy teljesen egyedi játékélményt tűzött ki céljául.{n}A Nuu beépített mozgásérzékelős kontrollerrel rendelkezik, ami lehetővé teszi a játékosoknak, hogy a TV-jük előtt álljanak és virtuális tárgyak másolataként például teniszütőként használják.{n}Az első játéktesztelőket hatalmas vigyorral az arcukon látták. Nagyszerű szórakozásnak tűnik."
+      "value": "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
+      "translation": "Ma a Nintendo bejelentette saját résztvevőjét a Wii bejelentésével a következő generációs konzolpiacra. Ahelyett, hogy a hardver és grafikus erejének szempontjából harcra kelne a Microsofttal és a Sonyval, a Nintendo egy teljesen egyedi játékélményt tűzött ki céljául.{n}A Wii beépített mozgásérzékelős kontrollerrel rendelkezik, ami lehetővé teszi a játékosoknak, hogy a TV-jük előtt álljanak és virtuális tárgyak másolataként például teniszütőként használják.{n}Az első játéktesztelőket hatalmas vigyorral az arcukon látták. Nagyszerű szórakozásnak tűnik."
     },
     {
-      "value": "Today, Vonny has announced the successor to the massively successful Playsystem 2. The new console is predictably called 'Playsystem 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Vonny hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the Playsystem 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the Playsystem 2, Vonny can be hopeful.\nThe console is expected to ship {0}.",
+      "value": "Today, Sony has announced the successor to the massively successful PlayStation 2. The new console is predictably called 'PlayStation 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Sony hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the PlayStation 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the PlayStation 2, Sony can be hopeful.\nThe console is expected to ship {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Vonny bejelentette a hihetetlenül sikeres Playsystem 2 utódját. Az új konzol valószínűleg a 'Playsystem 3' nevet fogja viselni, és elképesztő hardverelemekkel fog rendelkezni - így válva a játéktörténelem legerősebb konzoljává.{n}A konzol továbbá BlueRay lemezek lejátszására is képes lesz, amely a Vonny reményei szerint a DVD formátum utódja lehet. Ehhez az erős géphez izmos árcédula is társul, így a konzol a legdrágábbá is válhat.{n}Majd meglátjuk, hogy a vásárlók hogy reagálnak erre az olcsóbb vetélytársak jelenlétében, azonban a Playsystem 2 nagy sikerét figyelembe véve, a Vonny bizakodva tekinthet a jövőbe.\nA konzol valószínűleg a(z) {0} dátumon érkezik."
+      "translation": "A Sony bejelentette a hihetetlenül sikeres PlayStation 2 utódját. Az új konzol valószínűleg a 'PlayStation 3' nevet fogja viselni, és elképesztő hardverelemekkel fog rendelkezni - így válva a játéktörténelem legerősebb konzoljává.{n}A konzol továbbá BlueRay lemezek lejátszására is képes lesz, amely a Sony reményei szerint a DVD formátum utódja lehet. Ehhez az erős géphez izmos árcédula is társul, így a konzol a legdrágábbá is válhat.{n}Majd meglátjuk, hogy a vásárlók hogy reagálnak erre az olcsóbb vetélytársak jelenlétében, azonban a PlayStation 2 nagy sikerét figyelembe véve, a Sony bizakodva tekinthet a jövőbe.\nA konzol valószínűleg a(z) {0} dátumon érkezik."
     },
     {
-      "value": "In what some call a bizarre show of arrogance Vonny representatives have been trash-talking Mirconoft's successful mBox 360 while praising their own upcoming Playsystem 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the Playsystem 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the Playsystem 3. It might be a while before developers are able to take full advantage of the powerful new console.",
+      "value": "In what some call a bizarre show of arrogance Sony representatives have been trash-talking Microsoft's successful Xbox 360 while praising their own upcoming PlayStation 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the PlayStation 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the PlayStation 3. It might be a while before developers are able to take full advantage of the powerful new console.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Egyesek szerint egy némileg bizarr showban a Vonny szóvivők a megjelenés előtti hajrában a Mirconoft sikeres mBox 360-át arrogánsan rágalmazták, miközben saját {0} dátumán érkező Playsystem 3-ukat istenítették.{n}Amikor a Playsystem szokatlanul magas áráról érdeklődtek, egy magas beosztású ügyintéző a következőket mondta: - Az emberek többet fognak dolgozni, csak hogy megvehessék. Azt akarjuk éreztetni az emberekben, hogy mindennél jobban akarják.{n}Abban nem vagyunk biztosak, hogy a játékosok borzasztóan akarni fogják, legalábbis eddig, mivel egyetlen nagyobb játékcímet sem jelentettek be a Playsystem 3-ra. Beletelhet némi időbe, amíg a fejlesztők képessé válnak az erős új konzolban rejlő lehetőségek teljes kiaknázására."
+      "translation": "Egyesek szerint egy némileg bizarr showban a Sony szóvivők a megjelenés előtti hajrában a Microsoft sikeres Xbox 360-át arrogánsan rágalmazták, miközben saját {0} dátumán érkező PlayStation 3-ukat istenítették.{n}Amikor a PlayStation szokatlanul magas áráról érdeklődtek, egy magas beosztású ügyintéző a következőket mondta: - Az emberek többet fognak dolgozni, csak hogy megvehessék. Azt akarjuk éreztetni az emberekben, hogy mindennél jobban akarják.{n}Abban nem vagyunk biztosak, hogy a játékosok borzasztóan akarni fogják, legalábbis eddig, mivel egyetlen nagyobb játékcímet sem jelentettek be a PlayStation 3-ra. Beletelhet némi időbe, amíg a fejlesztők képessé válnak az erős új konzolban rejlő lehetőségek teljes kiaknázására."
     },
     {
-      "value": "Today, Grapple, a company well known for their role in the early PC industry and, more recently, for their portable music player, grPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The grPhone will be available {0}.",
+      "value": "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ma a Grapple, a korai PC iparban való szerepe és manapság pedig a hordozható zenelejátszójuk, a grPod miatt ismertté vált vállalat bejelentette, hogy kiadnak egy új erős mobiltelefont. A telefon érintőkijelzővel és meglepően erős processzorral rendelkezik.{n}Az integrált grafikus chipset emellett lehetővé teszi játékok futtatását és mivel a telefon saját alkalmazásfejlesztési platformmal bír, nagyszerű eszköz lehet a mobiljátékokhoz. A grPhone a(z) {0} dátumon válik elérhetővé."
+      "translation": "Ma a Apple, a korai PC iparban való szerepe és manapság pedig a hordozható zenelejátszójuk, a iPod miatt ismertté vált vállalat bejelentette, hogy kiadnak egy új erős mobiltelefont. A telefon érintőkijelzővel és meglepően erős processzorral rendelkezik.{n}Az integrált grafikus chipset emellett lehetővé teszi játékok futtatását és mivel a telefon saját alkalmazásfejlesztési platformmal bír, nagyszerű eszköz lehet a mobiljátékokhoz. A iPhone a(z) {0} dátumon válik elérhetővé."
     },
     {
-      "value": "Today, Grapple, the company responsible for the massively successful grPhone has announced their plans to release a tablet device called the grPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the grPad to do very well.",
-      "translation": "Ma a Grapple, a hihetetlenül sikeres grPhone-ért felelős vállalat bejelentette terveit, miszerint egy tabletet, a grPadot kívánja kiadni. A tablet nem újkeletű ötlet, de a korai próbálkozásokat valahogyan nem kapták fel. Sokan várják a grPad sikerét."
+      "value": "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.",
+      "translation": "Ma a Apple, a hihetetlenül sikeres iPhone-ért felelős vállalat bejelentette terveit, miszerint egy tabletet, a iPadot kívánja kiadni. A tablet nem újkeletű ötlet, de a korai próbálkozásokat valahogyan nem kapták fel. Sokan várják a iPad sikerét."
     },
     {
-      "value": "The mPad has received mixed reviews at launch, with many of them highlighting the fact that the mPad is indeed not the same as the grPad from Grapple. We will see what the future holds for this platform.",
-      "translation": "Az mPad vegyes fogadtatásban részesült megjelenésekor, amelyben sokan kiemelték azt a tényt, hogy az mPad valóban nem hasonlít a Grapple grPadjára. Majd meglátjuk, hogy mit tartogat a jövő e platform számára."
+      "value": "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.",
+      "translation": "Az Surface vegyes fogadtatásban részesült megjelenésekor, amelyben sokan kiemelték azt a tényt, hogy az Surface valóban nem hasonlít a Apple iPadjára. Majd meglátjuk, hogy mit tartogat a jövő e platform számára."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox Next will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox Series X will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A mBox rajongói számára, akik a konzol frissítésére várnak, nemsokára véget ér, mivel a Mirconoft bejelentette az mBox Next megjelenését a(z) {0} dátumon."
+      "translation": "A Xbox rajongói számára, akik a konzol frissítésére várnak, nemsokára véget ér, mivel a Microsoft bejelentette az Xbox Series X megjelenését a(z) {0} dátumon."
     },
     {
-      "value": " Mirconoft has lost a substantial share of the market since {0} released their {1} console.{n}",
-      "translation": " A Mirconoft lényeges piaci részesedést vesztett, mióta {0} megjelentette {1} konzolját.{n}"
+      "value": " Microsoft has lost a substantial share of the market since {0} released their {1} console.{n}",
+      "translation": " A Microsoft lényeges piaci részesedést vesztett, mióta {0} megjelentette {1} konzolját.{n}"
     },
     {
-      "value": "The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox into one small package. The strength of the hardware seems to match expectations.",
-      "translation": "Úgy tűnik az új konzol ötletesen integrálja a Mirconoft mBoxhoz készült saját mozgásérzékelőjét egyetlen kisebb csomagba. A hardver ereje úgy tűnik megfelel a várakozásnak."
+      "value": "The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox into one small package. The strength of the hardware seems to match expectations.",
+      "translation": "Úgy tűnik az új konzol ötletesen integrálja a Microsoft Xboxhoz készült saját mozgásérzékelőjét egyetlen kisebb csomagba. A hardver ereje úgy tűnik megfelel a várakozásnak."
     },
     {
       "value": " but we will see how well the new console competes with the popular {0} console.",
@@ -1825,8 +1825,8 @@ Languages["hu"] = {
       "translation": "Játékkiállítás"
     },
     {
-      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.",
-      "translation": "Kedves {0},\nAz utóbbi években figyelemmel követtük az előrehaladásodat és szeretnénk átnyújtani neked ezt a formális meghívót a bolygó legnagyobb játékkiállítására, a 'Games, Games, Games'-re, másnévena G3-ra.{n}Azzal, hogy saját kiállítóhelyed lesz a G3-on, rengeteg rajongót szerezhetsz és nem mellesleg a játékaidat is népszerűsítheted. Úgy gondoljuk a közönségünk örömmel látna téged is ott.\nKapcsolatba fogunk veled lépni az éves fülkelehetőségekkel. Reméljük a G3-on találkozunk.\nA G3 tanács."
+      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.",
+      "translation": "Kedves {0},\nAz utóbbi években figyelemmel követtük az előrehaladásodat és szeretnénk átnyújtani neked ezt a formális meghívót a bolygó legnagyobb játékkiállítására, a 'Electronic Entertainment Expo'-re, másnévena E3-ra.{n}Azzal, hogy saját kiállítóhelyed lesz a E3-on, rengeteg rajongót szerezhetsz és nem mellesleg a játékaidat is népszerűsítheted. Úgy gondoljuk a közönségünk örömmel látna téged is ott.\nKapcsolatba fogunk veled lépni az éves fülkelehetőségekkel. Reméljük a E3-on találkozunk.\nA E3 tanács."
     },
     {
       "value": "Goal Hint",
@@ -1976,8 +1976,8 @@ Languages["hu"] = {
       "translation": "Számítógépek beállítása"
     },
     {
-      "value": "Install Mirconoft BOSS on computers",
-      "translation": "Mirconoft BOSS telepítése a számítógépekre"
+      "value": "Install Microsoft Windows on computers",
+      "translation": "Microsoft Windows telepítése a számítógépekre"
     },
     {
       "value": "Debug program",
@@ -2618,8 +2618,8 @@ Languages["hu"] = {
       "translation": "A szoftver hardver nélkül mit sem ér. A szoftverfejlesztés szakértői vagyunk, de miért járnánk utána, hogy létre tudjuk-e hozni a saját hardverünket?"
     },
     {
-      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!",
-      "translation": "A kutatásunk befejeződött. Valóban hatalmas lehetőség előtt állunk. Ha létrehozzuk a saját hardverlaborunkat és megfelelő technológiai specialistákat alkalmazunk, még a saját játékkonzolunkat is megalkothatjuk!{n}Nem lenne olcsó és valószínűleg több évig is eltartana, de talán sikerülne például az mBoxot vagy Playsystemet is megszorongatnunk!"
+      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!",
+      "translation": "A kutatásunk befejeződött. Valóban hatalmas lehetőség előtt állunk. Ha létrehozzuk a saját hardverlaborunkat és megfelelő technológiai specialistákat alkalmazunk, még a saját játékkonzolunkat is megalkothatjuk!{n}Nem lenne olcsó és valószínűleg több évig is eltartana, de talán sikerülne például az Xboxot vagy PlayStationet is megszorongatnunk!"
     },
     {
       "value": "Before we can think about creating this lab we need at least one technology specialist on our team so this should be our priority.",
@@ -3625,24 +3625,24 @@ Languages["hu"] = {
       "translation": "Gyakorlás, gyakorlás, gyakorlás"
     },
     {
-      "value": "G3 Pixel Cup",
-      "translation": "G3 Pixelkupa"
+      "value": "E3 Pixel Cup",
+      "translation": "E3 Pixelkupa"
     },
     {
-      "value": "G3 Code Jam",
-      "translation": "G3 Kódbuli"
+      "value": "E3 Code Jam",
+      "translation": "E3 Kódbuli"
     },
     {
-      "value": "G3 Game Jam",
-      "translation": "G3 Játékbuli"
+      "value": "E3 Game Jam",
+      "translation": "E3 Játékbuli"
     },
     {
-      "value": "G3 Time Trials",
-      "translation": "G3 Időpróba"
+      "value": "E3 Time Trials",
+      "translation": "E3 Időpróba"
     },
     {
-      "value": "G3 Innovation Challenge",
-      "translation": "G3 Innovációs kihívás"
+      "value": "E3 Innovation Challenge",
+      "translation": "E3 Innovációs kihívás"
     },
     {
       "value": "Book studies",
@@ -4062,8 +4062,8 @@ Languages["hu"] = {
       "translation": "Kicsi stand"
     },
     {
-      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.",
-      "translation": "Ez egy kicsi elárusítóhely, ahol megmutathatod a piaci termékeidet. Nem túl lenyűgöző, de szokványos látvány a G3 területén."
+      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.",
+      "translation": "Ez egy kicsi elárusítóhely, ahol megmutathatod a piaci termékeidet. Nem túl lenyűgöző, de szokványos látvány a E3 területén."
     },
     {
       "value": "Medium Booth",
@@ -4080,8 +4080,8 @@ Languages["hu"] = {
       "translation": "Nagy stand"
     },
     {
-      "value": "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.",
-      "translation": "Ezzel a hellyel saját részleget kapunk a G3 főcsarnokában. Sok látogatóra számíthatunk."
+      "value": "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.",
+      "translation": "Ezzel a hellyel saját részleget kapunk a E3 főcsarnokában. Sok látogatóra számíthatunk."
     },
     {
       "value": "Custom",
@@ -4258,9 +4258,9 @@ Languages["hu"] = {
       "translation": "Költség: {0}"
     },
     {
-      "value": "Game Convention: G3",
+      "value": "Game Convention: E3",
       "comment": "heading",
-      "translation": "Játékkiállítás: G3"
+      "translation": "Játékkiállítás: E3"
     },
     {
       "value": "{0} Convention",
@@ -5456,46 +5456,46 @@ Languages["hu"] = {
       "translation": "Hiba"
     },
     {
-      "value": "Today, Ninvento has announced a new mobile console called the Ninvento GS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Ninvento has been struggling to regain their market lead ever since the TES 64 they still have a very strong position on the mobile market.{n}The Ninvento GS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
+      "value": "Today, Nintendo has announced a new mobile console called the Nintendo DS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Nintendo has been struggling to regain their market lead ever since the Nintendo 64 they still have a very strong position on the mobile market.{n}The Nintendo DS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A mai napon a Ninvento bejelentette új hordozható konzolja, a Ninvento GS elkészültét. Két képernyőjéből az egyik érintésérzékelős, így egyedi játékmenetet garantál. Bár a Ninvento a TES 64 óta küzd a piac visszaszerzéséért, még mindig erős a kézikonzolok terén.{n}A Ninvento GS meg fogja erősíteni a cég helyzetét és valószínűleg életet lehel a stagnáló kézikonzol piacba. A konzol a boltokba kerül {0}."
+      "translation": "A mai napon a Nintendo bejelentette új hordozható konzolja, a Nintendo DS elkészültét. Két képernyőjéből az egyik érintésérzékelős, így egyedi játékmenetet garantál. Bár a Nintendo a Nintendo 64 óta küzd a piac visszaszerzéséért, még mindig erős a kézikonzolok terén.{n}A Nintendo DS meg fogja erősíteni a cég helyzetét és valószínűleg életet lehel a stagnáló kézikonzol piacba. A konzol a boltokba kerül {0}."
     },
     {
-      "value": "Today, Mirconoft has announced their very own tablet device to combat the massive marketshare of Grapple's grPad device. The mPad features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The mPad seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
+      "value": "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A mai napon a Mirconoft bejelentette saját táblagépét, hogy versenybe szálljon a Grapple grPad eszközével. Az mPad remek beépített ultravékony billentyűzettel rendelkezik. A táblagép széles képernyővel és beépített tartóval lesz kapható.{n}Az mPad egy szokványos notebook és egy táblagép kombinációja, amely fel fogja rázni a piacot. Az új termék megjelenik a piacon {0}."
+      "translation": "A mai napon a Microsoft bejelentette saját táblagépét, hogy versenybe szálljon a Apple iPad eszközével. Az Surface remek beépített ultravékony billentyűzettel rendelkezik. A táblagép széles képernyővel és beépített tartóval lesz kapható.{n}Az Surface egy szokványos notebook és egy táblagép kombinációja, amely fel fogja rázni a piacot. Az új termék megjelenik a piacon {0}."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox One will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox One will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Az mBox rajongói számára a konzol frissítésére történő várakozás hamarosan véget ér, hiszen a Mirconoft bejelentette, hogy az mBox One elérhető lesz {0}."
+      "translation": "Az Xbox rajongói számára a konzol frissítésére történő várakozás hamarosan véget ér, hiszen a Microsoft bejelentette, hogy az Xbox One elérhető lesz {0}."
     },
     {
-      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous mBox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Mirconoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Micronoft's vision.",
-      "translation": "Az új konzol egy egyesített szórakoztató platform, amely hangirányítással és a gesztusokkal való irányításhoz hasznos kamerával van felszerelve. Az állandóan bekapcsolt kamera nem az egyetlen vitatott vonása a konzolnak, hiszen internetkapcsolatra is szüksége van napi egy alkalommal a működéshez. Továbbá a korábbi mBox játékokat sem támogatja, illetve bizonyos tiltások is vonatkoznak a játékok megosztása illetve újra eladása terén is.{n}Nyilvánvaló, hogy a Mirconoft a jelenlegi helyzetegyensúlyt kívánja megdönteni a jövő játékiparához való konzoljával, de az még nem biztos, hogy a játékosok egyetértenek a Micronoft elképzelésével."
+      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous Xbox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Microsoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Microsoft's vision.",
+      "translation": "Az új konzol egy egyesített szórakoztató platform, amely hangirányítással és a gesztusokkal való irányításhoz hasznos kamerával van felszerelve. Az állandóan bekapcsolt kamera nem az egyetlen vitatott vonása a konzolnak, hiszen internetkapcsolatra is szüksége van napi egy alkalommal a működéshez. Továbbá a korábbi Xbox játékokat sem támogatja, illetve bizonyos tiltások is vonatkoznak a játékok megosztása illetve újra eladása terén is.{n}Nyilvánvaló, hogy a Microsoft a jelenlegi helyzetegyensúlyt kívánja megdönteni a jövő játékiparához való konzoljával, de az még nem biztos, hogy a játékosok egyetértenek a Microsoft elképzelésével."
     },
     {
-      "value": "Just after Mirconoft have announced their new bet in the upcoming console generation, Vonny has announced that they will release their new, long-awaited console, the Playsystem 4, {0}. The console seems to do everything that the Playsystem 3 did, only better.{n}Unlike the mBox One, the Playsystem 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Vonny fans being disappointed",
+      "value": "Just after Microsoft have announced their new bet in the upcoming console generation, Sony has announced that they will release their new, long-awaited console, the PlayStation 4, {0}. The console seems to do everything that the PlayStation 3 did, only better.{n}Unlike the Xbox One, the PlayStation 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Sony fans being disappointed",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "Éppen azután, hogy a Mirconoft feltette tétjét az elkövetkező konzolgenerációra, a Vonny bejelentette új, régóta várt konzolját, a Playsystem 4-et, {0}. Úgy tűnik, hogy a konzol mindent tud, amit a Playsystem 3 is tudott, csak még jobban.{n}Az mBox konzollal ellentétben a Playsystem 4 nem igényel állandó internetkapcsolatot, plusz jóval felhasználóbarátabb is. Szerintünk kevés az esély arra, hogy a Vonny rajongói csalódjanak a termékben"
+      "translation": "Éppen azután, hogy a Microsoft feltette tétjét az elkövetkező konzolgenerációra, a Sony bejelentette új, régóta várt konzolját, a PlayStation 4-et, {0}. Úgy tűnik, hogy a konzol mindent tud, amit a PlayStation 3 is tudott, csak még jobban.{n}Az Xbox konzollal ellentétben a PlayStation 4 nem igényel állandó internetkapcsolatot, plusz jóval felhasználóbarátabb is. Szerintünk kevés az esély arra, hogy a Sony rajongói csalódjanak a termékben"
     },
     {
-      "value": "Vonny and {0}",
-      "translation": "Vonny és a(z) {0}"
+      "value": "Sony and {0}",
+      "translation": "Sony és a(z) {0}"
     },
     {
-      "value": "A company by the name of RiseVR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Visorius looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
-      "translation": "Egy RiseVR nevű cég kifejlesztett egy virtuális valóság headset eszközt, amely az ígéretek szerint megnyitja az utat a 3D világban elmerüléshez. Az új eszköz, a Visorius, ugyan csak egy pár nagyméretű síszemüveghez hasonlít, de nagy látóteret biztosít a majdnem tökéletes mozgásérzékelése mellett."
+      "value": "A company by the name of Oculus VR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Oculus Rift looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
+      "translation": "Egy Oculus VR nevű cég kifejlesztett egy virtuális valóság headset eszközt, amely az ígéretek szerint megnyitja az utat a 3D világban elmerüléshez. Az új eszköz, a Oculus Rift, ugyan csak egy pár nagyméretű síszemüveghez hasonlít, de nagy látóteret biztosít a majdnem tökéletes mozgásérzékelése mellett."
     },
     {
-      "value": "Mirconoft has announced their plans to release a completely revamped version of the mBox {0} called mBox Next. The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox One into one small package.{n}Visually, the mBox Next is reminiscent of the earlier mBox 360 with a much lighter tone marking a departure from the bulky and dark style of the mBox One. The technology of the mBox Next seems promising  ",
+      "value": "Microsoft has announced their plans to release a completely revamped version of the Xbox {0} called Xbox Series X. The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox One into one small package.{n}Visually, the Xbox Series X is reminiscent of the earlier Xbox 360 with a much lighter tone marking a departure from the bulky and dark style of the Xbox One. The technology of the Xbox Series X seems promising  ",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "A Mirconoft bejelentette az mBox teljesen új változatát {0} mBox Next néven. Az új konzol okosan integrálja a Mirconoft saját mozgásérzékelőjét az mBox One konzolba egy kis kiegészítőként.{n}Külsőre az mBox Next a korábbi mBox 360-ra hasonlít, csak világosabb színben (ezzel is különbözzön az mBox One sötétebb színétől). Az mBox Next technológiája ígéretetesnek tűnik…  "
+      "translation": "A Microsoft bejelentette az Xbox teljesen új változatát {0} Xbox Series X néven. Az új konzol okosan integrálja a Microsoft saját mozgásérzékelőjét az Xbox One konzolba egy kis kiegészítőként.{n}Külsőre az Xbox Series X a korábbi Xbox 360-ra hasonlít, csak világosabb színben (ezzel is különbözzön az Xbox One sötétebb színétől). Az Xbox Series X technológiája ígéretetesnek tűnik…  "
     },
     {
-      "value": "Many have expected that Vonny will announce a new platform before Mirconoft's mBox Next will hit the market and, today, Vonny did just that. Keeping with company tradition, and in contrast to competitor Mirconoft's naming practices, the newly announced console is aptly named Playsystem 5.{n}The Playsystem 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early Playsystem 3. The new system promises to be a solid update",
+      "value": "Many have expected that Sony will announce a new platform before Microsoft's Xbox Series X will hit the market and, today, Sony did just that. Keeping with company tradition, and in contrast to competitor Microsoft's naming practices, the newly announced console is aptly named PlayStation 5.{n}The PlayStation 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early PlayStation 3. The new system promises to be a solid update",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "Sokan várták a Vonny bejelentését egy új platformról azután, hogy a Mirconoft mBox Next piacra került. A mai nap ez meg is történt, így a Vonny a cég tradíciójáként, és a versenytárs Mirconoft névadási gyakorlatára reagálva az újonnan bejelentett konzolt Playsystem 5 névvel látta el.{n}A Playsystem 5 a korábbiak fejlesztése, boltokba kerül {0}, alakjában a korai Playsystem 3-ra hasonlít. Az új rendszer az ígéretek szerint erős fejlesztést képvisel"
+      "translation": "Sokan várták a Sony bejelentését egy új platformról azután, hogy a Microsoft Xbox Series X piacra került. A mai nap ez meg is történt, így a Sony a cég tradíciójáként, és a versenytárs Microsoft névadási gyakorlatára reagálva az újonnan bejelentett konzolt PlayStation 5 névvel látta el.{n}A PlayStation 5 a korábbiak fejlesztése, boltokba kerül {0}, alakjában a korai PlayStation 3-ra hasonlít. Az új rendszer az ígéretek szerint erős fejlesztést képvisel"
     },
     {
       "value": "Looking at our past multi-platform games it becomes clear that we should be able to drastically reduce the cost of developing a single game for multiple platforms if we could better optimize our game engines for multi-platform development.",
@@ -5888,8 +5888,8 @@ Languages["hu"] = {
       "translation": "elég fontos"
     },
     {
-      "value": "After a massive public backlash to the controversial features announced for the upcoming mBox One, Mirconoft has today published a letter outlining their change of plans. The mBox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
-      "translation": "A hamarosan érkező mBox One bejelentett tulajdonságai nagy felháborodást keltettek. Így ma a Mirconoft bejelentette, hogy megváltoztatja ezeket. Az mBox One számára nem lesz szükséges az állandó internetkapcsolat, sőt a játékok megosztására és eladására vonatkozó tiltások is megszűnnek.{n}Egyértelmű hogy a különböző és jóval népszerűbb stratégiák - mint pl. a {0} cég stratégiája -, valamint a hangjukat hallató játékosok miatt kényszerültek erre a döntésre."
+      "value": "After a massive public backlash to the controversial features announced for the upcoming Xbox One, Microsoft has today published a letter outlining their change of plans. The Xbox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
+      "translation": "A hamarosan érkező Xbox One bejelentett tulajdonságai nagy felháborodást keltettek. Így ma a Microsoft bejelentette, hogy megváltoztatja ezeket. Az Xbox One számára nem lesz szükséges az állandó internetkapcsolat, sőt a játékok megosztására és eladására vonatkozó tiltások is megszűnnek.{n}Egyértelmű hogy a különböző és jóval népszerűbb stratégiák - mint pl. a {0} cég stratégiája -, valamint a hangjukat hallató játékosok miatt kényszerültek erre a döntésre."
     },
     {
       "value": "A first test left some players feeling a little motion-sick but with the right game this technology can surely deliver a new level of immersion.",
@@ -5900,8 +5900,8 @@ Languages["hu"] = {
       "translation": "Jobb felhasználói élmény"
     },
     {
-      "value": "Visorius Support",
-      "translation": "Visorius támogatás"
+      "value": "Oculus Rift Support",
+      "translation": "Oculus Rift támogatás"
     },
     {
       "value": "11 out of 10. Nuff said.",
@@ -6009,9 +6009,9 @@ Languages["hu"] = {
       "translation": "Főnök, az irodára ráférne egy felújítás, plusz a számítógépes rendszereink is elavulttá váltak. Egy kis befektetéssel modern irodát és fejlett számítógépeket kapnánk.\nFel akarod újítani az irodát?"
     },
     {
-      "value": "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.",
+      "value": "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.",
       "comment": "{0} company name",
-      "translation": "Tisztelt {0}!\nMivel a G3 válik a játékfejlesztők legnagyobb találkozójává, elhatároztuk, hogy nem hagyjuk kihasználatlanul. Mától kezdve az éven különféle játékfejlesztési kihívásokat adunk, ahol a világ játékfejlesztői megmérkőzhetnek egymással.{n}Nagyszerű módja lesz annak, hogy a játékfejlesztők új dolgokat tanuljanak. Bármikor csatlakozhat, örömmel várjuk. Nincsenek díjak, de remek alkalom a képességek fejlesztésére.\nA G3 tanácsa"
+      "translation": "Tisztelt {0}!\nMivel a E3 válik a játékfejlesztők legnagyobb találkozójává, elhatároztuk, hogy nem hagyjuk kihasználatlanul. Mától kezdve az éven különféle játékfejlesztési kihívásokat adunk, ahol a világ játékfejlesztői megmérkőzhetnek egymással.{n}Nagyszerű módja lesz annak, hogy a játékfejlesztők új dolgokat tanuljanak. Bármikor csatlakozhat, örömmel várjuk. Nincsenek díjak, de remek alkalom a képességek fejlesztésére.\nA E3 tanácsa"
     },
     {
       "value": "Hi, this is {0} from {1}. I got word that {2} is working on a new game.\nWould you be willing to share some information on your current game project and do an interview about it?",
@@ -6047,9 +6047,9 @@ Languages["hu"] = {
       "translation": "{0} már nem támogatott.\nÖsszesen erre a platformra {1} játékot adtál ki, és {2} pénzt kerestél vele!"
     },
     {
-      "value": "Ninvento has revealed that their bid in the next generation of consoles will be called the Wuu. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Ninvento has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wuu is said to be available {0}.",
+      "value": "Nintendo has revealed that their bid in the next generation of consoles will be called the Wii U. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Nintendo has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wii U is said to be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Ninvento bejelentette a konzolok új generációját az új Wuu nevű konzoljával. Az új konzol beépített kijelzővel felszerelt kontrollerrel érkezik.{n}Eszerint a helyi többszemélyes játékok sokkal érdekesebbek lesznek, hogy minden játékosnak saját képernyőt biztosít. A Ninvento mindig az újítás élharcosa volt, és úgy tűnik, hogy ez a konzol ugyanilyen bátor lépés lesz.\nA Wuu elérhető lesz {0}."
+      "translation": "A Nintendo bejelentette a konzolok új generációját az új Wii U nevű konzoljával. Az új konzol beépített kijelzővel felszerelt kontrollerrel érkezik.{n}Eszerint a helyi többszemélyes játékok sokkal érdekesebbek lesznek, hogy minden játékosnak saját képernyőt biztosít. A Nintendo mindig az újítás élharcosa volt, és úgy tűnik, hogy ez a konzol ugyanilyen bátor lépés lesz.\nA Wii U elérhető lesz {0}."
     },
     {
       "value": "Just as the industry seems to have silently accepted the slow demise of PC gaming as more and more games are primarily developed for consoles, there seems to be a resurgence of the PC market.{n}New powerful and affordable hardware, a growing indie-developer scene and the rise of crowd-funded financing has meant a slew of new exciting projects hitting the PC market.\nIt seems that the PC market will only grow stronger in the coming years.{n}For console lovers, this isn't bad news either as many PC games are also ported to the most successful consoles.",
@@ -6165,8 +6165,8 @@ Languages["hu"] = {
       "translation": "Visszautasítod"
     },
     {
-      "value": "Out of nowhere, a new company called KickIT has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'OYA', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe OYA is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the OYA will be under 100cr.{n} KickIT also stated that every game on the OYA will offer a free DEMO. The OYA will be available {0}.",
-      "translation": "Hatalmas médiavihart kavart egy KickIT névre hallgató új cég, akik szinte a semmiből hoztak létre egy sikeres új játékkonzolt a közösségi finanszírozás segítségével csupán 8 óra leforgása alatt.{n}Az 'OYA' névre keresztelt konzol hasonló technológiát használ, mint a modern telefonok és táblagépek és a játékokat kizárólag a saját online boltjukból szolgálják ki.\nAz OYA egy kocka alakú konzol és sokkal kisebb, mint a legtöbb gamepad. De nem csak az alakja az egyetlen, amiben kisebb, a fejlesztő állítása szerint az OYA árcéduláján kevesebb, mint 100kr lesz.{n} A KickIt azt is kijelentette, hogy minden OYA játékhoz ingyen demót biztosítanak. Az OYA megjelenési dátuma {0}."
+      "value": "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.",
+      "translation": "Hatalmas médiavihart kavart egy Ouya, Inc. névre hallgató új cég, akik szinte a semmiből hoztak létre egy sikeres új játékkonzolt a közösségi finanszírozás segítségével csupán 8 óra leforgása alatt.{n}Az 'Ouya' névre keresztelt konzol hasonló technológiát használ, mint a modern telefonok és táblagépek és a játékokat kizárólag a saját online boltjukból szolgálják ki.\nAz Ouya egy kocka alakú konzol és sokkal kisebb, mint a legtöbb gamepad. De nem csak az alakja az egyetlen, amiben kisebb, a fejlesztő állítása szerint az Ouya árcéduláján kevesebb, mint 100kr lesz.{n} A KickIt azt is kijelentette, hogy minden Ouya játékhoz ingyen demót biztosítanak. Az Ouya megjelenési dátuma {0}."
     },
     {
       "value": "Game dev gems",
@@ -6562,9 +6562,9 @@ Languages["hu"] = {
       "translation": "Mentőcsomag"
     },
     {
-      "value": "G3 training",
+      "value": "E3 training",
       "comment": "heading",
-      "translation": "G3-tréning"
+      "translation": "E3-tréning"
     },
     {
       "value": "R&D lab",
@@ -6934,8 +6934,8 @@ Languages["hu"] = {
       "translation": "De meséltem róla a haveroknak, szóval megvolt az ingyenreklám!"
     },
     {
-      "value": "- Sent from my grPhone.",
-      "translation": "– a grPhone-omról küldve"
+      "value": "- Sent from my iPhone.",
+      "translation": "– a iPhone-omról küldve"
     },
     {
       "value": "PS: I want to work in the games industry. Do you have a job for me?",
@@ -7083,13 +7083,13 @@ Languages["hu"] = {
       "translation": "Technika"
     },
     {
-      "value": "Ninvento has today revealed their upcoming game console: The Ninvento Swap. The device seems to function both as a portable console and as a home console. When the Swap is removed from its docking station, unique controller pads called 'Fun-Pads' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Ninvento has frequently managed to land successes with odd devices in the past. The Swap is said to hit markets {0}.",
+      "value": "Nintendo has today revealed their upcoming game console: The Nintendo Switch. The device seems to function both as a portable console and as a home console. When the Nintendo Switch is removed from its docking station, unique controller pads called 'Joy-Con' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Nintendo has frequently managed to land successes with odd devices in the past. The Nintendo Switch is said to hit markets {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "A Ninvento ma bemutatta legújabb játékkonzolját, amelyet Ninvento Swap névre keresztelt. A közlemény alapján úgy tűnik, az új eszköz egyben mobil játékonzol és otthoni játékközpont is. Amikor a Swapot kivesszük a dokkolójából, a különálló Fun-Pad kontrollereket a képernyő széléhez erősítve egy teljes értékű kézi játékkonzolt kapunk.{n}A bejelentés vegyes fogadtatásra talált: sokan vannak azon a véleményen, hogy az új konzol két lovat próbál megülni egyszerre, de sem az alkalmi, sem a hardcore játékosok igényeit nem fogja teljes mértékben kielégíteni. Másoknak azonban tetszik a konzol különleges dizájnja, és rámutattak, hogy a Ninvento a múltban is sikerre vitt elsőre szokatlannak tűnő eszközöket. A Swap várhatóan {0} lesz kapható."
+      "translation": "A Nintendo ma bemutatta legújabb játékkonzolját, amelyet Nintendo Switch névre keresztelt. A közlemény alapján úgy tűnik, az új eszköz egyben mobil játékonzol és otthoni játékközpont is. Amikor a Nintendo Switchot kivesszük a dokkolójából, a különálló Fun-Pad kontrollereket a képernyő széléhez erősítve egy teljes értékű kézi játékkonzolt kapunk.{n}A bejelentés vegyes fogadtatásra talált: sokan vannak azon a véleményen, hogy az új konzol két lovat próbál megülni egyszerre, de sem az alkalmi, sem a hardcore játékosok igényeit nem fogja teljes mértékben kielégíteni. Másoknak azonban tetszik a konzol különleges dizájnja, és rámutattak, hogy a Nintendo a múltban is sikerre vitt elsőre szokatlannak tűnő eszközöket. A Nintendo Switch várhatóan {0} lesz kapható."
     },
     {
-      "value": "The recently released Ninvento Swap console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Ninvento has now published an official statement to confirm that game cartridges for the Swap are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Swap is turning out to be quite popular with gamers around the globe.",
-      "translation": "A nemrégiben megjelent Ninvento Swap konzol valósággal felkavarta a közösségi médiát. Minden azzal kezdődött, hogy a konzol egyik újdonsült tulajdonosa megnyalt egy játékkazettát, és megosztotta, mennyire rossz ízű. Hamarosan több ezren ismételték meg a kísérletet, és osztották meg tapasztalataikat a közösségi oldalakon a játékkazetták ízéről, egyben másokat is arra bátorítva, hogy kövessék a példájukat.{n}A Ninvento mostanra közleményben tájékoztatta a vásárlókat arról, hogy a Swap játékkazettáit denatórium-benzoátot tartalmazó, nem mérgező keserítő adalékkal kezelték. A kezelés célja nyilvánvalóan az, hogy a kisgyerekek ne vegyék a szájukba és nyeljék le a viszonylag kicsi kazettákat.{n}A konzol kezdeti fogadtatása mindenesetre sokkal pozitívabb volt, mint a kazetták íze – a játékosok világszerte gyorsan megszerették a Swapot."
+      "value": "The recently released Nintendo Switch console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Nintendo has now published an official statement to confirm that game cartridges for the Nintendo Switch are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Nintendo Switch is turning out to be quite popular with gamers around the globe.",
+      "translation": "A nemrégiben megjelent Nintendo Switch konzol valósággal felkavarta a közösségi médiát. Minden azzal kezdődött, hogy a konzol egyik újdonsült tulajdonosa megnyalt egy játékkazettát, és megosztotta, mennyire rossz ízű. Hamarosan több ezren ismételték meg a kísérletet, és osztották meg tapasztalataikat a közösségi oldalakon a játékkazetták ízéről, egyben másokat is arra bátorítva, hogy kövessék a példájukat.{n}A Nintendo mostanra közleményben tájékoztatta a vásárlókat arról, hogy a Nintendo Switch játékkazettáit denatórium-benzoátot tartalmazó, nem mérgező keserítő adalékkal kezelték. A kezelés célja nyilvánvalóan az, hogy a kisgyerekek ne vegyék a szájukba és nyeljék le a viszonylag kicsi kazettákat.{n}A konzol kezdeti fogadtatása mindenesetre sokkal pozitívabb volt, mint a kazetták íze – a játékosok világszerte gyorsan megszerették a Nintendo Switchot."
     },
     {
       "value": "Approximately {0}% of players pirated {1}.",

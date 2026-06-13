@@ -255,7 +255,7 @@ var Training = {};
   categoryDisplayName = "Practice, Practice, Practice".localize();
   training.designTraining2 = {
     id: "designTraining2",
-    name: "G3 Pixel Cup".localize(),
+    name: "E3 Pixel Cup".localize(),
     cost: 7E4,
     pointsCost: 10,
     duration: 2E4,
@@ -271,11 +271,11 @@ var Training = {};
     categoryDisplayName: categoryDisplayName,
     isSkillTraining: !0
   };
-  training.techTraining2 = { id: "techTraining2", name: "G3 Code Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 1, dF: 0.2, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
-  training.holisticTraining2 = { id: "holisticTraining2", name: "G3 Game Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.5, dF: 0.5, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.techTraining2 = { id: "techTraining2", name: "E3 Code Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 1, dF: 0.2, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.holisticTraining2 = { id: "holisticTraining2", name: "E3 Game Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.5, dF: 0.5, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
   training.speedTraining2 = {
     id: "speedTraining2",
-    name: "G3 Time Trials".localize(),
+    name: "E3 Time Trials".localize(),
     cost: 7E4,
     pointsCost: 10,
     duration: 2E4,
@@ -291,7 +291,7 @@ var Training = {};
     categoryDisplayName: categoryDisplayName,
     isSkillTraining: !0
   };
-  training.researchTraining2 = { id: "researchTraining2", name: "G3 Innovation Challenge".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.1, dF: 0.1, rF: 1, sF: 0.1, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.researchTraining2 = { id: "researchTraining2", name: "E3 Innovation Challenge".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.1, dF: 0.1, rF: 1, sF: 0.1, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
   category = "Book studies";
   categoryDisplayName = "Book studies".localize();
   training.holisticTraining = {

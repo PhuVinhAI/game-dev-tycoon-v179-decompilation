@@ -4,7 +4,7 @@
  *
  * Nhiệm vụ chính:
  * - proceedOneWeek: tick mỗi tuần — bán hàng, chi phí tháng, cổ tức (pirate mode),
- *   trend, hội chợ game (G3/convention riêng), platform ra mắt/khai tử.
+ *   trend, hội chợ game (E3/convention riêng), platform ra mắt/khai tử.
  * - releaseGame/trashGame: chốt một dự án game (review + tính doanh số + hợp đồng).
  * - getD/getT/getR/getDuration: công thức sinh điểm Design/Tech/Research và thời
  *   lượng cho từng work item ("focus" = giai đoạn dev, "feature" = công nghệ).

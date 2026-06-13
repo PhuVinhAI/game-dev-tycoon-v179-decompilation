@@ -562,13 +562,13 @@ function snapshotGeneralHelpers(ctx) {
         var optimizedGame = {
           gameSize: 'large',
           flags: { techLevel: 2.5 },
-          platforms: [{ id: 'PC' }, { id: 'G64' }, { id: 'TES' }],
+          platforms: [{ id: 'PC' }, { id: 'C64' }, { id: 'NES' }],
           engine: { parts: [{ id: 'MultiPlatformOptimized' }] },
         };
         var regularGame = {
           gameSize: 'large',
           flags: { techLevel: 2.5 },
-          platforms: [{ id: 'PC' }, { id: 'G64' }, { id: 'TES' }],
+          platforms: [{ id: 'PC' }, { id: 'C64' }, { id: 'NES' }],
           engine: { parts: [] },
         };
         var features = [{ v: 5 }, { v: 10 }];
@@ -997,7 +997,7 @@ function snapshotCompanyModel(ctx) {
           { id: 'CustomBox1', isCustom: true, saleCancelled: true },
           { id: 'CustomBox2', isCustom: true, saleCancelled: false },
         ];
-        company.availablePlatforms = [{ id: 'G64' }];
+        company.availablePlatforms = [{ id: 'C64' }];
         company.flags.featureResponsibility = { Engine: 0 };
         company.flags.nextGameHypeBonus = 7;
         company.currentGame = { costs: 100, releaseWeek: null, hypePoints: 5 };
@@ -1217,7 +1217,7 @@ function largeModelPrelude() {
       Platforms = {
         allPlatforms: [
           { id: 'PC', name: 'PC' },
-          { id: 'G64', name: 'G64' },
+          { id: 'C64', name: 'C64' },
         ],
       };
       Missions = {
@@ -1465,7 +1465,7 @@ function largeModelPrelude() {
         activeNotifications: [],
         sidebarNotifications: [],
         licencedPlatforms: [{ id: 'PC' }],
-        availablePlatforms: [{ id: 'G64' }],
+        availablePlatforms: [{ id: 'C64' }],
         staff: [{
           id: 3,
           name: 'Loaded Dev',

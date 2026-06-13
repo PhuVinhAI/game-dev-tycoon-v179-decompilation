@@ -979,7 +979,7 @@ Languages["vi"] = {
       "translation": "Không công bố"
     },
     {
-      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.",
+      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.",
       "translation": "Trong một thông cáo bất ngờ, {0}, một công ty nổi tiếng với các game như {1} đã tiết lộ rằng họ đang làm việc trên console game độc quyền của riêng mình. Console có tên {2} được cho là sẽ cạnh tranh với các console cao cấp từ các công ty như Microsoft và Sony.{n}Chúng tôi rất mong chờ xem console mới này sẽ tạo ra tác động như thế nào."
     },
     {
@@ -1366,24 +1366,24 @@ Languages["vi"] = {
       "translation": "muộn hơn năm nay"
     },
     {
-      "value": "Recent market studies suggest that the Govodore G64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
+      "value": "Recent market studies suggest that the Commodore 64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
       "translation": "Các nghiên cứu thị trường gần đây cho thấy Commodore 64 đang dần bán chạy hơn các đối thủ trong ngành máy tính cá nhân. Người tiêu dùng ưa chuộng mức giá thấp, khả năng có sẵn cao và cấu hình phần cứng linh hoạt hơn so với các máy tính gia đình khác.{n}Các chuyên gia cho rằng điều này có thể đánh dấu sự kết thúc của các nhà sản xuất phần cứng cạnh tranh."
     },
     {
-      "value": "Recent market data shows that the Govodore G64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a G64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
+      "value": "Recent market data shows that the Commodore 64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a Commodore 64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
       "translation": "Dữ liệu thị trường gần đây cho thấy Commodore 64 dần mất thị phần trước các nhà sản xuất máy tính cá nhân khác.{n}Trong một tuyên bố không chính thức, một nhân viên của Commodore 64 cho biết công ty đã không thành công trong việc giới thiệu các máy tính có giá cao hơn để cạnh tranh với các máy tính cá nhân mới hơn và tiên tiến hơn."
     },
     {
-      "value": "Hardware manufacturers around the world were surprised today as Govodore, the creator of the popular G64, has filed for bankruptcy.{n}Govodore failed to introduce a higher priced alternative and was forced to shut down production of the G64. The platform will retire from the market {0}.",
+      "value": "Hardware manufacturers around the world were surprised today as Commodore, the creator of the popular Commodore 64, has filed for bankruptcy.{n}Commodore failed to introduce a higher priced alternative and was forced to shut down production of the Commodore 64. The platform will retire from the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Các nhà sản xuất phần cứng trên toàn thế giới đã rất bất ngờ hôm nay khi Commodore, nhà tạo ra dòng Commodore 64 nổi tiếng, đã nộp đơn phá sản.{n}Commodore đã không thành công trong việc giới thiệu sản phẩm thay thế có giá cao hơn và buộc phải ngừng sản xuất Commodore 64. Nền tảng này sẽ rút lui khỏi thị trường {0}."
     },
     {
-      "value": "According to rumours the Japanese company Ninvento is planning to launch its very own home gaming console. Ninvento is known for the widely successful arcade game 'Dinkey King'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Ninvento will deliver.",
+      "value": "According to rumours the Japanese company Nintendo is planning to launch its very own home gaming console. Nintendo is known for the widely successful arcade game 'Donkey Kong'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Nintendo will deliver.",
       "translation": "Theo tin đồn, công ty Nhật Bản Nintendo đang lên kế hoạch ra mắt máy chơi game gia đình riêng của họ. Nintendo được biết đến với tựa game arcade rất thành công là 'Donkey Kong'.{n}Nhiều chuyên gia trong ngành hoài nghi rằng máy chơi game gia đình sẽ phát triển, nhưng chúng tôi rất mong chờ xem Nintendo sẽ mang đến sản phẩm gì."
     },
     {
-      "value": "Today, Ninvento has confirmed recent rumours and announced their plans to release a new home gaming console called 'TES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
+      "value": "Today, Nintendo has confirmed recent rumours and announced their plans to release a new home gaming console called 'NES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Nintendo đã xác nhận các tin đồn gần đây và thông báo kế hoạch ra mắt máy chơi game gia đình mới có tên 'NES' {0}. Máy chơi game này hỗ trợ các game dùng cartridge và có tay cầm được thiết kế độc đáo."
     },
@@ -1392,20 +1392,20 @@ Languages["vi"] = {
       "translation": "Các nghiên cứu gần đây cho thấy sự đa dạng ngày càng tăng của các thiết bị chơi game cũng tạo ra thị trường cho các tựa game chuyên biệt hơn. Một số nền tảng trở nên phổ biến hơn với người chơi trẻ tuổi, trong khi số khác phục vụ cho nhóm độ tuổi trưởng thành hơn.{n}Khi ngày càng có nhiều nhà phát triển tham gia thị trường, chúng tôi dự kiến các nhà phát triển sẽ tập trung game của mình vào các nhóm độ tuổi cụ thể để tạo được ảnh hưởng thực sự."
     },
     {
-      "value": "The recently released TES home console by Ninvento has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the TES and playing with a controller is so much more fun than on a keyboard.'",
+      "value": "The recently released NES home console by Nintendo has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the NES and playing with a controller is so much more fun than on a keyboard.'",
       "translation": "Máy chơi game gia đình NES mới ra mắt của Nintendo đã chứng minh được thành công lớn. Doanh số đã vượt xa kỳ vọng.{n}Một khách hàng chia sẻ: 'Tôi thích các game đi kèm với NES, còn chơi bằng tay cầm vui hơn nhiều so với dùng bàn phím.'"
     },
     {
-      "value": "Following the massive success of the TES console there are now rumours circulating that Vena, another Japanese company, is planning to release a home gaming console on their own.",
+      "value": "Following the massive success of the NES console there are now rumours circulating that Sega, another Japanese company, is planning to release a home gaming console on their own.",
       "translation": "Sau thành công lớn của máy chơi game NES, hiện đang có tin đồn rằng Sega, một công ty Nhật Bản khác, đang lên kế hoạch tự ra mắt máy chơi game gia đình riêng."
     },
     {
-      "value": "Today, Vena has confirmed recent rumours about a new gaming console and announced the Master V.\nThe company claims that the Master V is technically superior to the massively successful TES by Ninvento and plans to release it {0}.",
+      "value": "Today, Sega has confirmed recent rumours about a new gaming console and announced the Master System.\nThe company claims that the Master System is technically superior to the massively successful NES by Nintendo and plans to release it {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Sega đã xác nhận những tin đồn gần đây về một hệ máy chơi game mới và công bố Master System.\nCông ty tuyên bố Master System vượt trội về mặt kỹ thuật so với NES cực kỳ thành công của Nintendo và dự định phát hành nó {0}."
     },
     {
-      "value": "The recently released gaming console, Master V by Vena, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
+      "value": "The recently released gaming console, Master System by Sega, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
       "translation": "Hệ máy chơi game Master System của Sega vừa được phát hành đã làm khuấy động thị trường trên toàn thế giới.\nCác chuyên gia ngành cho biết hệ máy này không được tiếp thị tốt lắm ở Bắc Mỹ, nhưng sẽ phát triển mạnh ở các khu vực khác trên thế giới."
     },
     {
@@ -1413,133 +1413,133 @@ Languages["vi"] = {
       "translation": "Khi sự quan tâm đến trò chơi điện tử ngày càng tăng, độc giả của các tạp chí trò chơi điện tử cũng ngày càng đông. Những tạp chí này mang đến một cách mới tuyệt vời để các nhà phát triển game quảng bá những game sắp ra mắt của họ."
     },
     {
-      "value": "Today, Ninvento has announced that they will introduce a portable gaming device called Gameling. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Gameling is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Gameling is said to hit shelves {0}.",
+      "value": "Today, Nintendo has announced that they will introduce a portable gaming device called Game Boy. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Game Boy is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Game Boy is said to hit shelves {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Nintendo đã công bố rằng họ sẽ giới thiệu một thiết bị chơi game cầm tay tên là Game Boy. Thiết bị này có băng game có thể thay đổi, màn hình đơn sắc trên nền xanh lá, loa tích hợp và thậm chí hỗ trợ chơi nhiều người qua cáp kết nối.{n}So với PC và các hệ máy chơi game khác, Game Boy khá yếu, nhưng với chi phí thấp hơn và tính di động tuyệt vời, nó có thể thu hút lượng người dùng rất lớn.{n}Game Boy được cho là sẽ lên kệ {0}."
     },
     {
-      "value": "Vena, creator of the Master V console, has announced the Vena Gear, a portable console to directly compete against the Gameling from Ninvento.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Vena Gear has basically the full power of the Master V, except that you can take it with you. The Vena Gear also has a full color screen'.{n}Will this device topple the Gameling? We will see. The Vena Gear will debut {0}.",
+      "value": "Sega, creator of the Master System console, has announced the Game Gear, a portable console to directly compete against the Game Boy from Nintendo.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Game Gear has basically the full power of the Master System, except that you can take it with you. The Game Gear also has a full color screen'.{n}Will this device topple the Game Boy? We will see. The Game Gear will debut {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Sega, nhà tạo ra hệ máy Master System, đã công bố Game Gear, một hệ máy cầm tay cạnh tranh trực tiếp với Game Boy của Nintendo.{n}Người phát ngôn của công ty cho biết, 'Khác với các thiết bị tương tự trên thị trường vốn không thể sánh với máy chơi game console, Game Gear về cơ bản có toàn bộ sức mạnh của Master System, chỉ khác là bạn có thể mang nó theo. Game Gear cũng có màn hình màu đầy đủ'.{n}Liệu thiết bị này có lật đổ Game Boy? Chúng ta sẽ chờ xem. Game Gear sẽ ra mắt {0}."
     },
     {
-      "value": "Vena has announced that they will release a new gaming console {0}. The Vena Oasis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Vena said at the announcement, 'The Oasis is a new start, it will be the genesis of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
+      "value": "Sega has announced that they will release a new gaming console {0}. The Sega Genesis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Sega said at the announcement, 'The Genesis is a new start, the beginning of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Sega đã thông báo rằng họ sẽ phát hành một hệ máy chơi game mới {0}. Sega Genesis có đồ họa và âm thanh 16-bit, hứa hẹn mang đến một kiểu trải nghiệm chơi game mới.{n}Trong buổi công bố, Sega cho biết, 'Genesis là một khởi đầu mới, nó sẽ là khởi nguyên của một thế hệ máy chơi game mới và chúng tôi tin rằng nó sẽ thể hiện rất tốt trên thị trường'. Một số game đã được công bố cho hệ máy này cho thấy nó sẽ hấp dẫn nhóm khán giả trưởng thành hơn."
     },
     {
-      "value": "Today, Ninvento announced the much anticipated successor to the popular TES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the Super TES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
+      "value": "Today, Nintendo announced the much anticipated successor to the popular NES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the SNES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
       "translation": "Hôm nay, Nintendo công bố phiên bản kế nhiệm được mong đợi từ lâu của hệ máy NES nổi tiếng. 'Đây là hệ máy tuyệt vời nhất mà chúng tôi từng chế tạo. Nó sở hữu đồ họa và âm thanh 16-bit tối tân. Đơn giản là nó rất super, và đó là lý do chúng tôi quyết định gọi nó là SNES!'.{n}Người hâm mộ trên toàn thế giới đã chờ đợi khoảnh khắc này và có vẻ họ sẽ không thất vọng."
     },
     {
-      "value": "The media is abuzz with the latest news from this year's Entertainment Conference. In a surprise announcement Vonny, a company known for general electronics has presented a prototype console called the Play System.{n}Apparently Vonny has collaborated with Ninvento, creators of the beloved and successful TES and Super TES consoles to develop what is basically a Super TES with a CD drive.{n}This would be the world's first console using a CD drive.",
+      "value": "The media is abuzz with the latest news from this year's E3. In a surprise announcement Sony, a company known for general electronics has presented a prototype console called the PlayStation.{n}Apparently Sony has collaborated with Nintendo, creators of the beloved and successful NES and SNES consoles to develop what is basically a SNES with a CD drive.{n}This would be the world's first console using a CD drive.",
       "translation": "Truyền thông đang xôn xao trước tin mới nhất từ Hội nghị Giải trí năm nay. Trong một công bố bất ngờ, Sony, một công ty nổi tiếng về điện tử tiêu dùng, đã giới thiệu một nguyên mẫu console tên là PlayStation.{n}Có vẻ Sony đã hợp tác với Nintendo, nhà tạo ra hai hệ máy NES và SNES được yêu thích và thành công, để phát triển thứ về cơ bản là một SNES có ổ CD.{n}Đây sẽ là console đầu tiên trên thế giới sử dụng ổ CD."
     },
     {
-      "value": "Journalists around the world are baffled as only one day after Vonny and Ninvento jointly announced the Play System at the Entertainment Conference things have turned sour.{n}Ninvento announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Ninvento handing over much of the control to Vonny.{n}This seems to be the end of the Play System.",
+      "value": "Journalists around the world are baffled as only one day after Sony and Nintendo jointly announced the PlayStation at the E3 things have turned sour.{n}Nintendo announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Nintendo handing over much of the control to Sony.{n}This seems to be the end of the PlayStation.",
       "translation": "Các nhà báo trên toàn thế giới bối rối khi chỉ một ngày sau khi Sony và Nintendo cùng công bố PlayStation tại Hội nghị Giải trí, mọi chuyện đã trở nên xấu đi.{n}Hôm nay Nintendo thông báo họ sẽ hủy dự án và thay vào đó tìm cách phát triển một hệ máy mới với một đối tác khác.{n}Có tin đồn rằng thỏa thuận phân phối mà hai công ty đã thống nhất bất lợi cho Nintendo, trao quá nhiều quyền kiểm soát cho Sony.{n}Có vẻ đây là dấu chấm hết cho PlayStation."
     },
     {
-      "value": "Today, Vonny has announced their very own console called the Playsystem. Apparently the company has completely reworked their earlier Play System prototype after Ninvento cancelled the project.{n}The new Playsystem comes with a CD-ROM drive and 32-bit processors and is wholly owned by Vonny. Industry professionals say that this might be the beginning of a new generation of consoles. Ninvento declined to comment. The Playsystem will enter the market {0}.",
+      "value": "Today, Sony has announced their very own console called the PlayStation. Apparently the company has completely reworked their earlier PlayStation prototype after Nintendo cancelled the project.{n}The new PlayStation comes with a CD-ROM drive and 32-bit processors and is wholly owned by Sony. Industry professionals say that this might be the beginning of a new generation of consoles. Nintendo declined to comment. The PlayStation will enter the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Sony đã công bố console riêng của họ tên là PlayStation. Có vẻ công ty đã làm lại hoàn toàn nguyên mẫu PlayStation trước đó sau khi Nintendo hủy dự án.{n}PlayStation mới có ổ CD-ROM và bộ xử lý 32-bit, đồng thời hoàn toàn thuộc sở hữu của Sony. Giới chuyên môn cho rằng đây có thể là khởi đầu của một thế hệ console mới. Nintendo từ chối bình luận. PlayStation sẽ gia nhập thị trường {0}."
     },
     {
-      "value": "Ninvento announced their next generation console called TES 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Ninvento said this will allow never-before-seen 3D realism.{n}In recent years the Super TES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the TES 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the TES 64 seems like an impressive console and Ninvento has said that it plans to aggressively price it against Vonny's Playsystem.",
+      "value": "Nintendo announced their next generation console called Nintendo 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Nintendo said this will allow never-before-seen 3D realism.{n}In recent years the SNES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the Nintendo 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the Nintendo 64 seems like an impressive console and Nintendo has said that it plans to aggressively price it against Sony's PlayStation.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay Nintendo công bố console thế hệ tiếp theo mang tên Nintendo 64. Dự kiến ra mắt {0}, đây là console đầu tiên trên thế giới có bộ xử lý 64-bit cho đồ họa và âm thanh. Nintendo cho biết điều này sẽ cho phép độ chân thực 3D chưa từng thấy.{n}Trong những năm gần đây, SNES đã mất nhiều thị phần vào tay các console hiện đại hơn. Các chuyên gia thị trường cho biết phần cứng của Nintendo 64 chắc chắn rất ấn tượng, nhưng bày tỏ sự ngạc nhiên khi nó vẫn dùng băng ROM thay vì định dạng CD-ROM rẻ hơn nhiều và có dung lượng cao hơn.{n}Dù vậy, Nintendo 64 có vẻ là một console ấn tượng và Nintendo cho biết họ dự định định giá cạnh tranh mạnh với PlayStation của Sony."
     },
     {
-      "value": "The day Vena fans have waited a long time for has arrived, as Vena has announced their next generation console, the DreamVast. A company spokesperson said, 'The DreamVast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The DreamVast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
+      "value": "The day Sega fans have waited a long time for has arrived, as Sega has announced their next generation console, the Dreamcast. A company spokesperson said, 'The Dreamcast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The Dreamcast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Ngày mà người hâm mộ Sega đã chờ đợi từ lâu cuối cùng cũng đến, khi Sega công bố console thế hệ tiếp theo của họ, Dreamcast. Người phát ngôn công ty cho biết, 'Dreamcast là giấc mơ thành hiện thực. Đây là console tiên tiến nhất trong lịch sử!'.{n}Console mới sở hữu phần cứng đồ họa mạnh mẽ, hứa hẹn chất lượng hình ảnh sánh ngang PC cao cấp. Dreamcast cũng là console đầu tiên được bán kèm modem ngay trong hộp, sẵn sàng cho chơi trực tuyến. Console sẽ có mặt {0}."
     },
     {
-      "value": "Today, Vonny has announced the much anticipated successor to their popular Playsystem console. The Playsystem 2 will have upgraded hardware to compete with newer generation consoles such as the DreamVast.{n}Unlike the DreamVast the Playsystem 2 does not focus much on online play but instead seems to focus on the strengths of the previous Playsystem. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with Playsystem 1 games.",
+      "value": "Today, Sony has announced the much anticipated successor to their popular PlayStation console. The PlayStation 2 will have upgraded hardware to compete with newer generation consoles such as the Dreamcast.{n}Unlike the Dreamcast the PlayStation 2 does not focus much on online play but instead seems to focus on the strengths of the previous PlayStation. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with PlayStation 1 games.",
       "translation": "Hôm nay, Sony đã công bố phiên bản kế nhiệm được mong đợi từ lâu của console PlayStation nổi tiếng. PlayStation 2 sẽ có phần cứng nâng cấp để cạnh tranh với các console thế hệ mới hơn như Dreamcast.{n}Không giống Dreamcast, PlayStation 2 không tập trung nhiều vào chơi trực tuyến mà dường như tập trung vào những điểm mạnh của PlayStation trước đó. Một tay cầm được nâng cấp vững chắc với chức năng rung, đồ họa nâng cấp, hỗ trợ đĩa DVD và thậm chí tương thích ngược với game PlayStation 1."
     },
     {
-      "value": "Since release, the DreamVast from Vena has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming Playsystem 2 release is slowing down sales.{n}If the Playsystem 2 can hold up to the hype when it is released then Vena could be in deep trouble.",
+      "value": "Since release, the Dreamcast from Sega has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming PlayStation 2 release is slowing down sales.{n}If the PlayStation 2 can hold up to the hype when it is released then Sega could be in deep trouble.",
       "translation": "Kể từ khi phát hành, Dreamcast của Sega là một trong những console bán nhanh nhất lịch sử, nhưng gần đây có vẻ sự háo hức trước ngày ra mắt PlayStation 2 sắp tới đang làm chậm doanh số.{n}Nếu PlayStation 2 đáp ứng được độ hype khi phát hành, Sega có thể gặp rắc rối lớn."
     },
     {
-      "value": "PC software juggernaut Mirconoft has announced today that they will enter the game console market with their very own gaming console called the mBox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular DreamVast, as well as against the recently announced and much anticipated Playsystem 2. The new console is said to debut {0}.",
+      "value": "PC software juggernaut Microsoft has announced today that they will enter the game console market with their very own gaming console called the Xbox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular Dreamcast, as well as against the recently announced and much anticipated PlayStation 2. The new console is said to debut {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Gã khổng lồ phần mềm PC Microsoft hôm nay đã thông báo rằng họ sẽ gia nhập thị trường console với hệ máy chơi game của riêng mình tên là Xbox.{n}Những màn trình diễn đầu tiên rất ấn tượng, nhưng chúng ta sẽ phải chờ xem nó thể hiện thế nào trước Dreamcast nổi tiếng, cũng như PlayStation 2 vừa được công bố và rất được mong đợi. Console mới được cho là sẽ ra mắt {0}."
     },
     {
-      "value": "Mirconoft has announced the delay of their new gaming console, mBox. The new release date is '{0}'. Rumour has it that the incredible success of the Playsystem 2 launch has prompted Mirconoft to delay their own debut.",
+      "value": "Microsoft has announced the delay of their new gaming console, Xbox. The new release date is '{0}'. Rumour has it that the incredible success of the PlayStation 2 launch has prompted Microsoft to delay their own debut.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Microsoft đã thông báo trì hoãn console mới của họ, Xbox. Ngày phát hành mới là '{0}'. Có tin đồn rằng thành công khó tin trong đợt ra mắt PlayStation 2 đã khiến Microsoft phải trì hoãn màn ra mắt của chính mình."
     },
     {
-      "value": "The launch of the Playsystem 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Vonny has managed to have the most successful launch in history, sales of Vena's DreamVast have plummeted.",
+      "value": "The launch of the PlayStation 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Sony has managed to have the most successful launch in history, sales of Sega's Dreamcast have plummeted.",
       "translation": "Đợt ra mắt PlayStation 2 đã thành công ngoài sức tưởng tượng. Các cửa hàng khắp nơi đều hết hàng vì sản xuất gần như không theo kịp. Người hâm mộ đã phải mua console trên các trang đấu giá internet với giá cao gấp năm lần giá thông thường.{n}Trong khi Sony có được đợt ra mắt thành công nhất lịch sử, doanh số Dreamcast của Sega đã lao dốc."
     },
     {
-      "value": "In a sobering announcement, Vena has today confirmed the discontinuation of the DreamVast. Vena's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Vena fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
+      "value": "In a sobering announcement, Sega has today confirmed the discontinuation of the Dreamcast. Sega's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Sega fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
       "translation": "Trong một thông báo đáng buồn, hôm nay Sega đã xác nhận ngừng sản xuất Dreamcast. Chủ tịch Sega cho biết dù nhiều công ty vẫn sẽ phát hành game cho nền tảng này, công ty sẽ không còn sản xuất thiết bị mới trong tương lai.{n}Người hâm mộ Sega trên toàn thế giới thất vọng khi một phần được yêu mến của lịch sử console đang đi đến hồi kết."
     },
     {
-      "value": "Today, Ninvento announced the new Ninvento Game Sphere, with which it will try to compete with Vonny's market leading Playsystem 2 and Mirconoft's strong alternative, the mBox. The curiously shaped console has similar hardware specifications as other consoles.{n}The Game Sphere is Ninvento's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. Game Spheres will start rolling into stores {0}.",
+      "value": "Today, Nintendo announced the new Nintendo GameCube, with which it will try to compete with Sony's market leading PlayStation 2 and Microsoft's strong alternative, the Xbox. The curiously shaped console has similar hardware specifications as other consoles.{n}The GameCube is Nintendo's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. GameCubes will start rolling into stores {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Nintendo công bố Nintendo GameCube mới, hệ máy mà họ sẽ dùng để cạnh tranh với PlayStation 2 đang dẫn đầu thị trường của Sony và lựa chọn mạnh mẽ từ Microsoft, Xbox. Console có hình dạng lạ mắt này có cấu hình phần cứng tương tự các console khác.{n}GameCube là console đầu tiên của Nintendo có ổ đĩa quang thay vì băng game. Tuy nhiên, thay vì dùng CD và DVD cỡ đầy đủ như các đối thủ, console này có ổ mini-DVD. GameCube sẽ bắt đầu lên kệ {0}."
     },
     {
-      "value": "Rumours are spreading that Ninvento is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing Game Sphere but instead a new console in the mobile market.{n}Ninvento's Gameling has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
+      "value": "Rumours are spreading that Nintendo is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing GameCube but instead a new console in the mobile market.{n}Nintendo's Game Boy has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
       "translation": "Tin đồn đang lan truyền rằng Nintendo đang phát triển một console mới. Hầu hết tin đồn nói rằng đó không phải là phiên bản kế nhiệm của GameCube có phần gây thất vọng, mà là một console mới trong thị trường di động.{n}Game Boy của Nintendo đã dẫn đầu thị trường di động nhờ nhiều bản cập nhật và danh sách game rất phổ biến trên nền tảng này, nhưng phần cứng đang già đi nhanh chóng và nhiều người chơi tự hỏi điều gì sẽ đến tiếp theo."
     },
     {
-      "value": "Today, Vonny announced that they are launching a new mobile gaming console called Portable Playsystem, or PPS for short, {0}. Media analysts speculate that this announcement is meant to distract users from Ninvento's launch of the Ninvento GS.{n}While the Ninvento GS utilizes an innovative dual screen, the PPS instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
+      "value": "Today, Sony announced that they are launching a new mobile gaming console called PlayStation Portable, or PSP for short, {0}. Media analysts speculate that this announcement is meant to distract users from Nintendo's launch of the Nintendo DS.{n}While the Nintendo DS utilizes an innovative dual screen, the PSP instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Sony thông báo rằng họ sẽ ra mắt một console chơi game di động mới tên là Portable PlayStation, gọi tắt là PSP, {0}. Các nhà phân tích truyền thông suy đoán rằng thông báo này nhằm đánh lạc hướng người dùng khỏi đợt ra mắt Nintendo DS của Nintendo.{n}Trong khi Nintendo DS sử dụng thiết kế hai màn hình sáng tạo, PSP lại dùng một màn hình đơn và sẽ tập trung vào việc cho nhà phát triển tiếp cận phần cứng mạnh hơn nhiều."
     },
     {
-      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Mirconoft and Vonny are in a race to introduce the next-generation console, with Mirconoft apparently already collaborating with partners to prepare titles for what is called the 'mBox 360.'",
+      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Microsoft and Sony are in a race to introduce the next-generation console, with Microsoft apparently already collaborating with partners to prepare titles for what is called the 'Xbox 360.'",
       "translation": "Các chuyên gia ngành dự đoán rằng chúng ta có thể thấy thế hệ console tiếp theo sớm nhất là vào năm sau. 'Những tiến bộ phần cứng trong ngành PC vẫn chưa được phản ánh trên console, và chúng ta có thể kỳ vọng thế hệ tiếp theo sẽ là một bước nhảy vọt thật sự thú vị.'{n}Theo tin đồn, cả Microsoft và Sony đều đang chạy đua để giới thiệu console thế hệ mới, trong đó Microsoft dường như đã hợp tác với các đối tác để chuẩn bị tựa game cho thứ được gọi là 'Xbox 360.'"
     },
     {
-      "value": "Today, Mirconoft presented their new console called the mBox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Mirconoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the mBox 360 will have a massive impact on the console market.",
+      "value": "Today, Microsoft presented their new console called the Xbox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Microsoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the Xbox 360 will have a massive impact on the console market.",
       "translation": "Hôm nay, Microsoft đã giới thiệu console mới mang tên Xbox 360. Đây là sản phẩm đầu tiên trong thế hệ console tiếp theo được mong đợi, có phần cứng sánh ngang các PC tầm trung. Với giá mua tương đối rẻ, Microsoft sẽ bán thiết bị này lỗ vốn như một phần của chiến lược dài hạn nhằm giành thị phần.{n}Game thủ trên toàn thế giới rất hào hứng với console mới và dự đoán Xbox 360 sẽ tạo tác động lớn lên thị trường console."
     },
     {
-      "value": "Today, Ninvento has announced their bid in the next-generation console market by announcing the Nuu. Instead of trying to compete with Mirconoft and Vonny on hardware strength and graphical power, Ninvento has decided to deliver a truly unique gaming experience.{n}The Nuu features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
+      "value": "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
       "translation": "Hôm nay, Nintendo đã đưa ra lời chào sân của mình trong thị trường console thế hệ tiếp theo bằng việc công bố Wii. Thay vì cố cạnh tranh với Microsoft và Sony về sức mạnh phần cứng và đồ họa, Nintendo quyết định mang đến một trải nghiệm chơi game thật sự độc đáo.{n}Wii có tay cầm tích hợp cảm biến chuyển động, cho phép người chơi đứng trước TV và sử dụng tay cầm như một vật thể ảo, chẳng hạn như vợt tennis.{n}Những người chơi thử đầu tiên được nhìn thấy với nụ cười rất tươi trên mặt. Có vẻ nó rất vui."
     },
     {
-      "value": "Today, Vonny has announced the successor to the massively successful Playsystem 2. The new console is predictably called 'Playsystem 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Vonny hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the Playsystem 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the Playsystem 2, Vonny can be hopeful.\nThe console is expected to ship {0}.",
+      "value": "Today, Sony has announced the successor to the massively successful PlayStation 2. The new console is predictably called 'PlayStation 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Sony hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the PlayStation 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the PlayStation 2, Sony can be hopeful.\nThe console is expected to ship {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Sony đã công bố phiên bản kế nhiệm của PlayStation 2 cực kỳ thành công. Console mới được đặt tên khá dễ đoán là 'PlayStation 3' và có cấu hình phần cứng ấn tượng, khiến nó trở thành console mạnh nhất trong lịch sử game.{n}Console này cũng kiêm luôn đầu phát BlueRay, định dạng mà Sony hy vọng sẽ kế nhiệm DVD. Tất cả sức mạnh này đi kèm mức giá rất cao, đồng thời khiến PlayStation 3 trở thành console đắt nhất từ trước đến nay.{n}Chúng ta sẽ xem người tiêu dùng phản ứng thế nào trước các lựa chọn có chi phí thấp hơn; tuy nhiên, xét đến thành công khổng lồ của PlayStation 2, Sony có thể lạc quan.\nConsole dự kiến được bán ra {0}."
     },
     {
-      "value": "In what some call a bizarre show of arrogance Vonny representatives have been trash-talking Mirconoft's successful mBox 360 while praising their own upcoming Playsystem 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the Playsystem 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the Playsystem 3. It might be a while before developers are able to take full advantage of the powerful new console.",
+      "value": "In what some call a bizarre show of arrogance Sony representatives have been trash-talking Microsoft's successful Xbox 360 while praising their own upcoming PlayStation 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the PlayStation 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the PlayStation 3. It might be a while before developers are able to take full advantage of the powerful new console.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Trong điều mà một số người gọi là màn thể hiện kiêu ngạo kỳ lạ, đại diện Sony đã liên tục chê bai Xbox 360 thành công của Microsoft trong khi ca ngợi PlayStation 3 sắp ra mắt của chính họ trước thềm phát hành {0}.{n}Khi được hỏi về mức giá cao bất thường của PlayStation 3, một quan chức cấp cao của công ty trả lời, 'Mọi người sẽ làm thêm giờ để mua một chiếc. Chúng tôi muốn mọi người cảm thấy họ muốn nó hơn bất cứ thứ gì khác.'.{n}Chúng tôi không chắc người chơi có thật sự muốn nó đến vậy không, vì cho đến nay vẫn chưa có tựa game lớn nào được công bố cho PlayStation 3. Có lẽ sẽ mất một thời gian trước khi các nhà phát triển có thể tận dụng hết sức mạnh của console mới này."
     },
     {
-      "value": "Today, Grapple, a company well known for their role in the early PC industry and, more recently, for their portable music player, grPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The grPhone will be available {0}.",
+      "value": "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Apple, công ty nổi tiếng với vai trò trong ngành PC thời kỳ đầu và gần đây hơn là máy nghe nhạc di động iPod, đã thông báo rằng họ sẽ sớm phát hành một chiếc điện thoại di động mạnh mẽ mới. Chiếc điện thoại này có màn hình cảm ứng và sở hữu CPU mạnh đáng ngạc nhiên.{n}Chip đồ họa tích hợp cũng sẽ cho phép điện thoại chạy game và, vì điện thoại đi kèm nền tảng phân phối ứng dụng riêng, nó có thể trở thành một thiết bị tuyệt vời cho game di động. iPhone sẽ có mặt {0}."
     },
     {
-      "value": "Today, Grapple, the company responsible for the massively successful grPhone has announced their plans to release a tablet device called the grPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the grPad to do very well.",
+      "value": "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.",
       "translation": "Hôm nay, Apple, công ty đứng sau iPhone cực kỳ thành công, đã công bố kế hoạch phát hành một thiết bị máy tính bảng tên là iPad. Thiết bị máy tính bảng không phải ý tưởng mới trong ngành máy tính, nhưng những nỗ lực trước đây dường như chưa bao giờ cất cánh. Nhiều người kỳ vọng iPad sẽ thành công."
     },
     {
-      "value": "The mPad has received mixed reviews at launch, with many of them highlighting the fact that the mPad is indeed not the same as the grPad from Grapple. We will see what the future holds for this platform.",
+      "value": "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.",
       "translation": "Surface đã nhận được các đánh giá trái chiều khi ra mắt, trong đó nhiều đánh giá nhấn mạnh rằng Surface thật sự không giống iPad của Apple. Chúng ta sẽ xem tương lai của nền tảng này ra sao."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox Next will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox Series X will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Với người hâm mộ Xbox, thời gian chờ đợi dài cho một bản cập nhật console sắp kết thúc khi Microsoft thông báo rằng Xbox Series X sẽ có mặt {0}."
     },
     {
-      "value": " Mirconoft has lost a substantial share of the market since {0} released their {1} console.{n}",
+      "value": " Microsoft has lost a substantial share of the market since {0} released their {1} console.{n}",
       "translation": "Microsoft đã mất một phần thị phần đáng kể kể từ khi {0} phát hành console {1} của họ.{n}"
     },
     {
-      "value": "The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox into one small package. The strength of the hardware seems to match expectations.",
+      "value": "The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox into one small package. The strength of the hardware seems to match expectations.",
       "translation": "Console mới dường như tích hợp thông minh bổ sung cảm biến chuyển động riêng của Microsoft cho Xbox vào một gói nhỏ gọn. Sức mạnh phần cứng dường như đáp ứng được kỳ vọng."
     },
     {
@@ -1825,7 +1825,7 @@ Languages["vi"] = {
       "translation": "Hội chợ game"
     },
     {
-      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.",
+      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.",
       "translation": "Kính gửi {0}, Chúng tôi đã theo dõi tiến độ của bạn trong những năm gần đây và muốn gửi lời mời chính thức tham gia hội chợ game lớn nhất hành tinh 'Electronic Entertainment Expo' còn được biết đến với tên E3.{n}Bằng cách có gian hàng riêng của công ty tại E3, bạn có thể thu hút rất nhiều người hâm mộ và độ hào hứng cho game của mình, và chúng tôi tin khán giả của chúng tôi sẽ rất vui được gặp bạn ở đó. Chúng tôi sẽ liên hệ với bạn hàng năm với các lựa chọn gian hàng. Hy vọng được gặp bạn tại E3. Ủy ban E3."
     },
     {
@@ -1976,7 +1976,7 @@ Languages["vi"] = {
       "translation": "Cài đặt máy tính"
     },
     {
-      "value": "Install Mirconoft BOSS on computers",
+      "value": "Install Microsoft Windows on computers",
       "translation": "Cài đặt Microsoft Windows trên máy tính"
     },
     {
@@ -2618,7 +2618,7 @@ Languages["vi"] = {
       "translation": "Phần mềm không chạy được nếu không có phần cứng. Chúng ta là chuyên gia tạo phần mềm, nhưng tại sao chúng ta không điều tra xem liệu có thể tạo phần cứng riêng của mình không?"
     },
     {
-      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!",
+      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!",
       "translation": "Nghiên cứu của chúng ta đã hoàn thành. Chắc chắn có một cơ hội lớn đang chờ đợi phía trước. Nếu chúng ta tạo phòng thí nghiệm phần cứng riêng và có các chuyên gia công nghệ phù hợp để vận hành nó, chúng ta thậm chí có thể tạo ra máy console game hoàn toàn riêng của mình!{n}Việc này sẽ không rẻ và có lẽ sẽ mất chúng ta vài năm, nhưng biết đâu chúng ta thậm chí có thể vượt mặt các dòng như Xbox hay PlayStation!"
     },
     {
@@ -3625,23 +3625,23 @@ Languages["vi"] = {
       "translation": "Luyện tập, luyện tập, luyện tập"
     },
     {
-      "value": "G3 Pixel Cup",
+      "value": "E3 Pixel Cup",
       "translation": "E3 Pixel Cup"
     },
     {
-      "value": "G3 Code Jam",
+      "value": "E3 Code Jam",
       "translation": "E3 Code Jam"
     },
     {
-      "value": "G3 Game Jam",
+      "value": "E3 Game Jam",
       "translation": "E3 Game Jam"
     },
     {
-      "value": "G3 Time Trials",
+      "value": "E3 Time Trials",
       "translation": "E3 Time Trials"
     },
     {
-      "value": "G3 Innovation Challenge",
+      "value": "E3 Innovation Challenge",
       "translation": "E3 Innovation Challenge"
     },
     {
@@ -4062,7 +4062,7 @@ Languages["vi"] = {
       "translation": "Gian hàng nhỏ"
     },
     {
-      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.",
+      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.",
       "translation": "Đây là một gian hàng bung lụa nhỏ nơi chúng ta có thể trưng bày tài liệu marketing. Nó không thực sự ấn tượng nhưng là một lựa chọn phổ biến tại E3."
     },
     {
@@ -4080,7 +4080,7 @@ Languages["vi"] = {
       "translation": "Gian hàng lớn"
     },
     {
-      "value": "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.",
+      "value": "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.",
       "translation": "Với gói này, chúng ta có khu vực riêng trong đại sảnh chính của E3. Chúng ta có thể mong đợi lượng khách tham quan rất lớn."
     },
     {
@@ -4258,7 +4258,7 @@ Languages["vi"] = {
       "translation": "Chi phí: {0}"
     },
     {
-      "value": "Game Convention: G3",
+      "value": "Game Convention: E3",
       "comment": "heading",
       "translation": "Hội chợ Game: E3"
     },
@@ -5461,44 +5461,44 @@ Languages["vi"] = {
       "translation": "Lỗi"
     },
     {
-      "value": "Today, Ninvento has announced a new mobile console called the Ninvento GS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Ninvento has been struggling to regain their market lead ever since the TES 64 they still have a very strong position on the mobile market.{n}The Ninvento GS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
+      "value": "Today, Nintendo has announced a new mobile console called the Nintendo DS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Nintendo has been struggling to regain their market lead ever since the Nintendo 64 they still have a very strong position on the mobile market.{n}The Nintendo DS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Nintendo đã công bố một máy chơi game di động mới có tên Nintendo DS. Thiết bị này được trang bị hai màn hình, một trong số đó cảm ứng, và hứa hẹn mang đến trải nghiệm chơi game độc đáo. Mặc dù Nintendo đã gặp khó khăn trong việc giành lại vị trí dẫn đầu thị trường kể từ khi Nintendo 64 ra mắt, họ vẫn có vị trí rất mạnh trên thị trường máy chơi game di động.{n}Nintendo DS hứa hẹn sẽ củng cố vị trí này và nhằm mang lại sức sống cho thị trường máy chơi game di động đang trì trệ. Máy chơi game này sẽ có mặt tại các cửa hàng vào {0}."
     },
     {
-      "value": "Today, Mirconoft has announced their very own tablet device to combat the massive marketshare of Grapple's grPad device. The mPad features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The mPad seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
+      "value": "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Hôm nay, Microsoft đã công bố thiết bị máy tính bảng riêng của họ để chống lại thị phần khổng lồ của thiết bị iPad của Apple. Surface được trang bị một bao da tinh tế đi kèm với bàn phím mỏng tích hợp. Chính máy tính bảng có màn hình rộng và chân đế tích hợp.{n}Surface dường như là sự kết hợp giữa một máy tính xách tay truyền thống và một máy tính bảng, và hứa hẹn sẽ làm rung chuyển thị trường. Sản phẩm mới này sẽ có mặt trên thị trường vào {0}."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox One will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox One will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Đối với người hâm mộ của Xbox, khoảng chờ đợi bản cập nhật cho máy chơi game này sẽ sớm kết thúc khi Microsoft đã thông báo rằng Xbox One sẽ có mặt vào {0}."
     },
     {
-      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous mBox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Mirconoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Micronoft's vision.",
+      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous Xbox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Microsoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Microsoft's vision.",
       "translation": "Máy chơi game mới này được quảng bá là một nền tảng giải trí thống nhất, đi kèm với điều khiển bằng giọng nói và một chiếc camera luôn hoạt động để hỗ trợ điều khiển bằng cử chỉ. Một chiếc camera luôn bật không phải là tính năng gây tranh cãi duy nhất, khi máy chơi game mới này dường như cũng yêu cầu kết nối internet ít nhất một lần mỗi ngày để hoạt động bình thường, không hỗ trợ các game Xbox cũ và dường như đặt ra các hạn chế về cách thức game có thể được chia sẻ hoặc bán lại.{n}Rõ ràng, Microsoft muốn thúc đẩy hiện trạng hiện tại và mang đến một máy chơi game cho tương lai mới của ngành game, nhưng chúng tôi không chắc người chơi có chia sẻ tầm nhìn của Microsoft hay không."
     },
     {
-      "value": "Just after Mirconoft have announced their new bet in the upcoming console generation, Vonny has announced that they will release their new, long-awaited console, the Playsystem 4, {0}. The console seems to do everything that the Playsystem 3 did, only better.{n}Unlike the mBox One, the Playsystem 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Vonny fans being disappointed",
+      "value": "Just after Microsoft have announced their new bet in the upcoming console generation, Sony has announced that they will release their new, long-awaited console, the PlayStation 4, {0}. The console seems to do everything that the PlayStation 3 did, only better.{n}Unlike the Xbox One, the PlayStation 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Sony fans being disappointed",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "Ngay sau khi Microsoft thông báo sự đầu tư mới của họ trong thế hệ máy chơi game sắp tới, Sony đã thông báo rằng họ sẽ phát hành máy chơi game mới, được mong đợi từ lâu của mình, PlayStation 4, vào {0}. Máy chơi game này dường như làm được mọi thứ mà PlayStation 3 làm, chỉ tốt hơn.{n}Khác với Xbox One, PlayStation 4 không có yêu cầu luôn kết nối mạng và dường như thân thiện với người chơi hơn nhiều. Chúng tôi cho rằng gần như không có rủi ro người hâm mộ Sony sẽ bị thất vọng"
     },
     {
-      "value": "Vonny and {0}",
+      "value": "Sony and {0}",
       "translation": "Sony và {0}"
     },
     {
-      "value": "A company by the name of RiseVR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Visorius looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
+      "value": "A company by the name of Oculus VR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Oculus Rift looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
       "translation": "Một công ty có tên Oculus VR đã phát triển một tai nghe thực tế ảo hứa hẹn cuối cùng cũng mở ra con đường đến trải nghiệm nhập vai 3D thực sự. Tai nghe mới có tên Oculus Rift trông giống như một cặp kính trượt tuyết khổng lồ, cung cấp trường nhìn rộng cũng như theo dõi chuyển động gần như hoàn hảo."
     },
     {
-      "value": "Mirconoft has announced their plans to release a completely revamped version of the mBox {0} called mBox Next. The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox One into one small package.{n}Visually, the mBox Next is reminiscent of the earlier mBox 360 with a much lighter tone marking a departure from the bulky and dark style of the mBox One. The technology of the mBox Next seems promising  ",
+      "value": "Microsoft has announced their plans to release a completely revamped version of the Xbox {0} called Xbox Series X. The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox One into one small package.{n}Visually, the Xbox Series X is reminiscent of the earlier Xbox 360 with a much lighter tone marking a departure from the bulky and dark style of the Xbox One. The technology of the Xbox Series X seems promising  ",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "Microsoft đã thông báo kế hoạch phát hành phiên bản nâng cấp hoàn toàn của Xbox {0} có tên là Xbox Series X. Console mới dường như tích hợp thông minh phụ kiện cảm biến chuyển động riêng của Microsoft cho Xbox One vào một gói nhỏ gọn.{n}Về mặt hình thức, Xbox Series X gợi nhớ đến Xbox 360 trước đó với tông màu nhạt hơn nhiều, đánh dấu sự khác biệt so với phong cách cồng kềnh và tối màu của Xbox One. Công nghệ của Xbox Series X dường như rất đầy hứa hẹn"
     },
     {
-      "value": "Many have expected that Vonny will announce a new platform before Mirconoft's mBox Next will hit the market and, today, Vonny did just that. Keeping with company tradition, and in contrast to competitor Mirconoft's naming practices, the newly announced console is aptly named Playsystem 5.{n}The Playsystem 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early Playsystem 3. The new system promises to be a solid update",
+      "value": "Many have expected that Sony will announce a new platform before Microsoft's Xbox Series X will hit the market and, today, Sony did just that. Keeping with company tradition, and in contrast to competitor Microsoft's naming practices, the newly announced console is aptly named PlayStation 5.{n}The PlayStation 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early PlayStation 3. The new system promises to be a solid update",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
       "translation": "Nhiều người đã dự đoán Sony sẽ công bố nền tảng mới trước khi Xbox Series X của Microsoft ra mắt thị trường và hôm nay, Sony đã làm đúng như vậy. Giữ vững truyền thống của công ty, và trái ngược với cách đặt tên của đối thủ Microsoft, console vừa được công bố có tên rất phù hợp là PlayStation 5.{n}PlayStation 5 dường như là bản cập nhật từng bước, ra mắt vào {0} với thiết kế gợi nhớ đến PlayStation 3 thời kỳ đầu. Hệ thống mới hứa hẹn sẽ là một bản cập nhật chắc chắn"
     },
@@ -5894,7 +5894,7 @@ Languages["vi"] = {
       "translation": "khá quan trọng"
     },
     {
-      "value": "After a massive public backlash to the controversial features announced for the upcoming mBox One, Mirconoft has today published a letter outlining their change of plans. The mBox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
+      "value": "After a massive public backlash to the controversial features announced for the upcoming Xbox One, Microsoft has today published a letter outlining their change of plans. The Xbox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
       "translation": "Sau làn sóng phản đối mạnh mẽ của công chúng đối với các tính năng gây tranh cãi được công bố cho Xbox One sắp tới, Microsoft hôm nay đã công bố thư thay đổi kế hoạch. Xbox One sẽ không còn yêu cầu kết nối internet liên tục và sẽ không đặt các hạn chế về cách thức bán hoặc chia sẻ game.{n}Rõ ràng là các chiến lược khác biệt và được yêu thích hơn nhiều của các công ty như {0}, cũng như chính người chơi, đã buộc phải thay đổi hướng đi này."
     },
     {
@@ -5906,7 +5906,7 @@ Languages["vi"] = {
       "translation": "Trải nghiệm người dùng tốt hơn"
     },
     {
-      "value": "Visorius Support",
+      "value": "Oculus Rift Support",
       "translation": "Hỗ trợ Oculus Rift"
     },
     {
@@ -6010,7 +6010,7 @@ Languages["vi"] = {
       "translation": "Sếp, văn phòng của chúng ta thực sự cần được đổi mới, và hệ thống máy tính cũng đã lỗi thời rồi. Đầu tư một chút vào văn phòng hiện đại hơn và nâng cấp máy tính sẽ rất tốt. Sếp có muốn đổi mới văn phòng không?"
     },
     {
-      "value": "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.",
+      "value": "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.",
       "comment": "{0} company name",
       "translation": "Kính gửi {0}! Vì E3 đã trở thành sự kiện gặp gỡ lớn nhất của các nhà phát triển game hàng năm, chúng tôi quyết định sử dụng tên của mình vì lợi ích chung. Bắt đầu từ hôm nay, chúng tôi tổ chức các thử thách phát triển game khác nhau trong suốt năm, nơi các nhà phát triển game trên khắp thế giới có thể cạnh tranh với nhau.{n}Đây sẽ là cách tuyệt vời để các nhà phát triển game học được điều mới. Bạn có thể tham gia bất cứ lúc nào. Không có giải thưởng nào, nhưng đây sẽ là cách tuyệt vời để nâng cao kỹ năng của mọi người. Ủy ban E3."
     },
@@ -6048,7 +6048,7 @@ Languages["vi"] = {
       "translation": "{0} không còn được hỗ trợ nữa. Bạn đã phát hành {1} game cho nền tảng này và kiếm được tổng cộng {2}!"
     },
     {
-      "value": "Ninvento has revealed that their bid in the next generation of consoles will be called the Wuu. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Ninvento has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wuu is said to be available {0}.",
+      "value": "Nintendo has revealed that their bid in the next generation of consoles will be called the Wii U. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Nintendo has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wii U is said to be available {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Nintendo đã tiết lộ rằng dự án console thế hệ tiếp theo của họ sẽ có tên là Wii U. Console mới có tay cầm tích hợp màn hình.{n}Người ta nói điều này sẽ làm cho các game nhiều người chơi cục bộ thú vị hơn nhiều bằng cách cấp cho mỗi người chơi một màn hình riêng. Nintendo luôn đi đầu trong đổi mới và console này dường như, một lần nữa, là một bước đi đầy can đảm. Wii U dự kiến sẽ ra mắt {0}."
     },
@@ -6166,7 +6166,7 @@ Languages["vi"] = {
       "translation": "Từ chối"
     },
     {
-      "value": "Out of nowhere, a new company called KickIT has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'OYA', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe OYA is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the OYA will be under 100cr.{n} KickIT also stated that every game on the OYA will offer a free DEMO. The OYA will be available {0}.",
+      "value": "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.",
       "translation": "Bất ngờ, một công ty mới tên Ouya, Inc. đã gây chấn động truyền thông khi thành công gọi vốn cộng đồng để phát triển một máy chơi game mới chỉ trong vòng chưa đầy 8 giờ.{n}Máy chơi game được đặt tên 'Ouya' sử dụng công nghệ tương tự như điện thoại và máy tính bảng hiện đại, và chỉ phân phối game độc quyền qua cửa hàng trực tuyến riêng của nó. Ouya có hình khối lập phương, nhỏ hơn nhiều so với hầu hết các tay cầm game, nhưng hình dạng không phải là thứ duy nhất nhỏ, khi nhà phát triển tuyên bố giá của Ouya sẽ dưới 100cr.{n} Ouya, Inc. cũng tuyên bố mọi game trên Ouya sẽ cung cấp bản DEMO miễn phí. Ouya sẽ có mặt vào {0}."
     },
     {
@@ -6484,7 +6484,7 @@ Languages["vi"] = {
       "translation": "Cảm ơn đặc biệt đến {0} vì đã mua game này và ủng hộ chúng tôi!"
     },
     {
-      "value": "G3 Training",
+      "value": "E3 Training",
       "translation": "Đào tạo E3"
     },
     {
@@ -6808,7 +6808,7 @@ Languages["vi"] = {
       "translation": "Cứu trợ tài chính"
     },
     {
-      "value": "G3 training",
+      "value": "E3 training",
       "comment": "heading",
       "translation": "Đào tạo E3"
     },
@@ -7180,7 +7180,7 @@ Languages["vi"] = {
       "translation": "Nhưng này, tôi đã nói về game này với bạn bè rồi, thế là bạn có quảng cáo miễn phí đó!"
     },
     {
-      "value": "- Sent from my grPhone.",
+      "value": "- Sent from my iPhone.",
       "translation": "- Gửi từ iPhone của tôi."
     },
     {
@@ -7329,12 +7329,12 @@ Languages["vi"] = {
       "translation": "Công nghệ"
     },
     {
-      "value": "Ninvento has today revealed their upcoming game console: The Ninvento Swap. The device seems to function both as a portable console and as a home console. When the Swap is removed from its docking station, unique controller pads called 'Fun-Pads' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Ninvento has frequently managed to land successes with odd devices in the past. The Swap is said to hit markets {0}.",
+      "value": "Nintendo has today revealed their upcoming game console: The Nintendo Switch. The device seems to function both as a portable console and as a home console. When the Nintendo Switch is removed from its docking station, unique controller pads called 'Joy-Con' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Nintendo has frequently managed to land successes with odd devices in the past. The Nintendo Switch is said to hit markets {0}.",
       "comment": "{0} is date referral sentence fragment",
       "translation": "Nintendo hôm nay đã tiết lộ máy console game sắp ra mắt của họ: Nintendo Switch. Thiết bị này dường như vừa hoạt động như console cầm tay, vừa như console gia đình. Khi Nintendo Switch được tháo ra khỏi đế cắm, các tay cầm độc đáo gọi là 'Joy-Con' sẽ được gắn vào hai bên màn hình, biến console thành thiết bị cầm tay.{n}Phản ứng với thông báo này rất đa dạng, nhiều người bày tỏ lo ngại rằng thiết bị có thể không có đối tượng người dùng rõ ràng và có thể không thu hút được cả game thủ casual và game thủ hardcore. Những người khác thì khen ngợi tính độc đáo của thiết bị và chỉ ra rằng Nintendo thường xuyên đạt được thành công với các thiết bị kỳ lạ trong quá khứ. Nintendo Switch được cho là sẽ ra mắt thị trường {0}."
     },
     {
-      "value": "The recently released Ninvento Swap console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Ninvento has now published an official statement to confirm that game cartridges for the Swap are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Swap is turning out to be quite popular with gamers around the globe.",
+      "value": "The recently released Nintendo Switch console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Nintendo has now published an official statement to confirm that game cartridges for the Nintendo Switch are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Nintendo Switch is turning out to be quite popular with gamers around the globe.",
       "translation": "Console Nintendo Switch vừa phát hành đã gây ra một cơn bão mạng xã hội bất thường. Mọi chuyện bắt đầu khi một người tiêu dùng liếm một băng game và báo rằng nó có vị cực kỳ tệ. Hàng nghìn người tiêu dùng sau đó lặp lại thử nghiệm, nếm băng game của mình và đăng kết quả lên mạng xã hội, càng khuyến khích người khác làm theo.{n}Nintendo hiện đã công bố thông cáo chính thức xác nhận rằng băng game của Nintendo Switch được phủ denatonium benzoate, một chất tạo vị đắng không độc hại. Việc này rõ ràng nhằm ngăn trẻ em cắn và nuốt những băng game khá nhỏ này.{n}Phản ứng ban đầu với bản thân console tích cực hơn so với hương vị của băng game, vì Nintendo Switch đang tỏ ra khá phổ biến với game thủ trên toàn cầu."
     },
     {
@@ -7852,6 +7852,10 @@ Languages["vi"] = {
     {
       "value": "Store Error",
       "translation": "Lỗi Cửa hàng"
+    },
+    {
+      "value": "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.",
+      "translation": "Cửa hàng số Steam của Valve đang bắt đầu thay đổi cách game PC được bán ra. Sau nhiều năm phụ thuộc vào hộp đĩa bán lẻ, ngày càng nhiều người chơi đã quen với việc mua và cập nhật game trực tuyến.{n}Giới phân tích dự đoán phân phối số sẽ mở ra con đường tốt hơn để các studio nhỏ tiếp cận người chơi, trong khi các nhà phát hành lớn đang theo dõi sát sự thay đổi này."
     }
   ]
 };

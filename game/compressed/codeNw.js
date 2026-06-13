@@ -3007,7 +3007,7 @@ var GameDev = { ResourceManager: {} };
 })();
 
 /**
- * Booth — model gian hàng tại hội chợ G3 (id, hệ số thu hút, chi phí, bộ ảnh).
+ * Booth — model gian hàng tại hội chợ E3 (id, hệ số thu hút, chi phí, bộ ảnh).
  * standFactor: hệ số nhân hype/fan khi thuê gian hàng này.
  * floorImage/bgImage/fgImage: ảnh sàn, hậu cảnh, tiền cảnh của scene hội chợ.
  */
@@ -3031,7 +3031,7 @@ var Booth = function(id, name, standFactor, description, cost, floorImage, bgIma
  * KHÔNG được đổi tên property, chỉ đổi tên biến cục bộ.
  *
  * Constructor dựng trạng thái "hãng mới toanh": 1 nhân viên (chính người chơi,
- * lấy tên user từ PlatformShim), 4 booth G3 cố định, cash = 0 (GameManager
+ * lấy tên user từ PlatformShim), 4 booth E3 cố định, cash = 0 (GameManager
  * _setupNewGame sẽ gán 70k + seed + _mersenneTwister sau).
  * Company.load() dựng lại từ object save (qua các serializer chuyên dụng).
  *
@@ -3051,12 +3051,12 @@ var Company = function(companyName) {
   this.notifications = []; // hàng đợi notification chưa tới hạn
   this.activeNotifications = []; // notification đang chờ hiển thị modal
   this.sidebarNotifications = [];
-  // 4 gian hàng hội chợ G3 cố định (id, tên, standFactor, mô tả, giá, bộ ảnh) — không nằm trong save, dựng lại mỗi lần.
+  // 4 gian hàng hội chợ E3 cố định (id, tên, standFactor, mô tả, giá, bộ ảnh) — không nằm trong save, dựng lại mỗi lần.
   this.booths = [];
-  this.booths.push(new Booth(1, "Small Booth".localize("heading"), 0.3, "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.".localize(), 8E4, "./images/superb/boothFloor.png",
+  this.booths.push(new Booth(1, "Small Booth".localize("heading"), 0.3, "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.".localize(), 8E4, "./images/superb/boothFloor.png",
     "./images/superb/boothSmallBg.png"));
   this.booths.push(new Booth(2, "Medium Booth".localize("heading"), 0.5, "This is a larger booth in a better location. We should expect more visitors with this booth and have space to give away demos of our games.".localize(), 5E5, "./images/superb/boothFloor.png", "./images/superb/boothMediumBg.png"));
-  this.booths.push(new Booth(3, "Large Booth".localize("heading"), 1.3, "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.".localize(),
+  this.booths.push(new Booth(3, "Large Booth".localize("heading"), 1.3, "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.".localize(),
     15E5, "./images/superb/boothFloor.png", "./images/superb/boothLargeBg.png", "./images/superb/boothLargeFg.png"));
   this.booths.push(new Booth(4, "Custom".localize("heading, as in Custom Booth"), 2, "", 0, "./images/superb/boothCustomFloor.png", "./images/superb/boothCustom.png"));
   this.topics = [];
@@ -3367,7 +3367,7 @@ var Game = function(company) {
   this.revenue = 0;
   this.flags = {}; // túi cờ tự do (mmo, topScore, salesAnomaly…) — cũng là format save
   this.soldOut = !1;
-  // Game mới "ăn" hype tích trữ từ hội chợ G3: nhận toàn bộ làm hypePoints,
+  // Game mới "ăn" hype tích trữ từ hội chợ E3: nhận toàn bộ làm hypePoints,
   // phần hype còn lại của company giảm còn 1/3.
   company.conferenceHype && (this.hypePoints = company.conferenceHype, company.conferenceHype = Math.floor(company.conferenceHype / 3))
 };
@@ -4343,7 +4343,7 @@ SaveGameData.parseFromHeaderData = function(slot, headerData) { if ("string" == 
  *
  * Nhiệm vụ chính:
  * - proceedOneWeek: tick mỗi tuần — bán hàng, chi phí tháng, cổ tức (pirate mode),
- *   trend, hội chợ game (G3/convention riêng), platform ra mắt/khai tử.
+ *   trend, hội chợ game (E3/convention riêng), platform ra mắt/khai tử.
  * - releaseGame/trashGame: chốt một dự án game (review + tính doanh số + hợp đồng).
  * - getD/getT/getR/getDuration: công thức sinh điểm Design/Tech/Research và thời
  *   lượng cho từng work item ("focus" = giai đoạn dev, "feature" = công nghệ).
@@ -4766,9 +4766,8 @@ var LOGWEEKSALES = !1,
  * - Media.TriggerNotifications (định nghĩa ở media-trigger-notifications.js):
  *   tin theo ĐIỀU KIỆN (trigger(company)) — getNewNotifications quét mỗi tuần.
  * - Media.allScheduledStories: tin theo LỊCH cố định (date "năm/tháng/tuần") —
- *   dòng thời sự ngành nhại lịch sử thật (Govodore G64 = Commodore 64, Ninvento
- *   TES = Nintendo NES, Vonny Playsystem = Sony PlayStation, Mirconoft mBox =
- *   Microsoft Xbox, Grapple grPhone = Apple iPhone...).
+ *   dòng thời sự ngành theo các mốc lịch sử thật. Id/asset dùng tên thật/gọn;
+ *   save cũ không còn là mục tiêu tương thích của nhánh này.
  * Cuối file là các hàm sinh tin động: game đầu tay, sequel/expansion, mở văn
  * phòng mới, MMO/console tự làm rời thị trường, kết thúc game...
  *
@@ -4779,7 +4778,7 @@ var LOGWEEKSALES = !1,
  * - Nhiều getNotification(company) tái sử dụng tham số company làm chuỗi text /
  *   console tự làm — chú thích tại chỗ.
  * - Danh sách đã-hiện (triggerNotificationsShown/scheduledStoriesShown) nằm
- *   trong save của company — không đổi key.
+ *   trong save của company.
  */
 var Media = {};
 (function() {
@@ -4817,15 +4816,15 @@ var Media = {};
       date: "1/6/3",
       notification: new Notification({
         header: Media.platformNewsHeadline,
-        text: "Recent market studies suggest that the Govodore G64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.".localize(),
-        image: "./images/platforms/G64.png"
+        text: "Recent market studies suggest that the Commodore 64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.".localize(),
+        image: "./images/platforms/C64.png"
       })
     },
-    pcTakesOverStory = { id: "PCTakesOver", date: "3/6/2", notification: new Notification({ header: Media.platformNewsHeadline, text: "Recent market data shows that the Govodore G64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a G64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.".localize(), image: "./images/platforms/G64.png" }) },
-    tesRumourStory = {
-      id: "TESRumour",
+    pcTakesOverStory = { id: "PCTakesOver", date: "3/6/2", notification: new Notification({ header: Media.platformNewsHeadline, text: "Recent market data shows that the Commodore 64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a Commodore 64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.".localize(), image: "./images/platforms/C64.png" }) },
+    nesRumourStory = {
+      id: "NESRumour",
       date: "1/8/2",
-      notification: new Notification({ header: Media.platformNewsHeadline, text: "According to rumours the Japanese company Ninvento is planning to launch its very own home gaming console. Ninvento is known for the widely successful arcade game 'Dinkey King'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Ninvento will deliver.".localize() })
+      notification: new Notification({ header: Media.platformNewsHeadline, text: "According to rumours the Japanese company Nintendo is planning to launch its very own home gaming console. Nintendo is known for the widely successful arcade game 'Donkey Kong'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Nintendo will deliver.".localize() })
     },
     targetAudiencesStory = {
       id: "TargetAudiences",
@@ -4836,17 +4835,17 @@ var Media = {};
         type: NotificationType.IndustryNews
       })
     },
-    tesSuccessStory = {
-      id: "TESSuccess",
+    nesSuccessStory = {
+      id: "NESSuccess",
       date: "2/6/4",
       notification: new Notification({
         header: Media.platformNewsHeadline,
-        text: "The recently released TES home console by Ninvento has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the TES and playing with a controller is so much more fun than on a keyboard.'".localize(),
-        image: "./images/platforms/TES.png"
+        text: "The recently released NES home console by Nintendo has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the NES and playing with a controller is so much more fun than on a keyboard.'".localize(),
+        image: "./images/platforms/NES.png"
       })
     },
-    masterVRumourStory = { id: "MasterVRumour", date: "2/10/3", notification: new Notification({ header: Media.platformNewsHeadline, text: "Following the massive success of the TES console there are now rumours circulating that Vena, another Japanese company, is planning to release a home gaming console on their own.".localize() }) },
-    masterVSuccessStory = { id: "MasterVSuccess", date: "3/3/2", notification: new Notification({ header: Media.platformNewsHeadline, text: "The recently released gaming console, Master V by Vena, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.".localize(), image: "./images/platforms/Master V.png" }) },
+    masterSystemRumourStory = { id: "MasterSystemRumour", date: "2/10/3", notification: new Notification({ header: Media.platformNewsHeadline, text: "Following the massive success of the NES console there are now rumours circulating that Sega, another Japanese company, is planning to release a home gaming console on their own.".localize() }) },
+    masterSystemSuccessStory = { id: "MasterSystemSuccess", date: "3/3/2", notification: new Notification({ header: Media.platformNewsHeadline, text: "The recently released gaming console, Master System by Sega, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.".localize(), image: "./images/platforms/MasterSystem.png" }) },
     marketingStory = {
       id: "MarketingStory",
       date: "4/5/2",
@@ -4854,295 +4853,296 @@ var Media = {};
       notification: new Notification("Industry Report".localize(),
         "With the growing interest in video games there is also a growing audience for video game magazines. These magazines offer a great new way for game developers to market their upcoming games.".localize(), { type: NotificationType.IndustryNews })
     },
-    superTesStory = { id: "SuperTES", date: "5/10/4", notification: new Notification(Media.platformNewsHeadline, "Today, Ninvento announced the much anticipated successor to the popular TES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the Super TES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.".localize()) };
-  superTesStory.notification.image = "./images/platforms/superb/Super TES.png";
-  var vonnyNinvento1Story = { id: "VonnyNinventoAnnouncement1", date: "6/3/4", notification: new Notification(Media.platformNewsHeadline, "The media is abuzz with the latest news from this year's Entertainment Conference. In a surprise announcement Vonny, a company known for general electronics has presented a prototype console called the Play System.{n}Apparently Vonny has collaborated with Ninvento, creators of the beloved and successful TES and Super TES consoles to develop what is basically a Super TES with a CD drive.{n}This would be the world's first console using a CD drive.".localize()) };
-  vonnyNinvento1Story.notification.image = "./images/platforms/superb/PlaysystemA.png";
-  var vonnyNinvento2Story = {
-    id: "VonnyNinventoAnnouncement2",
+    snesStory = { id: "SNESAnnouncement", date: "5/10/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo announced the much anticipated successor to the popular NES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the SNES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.".localize()) };
+  snesStory.notification.image = "./images/platforms/superb/SNES.png";
+  var sonyNintendo1Story = { id: "SonyNintendoAnnouncement1", date: "6/3/4", notification: new Notification(Media.platformNewsHeadline, "The media is abuzz with the latest news from this year's E3. In a surprise announcement Sony, a company known for general electronics has presented a prototype console called the PlayStation.{n}Apparently Sony has collaborated with Nintendo, creators of the beloved and successful NES and SNES consoles to develop what is basically a SNES with a CD drive.{n}This would be the world's first console using a CD drive.".localize()) };
+  sonyNintendo1Story.notification.image = "./images/platforms/superb/PlayStationPrototype.png";
+  var sonyNintendo2Story = {
+    id: "SonyNintendoAnnouncement2",
     date: "6/3/4",
-    notification: new Notification(Media.platformNewsHeadline, "Journalists around the world are baffled as only one day after Vonny and Ninvento jointly announced the Play System at the Entertainment Conference things have turned sour.{n}Ninvento announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Ninvento handing over much of the control to Vonny.{n}This seems to be the end of the Play System.".localize(),
+    notification: new Notification(Media.platformNewsHeadline, "Journalists around the world are baffled as only one day after Sony and Nintendo jointly announced the PlayStation at the E3 things have turned sour.{n}Nintendo announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Nintendo handing over much of the control to Sony.{n}This seems to be the end of the PlayStation.".localize(),
       "OK".localize(), 0.1)
   };
-  vonnyNinvento2Story.notification.image = "./images/platforms/superb/PlaysystemA.png";
-  var playSystem2Story = { id: "PlaySystem2Announcement", date: "11/3/2", notification: new Notification(Media.platformNewsHeadline, "Today, Vonny has announced the much anticipated successor to their popular Playsystem console. The Playsystem 2 will have upgraded hardware to compete with newer generation consoles such as the DreamVast.{n}Unlike the DreamVast the Playsystem 2 does not focus much on online play but instead seems to focus on the strengths of the previous Playsystem. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with Playsystem 1 games.".localize()) };
-  playSystem2Story.notification.image = "./images/platforms/superb/Playsystem 2.png";
-  var dreamVastSlowingStory = { id: "DreamVastSlowing", date: "11/4/2", notification: new Notification(Media.platformNewsHeadline, "Since release, the DreamVast from Vena has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming Playsystem 2 release is slowing down sales.{n}If the Playsystem 2 can hold up to the hype when it is released then Vena could be in deep trouble.".localize()) };
-  dreamVastSlowingStory.notification.image =
-    "./images/platforms/superb/DreamVast.png";
-  var playsystem2LaunchStory = { id: "Playsystem2Launch", date: "11/6/1", notification: new Notification(Media.platformNewsHeadline, "The launch of the Playsystem 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Vonny has managed to have the most successful launch in history, sales of Vena's DreamVast have plummeted.".localize()) };
-  playsystem2LaunchStory.notification.image = "./images/platforms/superb/Playsystem 2.png";
-  var dreamVastDiscontinuedStory = { id: "DreamVastDiscontinued", date: "12/7/3", notification: new Notification(Media.platformNewsHeadline, "In a sobering announcement, Vena has today confirmed the discontinuation of the DreamVast. Vena's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Vena fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.".localize()) };
-  dreamVastDiscontinuedStory.notification.image = "./images/platforms/superb/DreamVast.png";
-  var gsRumourStory = { id: "GSRumour", date: "13/2/1", notification: new Notification(Media.platformNewsHeadline, "Rumours are spreading that Ninvento is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing Game Sphere but instead a new console in the mobile market.{n}Ninvento's Gameling has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.".localize()) },
-    gen7RumoursStory = { id: "Gen7Rumours", date: "15/10/3", notification: new Notification(Media.industryNewsHeadline, "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Mirconoft and Vonny are in a race to introduce the next-generation console, with Mirconoft apparently already collaborating with partners to prepare titles for what is called the 'mBox 360.'".localize()) },
-    mBox360Story = { id: "mBox360", date: "16/5/3", notification: new Notification(Media.platformNewsHeadline, "Today, Mirconoft presented their new console called the mBox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Mirconoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the mBox 360 will have a massive impact on the console market.".localize()) };
-  mBox360Story.notification.image = "./images/platforms/superb/mBox 360.png";
-  var nuuStory = { id: "Nuu", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Ninvento has announced their bid in the next-generation console market by announcing the Nuu. Instead of trying to compete with Mirconoft and Vonny on hardware strength and graphical power, Ninvento has decided to deliver a truly unique gaming experience.{n}The Nuu features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
-  nuuStory.notification.image = "./images/platforms/superb/Nuu.png";
-  var grPadStory = { id: "grPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Grapple, the company responsible for the massively successful grPhone has announced their plans to release a tablet device called the grPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the grPad to do very well.".localize()) };
-  grPadStory.notification.image = "./images/platforms/superb/grPad.png";
-  var mPadReportStory = { id: "mPadReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The mPad has received mixed reviews at launch, with many of them highlighting the fact that the mPad is indeed not the same as the grPad from Grapple. We will see what the future holds for this platform.".localize()) };
-  mPadReportStory.notification.image = "./images/platforms/superb/mPad.png";
+  sonyNintendo2Story.notification.image = "./images/platforms/superb/PlayStationPrototype.png";
+  var playStation2Story = { id: "PlayStation2Announcement", date: "11/3/2", notification: new Notification(Media.platformNewsHeadline, "Today, Sony has announced the much anticipated successor to their popular PlayStation console. The PlayStation 2 will have upgraded hardware to compete with newer generation consoles such as the Dreamcast.{n}Unlike the Dreamcast the PlayStation 2 does not focus much on online play but instead seems to focus on the strengths of the previous PlayStation. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with PlayStation 1 games.".localize()) };
+  playStation2Story.notification.image = "./images/platforms/superb/PS2.png";
+  var dreamcastSlowingStory = { id: "DreamcastSlowing", date: "11/4/2", notification: new Notification(Media.platformNewsHeadline, "Since release, the Dreamcast from Sega has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming PlayStation 2 release is slowing down sales.{n}If the PlayStation 2 can hold up to the hype when it is released then Sega could be in deep trouble.".localize()) };
+  dreamcastSlowingStory.notification.image =
+    "./images/platforms/superb/Dreamcast.png";
+  var playStation2LaunchStory = { id: "PlayStation2Launch", date: "11/6/1", notification: new Notification(Media.platformNewsHeadline, "The launch of the PlayStation 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Sony has managed to have the most successful launch in history, sales of Sega's Dreamcast have plummeted.".localize()) };
+  playStation2LaunchStory.notification.image = "./images/platforms/superb/PS2.png";
+  var dreamcastDiscontinuedStory = { id: "DreamcastDiscontinued", date: "12/7/3", notification: new Notification(Media.platformNewsHeadline, "In a sobering announcement, Sega has today confirmed the discontinuation of the Dreamcast. Sega's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Sega fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.".localize()) };
+  dreamcastDiscontinuedStory.notification.image = "./images/platforms/superb/Dreamcast.png";
+  var nintendoDsRumourStory = { id: "NintendoDSRumour", date: "13/2/1", notification: new Notification(Media.platformNewsHeadline, "Rumours are spreading that Nintendo is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing GameCube but instead a new console in the mobile market.{n}Nintendo's Game Boy has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.".localize()) },
+    gen7RumoursStory = { id: "Gen7Rumours", date: "15/10/3", notification: new Notification(Media.industryNewsHeadline, "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Microsoft and Sony are in a race to introduce the next-generation console, with Microsoft apparently already collaborating with partners to prepare titles for what is called the 'Xbox 360.'".localize()) },
+    xbox360Story = { id: "Xbox360", date: "16/5/3", notification: new Notification(Media.platformNewsHeadline, "Today, Microsoft presented their new console called the Xbox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Microsoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the Xbox 360 will have a massive impact on the console market.".localize()) };
+  xbox360Story.notification.image = "./images/platforms/superb/Xbox360.png";
+  var wiiStory = { id: "Wii", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
+  wiiStory.notification.image = "./images/platforms/superb/Wii.png";
+  var steamDistributionStory = { id: "SteamDistribution", date: "15/2/1", notification: new Notification(Media.industryNewsHeadline, "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.".localize(), { type: NotificationType.IndustryNews, image: "./images/platforms/superb/PC-3.png" }) };
+  var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.".localize()) };
+  iPadStory.notification.image = "./images/platforms/superb/iPad.png";
+  var SurfaceReportStory = { id: "SurfaceReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.".localize()) };
+  SurfaceReportStory.notification.image = "./images/platforms/superb/Surface.png";
   // Danh sách story theo lịch (thứ tự khai báo không quan trọng — so theo date).
   Media.allScheduledStories = [riseOf64Story, pcTakesOverStory, {
-    id: "EndOFG64",
+    id: "EndOfC64",
     date: "4/5/4",
     getNotification: function() {
       return new Notification({
         header: Media.platformNewsHeadline,
-        text: "Hardware manufacturers around the world were surprised today as Govodore, the creator of the popular G64, has filed for bankruptcy.{n}Govodore failed to introduce a higher priced alternative and was forced to shut down production of the G64. The platform will retire from the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("4/5/4", "4/6/2")),
-        image: "./images/platforms/G64.png"
+        text: "Hardware manufacturers around the world were surprised today as Commodore, the creator of the popular Commodore 64, has filed for bankruptcy.{n}Commodore failed to introduce a higher priced alternative and was forced to shut down production of the Commodore 64. The platform will retire from the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("4/5/4", "4/6/2")),
+        image: "./images/platforms/C64.png"
       })
     }
-  }, tesRumourStory, {
-    id: "TESRumour2",
+  }, nesRumourStory, {
+    id: "NESRumour2",
     date: "1/10/2",
     getNotification: function() {
       return new Notification({
         header: Media.platformNewsHeadline,
-        text: "Today, Ninvento has confirmed recent rumours and announced their plans to release a new home gaming console called 'TES' {0}.\nThe console features cartridge based games and a uniquely designed controller.".localize("{0} is date referral sentence fragment").format(getETADescription("1/10/2", "2/1/2")),
-        image: "./images/platforms/TES.png"
+        text: "Today, Nintendo has confirmed recent rumours and announced their plans to release a new home gaming console called 'NES' {0}.\nThe console features cartridge based games and a uniquely designed controller.".localize("{0} is date referral sentence fragment").format(getETADescription("1/10/2", "2/1/2")),
+        image: "./images/platforms/NES.png"
       })
     }
-  }, tesSuccessStory, masterVRumourStory, {
-    id: "MasterVPreAnnouncement",
+  }, nesSuccessStory, masterSystemRumourStory, {
+    id: "MasterSystemPreAnnouncement",
     date: "2/12/1",
     getNotification: function() {
       return new Notification({
         header: Media.platformNewsHeadline,
-        text: "Today, Vena has confirmed recent rumours about a new gaming console and announced the Master V.\nThe company claims that the Master V is technically superior to the massively successful TES by Ninvento and plans to release it {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("2/12/1",
+        text: "Today, Sega has confirmed recent rumours about a new gaming console and announced the Master System.\nThe company claims that the Master System is technically superior to the massively successful NES by Nintendo and plans to release it {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("2/12/1",
           "3/2/3")),
-        image: "./images/platforms/Master V.png"
+        image: "./images/platforms/MasterSystem.png"
       })
     }
-  }, masterVSuccessStory, targetAudiencesStory, marketingStory, {
-    id: "Gameling",
+  }, masterSystemSuccessStory, targetAudiencesStory, marketingStory, {
+    id: "GameBoy",
     date: "3/7/4",
     getNotification: function() {
       return new Notification({
         header: Media.platformNewsHeadline,
-        text: "Today, Ninvento has announced that they will introduce a portable gaming device called Gameling. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Gameling is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Gameling is said to hit shelves {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("3/7/4",
+        text: "Today, Nintendo has announced that they will introduce a portable gaming device called Game Boy. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Game Boy is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Game Boy is said to hit shelves {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("3/7/4",
           "3/9/2")),
-        image: "./images/platforms/Gameling.png"
+        image: "./images/platforms/GameBoy.png"
       })
     }
   }];
   Media.allScheduledStories.addRange([{
-      id: "VenaGear",
+      id: "SegaGear",
       date: "4/1/2",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Vena, creator of the Master V console, has announced the Vena Gear, a portable console to directly compete against the Gameling from Ninvento.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Vena Gear has basically the full power of the Master V, except that you can take it with you. The Vena Gear also has a full color screen'.{n}Will this device topple the Gameling? We will see. The Vena Gear will debut {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("4/1/2",
+          text: "Sega, creator of the Master System console, has announced the Game Gear, a portable console to directly compete against the Game Boy from Nintendo.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Game Gear has basically the full power of the Master System, except that you can take it with you. The Game Gear also has a full color screen'.{n}Will this device topple the Game Boy? We will see. The Game Gear will debut {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("4/1/2",
             "4/2/4")),
-          image: "./images/platforms/superb/Vena Gear.png"
+          image: "./images/platforms/superb/GameGear.png"
         })
       }
     }, {
-      id: "Oasis",
+      id: "Genesis",
       date: "5/1/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Vena has announced that they will release a new gaming console {0}. The Vena Oasis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Vena said at the announcement, 'The Oasis is a new start, it will be the genesis of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.".localize("{0} is date referral sentence fragment").format(getETADescription("5/1/1",
+          text: "Sega has announced that they will release a new gaming console {0}. The Sega Genesis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Sega said at the announcement, 'The Genesis is a new start, the beginning of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.".localize("{0} is date referral sentence fragment").format(getETADescription("5/1/1",
             "5/2/4")),
-          image: "./images/platforms/superb/Vena Oasis.png"
+          image: "./images/platforms/superb/Genesis.png"
         })
       }
-    }, superTesStory, vonnyNinvento1Story, vonnyNinvento2Story, {
-      id: "PlaySystemAnnouncement",
+    }, snesStory, sonyNintendo1Story, sonyNintendo2Story, {
+      id: "PlayStationAnnouncement",
       date: "7/6/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Vonny has announced their very own console called the Playsystem. Apparently the company has completely reworked their earlier Play System prototype after Ninvento cancelled the project.{n}The new Playsystem comes with a CD-ROM drive and 32-bit processors and is wholly owned by Vonny. Industry professionals say that this might be the beginning of a new generation of consoles. Ninvento declined to comment. The Playsystem will enter the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("7/6/1",
+          text: "Today, Sony has announced their very own console called the PlayStation. Apparently the company has completely reworked their earlier PlayStation prototype after Nintendo cancelled the project.{n}The new PlayStation comes with a CD-ROM drive and 32-bit processors and is wholly owned by Sony. Industry professionals say that this might be the beginning of a new generation of consoles. Nintendo declined to comment. The PlayStation will enter the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("7/6/1",
             "7/7/1")),
-          image: "./images/platforms/superb/Playsystem.png"
+          image: "./images/platforms/superb/PS1.png"
         })
       }
     }, {
-      id: "TES64Announcement",
+      id: "NES64Announcement",
       date: "8/12/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Ninvento announced their next generation console called TES 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Ninvento said this will allow never-before-seen 3D realism.{n}In recent years the Super TES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the TES 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the TES 64 seems like an impressive console and Ninvento has said that it plans to aggressively price it against Vonny's Playsystem.".localize("{0} is date referral sentence fragment").format(getETADescription("8/12/1",
+          text: "Nintendo announced their next generation console called Nintendo 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Nintendo said this will allow never-before-seen 3D realism.{n}In recent years the SNES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the Nintendo 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the Nintendo 64 seems like an impressive console and Nintendo has said that it plans to aggressively price it against Sony's PlayStation.".localize("{0} is date referral sentence fragment").format(getETADescription("8/12/1",
             "9/2/1")),
-          image: "./images/platforms/superb/TES 64.png"
+          image: "./images/platforms/superb/N64.png"
         })
       }
     }, {
-      id: "DreamVast",
+      id: "Dreamcast",
       date: "10/1/2",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "The day Vena fans have waited a long time for has arrived, as Vena has announced their next generation console, the DreamVast. A company spokesperson said, 'The DreamVast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The DreamVast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("10/1/2",
+          text: "The day Sega fans have waited a long time for has arrived, as Sega has announced their next generation console, the Dreamcast. A company spokesperson said, 'The Dreamcast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The Dreamcast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("10/1/2",
             "10/8/3")),
-          image: "./images/platforms/superb/DreamVast.png"
+          image: "./images/platforms/superb/Dreamcast.png"
         })
       }
-    }, playSystem2Story, dreamVastSlowingStory, {
-      id: "mBoxAnnouncement",
+    }, playStation2Story, dreamcastSlowingStory, {
+      id: "XboxAnnouncement",
       date: "11/5/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "PC software juggernaut Mirconoft has announced today that they will enter the game console market with their very own gaming console called the mBox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular DreamVast, as well as against the recently announced and much anticipated Playsystem 2. The new console is said to debut {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("11/5/1",
+          text: "PC software juggernaut Microsoft has announced today that they will enter the game console market with their very own gaming console called the Xbox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular Dreamcast, as well as against the recently announced and much anticipated PlayStation 2. The new console is said to debut {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("11/5/1",
             "11/7/1")),
-          image: "./images/platforms/superb/mBox.png"
+          image: "./images/platforms/superb/Xbox.png"
         })
       }
-    }, { id: "mBoxDelayed", date: "11/6/2", getNotification: function() { return new Notification({ header: Media.platformNewsHeadline, text: "Mirconoft has announced the delay of their new gaming console, mBox. The new release date is '{0}'. Rumour has it that the incredible success of the Playsystem 2 launch has prompted Mirconoft to delay their own debut.".localize("{0} is date referral sentence fragment").format(getETADescription("11/6/2", "11/12/4")), image: "./images/platforms/superb/mBox.png" }) } },
-    playsystem2LaunchStory, dreamVastDiscontinuedStory, {
-      id: "gameSphere",
+    }, { id: "XboxDelayed", date: "11/6/2", getNotification: function() { return new Notification({ header: Media.platformNewsHeadline, text: "Microsoft has announced the delay of their new gaming console, Xbox. The new release date is '{0}'. Rumour has it that the incredible success of the PlayStation 2 launch has prompted Microsoft to delay their own debut.".localize("{0} is date referral sentence fragment").format(getETADescription("11/6/2", "11/12/4")), image: "./images/platforms/superb/Xbox.png" }) } },
+    playStation2LaunchStory, dreamcastDiscontinuedStory, {
+      id: "GameCubeAnnouncement",
       date: "12/10/4",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Ninvento announced the new Ninvento Game Sphere, with which it will try to compete with Vonny's market leading Playsystem 2 and Mirconoft's strong alternative, the mBox. The curiously shaped console has similar hardware specifications as other consoles.{n}The Game Sphere is Ninvento's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. Game Spheres will start rolling into stores {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("12/10/4",
+          text: "Today, Nintendo announced the new Nintendo GameCube, with which it will try to compete with Sony's market leading PlayStation 2 and Microsoft's strong alternative, the Xbox. The curiously shaped console has similar hardware specifications as other consoles.{n}The GameCube is Nintendo's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. GameCubes will start rolling into stores {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("12/10/4",
             "12/12/1")),
-          image: "./images/platforms/superb/GameSphere.png"
+          image: "./images/platforms/superb/GameCube.png"
         })
       }
     },
-    gsRumourStory, {
-      id: "NinventoGS",
+    nintendoDsRumourStory, {
+      id: "NintendoDS",
       date: "13/8/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Ninvento has announced a new mobile console called the Ninvento GS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Ninvento has been struggling to regain their market lead ever since the TES 64 they still have a very strong position on the mobile market.{n}The Ninvento GS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("13/8/1",
+          text: "Today, Nintendo has announced a new mobile console called the Nintendo DS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Nintendo has been struggling to regain their market lead ever since the Nintendo 64 they still have a very strong position on the mobile market.{n}The Nintendo DS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("13/8/1",
             "13/8/4")),
-          image: "./images/platforms/superb/GS.png"
+          image: "./images/platforms/superb/NDS.png"
         })
       }
     }, {
-      id: "PPSAnnouncement",
+      id: "PSPAnnouncement",
       date: "13/8/2",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Vonny announced that they are launching a new mobile gaming console called Portable Playsystem, or PPS for short, {0}. Media analysts speculate that this announcement is meant to distract users from Ninvento's launch of the Ninvento GS.{n}While the Ninvento GS utilizes an innovative dual screen, the PPS instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.".localize("{0} is date referral sentence fragment").format(getETADescription("13/8/2",
+          text: "Today, Sony announced that they are launching a new mobile gaming console called PlayStation Portable, or PSP for short, {0}. Media analysts speculate that this announcement is meant to distract users from Nintendo's launch of the Nintendo DS.{n}While the Nintendo DS utilizes an innovative dual screen, the PSP instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.".localize("{0} is date referral sentence fragment").format(getETADescription("13/8/2",
             "14/3/4")),
-          image: "./images/platforms/superb/PPS.png"
+          image: "./images/platforms/superb/PSP.png"
         })
       }
     },
-    gen7RumoursStory, mBox360Story, {
-      id: "mPad",
+    steamDistributionStory, gen7RumoursStory, xbox360Story, {
+      id: "Surface",
       date: "20/6/4",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Mirconoft has announced their very own tablet device to combat the massive marketshare of Grapple's grPad device. The mPad features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The mPad seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/6/4",
+          text: "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/6/4",
             "20/10/4")),
-          image: "./images/platforms/superb/mPad.png"
+          image: "./images/platforms/superb/Surface.png"
         })
       }
     },
-    mPadReportStory, nuuStory, {
+    SurfaceReportStory, wiiStory, {
       id: "PS3",
       date: "17/8/4",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Vonny has announced the successor to the massively successful Playsystem 2. The new console is predictably called 'Playsystem 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Vonny hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the Playsystem 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the Playsystem 2, Vonny can be hopeful.\nThe console is expected to ship {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("17/8/4",
+          text: "Today, Sony has announced the successor to the massively successful PlayStation 2. The new console is predictably called 'PS3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Sony hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the PlayStation 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the PlayStation 2, Sony can be hopeful.\nThe console is expected to ship {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("17/8/4",
             "17/12/4")),
-          image: "./images/platforms/superb/Playsystem 3.png"
+          image: "./images/platforms/superb/PS3.png"
         })
       }
     }, {
-      id: "grPhone",
+      id: "iPhone",
       date: "18/6/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Grapple, a company well known for their role in the early PC industry and, more recently, for their portable music player, grPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The grPhone will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
+          text: "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
             "18/9/1")),
-          image: "./images/platforms/superb/grPhone.png"
+          image: "./images/platforms/superb/iPhone.png"
         })
       }
     },
-    grPadStory, {
+    iPadStory, {
       id: "PS3Hype",
       date: "17/12/2",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "In what some call a bizarre show of arrogance Vonny representatives have been trash-talking Mirconoft's successful mBox 360 while praising their own upcoming Playsystem 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the Playsystem 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the Playsystem 3. It might be a while before developers are able to take full advantage of the powerful new console.".localize("{0} is date referral sentence fragment").format(getETADescription("17/12/2",
+          text: "In what some call a bizarre show of arrogance Sony representatives have been trash-talking Microsoft's successful Xbox 360 while praising their own upcoming PlayStation 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the PlayStation 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the PlayStation 3. It might be a while before developers are able to take full advantage of the powerful new console.".localize("{0} is date referral sentence fragment").format(getETADescription("17/12/2",
             "17/12/4")),
-          image: "./images/platforms/superb/Playsystem 3.png"
+          image: "./images/platforms/superb/PS3.png"
         })
       }
     }, {
-      id: "wuu",
+      id: "WiiU",
       date: "20/8/4",
       // QUIRK gốc: tham số company bị tái sử dụng làm chuỗi text.
       getNotification: function(company) {
-        company = "Ninvento has revealed that their bid in the next generation of consoles will be called the Wuu. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Ninvento has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wuu is said to be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/8/4",
+        company = "Nintendo has revealed that their bid in the next generation of consoles will be called the Wii U. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Nintendo has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wii U is said to be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/8/4",
           "20/12/4"));
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Wuu.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/WiiU.png" })
       }
     }, {
-      id: "mboxOne",
+      id: "XboxOne",
       date: "23/4/4",
       // Nhắc tới console tự làm của người chơi nếu có.
       getNotification: function(company) {
         var customConsole = company.getLatestCustomConsole(),
-          text = "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox One will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("23/4/4", "23/8/4"));
-        customConsole && (text += " Mirconoft has lost a substantial share of the market since {0} released their {1} console.{n}".localize().format(company.name,
+          text = "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox One will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("23/4/4", "23/8/4"));
+        customConsole && (text += " Microsoft has lost a substantial share of the market since {0} released their {1} console.{n}".localize().format(company.name,
           customConsole.name));
-        text += " " + "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous mBox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Mirconoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Micronoft's vision.".localize();
-        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/mBox One.png" })
+        text += " " + "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous Xbox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Microsoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Microsoft's vision.".localize();
+        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/XboxOne.png" })
       }
     }, {
-      id: "ps4",
+      id: "PS4",
       date: "23/5/1",
       // QUIRK gốc: company bị tái sử dụng làm console tự làm; text khai báo 2 lần.
       getNotification: function(company) {
         company = company.getLatestCustomConsole();
-        var text = "Just after Mirconoft have announced their new bet in the upcoming console generation, Vonny has announced that they will release their new, long-awaited console, the Playsystem 4, {0}. The console seems to do everything that the Playsystem 3 did, only better.{n}Unlike the mBox One, the Playsystem 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Vonny fans being disappointed".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("23/5/1",
+        var text = "Just after Microsoft have announced their new bet in the upcoming console generation, Sony has announced that they will release their new, long-awaited console, the PlayStation 4, {0}. The console seems to do everything that the PlayStation 3 did, only better.{n}Unlike the Xbox One, the PlayStation 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Sony fans being disappointed".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("23/5/1",
             "23/10/4")),
           text = company ? text + " but we will see how well the new console competes with the popular {0} console.".localize().format(company.name) : text + " but we will see how the new console will fare against its competitors.".localize();
-        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/Playsystem 4.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/PS4.png" })
       }
     }, {
-      id: "mboxOnePs4",
+      id: "XboxOnePS4Backlash",
       date: "23/6/2",
       // QUIRK gốc: company bị tái sử dụng làm chuỗi tên các hãng rồi làm text.
       getNotification: function(company) {
-        company = company.getLatestCustomConsole() ? "Vonny and {0}".localize().format(company.name) : "Vonny";
-        company = "After a massive public backlash to the controversial features announced for the upcoming mBox One, Mirconoft has today published a letter outlining their change of plans. The mBox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.".localize().format(company);
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/mBox One.png" })
+        company = company.getLatestCustomConsole() ? "Sony and {0}".localize().format(company.name) : "Sony";
+        company = "After a massive public backlash to the controversial features announced for the upcoming Xbox One, Microsoft has today published a letter outlining their change of plans. The Xbox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.".localize().format(company);
+        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/XboxOne.png" })
       }
     }, { id: "gameEndNotification", date: "30/5/4", getNotification: function(company) { company = "Dear {0}, we, the worldwide game developers guild, would like to invite you to a special award ceremony at our main meeting at the end of the year. Please come.\n\n(Hint: The game will end at the end of this year.)".localize().format(company.staff[0].name); return new Notification("Invitation".localize("heading"), company) } },
     {
-      id: "swap",
+      id: "SwitchAnnouncement",
       date: "24/10/4",
       // QUIRK gốc: tham số company bị tái sử dụng làm chuỗi text.
       getNotification: function(company) {
-        company = "Ninvento has today revealed their upcoming game console: The Ninvento Swap. The device seems to function both as a portable console and as a home console. When the Swap is removed from its docking station, unique controller pads called 'Fun-Pads' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Ninvento has frequently managed to land successes with odd devices in the past. The Swap is said to hit markets {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("24/10/4",
+        company = "Nintendo has today revealed their upcoming game console: The Nintendo Switch. The device seems to function both as a portable console and as a home console. When the Nintendo Switch is removed from its docking station, unique controller pads called 'Joy-Con' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Nintendo has frequently managed to land successes with odd devices in the past. The Nintendo Switch is said to hit markets {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("24/10/4",
           "25/3/1"));
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Swap.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Switch.png" })
       }
     }, {
-      id: "swapBitter",
+      id: "SwitchBitterCartridge",
       date: "25/4/1",
       getNotification: function(company) {
-        company = "The recently released Ninvento Swap console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Ninvento has now published an official statement to confirm that game cartridges for the Swap are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Swap is turning out to be quite popular with gamers around the globe.".localize();
-        return new Notification({ header: Media.industryNewsHeadline, text: company, image: "./images/platforms/superb/Swap.png" })
+        company = "The recently released Nintendo Switch console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Nintendo has now published an official statement to confirm that game cartridges for the Nintendo Switch are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Nintendo Switch is turning out to be quite popular with gamers around the globe.".localize();
+        return new Notification({ header: Media.industryNewsHeadline, text: company, image: "./images/platforms/superb/Switch.png" })
       }
     }, {
-      id: "visorius",
+      id: "OculusRift",
       date: "25/9/2",
       // QUIRK gốc: company -> text -> Notification (3 nghĩa trong 1 biến).
       getNotification: function(company) {
-        company = "A company by the name of RiseVR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Visorius looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.".localize();
+        company = "A company by the name of Oculus VR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Oculus Rift looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.".localize();
         company += "{n}" + "A first test left some players feeling a little motion-sick but with the right game this technology can surely deliver a new level of immersion.".localize();
-        company = new Notification({ header: Media.platformNewsHeadline, text: company, image: ["./images/platforms/superb/visorius.png"] });
-        company.setFlag("visoriusAnnounced", !0);
+        company = new Notification({ header: Media.platformNewsHeadline, text: company, image: ["./images/platforms/superb/OculusRift.png"] });
+        company.setFlag("oculusRiftAnnounced", !0);
         return company
       }
     }, {
@@ -5153,32 +5153,32 @@ var Media = {};
         return new Notification({ header: Media.industryNewsHeadline, text: company, image: ["./images/platforms/superb/PC-3.png"] })
       }
     }, {
-      id: "oya",
+      id: "Ouya",
       date: "22/1/4",
       getNotification: function(company) {
-        company = "Out of nowhere, a new company called KickIT has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'OYA', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe OYA is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the OYA will be under 100cr.{n} KickIT also stated that every game on the OYA will offer a free DEMO. The OYA will be available {0}.".localize().format(getETADescription("22/1/4",
+        company = "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.".localize().format(getETADescription("22/1/4",
           "22/10/4"));
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/OYA.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Ouya.png" })
       }
     }, {
-      id: "mboxNext",
+      id: "XboxSeriesX",
       date: "27/3/4",
       getNotification: function(company) {
         company = company.getLatestCustomConsole();
-        var text = "Mirconoft has announced their plans to release a completely revamped version of the mBox {0} called mBox Next. The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox One into one small package.{n}Visually, the mBox Next is reminiscent of the earlier mBox 360 with a much lighter tone marking a departure from the bulky and dark style of the mBox One. The technology of the mBox Next seems promising  ".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("27/3/4",
+        var text = "Microsoft has announced their plans to release a completely revamped version of the Xbox {0} called Xbox Series X. The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox One into one small package.{n}Visually, the Xbox Series X is reminiscent of the earlier Xbox 360 with a much lighter tone marking a departure from the bulky and dark style of the Xbox One. The technology of the Xbox Series X seems promising  ".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("27/3/4",
             "27/8/4")),
           text = company ? text + " but we will see how well the new console competes with the popular {0} console.".localize().format(company.name) : text + " but we will see how the new console will fare against its competitors.".localize();
-        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/mBox Next.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/XboxSeriesX.png" })
       }
     }, {
-      id: "ps5",
+      id: "PS5",
       date: "27/6/4",
       getNotification: function(company) {
         company = company.getLatestCustomConsole();
-        var text = "Many have expected that Vonny will announce a new platform before Mirconoft's mBox Next will hit the market and, today, Vonny did just that. Keeping with company tradition, and in contrast to competitor Mirconoft's naming practices, the newly announced console is aptly named Playsystem 5.{n}The Playsystem 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early Playsystem 3. The new system promises to be a solid update".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("27/6/4",
+        var text = "Many have expected that Sony will announce a new platform before Microsoft's Xbox Series X will hit the market and, today, Sony did just that. Keeping with company tradition, and in contrast to competitor Microsoft's naming practices, the newly announced console is aptly named PlayStation 5.{n}The PlayStation 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early PlayStation 3. The new system promises to be a solid update".localize("{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'").format(getETADescription("27/6/4",
             "27/10/4")),
           text = company ? text + " but we will see how well the new console competes with the popular {0} console.".localize().format(company.name) : text + " but we will see how the new console will fare against its competitors.".localize();
-        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/Playsystem 5.png" })
+        return new Notification({ header: Media.platformNewsHeadline, text: text, image: "./images/platforms/superb/PS5.png" })
       }
     }
   ]);
@@ -5506,11 +5506,11 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
 /**
  * domain/content/platforms.js — Data các hệ máy (console/PC/mobile) + công thức thị trường.
  * Định nghĩa global: Platforms (allPlatforms + các hàm market size, weighting, ngày phát hành/khai tử).
- * Mỗi platform: id (KHÔNG đổi — format save), name, company (hãng thật: Nintendo/Sony/Microsoft/Sega…),
+ * Mỗi platform: id gọn không dấu cách (format save mới), name, company (hãng thật: Nintendo/Sony/Microsoft/Sega…),
  *   startAmount/unitsSold (triệu máy x5E6 = thị trường), marketKeyPoints (mốc tăng trưởng theo ngày),
  *   licencePrize (phí licence), published/platformRetireDate ("năm/tháng/tuần"), developmentCosts,
  *   genreWeightings[6], audienceWeightings[3], techLevel.
- * Ngày khai tử "260/12/4" = không bao giờ khai tử (PC, Nintendo Switch, Xbox Series X, PlayStation 5…).
+ * Ngày khai tử "260/12/4" = không bao giờ khai tử (PC, Switch, XboxSeriesX, PS5…).
  */
 var Platforms = {};
 (function() {
@@ -5548,7 +5548,7 @@ var Platforms = {};
       genreWeightings: [0.9, 1, 0.9, 1, 1, 0.6],
       audienceWeightings: [0.8, 0.9, 1]
     }, {
-      id: "G64",
+      id: "C64",
       name: "Commodore 64",
       company: "Commodore",
       startAmount: 0.28,
@@ -5561,9 +5561,9 @@ var Platforms = {};
       genreWeightings: [0.9, 1, 0.9, 0.9, 1, 0.7],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 1
-    }, { id: "TES", name: "NES", company: "Nintendo", startAmount: 0.356, marketKeyPoints: [{ date: "2/5/1", amount: 0.41 }, { date: "3/1/1", amount: 0.444 }, { date: "4/1/1", amount: 0.46 }], unitsSold: 0.42, licencePrize: 8E4, published: "2/1/2", platformRetireDate: "6/6/2", developmentCosts: 3E4, genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [1, 0.9, 0.6], techLevel: 2 },
-    { id: "Master V", name: "Master System", company: "Sega", startAmount: 0.43, marketKeyPoints: [{ date: "4/1/1", amount: 0.456 }, { date: "6/6/2", amount: 0.466 }], unitsSold: 0.7, licencePrize: 8E4, published: "3/2/3", platformRetireDate: "11/3/4", developmentCosts: 3E4, genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [0.9, 1, 0.7], techLevel: 2 }, {
-      id: "Gameling",
+    }, { id: "NES", name: "NES", company: "Nintendo", startAmount: 0.356, marketKeyPoints: [{ date: "2/5/1", amount: 0.41 }, { date: "3/1/1", amount: 0.444 }, { date: "4/1/1", amount: 0.46 }], unitsSold: 0.42, licencePrize: 8E4, published: "2/1/2", platformRetireDate: "6/6/2", developmentCosts: 3E4, genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [1, 0.9, 0.6], techLevel: 2 },
+    { id: "MasterSystem", name: "Master System", company: "Sega", startAmount: 0.43, marketKeyPoints: [{ date: "4/1/1", amount: 0.456 }, { date: "6/6/2", amount: 0.466 }], unitsSold: 0.7, licencePrize: 8E4, published: "3/2/3", platformRetireDate: "11/3/4", developmentCosts: 3E4, genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [0.9, 1, 0.7], techLevel: 2 }, {
+      id: "GameBoy",
       name: "Game Boy",
       company: "Nintendo",
       startAmount: 0.8,
@@ -5581,8 +5581,8 @@ var Platforms = {};
   ];
   Platforms.allPlatforms = [];
   Platforms.allPlatforms.addRange(initialPlatforms);
-  Platforms.allPlatforms.addRange([{ id: "Vena Gear", name: "Game Gear", company: "Sega", startAmount: 0.6, unitsSold: 0.84, licencePrize: 5E4, published: "4/2/4", platformRetireDate: "8/4/1", developmentCosts: 3E4, genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 1], audienceWeightings: [0.9, 1, 0.8], techLevel: 3 }, {
-      id: "Vena Oasis",
+  Platforms.allPlatforms.addRange([{ id: "GameGear", name: "Game Gear", company: "Sega", startAmount: 0.6, unitsSold: 0.84, licencePrize: 5E4, published: "4/2/4", platformRetireDate: "8/4/1", developmentCosts: 3E4, genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 1], audienceWeightings: [0.9, 1, 0.8], techLevel: 3 }, {
+      id: "Genesis",
       name: "Sega Genesis",
       company: "Sega",
       startAmount: 0.62,
@@ -5594,8 +5594,8 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 0.8, 0.9, 0.6, 0.7],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "Super TES", name: "SNES", company: "Nintendo", startAmount: 0.65, marketKeyPoints: [{ date: "6/6/1", amount: 0.7 }, { date: "8/10/1", amount: 0.73 }], unitsSold: 0.8, licencePrize: 5E4, published: "5/12/4", platformRetireDate: "9/8/1", developmentCosts: 6E4, genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.7], techLevel: 3 }, {
-      id: "Playsystem",
+    }, { id: "SNES", name: "SNES", company: "Nintendo", startAmount: 0.65, marketKeyPoints: [{ date: "6/6/1", amount: 0.7 }, { date: "8/10/1", amount: 0.73 }], unitsSold: 0.8, licencePrize: 5E4, published: "5/12/4", platformRetireDate: "9/8/1", developmentCosts: 6E4, genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.7], techLevel: 3 }, {
+      id: "PS1",
       name: "PlayStation",
       company: "Sony",
       startAmount: 0.85,
@@ -5607,9 +5607,9 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.6],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "TES 64", name: "Nintendo 64", company: "Nintendo", startAmount: 0.7, marketKeyPoints: [{ date: "9/7/1", amount: 0.85 }], unitsSold: 1.25, licencePrize: 2E5, published: "9/2/1", platformRetireDate: "13/5/4", developmentCosts: 6E4, genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.9], techLevel: 3 },
-    { id: "DreamVast", name: "Dreamcast", company: "Sega", startAmount: 1.1, marketKeyPoints: [{ date: "11/4/2", amount: 1.2 }], unitsSold: 0.9, licencePrize: 25E4, published: "10/8/3", platformRetireDate: "14/1/4", developmentCosts: 6E4, genreWeightings: [1, 0.7, 0.8, 1, 0.7, 0.7], audienceWeightings: [0.7, 1, 1], techLevel: 4 }, {
-      id: "Playsystem 2",
+    }, { id: "N64", name: "Nintendo 64", company: "Nintendo", startAmount: 0.7, marketKeyPoints: [{ date: "9/7/1", amount: 0.85 }], unitsSold: 1.25, licencePrize: 2E5, published: "9/2/1", platformRetireDate: "13/5/4", developmentCosts: 6E4, genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.9], techLevel: 3 },
+    { id: "Dreamcast", name: "Dreamcast", company: "Sega", startAmount: 1.1, marketKeyPoints: [{ date: "11/4/2", amount: 1.2 }], unitsSold: 0.9, licencePrize: 25E4, published: "10/8/3", platformRetireDate: "14/1/4", developmentCosts: 6E4, genreWeightings: [1, 0.7, 0.8, 1, 0.7, 0.7], audienceWeightings: [0.7, 1, 1], techLevel: 4 }, {
+      id: "PS2",
       name: "PlayStation 2",
       company: "Sony",
       startAmount: 1.3,
@@ -5623,10 +5623,9 @@ var Platforms = {};
         1, 0.8
       ],
       techLevel: 4
-    }, { id: "mBox", name: "Xbox", company: "Microsoft", startAmount: 1.35, marketKeyPoints: [{ date: "12/10/1", amount: 1.6 }, { date: "14/4/1", amount: 1.7 }], unitsSold: 2.1, licencePrize: 35E4, published: "11/12/4", platformRetireDate: "17/2/3", developmentCosts: 7E4, genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.7], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
-      id: "gameSphere",
+    }, { id: "Xbox", name: "Xbox", company: "Microsoft", startAmount: 1.35, marketKeyPoints: [{ date: "12/10/1", amount: 1.6 }, { date: "14/4/1", amount: 1.7 }], unitsSold: 2.1, licencePrize: 35E4, published: "11/12/4", platformRetireDate: "17/2/3", developmentCosts: 7E4, genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.7], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+      id: "GameCube",
       name: "GameCube",
-      iconUri: "./images/platforms/superb/GameSphere.png",
       company: "Nintendo",
       startAmount: 1,
       unitsSold: 1.7,
@@ -5637,8 +5636,8 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 0.9, 0.8],
       techLevel: 3
-    }, { id: "GS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
-      id: "PPS",
+    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
+      id: "PSP",
       name: "PSP",
       company: "Sony",
       startAmount: 1.44,
@@ -5651,8 +5650,8 @@ var Platforms = {};
       genreWeightings: [1, 0.7, 1, 0.8, 0.8, 0.8],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 4
-    }, { id: "mBox 360", name: "Xbox 360", company: "Microsoft", startAmount: 2.4, unitsSold: 3.7, licencePrize: 5E5, published: "16/8/4", platformRetireDate: "24/2/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 0.9, 1], techLevel: 5 }, {
-      id: "Nuu",
+    }, { id: "Xbox360", name: "Xbox 360", company: "Microsoft", startAmount: 2.4, unitsSold: 3.7, licencePrize: 5E5, published: "16/8/4", platformRetireDate: "24/2/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 0.9, 1], techLevel: 5 }, {
+      id: "Wii",
       name: "Wii",
       company: "Nintendo",
       startAmount: 2,
@@ -5664,8 +5663,8 @@ var Platforms = {};
       genreWeightings: [0.8, 0.6, 0.7, 1, 0.7, 1],
       audienceWeightings: [1, 1, 0.7],
       techLevel: 4
-    }, { id: "Playsystem 3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
-      id: "grPhone",
+    }, { id: "PS3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
+      id: "iPhone",
       name: "iPhone",
       company: "Apple",
       startAmount: 2.3,
@@ -5678,8 +5677,8 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.9, 0.7, 1],
       audienceWeightings: [0.9, 1, 0.6],
       techLevel: 4
-    }, { id: "grPad", name: "iPad", company: "Apple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
-      id: "mPad",
+    }, { id: "iPad", name: "iPad", company: "Apple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
+      id: "Surface",
       name: "Surface",
       company: "Microsoft",
       startAmount: 2.2,
@@ -5693,7 +5692,7 @@ var Platforms = {};
       audienceWeightings: [0.7, 0.9, 0.8],
       techLevel: 4
     }, {
-      id: "Wuu",
+      id: "WiiU",
       name: "Wii U",
       company: "Nintendo",
       startAmount: 3,
@@ -5708,8 +5707,8 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.7],
       techLevel: 5
-    }, { id: "OYA", name: "Ouya", company: "Ouya, Inc.", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
-      id: "mBox One",
+    }, { id: "Ouya", name: "Ouya", company: "Ouya, Inc.", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+      id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
       startAmount: 3.6,
@@ -5722,8 +5721,8 @@ var Platforms = {};
       genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.9],
       audienceWeightings: [0.7, 1, 0.8],
       techLevel: 6
-    }, { id: "Playsystem 4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
-      id: "Swap",
+    }, { id: "PS4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
+      id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
       startAmount: 4.5,
@@ -5737,7 +5736,7 @@ var Platforms = {};
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 6
     }, {
-      id: "mBox Next",
+      id: "XboxSeriesX",
       name: "Xbox Series X",
       company: "Microsoft",
       startAmount: 5.6,
@@ -5752,7 +5751,7 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 7
-    }, { id: "Playsystem 5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
+    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
   ]);
   // Ảnh platform theo tuần hiện tại (imageDates = các mốc đổi ảnh, vd PC qua các thời kỳ)
   Platforms.getPlatformImage = function(platform, week) {
@@ -5842,7 +5841,7 @@ var Platforms = {};
     // Quirk gốc ở throw: nối biến `genre` không tồn tại trong scope (sẽ ReferenceError nếu audience lạ) — giữ
     function(audienceWeightings, audience, useRawWeighting) { if (void 0 === audience || void 0 === audienceWeightings) return useRawWeighting ? 0.8 : 1; if ("young" === audience) return useRawWeighting ? audienceWeightings[0] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[0]); if ("everyone" === audience) return useRawWeighting ? audienceWeightings[1] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[1]); if ("mature" === audience) return useRawWeighting ? audienceWeightings[2] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[2]); throw "unknown audience: " + genre; };
   // Máy cầm tay/di động (Game Boy, Game Gear, iPhone, PSP, Nintendo DS) không chạy được game large/AAA
-  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "Gameling" != platform.id && "Vena Gear" != platform.id && "grPhone" != platform.id && "PPS" != platform.id && "GS" != platform.id : !0 };
+  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "GameBoy" != platform.id && "GameGear" != platform.id && "iPhone" != platform.id && "PSP" != platform.id && "NDS" != platform.id : !0 };
   // Platform đang bán: chưa khai tử (thường) hoặc đã phát hành & chưa ngừng bán (console tự làm)
   Platforms.getPlatformsOnMarket =
     function(company) { return Platforms.getPlatforms(company).filter(function(platform) { return Platforms.getRetireDate(platform) > Math.floor(GameManager.company.currentWeek) && !platform.isCustom || !0 === platform.isCustom && GameManager.company.currentWeek > General.getWeekFromDateString(platform.published) && !platform.soldOut }) };
@@ -6564,7 +6563,7 @@ var Sales = {};
     ].pickRandom());
     var senderName = 0.9 > company.getRandom() ? UI.getRandomMaleFirstName() : UI.getRandomFemaleFirstName(),
       psPool = ["PS: I want to work in the games industry. Do you have a job for me?".localize()];
-    company.isLaterOrEqualThan(18, 9, 1) && psPool.push("- Sent from my grPhone.".localize());
+    company.isLaterOrEqualThan(18, 9, 1) && psPool.push("- Sent from my iPhone.".localize());
     var psText = "";
     0.2 > company.getRandom() && (psText = "\n\n" + psPool.pickRandom());
     message = "{0}\n{1} {2} {3}\n{4}\n{5}{6}".format(message,
@@ -7295,14 +7294,14 @@ var DecisionNotifications = {};
       var text = "Boss, our office could really do with some renovation work and our computer systems are also out of date. Investing a little bit in a more modern office and upgraded computers would be a great.\nDo you want to renovate the office?".localize();
       return new Notification({ sourceId: "moveToLevel3", header: company.name, text: text, options: ["Invest (pay {0})".localize("decision action button").format(UI.getShortNumberString(15E4)), "Not yet".localize("decision action button")] })
     },
-    // Nâng cấp: -150k, level 3, mở G3 training challenges (trainingV2), lưu save mốc "L3"
+    // Nâng cấp: -150k, level 3, mở E3 training challenges (trainingV2), lưu save mốc "L3"
     complete: function(choice) {
       var company = GameManager.company;
       if (0 === choice) {
         company.currentLevel = 3;
         company.adjustCash(-15E4, "New equipment".localize());
         VisualsManager.nextLevel();
-        var g3Notification = new Notification("G3 Training".localize(), "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
+        var g3Notification = new Notification("E3 Training".localize(), "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
         g3Notification.setFlag("trainingV2Enabled", !0);
         company.notifications.push(g3Notification);
         GameManager.save(GameManager.company.slot + "L3")
@@ -7974,7 +7973,7 @@ var DecisionNotifications = {};
       if (0 === choice) {
         var hwProject = GameManager.currentHwProject,
           newsText;
-        if (1 === GameManager.currentHwProject.version) newsText = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.".localize().format(company.name,
+        if (1 === GameManager.currentHwProject.version) newsText = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.".localize().format(company.name,
           company.getBestSeller().title, hwProject.name);
         else {
           var previousConsole = company.licencedPlatforms.last(function(platform) { return platform.isCustom });
@@ -8358,7 +8357,7 @@ var ProjectContracts = {};
       tF: 1,
       dF: 2.5,
       rF: 1.5
-    }, { name: "Character Design".localize("heading"), description: "Design some game characters.".localize(), tF: 1, dF: 4.5, rF: 1.5 }, { name: "Playtest".localize("heading"), description: "Help to playtest a game.".localize(), tF: 1, dF: 1, rF: 1.5 }, { name: "Game Backdrops".localize("heading"), description: "Design some simple background graphics for a game.".localize(), tF: 1, dF: 2, rF: 1.5 }, { name: "Setup Computers".localize("heading"), description: "Install Mirconoft BOSS on computers".localize(), tF: 2, dF: 0.4 }, {
+    }, { name: "Character Design".localize("heading"), description: "Design some game characters.".localize(), tF: 1, dF: 4.5, rF: 1.5 }, { name: "Playtest".localize("heading"), description: "Help to playtest a game.".localize(), tF: 1, dF: 1, rF: 1.5 }, { name: "Game Backdrops".localize("heading"), description: "Design some simple background graphics for a game.".localize(), tF: 1, dF: 2, rF: 1.5 }, { name: "Setup Computers".localize("heading"), description: "Install Microsoft Windows on computers".localize(), tF: 2, dF: 0.4 }, {
       name: "Debug program".localize("heading"),
       description: "Help debugging a convoluted BASE program.".localize(),
       tF: 2,
@@ -9713,7 +9712,7 @@ var UI = {};
 })();
 
 /**
- * Conference — hội chợ game (G3 hoặc convention riêng ở booth 4): hộp thoại chọn gian
+ * Conference — hội chợ game (E3 hoặc convention riêng ở booth 4): hộp thoại chọn gian
  * hàng (royalSlider, chỉ hiện booth có description) và animation hội chợ — bảng flip
  * đếm khách chạy 10 nhịp 1.2s, đám đông (sprite) hiện dần theo số khách, tên công ty/
  * tên game (text co chữ) + icon platform đặt theo layout từng booth. Hiệu ứng kinh tế
@@ -9845,7 +9844,7 @@ var UI = {};
           GameManager.company.conferenceStandFactor
       });
     // QUIRK: dùng booth.id trước, if (booth) sau — guard vô dụng, giữ nguyên.
-    dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: G3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
+    dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
       booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
@@ -15248,7 +15247,7 @@ var UI = {};
 
 /**
  * Media.TriggerNotifications — thông báo mốc tiến trình (trigger theo điều kiện):
- * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ G3,
+ * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ E3,
  * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, thư cảm ơn mua game,
  * mở khóa publisher, mở khóa nghiên cứu tối ưu đa nền tảng.
  * Gắn vào Media (load sau media.js theo build/parts.json).
@@ -15263,10 +15262,10 @@ var UI = {};
     notification: new Notification("Goal reached".localize("heading"), "You now have more than {0} fans! With such a big fan base you should now be able to self-publish large games.".localize().format(UI.getLongNumberString(Sales.LargeTargetFans)), { type: NotificationType.CompanyMilestones })
   }, {
     id: "gameConvention",
-    // Từ level 2 và sau ngày 8/2/1: nhận thư mời hội chợ G3
+    // Từ level 2 và sau ngày 8/2/1: nhận thư mời hội chợ E3
     trigger: function(company) { return 1 < company.currentLevel && company.isLaterOrEqualThan(8, 2, 1) },
     getNotification: function(company) {
-      return new Notification("Game Convention".localize(), "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.".localize().format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", type: NotificationType.CompanyMilestones })
+      return new Notification("Game Convention".localize(), "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.".localize().format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", type: NotificationType.CompanyMilestones })
     }
   }, {
     id: "level2Guide",
@@ -15918,11 +15917,11 @@ var DESIGN_POINTS_COLOR = "orange",
       if (GameManager.currentHwProject && "custom console" ===
         GameManager.currentHwProject.id) tmpC = { iconUri: GameManager.currentHwProject.iconUri };
       else if (tmpD = tmpB.licencedPlatforms.filter(function(platform) { return platform.isCustom }), tmpD.length) tmpC = tmpD.last();
-      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "G64" != tmpD.platforms[0].id && "Gameling" != tmpD.platforms[0].id && "Vena Gear" != tmpD.platforms[0].id && "PPS" != tmpD.platforms[0].id && "GS" != tmpD.platforms[0].id && "grPhone" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
+      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "C64" != tmpD.platforms[0].id && "GameBoy" != tmpD.platforms[0].id && "GameGear" != tmpD.platforms[0].id && "PSP" != tmpD.platforms[0].id && "NDS" != tmpD.platforms[0].id && "iPhone" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
       else
         for (tmpD = tmpB.gameLog.length - 1; 0 < tmpD; tmpD--) {
           var platforms = tmpB.gameLog[tmpD].platforms;
-          if ("PC" != platforms[0].id && "G64" != platforms[0].id && "Gameling" != platforms[0].id && "Vena Gear" != platforms[0].id && "PPS" != platforms[0].id && "GS" != platforms[0].id && "grPhone" != platforms[0].id) { tmpC = platforms[0]; break }
+          if ("PC" != platforms[0].id && "C64" != platforms[0].id && "GameBoy" != platforms[0].id && "GameGear" != platforms[0].id && "PSP" != platforms[0].id && "NDS" != platforms[0].id && "iPhone" != platforms[0].id) { tmpC = platforms[0]; break }
         }
       // tmpD pha cuối: ảnh platform → scale; tmpB pha 2: Bitmap; tmpC pha 2: Container trưng bày.
       tmpC && (tmpD = Platforms.getPlatformImage(tmpC, tmpB.currentWeek), tmpB = new createjs.Bitmap(tmpD), tmpC = new createjs.Container, tmpD = CanvasManager.globalScale, tmpC.scaleX = 0.45 * tmpD, tmpC.scaleY = 0.45 * tmpD, tmpC.x = 2230 * tmpD, tmpC.y = 1104 * tmpD, tmpC.addChild(tmpB), visuals.consoleContainer = tmpC, CanvasManager.leftScreen.backgroundOverlayStage.addChild(visuals.consoleContainer))
@@ -16502,7 +16501,7 @@ var Research = {};
     categoryDisplayName: categoryName
   };
   research.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
-  research.vrHeadset = { id: "vrHeadset", name: "Visorius Support".localize(), v: 8, canResearch: function(company) { return company.flags.visoriusAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.vrHeadset = { id: "vrHeadset", name: "Oculus Rift Support".localize(), v: 8, canResearch: function(company) { return company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset];
   categoryId = "Engine";
   categoryName = "Engine".localize();
@@ -16906,7 +16905,7 @@ var Research = {};
     complete: function(company) {
       company.flags.customHardwareResearched = !0;
       var hasTechSpecialist = company.staff.some(function(member) { return member.flags.technologySpecialist }),
-        reportText = "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!".localize();
+        reportText = "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!".localize();
       hasTechSpecialist || (reportText += "{n}" + "Before we can think about creating this lab we need at least one technology specialist on our team so this should be our priority.".localize());
       var reportNotification = new Notification(LAB_REPORT_HEADER, reportText, { image: research.hardware.iconUri });
       company.notifications.push(reportNotification)
@@ -17234,7 +17233,7 @@ var Training = {};
   categoryDisplayName = "Practice, Practice, Practice".localize();
   training.designTraining2 = {
     id: "designTraining2",
-    name: "G3 Pixel Cup".localize(),
+    name: "E3 Pixel Cup".localize(),
     cost: 7E4,
     pointsCost: 10,
     duration: 2E4,
@@ -17250,11 +17249,11 @@ var Training = {};
     categoryDisplayName: categoryDisplayName,
     isSkillTraining: !0
   };
-  training.techTraining2 = { id: "techTraining2", name: "G3 Code Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 1, dF: 0.2, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
-  training.holisticTraining2 = { id: "holisticTraining2", name: "G3 Game Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.5, dF: 0.5, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.techTraining2 = { id: "techTraining2", name: "E3 Code Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 1, dF: 0.2, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.holisticTraining2 = { id: "holisticTraining2", name: "E3 Game Jam".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.5, dF: 0.5, rF: 0.1, sF: 0, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
   training.speedTraining2 = {
     id: "speedTraining2",
-    name: "G3 Time Trials".localize(),
+    name: "E3 Time Trials".localize(),
     cost: 7E4,
     pointsCost: 10,
     duration: 2E4,
@@ -17270,7 +17269,7 @@ var Training = {};
     categoryDisplayName: categoryDisplayName,
     isSkillTraining: !0
   };
-  training.researchTraining2 = { id: "researchTraining2", name: "G3 Innovation Challenge".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.1, dF: 0.1, rF: 1, sF: 0.1, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
+  training.researchTraining2 = { id: "researchTraining2", name: "E3 Innovation Challenge".localize(), cost: 7E4, pointsCost: 10, duration: 2E4, basePoints: 12, tF: 0.1, dF: 0.1, rF: 1, sF: 0.1, qF: 0, maxP: 700, canUse: function(staffMember, company) { return company.flags.trainingV2Enabled }, category: category, categoryDisplayName: categoryDisplayName, isSkillTraining: !0 };
   category = "Book studies";
   categoryDisplayName = "Book studies".localize();
   training.holisticTraining = {
@@ -20834,7 +20833,7 @@ var UpdateNotifications = {};
  *          Training/Research treo; chuyển notification airCon thành cờ flags.
  *   v3→4: flags.gameLengthModifier = 1 (giữ nhịp cũ cho save cũ).
  *   v4→5: bỏ notification "{SupportGreenheartGames}" (bản ngoài Win8).
- *   v5→6: đổi platform "mBox Next"→"mBox One"; game.platform (đơn) →
+ *   v5→6: đổi platform "XboxSeriesX"→"XboxOne"; game.platform (đơn) →
  *          game.platforms (mảng); tặng research mới; topic "Startups"→"Business".
  *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
  *   v7→8: chỉ ghi lịch sử nâng cấp.
@@ -20884,9 +20883,9 @@ var SavegameMigrator = {};
     4 == data.version && (!PlatformShim.ISWIN8 && data.company && (tmpB = data.company.activeNotifications) &&
       0 < tmpB.length && "{SupportGreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
     if (5 == data.version) {
-      renamePlatform(data, "mBox Next", "mBox One");
+      renamePlatform(data, "XboxSeriesX", "XboxOne");
       if (tmpB = data.company.scheduledStoriesShown)
-        for (tmpQ = 0; tmpQ < tmpB.length; tmpQ++) "mboxNext" == tmpB[tmpQ] && (tmpB[tmpQ] = "mboxOne");
+        for (tmpQ = 0; tmpQ < tmpB.length; tmpQ++) "XboxSeriesX" == tmpB[tmpQ] && (tmpB[tmpQ] = "XboxOne");
       tmpQ = data.company.gameLog;
       for (tmpB = 0; tmpB < tmpQ.length; tmpB++) convertGamePlatforms(tmpQ[tmpB]);
       tmpQ = data.company.trashedGames;

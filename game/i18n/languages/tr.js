@@ -979,8 +979,8 @@ Languages["tr"] = {
       "translation": "Duyurma"
     },
     {
-      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.",
-      "translation": "{0} süpriz bir açıklamayla, {1} gibi oyunlarla bilinen şirket, kendi konsolları üzerinde çalıştıklarını açıkladı. Adı {2} olan konsolun Mirconoft ve Vonny'nin son model konsollarıyla yarışacak düzeyde olduğu söyleniyor.{n}Yeni konsolun yaratacağı etkiyi görmek için sabırsızlanıyoruz."
+      "value": "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.",
+      "translation": "{0} süpriz bir açıklamayla, {1} gibi oyunlarla bilinen şirket, kendi konsolları üzerinde çalıştıklarını açıkladı. Adı {2} olan konsolun Microsoft ve Sony'nin son model konsollarıyla yarışacak düzeyde olduğu söyleniyor.{n}Yeni konsolun yaratacağı etkiyi görmek için sabırsızlanıyoruz."
     },
     {
       "value": " which had only limited commercial success.",
@@ -1366,181 +1366,181 @@ Languages["tr"] = {
       "translation": "bu yıldan sonra"
     },
     {
-      "value": "Recent market studies suggest that the Govodore G64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
-      "translation": "Yakın zamanda yapılan pazar araştırmalarına göre Govodore G64 PC'ye göre çok daha fazla satıyor. Alıcılar daha düşük fiyatı, daha kullanılışlılığı ve esnek donanım yapılandırmasını diğer ev bilgisayarlarına tercih ediyor.{n}Uzmanların dediğine göre bu donanım üreticilerinin rekabetinin sonu demek."
+      "value": "Recent market studies suggest that the Commodore 64 is steadily outselling competitors in the PC sector. Consumers prefer the lower price, greater availability and the flexible hardware configuration over other home computers.{n}Experts say that this might spell the end of competing hardware manufacturers.",
+      "translation": "Yakın zamanda yapılan pazar araştırmalarına göre Commodore 64 PC'ye göre çok daha fazla satıyor. Alıcılar daha düşük fiyatı, daha kullanılışlılığı ve esnek donanım yapılandırmasını diğer ev bilgisayarlarına tercih ediyor.{n}Uzmanların dediğine göre bu donanım üreticilerinin rekabetinin sonu demek."
     },
     {
-      "value": "Recent market data shows that the Govodore G64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a G64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
-      "translation": "Yeni piyasa verileri Govodore G64 ün yavaş yavaş diğer PC üreticilerine karşı pazar payı kaybettiğini gösteriyor. {n}Resmi olmayan açıklamada bir G64 çalışanı şirketin yeni ve daha gelişmiş pc'lere karşı tanıtımda başarız olduğunu söyledi."
+      "value": "Recent market data shows that the Commodore 64 seems to be slowly losing market share against other PC manufacturers.{n}In an unofficial statement a Commodore 64 employee said that the company has been unsuccessful in introducing higher priced computers to compete against newer and more advanced PCs.",
+      "translation": "Yeni piyasa verileri Commodore 64 ün yavaş yavaş diğer PC üreticilerine karşı pazar payı kaybettiğini gösteriyor. {n}Resmi olmayan açıklamada bir Commodore 64 çalışanı şirketin yeni ve daha gelişmiş pc'lere karşı tanıtımda başarız olduğunu söyledi."
     },
     {
-      "value": "Hardware manufacturers around the world were surprised today as Govodore, the creator of the popular G64, has filed for bankruptcy.{n}Govodore failed to introduce a higher priced alternative and was forced to shut down production of the G64. The platform will retire from the market {0}.",
+      "value": "Hardware manufacturers around the world were surprised today as Commodore, the creator of the popular Commodore 64, has filed for bankruptcy.{n}Commodore failed to introduce a higher priced alternative and was forced to shut down production of the Commodore 64. The platform will retire from the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Dünya donanım üreticileri, G64'ün üreticisi olan Govodore şirketinin iflas etmesiyle şaşkına döndü.{n}Govodore daha iyi fiyatlı bir alternatif sunamadı ve G64 üretimini durdurmak zorunda kaldı. Platform {0} da emekli olacak."
+      "translation": "Dünya donanım üreticileri, Commodore 64'ün üreticisi olan Commodore şirketinin iflas etmesiyle şaşkına döndü.{n}Commodore daha iyi fiyatlı bir alternatif sunamadı ve Commodore 64 üretimini durdurmak zorunda kaldı. Platform {0} da emekli olacak."
     },
     {
-      "value": "According to rumours the Japanese company Ninvento is planning to launch its very own home gaming console. Ninvento is known for the widely successful arcade game 'Dinkey King'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Ninvento will deliver.",
-      "translation": "Dedikodulara göre Japon şirketi Ninvento kendi ev oyun konsollarını piyasaya sürmeyi planlıyor. Ninvento, oldukça başarılı olan oyunları 'Dinkey King' ile tanınıyor.{n}Bir çok piyasa uzmanı ev oyun konsollarının kullanımının artacağından şüpheli fakat biz Ninvento'nun ne yapacağını göreceğiz."
+      "value": "According to rumours the Japanese company Nintendo is planning to launch its very own home gaming console. Nintendo is known for the widely successful arcade game 'Donkey Kong'.{n}Many industry experts doubt that home gaming consoles will take off but we are eager to see what Nintendo will deliver.",
+      "translation": "Dedikodulara göre Japon şirketi Nintendo kendi ev oyun konsollarını piyasaya sürmeyi planlıyor. Nintendo, oldukça başarılı olan oyunları 'Donkey Kong' ile tanınıyor.{n}Bir çok piyasa uzmanı ev oyun konsollarının kullanımının artacağından şüpheli fakat biz Nintendo'nun ne yapacağını göreceğiz."
     },
     {
-      "value": "Today, Ninvento has confirmed recent rumours and announced their plans to release a new home gaming console called 'TES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
+      "value": "Today, Nintendo has confirmed recent rumours and announced their plans to release a new home gaming console called 'NES' {0}.\nThe console features cartridge based games and a uniquely designed controller.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ninvento bugün son dedikoduları doğruladı ve 'TES' adındaki yeni ev oyun konsolunu {0} piyasaya sürme planlarını duyurdu.\nKonsol, kaset bazlı oyunlara ve eşsiz tasarımlı bir oyun koluna yer veriyor."
+      "translation": "Nintendo bugün son dedikoduları doğruladı ve 'NES' adındaki yeni ev oyun konsolunu {0} piyasaya sürme planlarını duyurdu.\nKonsol, kaset bazlı oyunlara ve eşsiz tasarımlı bir oyun koluna yer veriyor."
     },
     {
       "value": "Recent studies suggest that the increasing variety of gaming devices also creates a market for more specialized games.\nSome platforms become more popular with younger gamers while others cater for the more mature age groups.{n}As more and more developers enter the market we expect developers to focus their games on specific age groups to really make an impact.",
       "translation": "Son zamanlardaki oyun cihazları üzerine yapılan çalışmalar ayrıca daha detaylı oyun pazarı oluşturuyor.\nBir kısmı genç oyunculara hitap ederken diğerleri daha olgun yaş gruplarına hitap ediyor.{n}Daha çok yazılımcının markete katılmasıyla bizler yazılımcıların piyasada gerçek bir darbe yapabilmesi adına oyunlarda yaş gruplarına daha çok ağırlık verilmesini bekliyoruz."
     },
     {
-      "value": "The recently released TES home console by Ninvento has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the TES and playing with a controller is so much more fun than on a keyboard.'",
-      "translation": "Ninvento tarafından henüz yayınlanan TES ev konsolu muazzam bir başarıya ulaştığını kanıtladı. Satış rakamları beklentileri fazlasıyla aştı.{n}Bir müşteri: 'TES ile beraber gelen ve oyun koluyla oynadığım oyunları seviyorum, klavye ile oynamaktan daha eğlenceli.' dedi"
+      "value": "The recently released NES home console by Nintendo has proven to be a massive success. Sales numbers have exceeded expectations by far.{n}As one customer says: 'I love the games that come with the NES and playing with a controller is so much more fun than on a keyboard.'",
+      "translation": "Nintendo tarafından henüz yayınlanan NES ev konsolu muazzam bir başarıya ulaştığını kanıtladı. Satış rakamları beklentileri fazlasıyla aştı.{n}Bir müşteri: 'NES ile beraber gelen ve oyun koluyla oynadığım oyunları seviyorum, klavye ile oynamaktan daha eğlenceli.' dedi"
     },
     {
-      "value": "Following the massive success of the TES console there are now rumours circulating that Vena, another Japanese company, is planning to release a home gaming console on their own.",
-      "translation": "TES konsolunun büyük başarısından sonra Vena, bir başka Japon şirketi, kendine özel bir ev oyun konsolu yayımlamayı planladığı dolaşan söylentiler arasında."
+      "value": "Following the massive success of the NES console there are now rumours circulating that Sega, another Japanese company, is planning to release a home gaming console on their own.",
+      "translation": "NES konsolunun büyük başarısından sonra Sega, bir başka Japon şirketi, kendine özel bir ev oyun konsolu yayımlamayı planladığı dolaşan söylentiler arasında."
     },
     {
-      "value": "Today, Vena has confirmed recent rumours about a new gaming console and announced the Master V.\nThe company claims that the Master V is technically superior to the massively successful TES by Ninvento and plans to release it {0}.",
+      "value": "Today, Sega has confirmed recent rumours about a new gaming console and announced the Master System.\nThe company claims that the Master System is technically superior to the massively successful NES by Nintendo and plans to release it {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Vena bugün yeni oyun konsolu hakkındaki son söylentileri doğruladı ve Master V konsolunu duyurdu.\nŞirketin iddiasına göre Master V, Ninvento'nun muazzam başarıya sahip TES konsolundan daha üstün teknik özelliklere sahip ve {0} piyasa sürmeyi planlıyorlar."
+      "translation": "Sega bugün yeni oyun konsolu hakkındaki son söylentileri doğruladı ve Master System konsolunu duyurdu.\nŞirketin iddiasına göre Master System, Nintendo'nun muazzam başarıya sahip NES konsolundan daha üstün teknik özelliklere sahip ve {0} piyasa sürmeyi planlıyorlar."
     },
     {
-      "value": "The recently released gaming console, Master V by Vena, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
-      "translation": "Vena tarafından henüz yayınlanan oyun konsolu Master V, pazarda dünya çapında bir heyecan yarattı.\nEndüstri uzmanlarının söylediğine göre konsol, Kuzey Amerika'da çok da iyi pazarlanmadı fakat dünyanın diğer kısımlarında oldukça yayılacak."
+      "value": "The recently released gaming console, Master System by Sega, has stirred up the market worldwide.\nIndustry experts say that the console is not very well marketed in North America but that it will flourish in other parts of the world.",
+      "translation": "Sega tarafından henüz yayınlanan oyun konsolu Master System, pazarda dünya çapında bir heyecan yarattı.\nEndüstri uzmanlarının söylediğine göre konsol, Kuzey Amerika'da çok da iyi pazarlanmadı fakat dünyanın diğer kısımlarında oldukça yayılacak."
     },
     {
       "value": "With the growing interest in video games there is also a growing audience for video game magazines. These magazines offer a great new way for game developers to market their upcoming games.",
       "translation": "Video oyunlarına olan ilginin artmasının yanında, ayrıca video oyunu dergileri için giderek büyüyen bir kitle var. Bu dergiler oyun geliştiricilerine gelecek oyunlarını pazarlamaları için oldukça iyi bir yol sunuyor."
     },
     {
-      "value": "Today, Ninvento has announced that they will introduce a portable gaming device called Gameling. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Gameling is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Gameling is said to hit shelves {0}.",
+      "value": "Today, Nintendo has announced that they will introduce a portable gaming device called Game Boy. The device comes with changeable game cartridges, a monochrome screen on a green background, built-in speakers and even multiplayer support via a connection cable.{n}Compared to PCs and other gaming consoles the Game Boy is underpowered but given the lower cost and excellent portability it might find a huge following.{n}The Game Boy is said to hit shelves {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ninvento bugün Gameling adında taşınabilir yeni bir oyun aygıtını tanıtacaklarını duyurdu. Bu aygıt, değiştirilebilir kasetler, yeşil arkaplan üzerine siyah-beyaz bir ekran, tümleşik hoparlörler ve hatta bağlantı kablosuyla sağlanan çok oyuncu desteğiyle beraber geliyor.{n}Gameling, PCler ve diğer oyun konsollarıyla karşılaştırıldığında daha güçsüz fakat belirlenen düşük fiyatı ve kusursuz taşınabilirliğiyle devasa bir kitle bulabilir.{n}Söylenenlere göre Gameling, {0} raflardaki yerini alacak."
+      "translation": "Nintendo bugün Game Boy adında taşınabilir yeni bir oyun aygıtını tanıtacaklarını duyurdu. Bu aygıt, değiştirilebilir kasetler, yeşil arkaplan üzerine siyah-beyaz bir ekran, tümleşik hoparlörler ve hatta bağlantı kablosuyla sağlanan çok oyuncu desteğiyle beraber geliyor.{n}Game Boy, PCler ve diğer oyun konsollarıyla karşılaştırıldığında daha güçsüz fakat belirlenen düşük fiyatı ve kusursuz taşınabilirliğiyle devasa bir kitle bulabilir.{n}Söylenenlere göre Game Boy, {0} raflardaki yerini alacak."
     },
     {
-      "value": "Vena, creator of the Master V console, has announced the Vena Gear, a portable console to directly compete against the Gameling from Ninvento.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Vena Gear has basically the full power of the Master V, except that you can take it with you. The Vena Gear also has a full color screen'.{n}Will this device topple the Gameling? We will see. The Vena Gear will debut {0}.",
+      "value": "Sega, creator of the Master System console, has announced the Game Gear, a portable console to directly compete against the Game Boy from Nintendo.{n}A spokesperson for the company said, 'Unlike similar devices on the market which don't come close to gaming consoles the Game Gear has basically the full power of the Master System, except that you can take it with you. The Game Gear also has a full color screen'.{n}Will this device topple the Game Boy? We will see. The Game Gear will debut {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Master V konsolunun yaratıcısı, Vena taşınabilir bir konsol olan ve direk Ninvento ya rakip olarak Vena Gear'ı duyurdu.{n}Şirketten biri,'Markette olan benzer ürünlere göre Vena Gear tamamiyle Master V özelliklerinde ve artı olarak taşınabilir. Ayrıca Vena Gear tamamen renkli ekrana sahip' dedi. {n}Bu cihaz Gameling i geçebilecekmi? Bunu görücez. Vena Gear {0} piyasada olacak."
+      "translation": "Master System konsolunun yaratıcısı, Sega taşınabilir bir konsol olan ve direk Nintendo ya rakip olarak Game Gear'ı duyurdu.{n}Şirketten biri,'Markette olan benzer ürünlere göre Game Gear tamamiyle Master System özelliklerinde ve artı olarak taşınabilir. Ayrıca Game Gear tamamen renkli ekrana sahip' dedi. {n}Bu cihaz Game Boy i geçebilecekmi? Bunu görücez. Game Gear {0} piyasada olacak."
     },
     {
-      "value": "Vena has announced that they will release a new gaming console {0}. The Vena Oasis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Vena said at the announcement, 'The Oasis is a new start, it will be the genesis of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
+      "value": "Sega has announced that they will release a new gaming console {0}. The Sega Genesis comes with 16-bit graphics and sound which promises a new kind of gaming experience.{n}Sega said at the announcement, 'The Genesis is a new start, the beginning of a new generation of gaming consoles and we believe it will do very well in the market'. Some of the games already announced for the console suggest that it will appeal to more mature audiences.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Vena yeni oyun konsolunu {0} duyurdu. Vena Oasis 16-bit grafiklere ve yeni bir oyun deneyimi yaşayacağınız bir tür ses imkanı sunuyor.{n}Vena açıklamada dedi ki 'Oasis yeni bir başlangıç, yeni oyun konsollarının doğuşu olacaktır ve markette çok iyi olacağına inanıyoruz'. Bazı oyunlar şimdiden konsol için duyuru yaptı ve bu konsolun daha çok olgun kesime hitap edeceğini gösteriyor."
+      "translation": "Sega yeni oyun konsolunu {0} duyurdu. Sega Genesis 16-bit grafiklere ve yeni bir oyun deneyimi yaşayacağınız bir tür ses imkanı sunuyor.{n}Sega açıklamada dedi ki 'Genesis yeni bir başlangıç, yeni oyun konsollarının doğuşu olacaktır ve markette çok iyi olacağına inanıyoruz'. Bazı oyunlar şimdiden konsol için duyuru yaptı ve bu konsolun daha çok olgun kesime hitap edeceğini gösteriyor."
     },
     {
-      "value": "Today, Ninvento announced the much anticipated successor to the popular TES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the Super TES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
-      "translation": "Bugün,Ninvento merakla beklenilen popüler TES konsolunun varisini açıkladı.'Bu bu güne kadar üretilen en iyi konsol. Bu sanatsal 16-bitlik grafik ve ses özelliği ile geliyor. Bu süper ve basit bu yüzden ona Süper TES demeye karar verdik!'.{n}Dünya çapında hayranları bu anı bekliyor ve onlar hayal kırıklığına uğramayacak gibi görünüyor."
+      "value": "Today, Nintendo announced the much anticipated successor to the popular NES console. 'This is the greatest console we have ever built. It comes with state of the art 16-bit graphics and sound. It is simply super and that's why we decided to call it the SNES!'.{n}Fans around the world have been waiting for this moment and it seems that they will not be disappointed.",
+      "translation": "Bugün,Nintendo merakla beklenilen popüler NES konsolunun varisini açıkladı.'Bu bu güne kadar üretilen en iyi konsol. Bu sanatsal 16-bitlik grafik ve ses özelliği ile geliyor. Bu süper ve basit bu yüzden ona Süper NES demeye karar verdik!'.{n}Dünya çapında hayranları bu anı bekliyor ve onlar hayal kırıklığına uğramayacak gibi görünüyor."
     },
     {
-      "value": "The media is abuzz with the latest news from this year's Entertainment Conference. In a surprise announcement Vonny, a company known for general electronics has presented a prototype console called the Play System.{n}Apparently Vonny has collaborated with Ninvento, creators of the beloved and successful TES and Super TES consoles to develop what is basically a Super TES with a CD drive.{n}This would be the world's first console using a CD drive.",
-      "translation": "Medya bu yılki Eğlence Konferansı'nın son haberleri ile heyecanlandırdı. Süpriz bir duyuru açıklayan Vonny, genel elektronik alanıyla tanınan bir şirket Play System adı verilen bir prototip konsolu sundu.{n}Görünüşe göre Vonny Ninvento ile işbirliği yaptı, sevilen ve başarılı TES ve Süper TES konsolları üreticileri temel olarak CD sürücülü bir Süper TES geliştirdiler.{n}Bu CD driver kullanılan ilk konsol olucak."
+      "value": "The media is abuzz with the latest news from this year's E3. In a surprise announcement Sony, a company known for general electronics has presented a prototype console called the PlayStation.{n}Apparently Sony has collaborated with Nintendo, creators of the beloved and successful NES and SNES consoles to develop what is basically a SNES with a CD drive.{n}This would be the world's first console using a CD drive.",
+      "translation": "Medya bu yılki Eğlence Konferansı'nın son haberleri ile heyecanlandırdı. Süpriz bir duyuru açıklayan Sony, genel elektronik alanıyla tanınan bir şirket PlayStation adı verilen bir prototip konsolu sundu.{n}Görünüşe göre Sony Nintendo ile işbirliği yaptı, sevilen ve başarılı NES ve Süper NES konsolları üreticileri temel olarak CD sürücülü bir Süper NES geliştirdiler.{n}Bu CD driver kullanılan ilk konsol olucak."
     },
     {
-      "value": "Journalists around the world are baffled as only one day after Vonny and Ninvento jointly announced the Play System at the Entertainment Conference things have turned sour.{n}Ninvento announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Ninvento handing over much of the control to Vonny.{n}This seems to be the end of the Play System.",
-      "translation": "Dünyadan gazeteciler Vonny ile Ninvento'nun Eğlence Konferansında duyurdukları ortaklaşa projeleri olan Play System'ın sadece bir günde bozulmasından dolayı şaşkınlar.{n}Ninvento bugün bu projenin iptal edildiğini ve artık farklı bir partner ile yeni bir konsol yapacaklarını duyurdular.{n}Görünüşe göre iki şirket dağıtım anlamında anlaşma sağlayamadı çünkü Ninvento bu anlaşmanın Vonny'e çok fazla kontrol sağladığını düşünüyor.{n}Bu Play System'ın sonu gibi görünüyor."
+      "value": "Journalists around the world are baffled as only one day after Sony and Nintendo jointly announced the PlayStation at the E3 things have turned sour.{n}Nintendo announced today that they will cancel the project and instead seek to develop a new console with a different partner.{n}Rumour has it that the distribution deal the companies had worked out was unfavorable to Nintendo handing over much of the control to Sony.{n}This seems to be the end of the PlayStation.",
+      "translation": "Dünyadan gazeteciler Sony ile Nintendo'nun Eğlence Konferansında duyurdukları ortaklaşa projeleri olan PlayStation'ın sadece bir günde bozulmasından dolayı şaşkınlar.{n}Nintendo bugün bu projenin iptal edildiğini ve artık farklı bir partner ile yeni bir konsol yapacaklarını duyurdular.{n}Görünüşe göre iki şirket dağıtım anlamında anlaşma sağlayamadı çünkü Nintendo bu anlaşmanın Sony'e çok fazla kontrol sağladığını düşünüyor.{n}Bu PlayStation'ın sonu gibi görünüyor."
     },
     {
-      "value": "Today, Vonny has announced their very own console called the Playsystem. Apparently the company has completely reworked their earlier Play System prototype after Ninvento cancelled the project.{n}The new Playsystem comes with a CD-ROM drive and 32-bit processors and is wholly owned by Vonny. Industry professionals say that this might be the beginning of a new generation of consoles. Ninvento declined to comment. The Playsystem will enter the market {0}.",
+      "value": "Today, Sony has announced their very own console called the PlayStation. Apparently the company has completely reworked their earlier PlayStation prototype after Nintendo cancelled the project.{n}The new PlayStation comes with a CD-ROM drive and 32-bit processors and is wholly owned by Sony. Industry professionals say that this might be the beginning of a new generation of consoles. Nintendo declined to comment. The PlayStation will enter the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Vonny bugün, Playsystem olarak adlandırılan yeni oyun konsollarını duyurdu. Görünüşe göre, Ninvento projesini iptal ettikten sonra, firma önceki Play System prototipini tamamiyle yeniledi.{n}Tamamiyle Vonny firmasına ait olan yeni Playsystem CD-ROM sürücüsü ve 32-bit işlemciyle beraber geliyor. Endüstri uzmanları bunun yeni nesil konsolların başlangıcı olabileceğini söylüyor. Ninvento yorum yapmayı reddetti. Playsystem {0} tarihinde pazara girecek."
+      "translation": "Sony bugün, PlayStation olarak adlandırılan yeni oyun konsollarını duyurdu. Görünüşe göre, Nintendo projesini iptal ettikten sonra, firma önceki PlayStation prototipini tamamiyle yeniledi.{n}Tamamiyle Sony firmasına ait olan yeni PlayStation CD-ROM sürücüsü ve 32-bit işlemciyle beraber geliyor. Endüstri uzmanları bunun yeni nesil konsolların başlangıcı olabileceğini söylüyor. Nintendo yorum yapmayı reddetti. PlayStation {0} tarihinde pazara girecek."
     },
     {
-      "value": "Ninvento announced their next generation console called TES 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Ninvento said this will allow never-before-seen 3D realism.{n}In recent years the Super TES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the TES 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the TES 64 seems like an impressive console and Ninvento has said that it plans to aggressively price it against Vonny's Playsystem.",
+      "value": "Nintendo announced their next generation console called Nintendo 64 today. Expected {0} it is the world's first gaming console to sport 64-bit processors for graphics and audio. Nintendo said this will allow never-before-seen 3D realism.{n}In recent years the SNES has lost a lot of market share to more modern consoles. Market experts said that the hardware of the Nintendo 64 is surely impressive, but expressed their surprise that it still uses ROM cartridges instead of the much cheaper and higher capacity CD-ROM format.{n}Nevertheless, the Nintendo 64 seems like an impressive console and Nintendo has said that it plans to aggressively price it against Sony's PlayStation.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ninvento bugün yeni konsol projeleri olan TES 64'ü duyurdu. {0} beklenilen dünyanın ilk oyun konsolu grafik ve ses için 64-bit işlemci destekliyor. Ninvento'nun dediğine göre bu daha-önce-görülmemiş 3B gerçeklik sağlıycak.{n}Yakın zamanda Super TES modern konsollar nedeniyle oldukça fazla market payı kaybetti. Market uzmanları TES 64'ın donanım bakımından oldukça etkileyici olduğunu, ancak hala daha ucuz ve daha yüksek kapasiteli CD-ROM yerine ROM kartları kullanılmasına şaşırdıklarını dile getirdiler.{n}Yinede, TES 64 oldukça etkileyici bir konsol gibi görünüyor ve Ninvento Vonny'nin Playsystem'ine karşı rekabetçil bir fiyat belirlemeyi düşünüyor."
+      "translation": "Nintendo bugün yeni konsol projeleri olan Nintendo 64'ü duyurdu. {0} beklenilen dünyanın ilk oyun konsolu grafik ve ses için 64-bit işlemci destekliyor. Nintendo'nun dediğine göre bu daha-önce-görülmemiş 3B gerçeklik sağlıycak.{n}Yakın zamanda SNES modern konsollar nedeniyle oldukça fazla market payı kaybetti. Market uzmanları Nintendo 64'ın donanım bakımından oldukça etkileyici olduğunu, ancak hala daha ucuz ve daha yüksek kapasiteli CD-ROM yerine ROM kartları kullanılmasına şaşırdıklarını dile getirdiler.{n}Yinede, Nintendo 64 oldukça etkileyici bir konsol gibi görünüyor ve Nintendo Sony'nin PlayStation'ine karşı rekabetçil bir fiyat belirlemeyi düşünüyor."
     },
     {
-      "value": "The day Vena fans have waited a long time for has arrived, as Vena has announced their next generation console, the DreamVast. A company spokesperson said, 'The DreamVast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The DreamVast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
+      "value": "The day Sega fans have waited a long time for has arrived, as Sega has announced their next generation console, the Dreamcast. A company spokesperson said, 'The Dreamcast is a dream come true. This console is the most advanced gaming console in history!'.{n}The new console sports powerful graphics hardware promising graphic quality rivaling those on high-end PCs. The Dreamcast is also the first console to ship with a modem out-of-the-box, making it ready for online play. The console will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Vena hayranlarının uzun zamandır beklediği gün geldi, çünkü Vena yeni çıkacak oyun konsolları olan DreamVast'ı duyurdu. Bir şirket yetkilisi, 'DreamVast gerçekleşmiş bir düştür. Bu oyun konsolu tarihteki en gelişmiş oyun konsoludur!' dedi.{0}Yeni konsol güçlü ekran kartlarını destekliyor ve yüksek görüntü kalitesi onun PC'lerle rekabet etmesini sağlıyor. DreamVast ayrıca ilk modemi olan konsol ve online oyunlar için hazır. Konsol {0} tarihinde hazır olacak."
+      "translation": "Sega hayranlarının uzun zamandır beklediği gün geldi, çünkü Sega yeni çıkacak oyun konsolları olan Dreamcast'ı duyurdu. Bir şirket yetkilisi, 'Dreamcast gerçekleşmiş bir düştür. Bu oyun konsolu tarihteki en gelişmiş oyun konsoludur!' dedi.{0}Yeni konsol güçlü ekran kartlarını destekliyor ve yüksek görüntü kalitesi onun PC'lerle rekabet etmesini sağlıyor. Dreamcast ayrıca ilk modemi olan konsol ve online oyunlar için hazır. Konsol {0} tarihinde hazır olacak."
     },
     {
-      "value": "Today, Vonny has announced the much anticipated successor to their popular Playsystem console. The Playsystem 2 will have upgraded hardware to compete with newer generation consoles such as the DreamVast.{n}Unlike the DreamVast the Playsystem 2 does not focus much on online play but instead seems to focus on the strengths of the previous Playsystem. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with Playsystem 1 games.",
-      "translation": "Bugün, Vonny beklenmekte olan Playsystem konsollarının bir yenisini duyurdu. Playsystem 2 DreamVast gibi konsollarla rekabet edebilmesi için güncel donanımlarla geliştirilecek.{n}DreamVast'ın aksine Playsystem 2 online oyunlara odaklanmak yerine görünen o ki bir önceki Playsystem'ı güçlendiricek. Yeni bir kontrol sistemi titreşim dahil, güçlendirilmiş grafikler, DVD uyumluluğu hatta Playsystem 1 oyunlarını destekleme özelliği olacak."
+      "value": "Today, Sony has announced the much anticipated successor to their popular PlayStation console. The PlayStation 2 will have upgraded hardware to compete with newer generation consoles such as the Dreamcast.{n}Unlike the Dreamcast the PlayStation 2 does not focus much on online play but instead seems to focus on the strengths of the previous PlayStation. A solid upgraded controller including vibration function, upgraded graphics, support for DVD titles and even backwards compatibility with PlayStation 1 games.",
+      "translation": "Bugün, Sony beklenmekte olan PlayStation konsollarının bir yenisini duyurdu. PlayStation 2 Dreamcast gibi konsollarla rekabet edebilmesi için güncel donanımlarla geliştirilecek.{n}Dreamcast'ın aksine PlayStation 2 online oyunlara odaklanmak yerine görünen o ki bir önceki PlayStation'ı güçlendiricek. Yeni bir kontrol sistemi titreşim dahil, güçlendirilmiş grafikler, DVD uyumluluğu hatta PlayStation 1 oyunlarını destekleme özelliği olacak."
     },
     {
-      "value": "Since release, the DreamVast from Vena has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming Playsystem 2 release is slowing down sales.{n}If the Playsystem 2 can hold up to the hype when it is released then Vena could be in deep trouble.",
-      "translation": "Piyasaya sürüldüğünden beri, Vena'nın DreamVast'ı tarihinin en hızlı satan konsollarından biri olmuştur ama son zamanlarda yaklaşan Playsystem 2 sürümü beklentisi satışları yavaşlıyor gibi görünüyor.{n}Eğer Playsystem 2 piyasaya sürüldüğünde beklentileri karşılayabilirse Vena'nın başı dertte olabilir."
+      "value": "Since release, the Dreamcast from Sega has been one of the fastest selling consoles in history but lately it seems that the anticipation of the upcoming PlayStation 2 release is slowing down sales.{n}If the PlayStation 2 can hold up to the hype when it is released then Sega could be in deep trouble.",
+      "translation": "Piyasaya sürüldüğünden beri, Sega'nın Dreamcast'ı tarihinin en hızlı satan konsollarından biri olmuştur ama son zamanlarda yaklaşan PlayStation 2 sürümü beklentisi satışları yavaşlıyor gibi görünüyor.{n}Eğer PlayStation 2 piyasaya sürüldüğünde beklentileri karşılayabilirse Sega'nın başı dertte olabilir."
     },
     {
-      "value": "PC software juggernaut Mirconoft has announced today that they will enter the game console market with their very own gaming console called the mBox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular DreamVast, as well as against the recently announced and much anticipated Playsystem 2. The new console is said to debut {0}.",
+      "value": "PC software juggernaut Microsoft has announced today that they will enter the game console market with their very own gaming console called the Xbox.{n}First demonstrations have been impressive, but we will have to wait and see how it fares against the popular Dreamcast, as well as against the recently announced and much anticipated PlayStation 2. The new console is said to debut {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "PC yazılım devi Mirconoft bugün oyun konsolu marketine mBox adı verilen kendi konsolları ile gireceklerini ilan etti.{n}İlk izlenimler oldukça etkileyici, ancak bekleyip oldukça popüler olan DreamVast, yada yeni duyurulan Playsystem 2 ile baş edebilecekmi göreceğiz.Yeni konsol {0} tarihinde çıkacak."
+      "translation": "PC yazılım devi Microsoft bugün oyun konsolu marketine Xbox adı verilen kendi konsolları ile gireceklerini ilan etti.{n}İlk izlenimler oldukça etkileyici, ancak bekleyip oldukça popüler olan Dreamcast, yada yeni duyurulan PlayStation 2 ile baş edebilecekmi göreceğiz.Yeni konsol {0} tarihinde çıkacak."
     },
     {
-      "value": "Mirconoft has announced the delay of their new gaming console, mBox. The new release date is '{0}'. Rumour has it that the incredible success of the Playsystem 2 launch has prompted Mirconoft to delay their own debut.",
+      "value": "Microsoft has announced the delay of their new gaming console, Xbox. The new release date is '{0}'. Rumour has it that the incredible success of the PlayStation 2 launch has prompted Microsoft to delay their own debut.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Mirconoft, gecikmiş olan yeni oyun konsolu mBox'ı duyurdu. Yeni çıkış tarihi ise '{0}'. Söylentilere göre Playsystem 2'nin inanılmaz başarısı Mirconoft'u tarihi ertelemeye zorladı."
+      "translation": "Microsoft, gecikmiş olan yeni oyun konsolu Xbox'ı duyurdu. Yeni çıkış tarihi ise '{0}'. Söylentilere göre PlayStation 2'nin inanılmaz başarısı Microsoft'u tarihi ertelemeye zorladı."
     },
     {
-      "value": "The launch of the Playsystem 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Vonny has managed to have the most successful launch in history, sales of Vena's DreamVast have plummeted.",
-      "translation": "Playsystem 2'nin çıkışı oldukça büyük bir başarı yakaladı. Heryerde dükkanlar boşalmış durumda ve fabrikalar zorlukla yetişebiliyorlar. Hayranlar konsolu internetten normal fiyatının beş misli fazlasına almaya başladı.{n}Bu Vonny için tarihteki en başarılı çıkış, elbette Venanın DreamVast satışları yerle bir oldu."
+      "value": "The launch of the PlayStation 2 has been a phenomenal success. Stores everywhere are out of stock as manufacturing can barely keep up. Fans have resorted to buying the console on internet auction sites for as much as five times the normal price.{n}While Sony has managed to have the most successful launch in history, sales of Sega's Dreamcast have plummeted.",
+      "translation": "PlayStation 2'nin çıkışı oldukça büyük bir başarı yakaladı. Heryerde dükkanlar boşalmış durumda ve fabrikalar zorlukla yetişebiliyorlar. Hayranlar konsolu internetten normal fiyatının beş misli fazlasına almaya başladı.{n}Bu Sony için tarihteki en başarılı çıkış, elbette Seganın Dreamcast satışları yerle bir oldu."
     },
     {
-      "value": "In a sobering announcement, Vena has today confirmed the discontinuation of the DreamVast. Vena's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Vena fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
-      "translation": "Ayıltıcı bir açıklamaya ile Vena bugün DreamVastin artık devam etmeyeceğini açıkladı. Vena başkanı şirketlerin konsola hala oyun sağlayacaklarını duyururken, şirket bu konsol için artık yeni bişi üretmiyecek.{n}Sevilen oyun konsolunun sonuna gelmesi ile birlikte dünya çapında Vena hayranları düşkırıklığına uğradı."
+      "value": "In a sobering announcement, Sega has today confirmed the discontinuation of the Dreamcast. Sega's president said that while many companies will still deliver games for the platform, the company will no longer produce new units in the future.{n}Sega fans worldwide are disappointed, as a beloved part of gaming console history is coming to an end.",
+      "translation": "Ayıltıcı bir açıklamaya ile Sega bugün Dreamcastin artık devam etmeyeceğini açıkladı. Sega başkanı şirketlerin konsola hala oyun sağlayacaklarını duyururken, şirket bu konsol için artık yeni bişi üretmiyecek.{n}Sevilen oyun konsolunun sonuna gelmesi ile birlikte dünya çapında Sega hayranları düşkırıklığına uğradı."
     },
     {
-      "value": "Today, Ninvento announced the new Ninvento Game Sphere, with which it will try to compete with Vonny's market leading Playsystem 2 and Mirconoft's strong alternative, the mBox. The curiously shaped console has similar hardware specifications as other consoles.{n}The Game Sphere is Ninvento's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. Game Spheres will start rolling into stores {0}.",
+      "value": "Today, Nintendo announced the new Nintendo GameCube, with which it will try to compete with Sony's market leading PlayStation 2 and Microsoft's strong alternative, the Xbox. The curiously shaped console has similar hardware specifications as other consoles.{n}The GameCube is Nintendo's first console to have an optical disc drive instead of cartridges. However, instead of using full sized CD and DVDs, like its competitors, the console features a mini-DVD drive. GameCubes will start rolling into stores {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün, Ninvento Vonny'nin Playsystem 2'si ve Mirconoft'un mBox'ı ile yarışacak olan yeni Ninvento Game Sphere'i duyurdu. Merak edilen konsol diğer konsollarla aynı özelliklere sahip.{n}Game Sphere, Ninvento'nun soketler yerine optik disk kullandığı ilk konsol olacak. Buna rağmen, rakipleri gibi CD yada DVD'ler yerine konsol mini DVD sürücüsüne sahip olacak. Game Sphere dükkanlardaki yerini {0} tarihinde alacak."
+      "translation": "Bugün, Nintendo Sony'nin PlayStation 2'si ve Microsoft'un Xbox'ı ile yarışacak olan yeni Nintendo GameCube'i duyurdu. Merak edilen konsol diğer konsollarla aynı özelliklere sahip.{n}GameCube, Nintendo'nun soketler yerine optik disk kullandığı ilk konsol olacak. Buna rağmen, rakipleri gibi CD yada DVD'ler yerine konsol mini DVD sürücüsüne sahip olacak. GameCube dükkanlardaki yerini {0} tarihinde alacak."
     },
     {
-      "value": "Rumours are spreading that Ninvento is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing Game Sphere but instead a new console in the mobile market.{n}Ninvento's Gameling has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
-      "translation": "Ninvento firması söylentilere göre yeni bir oyun konsolu üzerinde çalışıyor. Çoğu söylentiye göre bu hayal kırıklığı yaratmış Game Sphere için devam değilde mobil market için yeni bir konsol olduğu yönünde.{n}Ninventonun Gameling'i mobil market öncülüğünü yaptıkları pek çok güncelleme ve marketteki popüler oyunlar nedeniyle elinde bi süredir elinde bulunduruyor, ama donanım çabuk yaşlanıyor ve pek çok oyuncu sonraki adım ne merak ediyor."
+      "value": "Rumours are spreading that Nintendo is working on a new game console. Most of the rumours state that it is not a successor to the somewhat disappointing GameCube but instead a new console in the mobile market.{n}Nintendo's Game Boy has been leading the mobile market thanks to numerous updates and a large list of very popular games available on the platform, but the hardware is aging quickly and many players wonder what will be next.",
+      "translation": "Nintendo firması söylentilere göre yeni bir oyun konsolu üzerinde çalışıyor. Çoğu söylentiye göre bu hayal kırıklığı yaratmış GameCube için devam değilde mobil market için yeni bir konsol olduğu yönünde.{n}Nintendonun Game Boy'i mobil market öncülüğünü yaptıkları pek çok güncelleme ve marketteki popüler oyunlar nedeniyle elinde bi süredir elinde bulunduruyor, ama donanım çabuk yaşlanıyor ve pek çok oyuncu sonraki adım ne merak ediyor."
     },
     {
-      "value": "Today, Vonny announced that they are launching a new mobile gaming console called Portable Playsystem, or PPS for short, {0}. Media analysts speculate that this announcement is meant to distract users from Ninvento's launch of the Ninvento GS.{n}While the Ninvento GS utilizes an innovative dual screen, the PPS instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
+      "value": "Today, Sony announced that they are launching a new mobile gaming console called PlayStation Portable, or PSP for short, {0}. Media analysts speculate that this announcement is meant to distract users from Nintendo's launch of the Nintendo DS.{n}While the Nintendo DS utilizes an innovative dual screen, the PSP instead makes use of a single screen and will focus on giving developers access to much more powerful hardware.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün, Vonny yeni mobil oyun konsolları olan Portable Playsystem, yada kısaca PPS'i duyurdu, {0}. Medya analizcileri bu duyurunun Ninventonun çıkacak olan Ninvento GS indeki ilgiyi azalmak için duyurulduğu şeklinde yorumladı.{n}Ninvento GS gelişmiş çift ekran olanağı sunadursun, PPS tek ekran şeklinde seçim yaptı ve yazılımcıların daha çok gelişim üzerinde duracağını bildirdi."
+      "translation": "Bugün, Sony yeni mobil oyun konsolları olan PlayStation Portable, yada kısaca PSP'i duyurdu, {0}. Medya analizcileri bu duyurunun Nintendonun çıkacak olan Nintendo DS indeki ilgiyi azalmak için duyurulduğu şeklinde yorumladı.{n}Nintendo DS gelişmiş çift ekran olanağı sunadursun, PSP tek ekran şeklinde seçim yaptı ve yazılımcıların daha çok gelişim üzerinde duracağını bildirdi."
     },
     {
-      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Mirconoft and Vonny are in a race to introduce the next-generation console, with Mirconoft apparently already collaborating with partners to prepare titles for what is called the 'mBox 360.'",
-      "translation": "Endüstri uzamnları yeni jenerasyon oyun konsollarının önümüzdeki yılın başlangıcına doğru çıkacağı tahmininde bulundu.'PC endüstrisindeki gelişmeler konsollara henüz yansımadı ancak sıradaki jenerasyonun oldukça heyecan verici olmasını umabiliriz'.{n}Söylentilere göre, Mirconoft ve Vonny bir konsol çıkarma yarışı içerisinde, hatta Mirconoft iş ortaklarıyla bu konsola verecekleri ismi bile düşündü 'mBox 360.'"
+      "value": "Industry experts predict that we will see the next generation of video game consoles as early as next year. 'The hardware advancements in the PC industry have not been reflected in gaming consoles yet and we can expect the next generation to be a truly exciting leap forward.'{n}According to rumours, both Microsoft and Sony are in a race to introduce the next-generation console, with Microsoft apparently already collaborating with partners to prepare titles for what is called the 'Xbox 360.'",
+      "translation": "Endüstri uzamnları yeni jenerasyon oyun konsollarının önümüzdeki yılın başlangıcına doğru çıkacağı tahmininde bulundu.'PC endüstrisindeki gelişmeler konsollara henüz yansımadı ancak sıradaki jenerasyonun oldukça heyecan verici olmasını umabiliriz'.{n}Söylentilere göre, Microsoft ve Sony bir konsol çıkarma yarışı içerisinde, hatta Microsoft iş ortaklarıyla bu konsola verecekleri ismi bile düşündü 'Xbox 360.'"
     },
     {
-      "value": "Today, Mirconoft presented their new console called the mBox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Mirconoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the mBox 360 will have a massive impact on the console market.",
-      "translation": "Bugün, Mirconoft yeni konsolları olan mBox 360'ı tanıttı. Yeni jenerasyonun ilk konsolu belli oldu, ve donanım bakımından PC'lere rakip olacak gibi. Biraz da olsa ucuz fiyatı nedeniyle, Mirconoft bu konsolu sadece market payını artırmak için zararına satacak.{n}Tüm dünyadan hayranlar oldukça heyecanlılar ve mBox 360'ın büyük bir patlama yapacağını düşünülüyor."
+      "value": "Today, Microsoft presented their new console called the Xbox 360. It is the first in the next generation of expected consoles, and features hardware rivaling mid-end PC counterparts. With a relatively cheap purchase price, Microsoft will be selling the device at a loss as part of a long-term strategy to gain market share.{n}Gamers around the world are excited by the new console and it is predicted that the Xbox 360 will have a massive impact on the console market.",
+      "translation": "Bugün, Microsoft yeni konsolları olan Xbox 360'ı tanıttı. Yeni jenerasyonun ilk konsolu belli oldu, ve donanım bakımından PC'lere rakip olacak gibi. Biraz da olsa ucuz fiyatı nedeniyle, Microsoft bu konsolu sadece market payını artırmak için zararına satacak.{n}Tüm dünyadan hayranlar oldukça heyecanlılar ve Xbox 360'ın büyük bir patlama yapacağını düşünülüyor."
     },
     {
-      "value": "Today, Ninvento has announced their bid in the next-generation console market by announcing the Nuu. Instead of trying to compete with Mirconoft and Vonny on hardware strength and graphical power, Ninvento has decided to deliver a truly unique gaming experience.{n}The Nuu features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
-      "translation": "Bugün, Ninvento yeni jenerasyonda yapacakları konsol olan Nuu'yu duyurdu. Mirconoft ve Vonny'nin donanım kuvveti ve grafik gücü ile rekabet etmek yerine, Ninvento tamamen ayrıcalıklı bir oynanış deneyimi kazandırmaya karar verdi.{n}Nuunun pek çok özelliğinden biri hareket sensörlü kontrol cihazı, bu sizi TV karşısında kontrol cihazını hareket ettirerek bazı objeleri kullanmanızı sağlıyor örneğin bir tenis raketini.{n}Oyunu ilk test edenlerin yüzlerinde koca bir gülümseme beliriyor. Oldukça eğlenceli gibi."
+      "value": "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.",
+      "translation": "Bugün, Nintendo yeni jenerasyonda yapacakları konsol olan Wii'yu duyurdu. Microsoft ve Sony'nin donanım kuvveti ve grafik gücü ile rekabet etmek yerine, Nintendo tamamen ayrıcalıklı bir oynanış deneyimi kazandırmaya karar verdi.{n}Wiinun pek çok özelliğinden biri hareket sensörlü kontrol cihazı, bu sizi TV karşısında kontrol cihazını hareket ettirerek bazı objeleri kullanmanızı sağlıyor örneğin bir tenis raketini.{n}Oyunu ilk test edenlerin yüzlerinde koca bir gülümseme beliriyor. Oldukça eğlenceli gibi."
     },
     {
-      "value": "Today, Vonny has announced the successor to the massively successful Playsystem 2. The new console is predictably called 'Playsystem 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Vonny hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the Playsystem 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the Playsystem 2, Vonny can be hopeful.\nThe console is expected to ship {0}.",
+      "value": "Today, Sony has announced the successor to the massively successful PlayStation 2. The new console is predictably called 'PlayStation 3' and comes with an impressive hardware configuration, making it the most powerful console in gaming history.{n}The console also doubles as a player for BlueRay, which Sony hopes will be the successor to the DVD format. All this power comes with a hefty price tag, also making the PlayStation 3 the most expensive console ever.{n}We will see how consumers will react to this given the lower-cost alternatives; however, considering the massive success of the PlayStation 2, Sony can be hopeful.\nThe console is expected to ship {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün,Vonny büyük başarı yakalayan Playsystem 2'nin devamını getireceklerini duyurdu. Yeni konsol tahminimize göre 'Playsystem 3' adını alacak ve etkileyici bir donanıma sahip olup zamanının en iyi konsolu olacak.{n}Konsol ayrıca BlueRay çalıştırabilecek, ve Vonny bunun DVD gibi başarılı olacağını umuyor. Bütün bunlar kabarık bi fiyat etiketiyle geliyor, ayrıca Playsystem 3'de var olan yapılmış en masraflı konsol olacak.{n}Tüketicilerin ucuz alternatif konsollar varken nasıl tepki vereceklerini görücez, yinede, Playsystem 2'nin başarısını göz önünde bulunduracak olursak, Vonny umutlu olabilir.\nKonsolun {0} tarihinde piyasaya sürülmesi bekleniyor."
+      "translation": "Bugün,Sony büyük başarı yakalayan PlayStation 2'nin devamını getireceklerini duyurdu. Yeni konsol tahminimize göre 'PlayStation 3' adını alacak ve etkileyici bir donanıma sahip olup zamanının en iyi konsolu olacak.{n}Konsol ayrıca BlueRay çalıştırabilecek, ve Sony bunun DVD gibi başarılı olacağını umuyor. Bütün bunlar kabarık bi fiyat etiketiyle geliyor, ayrıca PlayStation 3'de var olan yapılmış en masraflı konsol olacak.{n}Tüketicilerin ucuz alternatif konsollar varken nasıl tepki vereceklerini görücez, yinede, PlayStation 2'nin başarısını göz önünde bulunduracak olursak, Sony umutlu olabilir.\nKonsolun {0} tarihinde piyasaya sürülmesi bekleniyor."
     },
     {
-      "value": "In what some call a bizarre show of arrogance Vonny representatives have been trash-talking Mirconoft's successful mBox 360 while praising their own upcoming Playsystem 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the Playsystem 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the Playsystem 3. It might be a while before developers are able to take full advantage of the powerful new console.",
+      "value": "In what some call a bizarre show of arrogance Sony representatives have been trash-talking Microsoft's successful Xbox 360 while praising their own upcoming PlayStation 3 in the lead-up to their launch {0}.{n}Asked about the unusually high price of the PlayStation 3, a high-ranking company official replied, 'People will work more hours to buy one. We want people to feel that they want it more than anything else.'.{n}We are not sure that players will really want it so badly, as, so far, no major game titles have been announced for the PlayStation 3. It might be a while before developers are able to take full advantage of the powerful new console.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bazılarının düşüncesine göre Vonny sunumcusunun Mirconoft'un başarılı mBox 360 hakkında tutarsız ve aşağılayıcı ancak kendi Playsystem 3 için çıkışından hemen önce yücelten şekilde konuşması garip karşılandı {0}.{n}Herzamankinden fazla olan Playsystem 3 fiyatı sorulduğunda şirketten bir yetkili,'İnsanlar bu konsolu almak için daha fazla çalışacaklar. İnsanların bu konsolu herşeyden daha fazla istemelerini istiyoruz.'.{n}Oyuncuların bu konsolu bu kadar büyüklükte isteyeceklerine emin olmamakla birlikte, henüz Playsystem 3 için büyük bir yorum yapılmadı. Yazılımcıların bu konsolu tamamen güçlendirmeleri biraz zaman alacak gibi."
+      "translation": "Bazılarının düşüncesine göre Sony sunumcusunun Microsoft'un başarılı Xbox 360 hakkında tutarsız ve aşağılayıcı ancak kendi PlayStation 3 için çıkışından hemen önce yücelten şekilde konuşması garip karşılandı {0}.{n}Herzamankinden fazla olan PlayStation 3 fiyatı sorulduğunda şirketten bir yetkili,'İnsanlar bu konsolu almak için daha fazla çalışacaklar. İnsanların bu konsolu herşeyden daha fazla istemelerini istiyoruz.'.{n}Oyuncuların bu konsolu bu kadar büyüklükte isteyeceklerine emin olmamakla birlikte, henüz PlayStation 3 için büyük bir yorum yapılmadı. Yazılımcıların bu konsolu tamamen güçlendirmeleri biraz zaman alacak gibi."
     },
     {
-      "value": "Today, Grapple, a company well known for their role in the early PC industry and, more recently, for their portable music player, grPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The grPhone will be available {0}.",
+      "value": "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün, Grapple, erken PC endüstrisine katkılarindan ve yakın zamanda çıkan taşınabilir müzik çalar aleti olan grPod ile tanıdığımız şirket, yeni güçlü bir cep telefonu çıkartacaklarını duyurdu. Telefon dokunmatik bir ekrana ve oldukça güçlü bir işlemci desteğine sahip.{n}Montajlanmış grafik seti telefonun oyunlar oynanmasına olanak sağlıyor ve kendine özel oyun dizayn platformu ile oyun oynanması oldukça eğlenceli bir cihaz olabilir. grPhone {0} tarihinde hazır olacak."
+      "translation": "Bugün, Apple, erken PC endüstrisine katkılarindan ve yakın zamanda çıkan taşınabilir müzik çalar aleti olan iPod ile tanıdığımız şirket, yeni güçlü bir cep telefonu çıkartacaklarını duyurdu. Telefon dokunmatik bir ekrana ve oldukça güçlü bir işlemci desteğine sahip.{n}Montajlanmış grafik seti telefonun oyunlar oynanmasına olanak sağlıyor ve kendine özel oyun dizayn platformu ile oyun oynanması oldukça eğlenceli bir cihaz olabilir. iPhone {0} tarihinde hazır olacak."
     },
     {
-      "value": "Today, Grapple, the company responsible for the massively successful grPhone has announced their plans to release a tablet device called the grPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the grPad to do very well.",
-      "translation": "Bugün, Grapple, şirket sorumlusu grPhone'un kitlesel başarısından sonra bir tablet aygıtı olacak olan grPad'i duyurdu. Tablet cihazlar bilgisayar endüstürisinde yeni bir fikir değil ama eski çalışmalardan hiçbiri gözle görülür bir çıkış yakalayamadı. GrPad'ın çok iyi olacağı bekleniyor."
+      "value": "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.",
+      "translation": "Bugün, Apple, şirket sorumlusu iPhone'un kitlesel başarısından sonra bir tablet aygıtı olacak olan iPad'i duyurdu. Tablet cihazlar bilgisayar endüstürisinde yeni bir fikir değil ama eski çalışmalardan hiçbiri gözle görülür bir çıkış yakalayamadı. GrPad'ın çok iyi olacağı bekleniyor."
     },
     {
-      "value": "The mPad has received mixed reviews at launch, with many of them highlighting the fact that the mPad is indeed not the same as the grPad from Grapple. We will see what the future holds for this platform.",
-      "translation": "mPad satışa çıkmasıyla birlikte farklı görüşler aldı, çoğu mPad'in Grapple'un ürünü olan grPad ile aralarında farklılıklar olduğu konusunda hemfikir. Geleceğin bu platform için neler getireceğini göreceğiz."
+      "value": "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.",
+      "translation": "Surface satışa çıkmasıyla birlikte farklı görüşler aldı, çoğu Surface'in Apple'un ürünü olan iPad ile aralarında farklılıklar olduğu konusunda hemfikir. Geleceğin bu platform için neler getireceğini göreceğiz."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox Next will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox Series X will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "mBox fanları için konsola gelicek olan uzun bekleyiş çok yakında sona erecek çünkü Mirconoft mBox Next yakında {0} satışa çıkacağını duyurdu."
+      "translation": "Xbox fanları için konsola gelicek olan uzun bekleyiş çok yakında sona erecek çünkü Microsoft Xbox Series X yakında {0} satışa çıkacağını duyurdu."
     },
     {
-      "value": " Mirconoft has lost a substantial share of the market since {0} released their {1} console.{n}",
-      "translation": " Mirconoft, {0} {1} konsolu yayınladığından beri piyasada önemli bir pay kaybetti.{n}"
+      "value": " Microsoft has lost a substantial share of the market since {0} released their {1} console.{n}",
+      "translation": " Microsoft, {0} {1} konsolu yayınladığından beri piyasada önemli bir pay kaybetti.{n}"
     },
     {
-      "value": "The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox into one small package. The strength of the hardware seems to match expectations.",
-      "translation": "Yeni konsol Mirconoft'un kendi üretimi olan hareket sensörü ile donatıldı ve ufak bir paket içinde. Donanımın gücü beklentileri karşılıyor gibi."
+      "value": "The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox into one small package. The strength of the hardware seems to match expectations.",
+      "translation": "Yeni konsol Microsoft'un kendi üretimi olan hareket sensörü ile donatıldı ve ufak bir paket içinde. Donanımın gücü beklentileri karşılıyor gibi."
     },
     {
       "value": " but we will see how well the new console competes with the popular {0} console.",
@@ -1825,7 +1825,7 @@ Languages["tr"] = {
       "translation": "Oyun Konferansı"
     },
     {
-      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.",
+      "value": "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.",
       "translation": "Sevgili {0},\nÇalışmalarını son zamanlarda yakından takip ediyoruz ve dünyanın en büyük oyun fuarı olan ve 'Oyunlar, Oyunlar, Oyunlar' olarak bilinen kısaca O3'e seni bu resmi davet ile davet ediyoruz.{n}O3'e katılmakla fuar alanında kendine özel bir stand'a sahip olacaksın ve bu sana hem yeni hayranlar kazandıracak hemde yeni çıkacak oyunun için beklenti kazanıcaksın ve elbette kitlemizin sizi seveceğini düşünüyoruz.\nStand büyüklüğü seçmeniz için sizinle her yıl düzenli olarak irtibat kurucaz. O3'te görüşmek dileğiyle.\nO3 komitesi."
     },
     {
@@ -1976,8 +1976,8 @@ Languages["tr"] = {
       "translation": "Bilgisayarları Kurmak"
     },
     {
-      "value": "Install Mirconoft BOSS on computers",
-      "translation": "Bilgisayarlara Mirconoft BOSS yükle"
+      "value": "Install Microsoft Windows on computers",
+      "translation": "Bilgisayarlara Microsoft Windows yükle"
     },
     {
       "value": "Debug program",
@@ -2618,8 +2618,8 @@ Languages["tr"] = {
       "translation": "Yazılım donanımsız çalışmaz. Bizler yazılım yaratmada uzmanız fakat neden bir de kendi donanımımızı yaratıp yaratamadığımızı araştırmıyoruz?"
     },
     {
-      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!",
-      "translation": "Araştırmamız tamamlandı. Önümüzde kesinlikle büyük bir fırsat var. Eğer kendi donanım laboratuvarımızı kurar ve burayı işletecek uygun teknoloji uzmanlarına sahip olursak kendi oyun konsolumuzu bile yaratabiliriz!{n}Bu ucuz olmayacak ve muhtemelen bir kaç yılımızı alacak ama belki mBox veya Playsystem'ı gölgede bırakabiliriz bile!"
+      "value": "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!",
+      "translation": "Araştırmamız tamamlandı. Önümüzde kesinlikle büyük bir fırsat var. Eğer kendi donanım laboratuvarımızı kurar ve burayı işletecek uygun teknoloji uzmanlarına sahip olursak kendi oyun konsolumuzu bile yaratabiliriz!{n}Bu ucuz olmayacak ve muhtemelen bir kaç yılımızı alacak ama belki Xbox veya PlayStation'ı gölgede bırakabiliriz bile!"
     },
     {
       "value": "Before we can think about creating this lab we need at least one technology specialist on our team so this should be our priority.",
@@ -3625,24 +3625,24 @@ Languages["tr"] = {
       "translation": "Pratik, Pratik, Pratik"
     },
     {
-      "value": "G3 Pixel Cup",
-      "translation": "G3 Piksel Kupası"
+      "value": "E3 Pixel Cup",
+      "translation": "E3 Piksel Kupası"
     },
     {
-      "value": "G3 Code Jam",
-      "translation": "G3 Kod Yarışması"
+      "value": "E3 Code Jam",
+      "translation": "E3 Kod Yarışması"
     },
     {
-      "value": "G3 Game Jam",
-      "translation": "G3 Oyun Yarışması"
+      "value": "E3 Game Jam",
+      "translation": "E3 Oyun Yarışması"
     },
     {
-      "value": "G3 Time Trials",
-      "translation": "G3 Zaman Denemesi"
+      "value": "E3 Time Trials",
+      "translation": "E3 Zaman Denemesi"
     },
     {
-      "value": "G3 Innovation Challenge",
-      "translation": "G3 Yenilik Düellosu"
+      "value": "E3 Innovation Challenge",
+      "translation": "E3 Yenilik Düellosu"
     },
     {
       "value": "Book studies",
@@ -4062,8 +4062,8 @@ Languages["tr"] = {
       "translation": "Küçük Stant"
     },
     {
-      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.",
-      "translation": "Burası pazarlama malzemelerini gösteren ufak bir yer. Çok etkileyici olmasada G3 için sıradan bir alan."
+      "value": "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.",
+      "translation": "Burası pazarlama malzemelerini gösteren ufak bir yer. Çok etkileyici olmasada E3 için sıradan bir alan."
     },
     {
       "value": "Medium Booth",
@@ -4080,8 +4080,8 @@ Languages["tr"] = {
       "translation": "Büyük Stand"
     },
     {
-      "value": "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.",
-      "translation": "Bu paketle birlikte G3'ün ana salonunda bölümümüz oldu. Daha fazla sayıda ziyaretçi bekleyebiliriz."
+      "value": "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.",
+      "translation": "Bu paketle birlikte E3'ün ana salonunda bölümümüz oldu. Daha fazla sayıda ziyaretçi bekleyebiliriz."
     },
     {
       "value": "Custom",
@@ -4258,9 +4258,9 @@ Languages["tr"] = {
       "translation": "Maliyet: {0}"
     },
     {
-      "value": "Game Convention: G3",
+      "value": "Game Convention: E3",
       "comment": "heading",
-      "translation": "Oyun Fuarı: G3"
+      "translation": "Oyun Fuarı: E3"
     },
     {
       "value": "{0} Convention",
@@ -5456,46 +5456,46 @@ Languages["tr"] = {
       "translation": "Hata"
     },
     {
-      "value": "Today, Ninvento has announced a new mobile console called the Ninvento GS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Ninvento has been struggling to regain their market lead ever since the TES 64 they still have a very strong position on the mobile market.{n}The Ninvento GS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
+      "value": "Today, Nintendo has announced a new mobile console called the Nintendo DS. It features two screens, one of them touch sensitive, and promises unique gameplay. While Nintendo has been struggling to regain their market lead ever since the Nintendo 64 they still have a very strong position on the mobile market.{n}The Nintendo DS promises to strengthen this position and aims to breath life into a stagnating mobile market. The console will be in stores {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün Ninvento, Ninvento GS adında yeni bir mobil konsol duyurdu. Bu iki ekranlı, biri hassas dokunmatik ekran ve bu benzersiz bir oynanış deneyimi vaat ediyor. Ninvento, TES 64'den beri marketin önderliğini yeniden almak için mücadele ederken mobil markette güçlü bir pozisyondaydı.{n}Ninvento GS bu pozisyonu güçlendirmeyi hedefliyor ve durgunlaşmış mobil markete nefes aldırmaya geliyor. Konsol {0} tarihinde mağazalarda olacak."
+      "translation": "Bugün Nintendo, Nintendo DS adında yeni bir mobil konsol duyurdu. Bu iki ekranlı, biri hassas dokunmatik ekran ve bu benzersiz bir oynanış deneyimi vaat ediyor. Nintendo, Nintendo 64'den beri marketin önderliğini yeniden almak için mücadele ederken mobil markette güçlü bir pozisyondaydı.{n}Nintendo DS bu pozisyonu güçlendirmeyi hedefliyor ve durgunlaşmış mobil markete nefes aldırmaya geliyor. Konsol {0} tarihinde mağazalarda olacak."
     },
     {
-      "value": "Today, Mirconoft has announced their very own tablet device to combat the massive marketshare of Grapple's grPad device. The mPad features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The mPad seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
+      "value": "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Bugün, Mirconoft kocaman pazar yüzdesine sahip olan Grapple'ın ürünü grPad'e kafa tutması için yapacakları kendi tabletlerini duyurdu. The mPad pek çok sofistike özelliğinin yanı sıra, ultra-ince bir klavyeyle geliyor. Tabletin kendisi geniş bir ekran ve bir ayaklıklağa sahip.{n}The mPad günümüz tabletleri ile laptoplarının bir karışımı gibi görünüyor. Yeni ürün {0} tarihinde pazara sunulacak."
+      "translation": "Bugün, Microsoft kocaman pazar yüzdesine sahip olan Apple'ın ürünü iPad'e kafa tutması için yapacakları kendi tabletlerini duyurdu. The Surface pek çok sofistike özelliğinin yanı sıra, ultra-ince bir klavyeyle geliyor. Tabletin kendisi geniş bir ekran ve bir ayaklıklağa sahip.{n}The Surface günümüz tabletleri ile laptoplarının bir karışımı gibi görünüyor. Yeni ürün {0} tarihinde pazara sunulacak."
     },
     {
-      "value": "For fans of the mBox, the long wait for an update to the console will soon be over as Mirconoft has announced that the mBox One will be available {0}.",
+      "value": "For fans of the Xbox, the long wait for an update to the console will soon be over as Microsoft has announced that the Xbox One will be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "mBox fanlarının konsola gelecek olan güncelleme için uzun bekleyişleri yakında sona erecek.Çünkü Mirconoft mBox One'ın {0} tarihinde erişilebilir olacağını duyurdu."
+      "translation": "Xbox fanlarının konsola gelecek olan güncelleme için uzun bekleyişleri yakında sona erecek.Çünkü Microsoft Xbox One'ın {0} tarihinde erişilebilir olacağını duyurdu."
     },
     {
-      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous mBox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Mirconoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Micronoft's vision.",
-      "translation": "Yeni konsol, birleştirilmiş eğlence platformu olarak tanıttı ve ses kontrolü ayrıca birde e kamera ile birlikte geliyor ki bu kamera sizin hareketlerinizi sürekli takip edebilecek. Yeni konsol yanlızca bütün gün açık kalacak kamera ile değil ayrıca günde en azından bir kez interenete bağlanmak zorunda, daha önceki mBox oyunlarını desteklemiyor ve oyunların nasıl paylaşıldığı ve tekrar satılabileceği konularında sınırlamalar getiriyor.{n}Görünen o ki, Mirconoft kendi durumunu ileri taşıyım gelecek için daha iyi oyunlar sunmak istiyor ancak oyuncuların bu konuda Mirconoft ile aynı görüşte olup olmadıkları konusunda emin değiliz."
+      "value": "The new console is marketed as a unified entertainment platform and comes with voice control and a camera which is always watching to enable gesture control. A camera which is always on is not the only controversial feature as the new console also seems to require internet access at least once a day to function properly, does not support previous Xbox games and seems to place restrictions on how games can be shared or resold.{n}Clearly, Microsoft wants to push the current status quo and deliver a console for a new future of gaming but we are not sure if players will share Microsoft's vision.",
+      "translation": "Yeni konsol, birleştirilmiş eğlence platformu olarak tanıttı ve ses kontrolü ayrıca birde e kamera ile birlikte geliyor ki bu kamera sizin hareketlerinizi sürekli takip edebilecek. Yeni konsol yanlızca bütün gün açık kalacak kamera ile değil ayrıca günde en azından bir kez interenete bağlanmak zorunda, daha önceki Xbox oyunlarını desteklemiyor ve oyunların nasıl paylaşıldığı ve tekrar satılabileceği konularında sınırlamalar getiriyor.{n}Görünen o ki, Microsoft kendi durumunu ileri taşıyım gelecek için daha iyi oyunlar sunmak istiyor ancak oyuncuların bu konuda Microsoft ile aynı görüşte olup olmadıkları konusunda emin değiliz."
     },
     {
-      "value": "Just after Mirconoft have announced their new bet in the upcoming console generation, Vonny has announced that they will release their new, long-awaited console, the Playsystem 4, {0}. The console seems to do everything that the Playsystem 3 did, only better.{n}Unlike the mBox One, the Playsystem 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Vonny fans being disappointed",
+      "value": "Just after Microsoft have announced their new bet in the upcoming console generation, Sony has announced that they will release their new, long-awaited console, the PlayStation 4, {0}. The console seems to do everything that the PlayStation 3 did, only better.{n}Unlike the Xbox One, the PlayStation 4 doesn't have an always-online requirement and seems much more player friendly. We think that there is hardly a risk of Sony fans being disappointed",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "Mirconoftun kendi konsolunu duyurmasının hemen ardından, Vonny uzun zamandır beklenilen Playsystem 4 ü duyurdu, {0}. Konsol Playsystem 3 ün yaptığı herşeyi yapıyor, ama daha iyi olarak.{n}mBox One'ın aksine, Playsystem 4 sürekli internet bağlantısı gerektirmiyor ve görünüşe göre oldukça oyuncu dostu. Vonny hayranlarının hayalkırıklığına uğrayacağını sanmıyoruz"
+      "translation": "Microsoftun kendi konsolunu duyurmasının hemen ardından, Sony uzun zamandır beklenilen PlayStation 4 ü duyurdu, {0}. Konsol PlayStation 3 ün yaptığı herşeyi yapıyor, ama daha iyi olarak.{n}Xbox One'ın aksine, PlayStation 4 sürekli internet bağlantısı gerektirmiyor ve görünüşe göre oldukça oyuncu dostu. Sony hayranlarının hayalkırıklığına uğrayacağını sanmıyoruz"
     },
     {
-      "value": "Vonny and {0}",
-      "translation": "Vonny ve {0}"
+      "value": "Sony and {0}",
+      "translation": "Sony ve {0}"
     },
     {
-      "value": "A company by the name of RiseVR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Visorius looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
-      "translation": "RiseVR adında bir şiket nihayet sanal gerçeklik veren bir aygıt tasarladı ve bu 3B dünyası için ilk adım. Yeni aygıt Visorius adında, dev bir dalma gözlüğüne benziyor ve hareket algılayıcılarına sahip."
+      "value": "A company by the name of Oculus VR has developed a virtual reality headset which promises to finally start the path towards true 3D immersion. The new headset called Oculus Rift looks like a pair of giant ski-goggles and provides a large field of vision as well as near-perfect motion tracking.",
+      "translation": "Oculus VR adında bir şiket nihayet sanal gerçeklik veren bir aygıt tasarladı ve bu 3B dünyası için ilk adım. Yeni aygıt Oculus Rift adında, dev bir dalma gözlüğüne benziyor ve hareket algılayıcılarına sahip."
     },
     {
-      "value": "Mirconoft has announced their plans to release a completely revamped version of the mBox {0} called mBox Next. The new console seems to cleverly integrate Mirconoft's own motion sensor add-on for the mBox One into one small package.{n}Visually, the mBox Next is reminiscent of the earlier mBox 360 with a much lighter tone marking a departure from the bulky and dark style of the mBox One. The technology of the mBox Next seems promising  ",
+      "value": "Microsoft has announced their plans to release a completely revamped version of the Xbox {0} called Xbox Series X. The new console seems to cleverly integrate Microsoft's own motion sensor add-on for the Xbox One into one small package.{n}Visually, the Xbox Series X is reminiscent of the earlier Xbox 360 with a much lighter tone marking a departure from the bulky and dark style of the Xbox One. The technology of the Xbox Series X seems promising  ",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "Mirconoft mBox {0} için tamamen yeni bir konsol olacak mBox Next'i duyurdu. Yeni konsol ustaca hareket sensörleri ile donatılmış ve mBox One'ın küçük modeliymiş gibi duruyor.{n}Görünen, mBox Next'in mBox 360'ın yeni versiyonu ve mBox Onedan biraz daha açık renkli olduğu yönünde. mBox Next'in teknolojisi umut verici gibi  "
+      "translation": "Microsoft Xbox {0} için tamamen yeni bir konsol olacak Xbox Series X'i duyurdu. Yeni konsol ustaca hareket sensörleri ile donatılmış ve Xbox One'ın küçük modeliymiş gibi duruyor.{n}Görünen, Xbox Series X'in Xbox 360'ın yeni versiyonu ve Xbox Onedan biraz daha açık renkli olduğu yönünde. Xbox Series X'in teknolojisi umut verici gibi  "
     },
     {
-      "value": "Many have expected that Vonny will announce a new platform before Mirconoft's mBox Next will hit the market and, today, Vonny did just that. Keeping with company tradition, and in contrast to competitor Mirconoft's naming practices, the newly announced console is aptly named Playsystem 5.{n}The Playsystem 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early Playsystem 3. The new system promises to be a solid update",
+      "value": "Many have expected that Sony will announce a new platform before Microsoft's Xbox Series X will hit the market and, today, Sony did just that. Keeping with company tradition, and in contrast to competitor Microsoft's naming practices, the newly announced console is aptly named PlayStation 5.{n}The PlayStation 5 seems an incremental update, coming out {0} with a form-factor that reminds of the early PlayStation 3. The new system promises to be a solid update",
       "comment": "{0} is date referral sentence fragment, sentence itself is a fragment and continues with 'but ...'",
-      "translation": "Çoğu kişi Mirconoft un mBox Next'i pazara çıkmadan önce Vonny'nin yeni bir platform sunacağı yönündeydi, ve, bugün Vonny bunu yaptı. Şirket geleneğini devam ettirerek, ve rakipleri Mirconoft a isim konusunda gönderme yaparak, Playsystem 5'in çıkacağını duyurdu.{n}Playsystem 5 görünüşe göre epey kaliteli güncellemere sakip, {0}  tarihinde yeni bir Playsystem 3 ü andıran görünümle geliyor. Yeni sistem yeni güncelleme sözü veriyor"
+      "translation": "Çoğu kişi Microsoft un Xbox Series X'i pazara çıkmadan önce Sony'nin yeni bir platform sunacağı yönündeydi, ve, bugün Sony bunu yaptı. Şirket geleneğini devam ettirerek, ve rakipleri Microsoft a isim konusunda gönderme yaparak, PlayStation 5'in çıkacağını duyurdu.{n}PlayStation 5 görünüşe göre epey kaliteli güncellemere sakip, {0}  tarihinde yeni bir PlayStation 3 ü andıran görünümle geliyor. Yeni sistem yeni güncelleme sözü veriyor"
     },
     {
       "value": "Looking at our past multi-platform games it becomes clear that we should be able to drastically reduce the cost of developing a single game for multiple platforms if we could better optimize our game engines for multi-platform development.",
@@ -5893,8 +5893,8 @@ Languages["tr"] = {
       "translation": "oldukça önemli"
     },
     {
-      "value": "After a massive public backlash to the controversial features announced for the upcoming mBox One, Mirconoft has today published a letter outlining their change of plans. The mBox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
-      "translation": "Açıklanan mBox One özelliklerinin halkta büyük tepkiye neden olmasından sonra, Mirconoft bugün bir mektup ile planların değiştiğini açıkladı. mBox One artık sürekli bir internet bağlantısı gerektirmeyecek ve oyunların nasıl ne şekilde satılıp satılamayacağı konusunda kısıtlama olmayacak.{n}Görünüyorki diğer kuvvetli {0} gibi şirketler ve yerel oyuncuların kendileri bu tarz bir değişiklik yapılmasına sebep oldu."
+      "value": "After a massive public backlash to the controversial features announced for the upcoming Xbox One, Microsoft has today published a letter outlining their change of plans. The Xbox One will no longer require a constant internet connection and will not place restrictions on how games are sold or shared.{n}Clearly the different and much more popular strategies of companies like {0}, as well as vocal players themselves, have forced this change of direction.",
+      "translation": "Açıklanan Xbox One özelliklerinin halkta büyük tepkiye neden olmasından sonra, Microsoft bugün bir mektup ile planların değiştiğini açıkladı. Xbox One artık sürekli bir internet bağlantısı gerektirmeyecek ve oyunların nasıl ne şekilde satılıp satılamayacağı konusunda kısıtlama olmayacak.{n}Görünüyorki diğer kuvvetli {0} gibi şirketler ve yerel oyuncuların kendileri bu tarz bir değişiklik yapılmasına sebep oldu."
     },
     {
       "value": "A first test left some players feeling a little motion-sick but with the right game this technology can surely deliver a new level of immersion.",
@@ -5905,7 +5905,7 @@ Languages["tr"] = {
       "translation": "Daha iyi kullanıcı deneyimi"
     },
     {
-      "value": "Visorius Support",
+      "value": "Oculus Rift Support",
       "translation": "Gözlük Desteği"
     },
     {
@@ -6009,7 +6009,7 @@ Languages["tr"] = {
       "translation": "Patron, bizim ofis gerçekten yenilemeli ve bilgisayar sistemleri güncel değil. Daha modern bir ofis ve yükseltilmiş bilgisayarlarda biraz yatırım bir harika olurdu.\nOfisi yenilemek istiyor musunuz?"
     },
     {
-      "value": "Dear {0}!\nSince G3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe G3 committee.",
+      "value": "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.",
       "comment": "{0} company name",
       "translation": "Sevgili {0}!\nO3 dünya çapında herkes tarafından tanınan ve beklenen bişi olduğundan beri biz adımızı daha büyük bişi için kullanmaya karar verdik. Bugünden başlayarak yıl içinde farklı oyun yazılım yarışmaları düzenliycez ve herkes birbiri ile yarışacak.{n}Bu oyun tasarımcılarının yeni şeyler öğrenmesi için mükemmel bir yol. Ne zaman isterseniz katılabilirsiniz. Herhangi bir ödül yok ancak herkesin yeteneklerini geliştirmesi için iyi bir fırsat.\nO3 heyeti."
     },
@@ -6047,9 +6047,9 @@ Languages["tr"] = {
       "translation": "{0} artık desteklenmiyor.\nBu platformda {1} oyun yayınladın ve {2} kadar kazandın!"
     },
     {
-      "value": "Ninvento has revealed that their bid in the next generation of consoles will be called the Wuu. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Ninvento has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wuu is said to be available {0}.",
+      "value": "Nintendo has revealed that their bid in the next generation of consoles will be called the Wii U. The new console features a controller with a integrated display.{n}This is said to make local multiplayer games much more interesting by giving each player a unique screen. Nintendo has always been at the forefront of innovation and this console seems, once again, to be a brave move.\nThe Wii U is said to be available {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ninvento adının Wuu olduğu gelecek nesil konsolunu tanıttı. Bu yeni konsol entegre edilmiş bir kontrol cihazı ile geliyor.{n}Bu, her oyuncuya özel bir ekran vererek yerel çoklu oyuncuyu daha ilginç hale getiriyor. Ninvento için yenilik her zaman ön planda olmuştur ve bu konsol cesur bir hareket olarak bir kez daha yeniliklerini ön plana çıkarıyor.\nWuu'nun {0} tarihinde mevcut olacağı söyleniyor."
+      "translation": "Nintendo adının Wii U olduğu gelecek nesil konsolunu tanıttı. Bu yeni konsol entegre edilmiş bir kontrol cihazı ile geliyor.{n}Bu, her oyuncuya özel bir ekran vererek yerel çoklu oyuncuyu daha ilginç hale getiriyor. Nintendo için yenilik her zaman ön planda olmuştur ve bu konsol cesur bir hareket olarak bir kez daha yeniliklerini ön plana çıkarıyor.\nWii U'nun {0} tarihinde mevcut olacağı söyleniyor."
     },
     {
       "value": "Just as the industry seems to have silently accepted the slow demise of PC gaming as more and more games are primarily developed for consoles, there seems to be a resurgence of the PC market.{n}New powerful and affordable hardware, a growing indie-developer scene and the rise of crowd-funded financing has meant a slew of new exciting projects hitting the PC market.\nIt seems that the PC market will only grow stronger in the coming years.{n}For console lovers, this isn't bad news either as many PC games are also ported to the most successful consoles.",
@@ -6165,8 +6165,8 @@ Languages["tr"] = {
       "translation": "Reddet"
     },
     {
-      "value": "Out of nowhere, a new company called KickIT has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'OYA', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe OYA is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the OYA will be under 100cr.{n} KickIT also stated that every game on the OYA will offer a free DEMO. The OYA will be available {0}.",
-      "translation": "Bilinmeyen bir yerden, KickIT adında bir şirket sekiz saatin altında bir sürede yeni bir oyun konsolu bularak bir medya fırtınası başlattı.{n}Konsol,  'OYA' adıyla çağrılıyor ve modern telefon ve tabletlerdeki teknolojiyi kendi online marketleri üzerinden kullanıyor.\nOYA kare şeklinde bir konsol ve pek çok oyun konsolundan daha küçük ancak küçük olması konsolun tek olumlu tarafı değil, yazılımcılar konsolun 100 cr. nin altında olacağını bildirdi.{n}KickIT ayrıca OYA için oyunlarda ücretsiz DEMO olacağınıda bildirdi. OYA {n} tarihinde piyasaya sürülecek."
+      "value": "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.",
+      "translation": "Bilinmeyen bir yerden, Ouya, Inc. adında bir şirket sekiz saatin altında bir sürede yeni bir oyun konsolu bularak bir medya fırtınası başlattı.{n}Konsol,  'Ouya' adıyla çağrılıyor ve modern telefon ve tabletlerdeki teknolojiyi kendi online marketleri üzerinden kullanıyor.\nOuya kare şeklinde bir konsol ve pek çok oyun konsolundan daha küçük ancak küçük olması konsolun tek olumlu tarafı değil, yazılımcılar konsolun 100 cr. nin altında olacağını bildirdi.{n}Ouya, Inc. ayrıca Ouya için oyunlarda ücretsiz DEMO olacağınıda bildirdi. Ouya {n} tarihinde piyasaya sürülecek."
     },
     {
       "value": "Game dev gems",
@@ -6679,9 +6679,9 @@ Languages["tr"] = {
       "translation": "Kurtarma"
     },
     {
-      "value": "G3 training",
+      "value": "E3 training",
       "comment": "heading",
-      "translation": "G3 Eğitimi"
+      "translation": "E3 Eğitimi"
     },
     {
       "value": "R&D lab",
@@ -7051,8 +7051,8 @@ Languages["tr"] = {
       "translation": "Bu arada, oyundan tüm arkadaşlarıma bahsettim. Yani sizin için bedavaya reklam yaptım!"
     },
     {
-      "value": "- Sent from my grPhone.",
-      "translation": "- grPhone'umdan gönderildi."
+      "value": "- Sent from my iPhone.",
+      "translation": "- iPhone'umdan gönderildi."
     },
     {
       "value": "PS: I want to work in the games industry. Do you have a job for me?",
@@ -7200,13 +7200,13 @@ Languages["tr"] = {
       "translation": "Teknoloji"
     },
     {
-      "value": "Ninvento has today revealed their upcoming game console: The Ninvento Swap. The device seems to function both as a portable console and as a home console. When the Swap is removed from its docking station, unique controller pads called 'Fun-Pads' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Ninvento has frequently managed to land successes with odd devices in the past. The Swap is said to hit markets {0}.",
+      "value": "Nintendo has today revealed their upcoming game console: The Nintendo Switch. The device seems to function both as a portable console and as a home console. When the Nintendo Switch is removed from its docking station, unique controller pads called 'Joy-Con' are attached to the side of the screen and turn the console into a handheld device.{n}The reaction to the announcement was mixed as many voiced concerns that the device might not have a clear audience and might fail to appeal to both casual and core gamers. Others praised the unique nature of the device and pointed out that Nintendo has frequently managed to land successes with odd devices in the past. The Nintendo Switch is said to hit markets {0}.",
       "comment": "{0} is date referral sentence fragment",
-      "translation": "Ninvento bugün yeni oyun konsolu Ninvento Swap'i tanıttı. Cihaz hem taşınabilir bir konsol hem de ev konsolu olarak kullanılabiliyor. Swap'i yuva biriminden çıkarttıktan sonra 'Eğlence Pedleri' adı verilen kumanda pedlerini ekranın iki yanına takarak konsolu elde kullanılabilecek bir cihaza dönüştürebiliyorsunuz.{n}Tanıtıma farklı tepkiler geldi; bir grup eleştirmen cihazın hedef kitlesinin belli olmadığını ve hem arada sırada oyun oynayan kişilere hem de sıkı oyunculara hitap etmesinin çok güç olduğunu belirtirken, bazı eleştirmenler cihazın benzersiz yapısını överek Ninvento'nun geçmişte de tuhaf cihazlarla büyük başarılara ulaştığını ifade etti. Swap'in {0} tarihinde satışa çıkacağı söyleniyor."
+      "translation": "Nintendo bugün yeni oyun konsolu Nintendo Switch'i tanıttı. Cihaz hem taşınabilir bir konsol hem de ev konsolu olarak kullanılabiliyor. Nintendo Switch'i yuva biriminden çıkarttıktan sonra 'Eğlence Pedleri' adı verilen kumanda pedlerini ekranın iki yanına takarak konsolu elde kullanılabilecek bir cihaza dönüştürebiliyorsunuz.{n}Tanıtıma farklı tepkiler geldi; bir grup eleştirmen cihazın hedef kitlesinin belli olmadığını ve hem arada sırada oyun oynayan kişilere hem de sıkı oyunculara hitap etmesinin çok güç olduğunu belirtirken, bazı eleştirmenler cihazın benzersiz yapısını överek Nintendo'nun geçmişte de tuhaf cihazlarla büyük başarılara ulaştığını ifade etti. Nintendo Switch'in {0} tarihinde satışa çıkacağı söyleniyor."
     },
     {
-      "value": "The recently released Ninvento Swap console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Ninvento has now published an official statement to confirm that game cartridges for the Swap are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Swap is turning out to be quite popular with gamers around the globe.",
-      "translation": "Bir süre önce piyasaya sürülen Ninvento Swap konsolu sosyal medyada eşi benzeri görülmemiş bir fırtınaya neden oldu. Fırtınanın çıkış noktası bir tüketicinin oyun kartuşlarından birini yalaması ve tadının çok kötü olduğunu söylemesiydi. Binlerce tüketici aynı deneyi tekrarladı, kartuşların tadına bakıp sonuçları sosyal medyada paylaştı ve başkalarının da aynı şeyi yapmasını istedi.{n}Ninvento resmi bir açıklama yayınlayarak Swap için üretilen oyun kartuşlarının zehirsiz acı bir materyal olan denatonyum benzoat ile kaplı olduğunu belirtti. Görünüşe göre bu açıklama çocukların küçük kartuşları ısırmasını ve yutmasını önlemek için yapıldı.{n}Swap dünya çapındaki oyunseverler arasında büyük bir popülariteye kavuştuğu için, konsolun kendisine verilen ilk tepkiler kartuşların tadına verilen ilk tepkilerden daha pozitif gibi görünüyor. "
+      "value": "The recently released Nintendo Switch console has caused an unusual social media storm. It all started when a consumer licked one of the game cartridges and reported that it tasted extremely bad. Thousands of consumers then repeated the experiment, tasting their cartridges and reporting the result on social media, further encouraging others to do the same.{n}Nintendo has now published an official statement to confirm that game cartridges for the Nintendo Switch are coated with denatonium benzoate, a non-toxic bittering agent. This was apparently done to discourage children from biting on and swallowing the fairly small cartridges.{n}Initial reactions to the console itself have been more positive than to the taste of its cartridges as the Nintendo Switch is turning out to be quite popular with gamers around the globe.",
+      "translation": "Bir süre önce piyasaya sürülen Nintendo Switch konsolu sosyal medyada eşi benzeri görülmemiş bir fırtınaya neden oldu. Fırtınanın çıkış noktası bir tüketicinin oyun kartuşlarından birini yalaması ve tadının çok kötü olduğunu söylemesiydi. Binlerce tüketici aynı deneyi tekrarladı, kartuşların tadına bakıp sonuçları sosyal medyada paylaştı ve başkalarının da aynı şeyi yapmasını istedi.{n}Nintendo resmi bir açıklama yayınlayarak Nintendo Switch için üretilen oyun kartuşlarının zehirsiz acı bir materyal olan denatonyum benzoat ile kaplı olduğunu belirtti. Görünüşe göre bu açıklama çocukların küçük kartuşları ısırmasını ve yutmasını önlemek için yapıldı.{n}Nintendo Switch dünya çapındaki oyunseverler arasında büyük bir popülariteye kavuştuğu için, konsolun kendisine verilen ilk tepkiler kartuşların tadına verilen ilk tepkilerden daha pozitif gibi görünüyor. "
     },
     {
       "value": "Approximately {0}% of players pirated {1}.",

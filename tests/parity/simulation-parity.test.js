@@ -351,7 +351,7 @@ function createContractGlobals() {
   ];
   const platforms = [
     { id: 'PC', name: 'PC', company: 'PC', isCustom: false },
-    { id: 'G64', name: 'G64', company: 'Govodore', isCustom: false },
+    { id: 'C64', name: 'C64', company: 'Commodore', isCustom: false },
   ];
   const genres = [
     { id: 'Action', name: 'Action' },

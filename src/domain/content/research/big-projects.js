@@ -127,7 +127,7 @@
     complete: function(company) {
       company.flags.customHardwareResearched = !0;
       var hasTechSpecialist = company.staff.some(function(member) { return member.flags.technologySpecialist }),
-        reportText = "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an mBox or the Playsystem!".localize();
+        reportText = "Our research is complete. There is definitely a big opportunity ahead of us. If we create our own hardware lab and have the appropriate technology specialists to run it then we could even create our very own gaming console!{n}It would not be cheap and it will probably take us a few years but maybe we could even trump the likes of an Xbox or the PlayStation!".localize();
       hasTechSpecialist || (reportText += "{n}" + "Before we can think about creating this lab we need at least one technology specialist on our team so this should be our priority.".localize());
       var reportNotification = new Notification(LAB_REPORT_HEADER, reportText, { image: research.hardware.iconUri });
       company.notifications.push(reportNotification)

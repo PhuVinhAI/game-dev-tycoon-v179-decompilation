@@ -31,7 +31,7 @@ var Game = function(company) {
   this.revenue = 0;
   this.flags = {}; // túi cờ tự do (mmo, topScore, salesAnomaly…) — cũng là format save
   this.soldOut = !1;
-  // Game mới "ăn" hype tích trữ từ hội chợ G3: nhận toàn bộ làm hypePoints,
+  // Game mới "ăn" hype tích trữ từ hội chợ E3: nhận toàn bộ làm hypePoints,
   // phần hype còn lại của company giảm còn 1/3.
   company.conferenceHype && (this.hypePoints = company.conferenceHype, company.conferenceHype = Math.floor(company.conferenceHype / 3))
 };

@@ -1,5 +1,5 @@
 /**
- * Booth — model gian hàng tại hội chợ G3 (id, hệ số thu hút, chi phí, bộ ảnh).
+ * Booth — model gian hàng tại hội chợ E3 (id, hệ số thu hút, chi phí, bộ ảnh).
  * standFactor: hệ số nhân hype/fan khi thuê gian hàng này.
  * floorImage/bgImage/fgImage: ảnh sàn, hậu cảnh, tiền cảnh của scene hội chợ.
  */

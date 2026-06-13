@@ -37,7 +37,7 @@ var ProjectContracts = {};
       tF: 1,
       dF: 2.5,
       rF: 1.5
-    }, { name: "Character Design".localize("heading"), description: "Design some game characters.".localize(), tF: 1, dF: 4.5, rF: 1.5 }, { name: "Playtest".localize("heading"), description: "Help to playtest a game.".localize(), tF: 1, dF: 1, rF: 1.5 }, { name: "Game Backdrops".localize("heading"), description: "Design some simple background graphics for a game.".localize(), tF: 1, dF: 2, rF: 1.5 }, { name: "Setup Computers".localize("heading"), description: "Install Mirconoft BOSS on computers".localize(), tF: 2, dF: 0.4 }, {
+    }, { name: "Character Design".localize("heading"), description: "Design some game characters.".localize(), tF: 1, dF: 4.5, rF: 1.5 }, { name: "Playtest".localize("heading"), description: "Help to playtest a game.".localize(), tF: 1, dF: 1, rF: 1.5 }, { name: "Game Backdrops".localize("heading"), description: "Design some simple background graphics for a game.".localize(), tF: 1, dF: 2, rF: 1.5 }, { name: "Setup Computers".localize("heading"), description: "Install Microsoft Windows on computers".localize(), tF: 2, dF: 0.4 }, {
       name: "Debug program".localize("heading"),
       description: "Help debugging a convoluted BASE program.".localize(),
       tF: 2,

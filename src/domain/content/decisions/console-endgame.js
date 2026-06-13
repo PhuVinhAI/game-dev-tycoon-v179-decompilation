@@ -22,7 +22,7 @@
       if (0 === choice) {
         var hwProject = GameManager.currentHwProject,
           newsText;
-        if (1 === GameManager.currentHwProject.version) newsText = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Mirconoft and Vonny.{n}We are eager to see how much of an impact this new console will have.".localize().format(company.name,
+        if (1 === GameManager.currentHwProject.version) newsText = "In a surprise announcement {0}, a company known for games such as {1} has revealed that they have been working on their very own game console. The console which is called {2} is said to compete with the high end consoles from companies like Microsoft and Sony.{n}We are eager to see how much of an impact this new console will have.".localize().format(company.name,
           company.getBestSeller().title, hwProject.name);
         else {
           var previousConsole = company.licencedPlatforms.last(function(platform) { return platform.isCustom });

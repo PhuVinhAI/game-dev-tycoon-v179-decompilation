@@ -13,16 +13,16 @@ describe('Layer 2 P2 parity: savegame migration and conversion', () => {
 
     expect(snapshotMigratedSave(migrated)).toEqual({
       version: 8,
-      gameLogPlatforms: [['mBox One']],
+      gameLogPlatforms: [['XboxOne']],
       trashedGamePlatforms: [['PC']],
-      currentGamePlatforms: [['mBox Next']],
-      availablePlatforms: ['mBox One'],
-      licencedPlatforms: ['mBox One', 'custom'],
+      currentGamePlatforms: [['XboxSeriesX']],
+      availablePlatforms: ['XboxOne'],
+      licencedPlatforms: ['XboxOne', 'custom'],
       researchCompleted: ['Mouse', 'Controller', 'Game Tutorials', 'BetterUI', 'Mono sound'],
       researchPoints: 15,
       topics: ['Business'],
       publisherTopics: ['Business'],
-      publisherPlatforms: ['mBox One'],
+      publisherPlatforms: ['XboxOne'],
       notificationHeaders: ['Updated Version'],
       customWeightings: {
         genre: [1, 0.9, 0.8, 0.7, 0.6, 1],
@@ -45,7 +45,7 @@ describe('Layer 2 P2 parity: savegame migration and conversion', () => {
 
     expect(mobileSnapshot).toEqual({
       enginePartsIds: ['Text Based', 'Basic Sound'],
-      currentGamePlatforms: ['PC', 'G64'],
+      currentGamePlatforms: ['PC', 'C64'],
       notificationButtonText: ['OK'],
       sideNotifications: { spawned: 2, delayed: 0 },
       customIcon: 'custom2v3.png',
@@ -56,7 +56,7 @@ describe('Layer 2 P2 parity: savegame migration and conversion', () => {
     });
     expect(snapshotDesktopSave(desktop)).toEqual({
       engineParts: ['Text Based', 'Basic Sound'],
-      currentGamePlatforms: ['PC', 'G64'],
+      currentGamePlatforms: ['PC', 'C64'],
       notificationButtonText: 'OK',
       sidebarNotificationCount: 1,
       activeNotificationHeaders: ['Mandatory'],
@@ -419,22 +419,22 @@ function createV5Save() {
       staff: [{ id: 0 }],
       activeNotifications: [],
       notifications: [],
-      scheduledStoriesShown: ['mboxNext'],
+      scheduledStoriesShown: ['XboxSeriesX'],
       flags: {
         contractspublisher: {
           topics: ['Startups'],
           researchedTopics: ['Startups'],
-          platforms: ['mBox Next'],
+          platforms: ['XboxSeriesX'],
         },
       },
-      gameLog: [{ topic: 'Startups', platform: 'mBox Next', missionLog: [] }],
+      gameLog: [{ topic: 'Startups', platform: 'XboxSeriesX', missionLog: [] }],
       trashedGames: [{ topic: 'Other', platform: 'PC', missionLog: [] }],
-      currentGame: { topic: 'Startups', platform: 'mBox Next' },
+      currentGame: { topic: 'Startups', platform: 'XboxSeriesX' },
       licencedPlatforms: [
-        { id: 'mBox Next' },
+        { id: 'XboxSeriesX' },
         { id: 'custom', isCustom: true, ghg7: [1, 0.9, 0.8, 0.7, 0.6, 1], ghg8: [1, 0.9, 0.8] },
       ],
-      availablePlatforms: [{ id: 'mBox Next' }],
+      availablePlatforms: [{ id: 'XboxSeriesX' }],
       topics: [{ id: 'Startups' }, { id: 'Business' }],
       researchCompleted: ['Mouse', 'Controller'],
       researchPoints: 5,
@@ -455,9 +455,9 @@ function createDesktopSave() {
     company: {
       engines: [{ parts: [{ id: 'Text Based' }, { id: 'Basic Sound' }] }],
       engineParts: [{ id: 'Text Based' }, { id: 'Basic Sound' }],
-      currentGame: { platforms: [{ id: 'PC' }, { id: 'G64' }] },
+      currentGame: { platforms: [{ id: 'PC' }, { id: 'C64' }] },
       gameLog: [{ platforms: [{ id: 'PC' }] }],
-      trashedGames: [{ platforms: [{ id: 'G64' }] }],
+      trashedGames: [{ platforms: [{ id: 'C64' }] }],
       knowledge: {
         platformKnowledge: [{ id: 'PC', genreWeightings: [0.9, 1], audienceWeightings: [1, 0.9] }],
       },

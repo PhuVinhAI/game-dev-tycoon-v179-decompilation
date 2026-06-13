@@ -8,7 +8,7 @@
  * KHÔNG được đổi tên property, chỉ đổi tên biến cục bộ.
  *
  * Constructor dựng trạng thái "hãng mới toanh": 1 nhân viên (chính người chơi,
- * lấy tên user từ PlatformShim), 4 booth G3 cố định, cash = 0 (GameManager
+ * lấy tên user từ PlatformShim), 4 booth E3 cố định, cash = 0 (GameManager
  * _setupNewGame sẽ gán 70k + seed + _mersenneTwister sau).
  * Company.load() dựng lại từ object save (qua các serializer chuyên dụng).
  *
@@ -28,12 +28,12 @@ var Company = function(companyName) {
   this.notifications = []; // hàng đợi notification chưa tới hạn
   this.activeNotifications = []; // notification đang chờ hiển thị modal
   this.sidebarNotifications = [];
-  // 4 gian hàng hội chợ G3 cố định (id, tên, standFactor, mô tả, giá, bộ ảnh) — không nằm trong save, dựng lại mỗi lần.
+  // 4 gian hàng hội chợ E3 cố định (id, tên, standFactor, mô tả, giá, bộ ảnh) — không nằm trong save, dựng lại mỗi lần.
   this.booths = [];
-  this.booths.push(new Booth(1, "Small Booth".localize("heading"), 0.3, "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the G3.".localize(), 8E4, "./images/superb/boothFloor.png",
+  this.booths.push(new Booth(1, "Small Booth".localize("heading"), 0.3, "This is a small pop up stand where we can show our marketing material. It isn't very impressive but a common setup at the E3.".localize(), 8E4, "./images/superb/boothFloor.png",
     "./images/superb/boothSmallBg.png"));
   this.booths.push(new Booth(2, "Medium Booth".localize("heading"), 0.5, "This is a larger booth in a better location. We should expect more visitors with this booth and have space to give away demos of our games.".localize(), 5E5, "./images/superb/boothFloor.png", "./images/superb/boothMediumBg.png"));
-  this.booths.push(new Booth(3, "Large Booth".localize("heading"), 1.3, "With this package we get our own section in the main hall of the G3. We can expect a large number of visitors.".localize(),
+  this.booths.push(new Booth(3, "Large Booth".localize("heading"), 1.3, "With this package we get our own section in the main hall of the E3. We can expect a large number of visitors.".localize(),
     15E5, "./images/superb/boothFloor.png", "./images/superb/boothLargeBg.png", "./images/superb/boothLargeFg.png"));
   this.booths.push(new Booth(4, "Custom".localize("heading, as in Custom Booth"), 2, "", 0, "./images/superb/boothCustomFloor.png", "./images/superb/boothCustom.png"));
   this.topics = [];

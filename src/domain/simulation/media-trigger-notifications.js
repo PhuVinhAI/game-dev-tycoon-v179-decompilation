@@ -1,6 +1,6 @@
 /**
  * Media.TriggerNotifications — thông báo mốc tiến trình (trigger theo điều kiện):
- * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ G3,
+ * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ E3,
  * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, thư cảm ơn mua game,
  * mở khóa publisher, mở khóa nghiên cứu tối ưu đa nền tảng.
  * Gắn vào Media (load sau media.js theo build/parts.json).
@@ -15,10 +15,10 @@
     notification: new Notification("Goal reached".localize("heading"), "You now have more than {0} fans! With such a big fan base you should now be able to self-publish large games.".localize().format(UI.getLongNumberString(Sales.LargeTargetFans)), { type: NotificationType.CompanyMilestones })
   }, {
     id: "gameConvention",
-    // Từ level 2 và sau ngày 8/2/1: nhận thư mời hội chợ G3
+    // Từ level 2 và sau ngày 8/2/1: nhận thư mời hội chợ E3
     trigger: function(company) { return 1 < company.currentLevel && company.isLaterOrEqualThan(8, 2, 1) },
     getNotification: function(company) {
-      return new Notification("Game Convention".localize(), "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Games, Games, Games' also known as G3.{n}By having your own company booth at G3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at G3.\nThe G3 committee.".localize().format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", type: NotificationType.CompanyMilestones })
+      return new Notification("Game Convention".localize(), "Dear {0},\nWe have followed your progress in recent years and would like to extend this formal invitation to participate in the biggest game convention on the planet 'Electronic Entertainment Expo' also known as E3.{n}By having your own company booth at E3 you can gain a lot of fans and hype for your games and we think our audience would love to see you there.\nWe will contact you yearly with booth options. Hope to see you at E3.\nThe E3 committee.".localize().format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", type: NotificationType.CompanyMilestones })
     }
   }, {
     id: "level2Guide",

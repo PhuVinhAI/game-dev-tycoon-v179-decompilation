@@ -1,5 +1,5 @@
 /**
- * Conference — hội chợ game (G3 hoặc convention riêng ở booth 4): hộp thoại chọn gian
+ * Conference — hội chợ game (E3 hoặc convention riêng ở booth 4): hộp thoại chọn gian
  * hàng (royalSlider, chỉ hiện booth có description) và animation hội chợ — bảng flip
  * đếm khách chạy 10 nhịp 1.2s, đám đông (sprite) hiện dần theo số khách, tên công ty/
  * tên game (text co chữ) + icon platform đặt theo layout từng booth. Hiệu ứng kinh tế
@@ -131,7 +131,7 @@
           GameManager.company.conferenceStandFactor
       });
     // QUIRK: dùng booth.id trước, if (booth) sau — guard vô dụng, giữ nguyên.
-    dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: G3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
+    dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
       booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
