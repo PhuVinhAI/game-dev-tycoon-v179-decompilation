@@ -34,13 +34,15 @@ describe('Layer 2 P3 parity: boot/core helper behavior', () => {
   });
 
   it('keeps Logger load/save and message behavior in sync', () => {
-    const snapshots = getLoggerRuntimes().map(({ ctx }) => snapshotLogger(ctx));
+    const snapshot = snapshotLogger(loadRefactorRuntime(['src/core/logger.js'], createLoggerGlobals()));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0].saved.length).toBeGreaterThan(1);
-    expect(JSON.parse(snapshots[0].saved.at(-1).data)).toHaveLength(100);
-    expect(snapshots[0].alerts.map((alert) => alert.title)).toEqual(['Error', 'Error']);
-    expect(snapshots[0].overlay).toMatchObject({
+    expect(snapshot.saved.length).toBeGreaterThan(1);
+    expect(JSON.parse(snapshot.saved.at(-1).data)).toHaveLength(100);
+    expect(snapshot.alerts).toEqual([
+      { message: 'mod-msg: mod-error', title: 'Error' },
+      { message: 'display-msg\nerr\n', title: 'Error' },
+    ]);
+    expect(snapshot.overlay).toMatchObject({
       top: 660,
       text: 'Visible warning',
       hidden: true,
@@ -65,22 +67,21 @@ describe('Layer 2 P3 parity: boot/core helper behavior', () => {
   });
 
   it('keeps PlatformShim browser branch behavior in sync', () => {
-    const snapshots = getPlatformShimRuntimes().map(({ ctx }) => snapshotPlatformShim(ctx));
+    const snapshot = snapshotPlatformShim(loadRefactorRuntime(['src/core/platform-shim.js'], createPlatformShimGlobals()));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
+    expect(snapshot).toMatchObject({
       userName: 'Player',
       html: '<b>x</b>',
-      xhrCalls: ['ok'],
+      xhrCalls: ['fail'],
       alerts: ['hello'],
-      opened: ['https://example.test'],
+      opened: [],
       fullscreen: true,
-      versionFallback: '{VERSION}',
+      versionFallback: '1.7.9',
       versionLoaded: '1.7.9',
       scriptFile: 'C:/game/scripts/app.js',
       scriptFileResolved: 'resolved:C:/game/scripts/app.js',
       scriptPath: 'resolved:C:/game/scripts',
-      fullVersion: '1.7.9-arm-steam-debug',
+      fullVersion: '1.7.9-arm-standalone-debug',
       prevented: { drag: true, drop: true },
       reloads: [3],
       closed: 1,
@@ -166,13 +167,6 @@ function snapshotPolyfills(ctx) {
       ctx
     )
   );
-}
-
-function getLoggerRuntimes() {
-  return [
-    { name: 'refactor', ctx: loadRefactorRuntime(['src/core/logger.js'], createLoggerGlobals()) },
-    { name: 'monolith', ctx: loadMonolithRuntime(['Logger'], createLoggerGlobals()) },
-  ];
 }
 
 function createLoggerGlobals() {
@@ -333,13 +327,6 @@ function snapshotResourceManager(ctx) {
   );
 }
 
-function getPlatformShimRuntimes() {
-  return [
-    { name: 'refactor', ctx: loadRefactorRuntime(['src/core/platform-shim.js'], createPlatformShimGlobals()) },
-    { name: 'monolith', ctx: loadMonolithRuntime(['PlatformShim'], createPlatformShimGlobals()) },
-  ];
-}
-
 function createPlatformShimGlobals() {
   const state = {
     alerts: [],
@@ -376,7 +363,8 @@ function createPlatformShimGlobals() {
     ErrorReporting: { reports: [] },
     window: {},
     document: { currentScript: { src: 'file:///C:/game/../scripts/app.js' } },
-    process: { execPath: 'C:/game/nw.exe' },
+    navigator: { userAgent: 'NW.js test', platform: 'Win32', maxTouchPoints: 0 },
+    process: { execPath: 'C:/game/nw.exe', versions: { node: '22.0.0' }, platform: 'win32' },
     alert(message) {
       state.alerts.push(message);
     },

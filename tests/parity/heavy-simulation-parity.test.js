@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { getRuntimePair } from '../helpers/game-runtime.js';
+import { getRuntimePair, loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Layer 2 P3 parity: Sales', () => {
   it('keeps core formulas, filters, and piracy calculations in sync', () => {
@@ -53,14 +53,29 @@ describe('Layer 2 P3 parity: Reviews', () => {
 });
 
 describe('Layer 2 P3 parity: Achievements', () => {
-  it('keeps achievement catalog, activation queue, completion, and Steam resend behavior in sync', () => {
-    const snapshots = getAchievementRuntimes().map(({ ctx }) => snapshotAchievements(ctx));
+  it('keeps local achievement catalog, activation queue, and completion behavior stable', () => {
+    const ctx = loadRefactorRuntime(['src/domain/models/game-genre.js', 'src/domain/simulation/achievements.js'], createAchievementGlobals());
+    const snapshot = snapshotAchievements(ctx);
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0].catalog.ids).toContain('fanboy');
-    expect(snapshots[0].manualNew).toEqual(['hireSomeoneFamous']);
-    expect(snapshots[0].completedEntry).toMatchObject({ id: 'hireSomeoneFamous', time: 123456, s: true });
-    expect(snapshots[0].resend.activated).toContain('gold');
+    expect(snapshot.catalog.ids).toContain('fanboy');
+    expect(snapshot.catalog.ids).not.toContain('supporter');
+    expect(snapshot.catalog.ids).not.toContain('supporter2');
+    expect(snapshot.catalog.count).toBe(34);
+    expect(snapshot.manualNew).toEqual(['hireSomeoneFamous']);
+    expect(snapshot.completedEntry).toEqual({ id: 'hireSomeoneFamous', time: 123456 });
+    expect(snapshot.analyticsEvents).toEqual([]);
+  });
+
+  it('keeps local-only achievements free of Steam synchronization hooks', () => {
+    const ctx = loadRefactorRuntime(['src/domain/models/game-genre.js', 'src/domain/simulation/achievements.js'], createAchievementGlobals());
+    const snapshot = snapshotLocalOnlyAchievements(ctx);
+
+    expect(snapshot).toEqual({
+      completedEntry: { id: 'hireSomeoneFamous', time: 123456 },
+      saves: 1,
+      hasSteamResendHook: false,
+      hasSteamAchievedHook: false,
+    });
   });
 
   it('keeps selected isAchieved predicates and their original side effects in sync', () => {
@@ -89,11 +104,19 @@ describe('Layer 2 P3 parity: Media', () => {
   it('keeps scheduled, triggered, ETA, and story notification behavior in sync', () => {
     const snapshots = getMediaRuntimes().map(({ ctx }) => snapshotMedia(ctx));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
+    expect(snapshots[0]).toMatchObject({
+      scheduledCatalog: {
+        count: 51,
+        firstIds: ['riseOf64', 'PCTakesOver', 'EndOfC64', 'NESRumour', 'NESRumour2'],
+      },
+      welcome: {
+        headers: ['Welcome', '{enterCompanyName}'],
+        types: ['AutoPopup', null],
+      },
+    });
     expect(snapshots[0].scheduled.ids).toEqual(['riseOf64']);
     expect(snapshots[0].triggered.headers).toContain('Dynamic');
     expect(snapshots[0].firstGameStories).toHaveLength(3);
-    expect(snapshots[0].welcome.headers).toEqual(['trial version', 'Welcome', '{enterCompanyName}']);
     expect(snapshots[0].endOfGame.native).toEqual(['Native']);
     expect(snapshots[0].endOfGame.win8).toEqual(['Win8']);
   });
@@ -485,26 +508,37 @@ function snapshotAchievements(ctx) {
           return entry.id === 'hireSomeoneFamous';
         });
 
-        DataStore.store.achieved = [
-          { id: 'supporter', time: 1, s: true },
-          { id: 'gold', time: 2 },
-          { id: 'platinum', time: 3, s: false },
-        ];
-        Steam.activated = [];
-        Achievements.checkForAchievmentsNotCompletedOnSteam(0);
-        var firstResend = { activated: Steam.activated.slice(), values: DataStore.values };
-        Steam.activated = [];
-        Achievements.checkForAchievmentsNotCompletedOnSteam(0);
-
         return JSON.stringify({
           catalog: catalog,
           analyticsEvents: ghg4.events,
           manualNew: manualNew,
           completedEntry: completedEntry,
-          steamAfterComplete: Steam.completed.slice(),
           saves: DataStore.saves,
-          resend: firstResend,
-          secondResend: Steam.activated.slice(),
+        });
+      }})()`,
+      ctx
+    )
+  );
+}
+
+function snapshotLocalOnlyAchievements(ctx) {
+  return JSON.parse(
+    vm.runInContext(
+      `${achievementPrelude()}
+      (${function () {
+        installAchievementStubs();
+        Date.now = function () { return 123456; };
+
+        Achievements.complete(Achievements.hireSomeoneFamous);
+        var completedEntry = DataStore.getAchievements().achieved.first(function (entry) {
+          return entry.id === 'hireSomeoneFamous';
+        });
+
+        return JSON.stringify({
+          completedEntry: completedEntry,
+          saves: DataStore.saves,
+          hasSteamResendHook: typeof Achievements.checkForAchievmentsNotCompletedOnSteam === 'function',
+          hasSteamAchievedHook: typeof Achievements.achievedOnSteam === 'function',
         });
       }})()`,
       ctx
@@ -582,7 +616,6 @@ function snapshotAchievementPredicates(ctx) {
           perfectGame11AfterSharedFlag: Achievements.perfectGame11.isAchieved(perfectCompany),
           inception: Achievements.inception.isAchieved(inceptionCompany),
           versatile: Achievements.versatile.isAchieved(versatileCompany),
-          supporter: Achievements.supporter.isAchieved(),
         });
       }})()`,
       ctx
@@ -1001,7 +1034,7 @@ function createReviewGlobals() {
 
 function createAchievementGlobals() {
   return {
-    GameFlags: { ghg6: false, IS_STEAM: true },
+    GameFlags: { ghg6: false, IS_STEAM: false },
     GameManager: {
       flags: { achievementsDisabled: false },
       ghg2() {
@@ -1025,18 +1058,7 @@ function createAchievementGlobals() {
         this.saves++;
       },
     },
-    Steam: {
-      activated: [],
-      completed: [],
-      isAvailable() {
-        return true;
-      },
-      activateAchievement(id, callback) {
-        this.activated.push(id);
-        this.completed.push(id);
-        if (callback) callback();
-      },
-    },
+    Steam: null,
     ghg4: {
       events: [],
       ghg5(name, data) {
@@ -1168,8 +1190,6 @@ function achievementPrelude() {
       DataStore.store = { achieved: [{ id: 'supporter', time: 1, s: true }] };
       DataStore.values = {};
       DataStore.saves = 0;
-      Steam.activated = [];
-      Steam.completed = [];
       ghg4.events = [];
       GameManager.flags = { achievementsDisabled: false };
       GameManager.ghg2 = function () { return false; };

@@ -10,6 +10,7 @@ Checklist mặc định cho mọi thay đổi đang phát triển trực tiếp 
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
 - [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
 - [ ] Nếu có đổi hành vi: thêm hoặc cập nhật test trong `tests/` theo hợp đồng core/runtime mong muốn.
+- [ ] Với lộ trình NW/ESM/core mới: không đổi bản chất gameplay, save/load, UI logic hoặc workflow người chơi nếu không có quyết định riêng.
 - [ ] Nội dung tiếng Việt mới trong docs/checklist/comment/hướng dẫn phải viết có dấu.
 
 ## Smoke Test Runtime Desktop
@@ -49,8 +50,8 @@ Checklist APK:
 - [ ] New game vào được garage level 1.
 - [ ] Tạo game nhỏ và cho thời gian chạy vài tuần.
 - [ ] Save/load hoạt động trong WebView.
-- [ ] Main menu không hiện luồng Mods/Workshop.
-- [ ] Không có lỗi do `require`, `nw.gui`, `fs`, `path`, `process`, Steam hoặc WinRT.
+- [ ] Main menu không hiện luồng chỉ dành cho desktop khi chạy APK.
+- [ ] Không có lỗi do `require`, `nw.gui`, `fs`, `path`, `process` hoặc WinRT.
 
 ## Khi Sửa Source
 
@@ -62,6 +63,6 @@ Checklist APK:
 
 ## Pending Có Chủ Ý
 
-- Runtime NW.js/browser/canvas/audio/native Steam thật chưa được tự động hóa đầy đủ.
-- APK hiện tạm tắt Steam/Greenworks/Workshop và mod đọc thư mục local.
-- Runtime binary, userdata, temp, UGC và workshop cache không track trong repo.
+- Runtime NW.js/browser/canvas/audio thật chưa được tự động hóa đầy đủ.
+- APK hiện tạm tắt mod đọc thư mục local.
+- Runtime binary và temp runtime không track trong repo.

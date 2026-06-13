@@ -5,7 +5,7 @@
 | Tool | Use |
 |---|---|
 | `build.mjs` | Concatenate `build/parts.json` into `game/compressed/codeNw.js`; optionally deploy dev mods. |
-| `tools/build-web.mjs` | Build payload web tĩnh không Steam/mod vào `build/web/`. |
+| `tools/build-web.mjs` | Build payload web tĩnh không mod đọc thư mục vào `build/web/`. |
 | `tools/run-web.mjs` | Build và serve payload web qua HTTP, mặc định `http://127.0.0.1:4179/`. |
 | `tools/build-mobile.mjs` | Build WebView payload for Capacitor Android. |
 | `tools/build-i18n.mjs` | Build `game/i18n/languages.js` from split language files in `game/i18n/languages/`. |
@@ -60,7 +60,7 @@ Chỉ build payload web:
 npm run build:web
 ```
 
-Output web nằm trong `build/web/` và không được commit. Bản web tĩnh tắt Steam/Greenworks, tắt mod đọc thư mục, bỏ script desktop-only và ẩn các nút chỉ có ý nghĩa trong runtime desktop.
+Output web nằm trong `build/web/` và không được commit. Bản web tĩnh tắt mod đọc thư mục, bỏ script desktop-only và ẩn các nút chỉ có ý nghĩa trong runtime desktop.
 
 ## Android
 

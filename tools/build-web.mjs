@@ -1,5 +1,5 @@
 /**
- * Build payload web tĩnh, không Steam/Greenworks/mod đọc thư mục.
+ * Build payload web tĩnh, không dùng Node/mod đọc thư mục.
  *
  * Output dùng để chạy qua HTTP static server:
  *   build/web/index.html
@@ -22,7 +22,6 @@ const gameRoot = join(repoRoot, 'game');
 const webRoot = join(repoRoot, 'build', 'web');
 
 const excludedTopLevel = new Set([
-  'steamIntegration',
   'mods',
   'mods_ws',
   'temp',
@@ -128,10 +127,6 @@ function patchWebRuntime() {
     '</head>',
     '    <link rel="stylesheet" href="./css/web-static.css" />\n</head>'
   );
-  html = html.replace(
-    /onclick="Greenworks\.skipSync\(\);"/g,
-    'onclick="if (window.Greenworks) Greenworks.skipSync();"'
-  );
   writeFileSync(htmlPath, html, 'utf8');
   writeFileSync(join(webRoot, 'index.html'), html, 'utf8');
 
@@ -153,7 +148,6 @@ function patchWebRuntime() {
       '}',
       '',
       '#windowSettings,',
-      '#greenworksLoading,',
       '#modsPanelActions,',
       '#mainMenu .modsButton,',
       '#mainMenu .exitButton {',

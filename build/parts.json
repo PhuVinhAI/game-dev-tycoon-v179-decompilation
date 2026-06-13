@@ -8,6 +8,8 @@
   "src/core/localization.js",
   "src/core/state-machine.js",
   "src/core/game-manager.js",
+  "src/core/game-manager-labs.js",
+  "src/core/game-manager-contracts.js",
   "src/persistence/data-store.js",
   "src/core/language-manager.js",
   "src/core/resource-keys.js",

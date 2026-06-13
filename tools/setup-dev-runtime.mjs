@@ -2,7 +2,7 @@
  * Copy the installed NW.js runtime next to the in-repo game payload.
  *
  * The legacy game resolves several folders from path.dirname(process.execPath).
- * For dev runs we therefore keep nw.exe beside game/package.json so mods/temp/ugc
+ * For dev runs we therefore keep nw.exe beside game/package.json so mods/temp
  * resolve to gdt-core/game instead of the installed game folder.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
@@ -64,9 +64,8 @@ if (existsSync(runtimeLocales)) {
   console.log(`[setup-dev-runtime] ${runtimeLocales} -> ${devLocales}`);
 }
 
-for (const dirName of ['mods_ws', 'temp', 'ugc']) {
+for (const dirName of ['temp']) {
   const dir = join(gameRoot, dirName);
   mkdirSync(dir, { recursive: true });
   console.log(`[setup-dev-runtime] ensured ${basename(dir)}/`);
 }
-

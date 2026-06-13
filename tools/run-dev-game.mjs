@@ -192,7 +192,7 @@ if (!args.has('--no-build')) {
   runBuild();
 }
 
-for (const dirName of ['mods_ws', 'temp', 'ugc']) {
+for (const dirName of ['temp']) {
   mkdirSync(join(gameRoot, dirName), { recursive: true });
 }
 

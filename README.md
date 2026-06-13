@@ -11,7 +11,7 @@ Repo này chứa:
 - `game/i18n/languages/`: source bản dịch tách theo ngôn ngữ; build lại thành `game/i18n/languages.js`.
 - `tests/`: test core/behavior/unit chạy trong Node/Vitest.
 
-Repo này không track runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
+Repo này không track runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW hoặc temp runtime.
 
 Quy tắc ghi tài liệu: mọi nội dung tiếng Việt mới phải viết có dấu và lưu UTF-8.
 
@@ -49,7 +49,7 @@ npm run dev:game -- --debug-port 9333
 
 ## Web Static
 
-Chạy bản web tĩnh không Steam/mod:
+Chạy bản web tĩnh không mod đọc thư mục:
 
 ```powershell
 npm run web
@@ -85,7 +85,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 Payload Android được sinh từ `game/` vào `build/mobile-www/`, sau đó sync vào Capacitor. Các output sinh ra, `android/local.properties` và assets sync trong `android/app/src/main/assets/public/` đều bị ignore.
 
-Bản APK hiện tại chạy WebView Android, tạm tắt Steam/Greenworks/Workshop và mod đọc thư mục local để ưu tiên boot/chơi ổn. Save dùng storage của WebView.
+Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục local để ưu tiên boot/chơi ổn. Save dùng storage của WebView.
 
 ## Commands
 
@@ -131,7 +131,6 @@ gdt-core/
 │   ├── defaultBrowser.html
 │   ├── images/, audio/, animations/, css/, libs/, js/, i18n/
 │   ├── mods/
-│   └── steamIntegration/
 ├── src/
 │   ├── boot/
 │   ├── core/

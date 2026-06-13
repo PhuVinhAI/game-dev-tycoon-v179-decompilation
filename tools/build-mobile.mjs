@@ -3,9 +3,9 @@
  *
  * Mục tiêu APK hiện tại:
  * - dùng core hiện tại trong WebView Android;
- * - tắt Steam/Greenworks và mod đọc thư mục;
+ * - tắt mod đọc thư mục;
  * - copy asset offline cần thiết vào build/mobile-www;
- * - không copy runtime desktop, Steam native, cache workshop hoặc userdata.
+ * - không copy runtime desktop hoặc cache runtime local.
  */
 import { spawnSync } from 'child_process';
 import {
@@ -28,7 +28,6 @@ const mobileRuntimeFiles = [
 ];
 
 const excludedTopLevel = new Set([
-  'steamIntegration',
   'mods',
   'mods_ws',
   'temp',
@@ -174,7 +173,7 @@ function patchMobileRuntime() {
       '  color: inherit;',
       '}',
       '',
-      '#windowSettings, #greenworksLoading {',
+      '#windowSettings {',
       '  display: none !important;',
       '}',
       '',

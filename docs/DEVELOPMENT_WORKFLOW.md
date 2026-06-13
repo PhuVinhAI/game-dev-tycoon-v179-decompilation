@@ -29,7 +29,7 @@ npm run dev:game
 
 `npm run dev:game` mặc định bật remote debugging ở `http://127.0.0.1:9222` và tự mở DevTools. Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug nhưng không tự mở trình duyệt, dùng `npm run dev:game -- --no-open-devtools`.
 
-8. Khi cần smoke test bản web tĩnh không Steam/mod:
+8. Khi cần smoke test bản web tĩnh không mod đọc thư mục:
 
 ```powershell
 npm run web
@@ -55,7 +55,7 @@ npm run web -- --no-build --port 4179
 npm run build:web
 ```
 
-Bản web tĩnh không dùng runtime NW.js, tắt Steam/Greenworks, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
+Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
 
 ## Quy Tắc Source
 
@@ -89,7 +89,7 @@ Runtime vẫn load `game/i18n/languages.js` một lần như game hiện tại, 
 
 ## Khi Export Desktop
 
-`npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `GameDevTycoon.exe`, DLL NW, temp, ugc hoặc userdata.
+`npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `GameDevTycoon.exe`, DLL NW hoặc temp runtime.
 
 ## Khi Build APK
 
@@ -109,4 +109,4 @@ APK debug nằm tại:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Trong APK hiện tại, mod folder/Workshop và Steam native được tắt để WebView Android boot ổn trước.
+Trong APK hiện tại, mod folder local được tắt để WebView Android boot ổn trước.

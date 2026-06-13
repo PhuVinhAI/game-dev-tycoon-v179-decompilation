@@ -12,7 +12,7 @@
 | Rendering | EaselJS / Canvas 2D |
 | UI | jQuery 1.7 + jQuery UI 1.8 |
 | Audio | SoundJS / PreloadJS |
-| Storage | `DataStore`, localStorage/WebView storage, optional Steam Cloud on desktop |
+| Storage | `DataStore`, localStorage/WebView storage |
 
 ## Load Order
 
@@ -41,7 +41,7 @@ js/modSupport.js
 | `src/presentation/ui/` | DOM/dialog/menu/sidebar UI. |
 | `src/presentation/visuals/` | Canvas/easel visual classes, overlays and sprite sheet data. |
 | `src/persistence/` | Save data, converters, migrators and serializers. |
-| `src/platform/` | Steam, Greenworks, Windows integration and Android/WebView guards. |
+| `src/platform/` | Runtime integration and Android/WebView guards. |
 | `src/framework/` | Shared support code. |
 
 `build/parts.json` is the single source of truth for runtime order. Moving a file on disk does not change load order unless this manifest changes.
@@ -61,14 +61,11 @@ Khi thay đổi một bề mặt tương thích, cần có migration/default han
 
 ## Game Payload
 
-`game/` contains the web/runtime payload needed for development: HTML, CSS, JS libraries, images, audio, animation assets, i18n, mod API and native Steam extension files.
+`game/` contains the web/runtime payload needed for development: HTML, CSS, JS libraries, images, audio, animation assets, i18n and local mod API.
 
 Ignored runtime data:
 
 - `game/temp/`
-- `game/ugc/`
-- `game/mods_ws/`
-- `game/steamIntegration/userdata/`
 - runtime binaries in the installed game folder
 
 Use `npm run export:game` to copy the repo payload back to the installed game folder.

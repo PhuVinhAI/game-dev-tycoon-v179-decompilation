@@ -1,5 +1,5 @@
 ﻿{
-  "name": "Game Dev Tycoon - Steam",
+  "name": "Game Dev Tycoon - Local",
   "main": "defaultBrowser.html",
   "window":{
     "toolbar":false,

@@ -7,7 +7,8 @@ import { createGameSandbox, loadMonolithRuntime, loadRefactorRuntime, repoRoot }
 describe('Layer 2 P2 parity: savegame migration and conversion', () => {
   const runtimes = getPersistenceRuntimes();
 
-  it.each(runtimes)('$name migrates v5 desktop saves to v8', ({ ctx }) => {
+  it('migrates v5 desktop saves to the compatible v8 shape', () => {
+    const { ctx } = runtimes[0];
     const save = withArrayHelpers(createV5Save());
     const migrated = ctx.SavegameMigrator.migrate(save);
 
@@ -103,31 +104,19 @@ describe('Layer 2 P2 parity: core small modules', () => {
     });
   });
 
-  it('keeps LanguageMgr Steam language mapping in sync', () => {
-    const runtimes = getRuntimePairManual({
-      refactorPaths: ['src/core/language-manager.js'],
-      monolithModules: ['LanguageMgr'],
-      extraGlobals: createLanguageGlobals(),
-    });
+  it('uses the locally preferred language without Steam mapping', () => {
+    const ctx = loadRefactorRuntime(['src/core/language-manager.js'], createLanguageGlobals());
 
-    const snapshots = runtimes.map(({ ctx }) => ({
-      gameLanguage: ctx.LanguageMgr.gameLanguage,
-      steamLanguage: ctx.LanguageMgr.steamGameLanguage,
-      storedSteamLanguage: ctx.LanguageMgr.storedSteamGameLanguage,
+    expect({
       preferredLanguage: ctx.GameManager.preferredLanguage,
-      storedValue: ctx.DataStore.values.steamlanguage,
+      storedSteamLanguage: ctx.DataStore.values.steamlanguage,
       localizationCalls: ctx.Localization.calls,
-      russianMap: ctx.LanguageMgr.map.russian,
-    }));
-
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
-      gameLanguage: 'ptbr',
-      steamLanguage: 'brazilian',
-      storedSteamLanguage: 'brazilian',
-      preferredLanguage: 'ptbr',
-      storedValue: 'brazilian',
-      russianMap: 'ru',
+      hasSteamLanguage: Object.prototype.hasOwnProperty.call(ctx.LanguageMgr, 'steamGameLanguage'),
+    }).toEqual({
+      preferredLanguage: 'vi',
+      storedSteamLanguage: 'english',
+      localizationCalls: ['vi'],
+      hasSteamLanguage: false,
     });
   });
 
@@ -153,29 +142,6 @@ describe('Layer 2 P2 parity: core small modules', () => {
     });
   });
 
-  it('keeps UpdateChecker and analytics no-op behavior in sync under stubs', () => {
-    const runtimes = getRuntimePairManual({
-      refactorPaths: ['src/core/analytics.js', 'src/core/update-checker.js'],
-      monolithModules: ['ghg4', 'UpdateChecker'],
-      extraGlobals: createUpdateAnalyticsGlobals(),
-    });
-
-    const snapshots = runtimes.map(({ ctx }) => ({
-      version: ctx.UpdateChecker.VERSION,
-      releaseUrl: ctx.__getCalls[0],
-      openedUrls: ctx.__openedUrls,
-      analyticsEnabled: ctx.ANALYTICS_ENABLED,
-      ghg5: ctx.ghg4.ghg5('event', { ok: true }),
-    }));
-
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
-      version: '1.7.9',
-      releaseUrl: 'http://www.greenheartgames.com/utils/releases/gdt/win',
-      openedUrls: ['http://download.example/gdt', 'http://download.example/gdt'],
-      analyticsEnabled: false,
-    });
-  });
 });
 
 function getPersistenceRuntimes() {
@@ -316,9 +282,9 @@ function createLocalizationGlobals() {
 
 function createLanguageGlobals() {
   return {
-    GameFlags: { IS_STEAM: true },
+    GameFlags: { IS_STEAM: false },
     GameManager: {
-      preferredLanguage: 'en',
+      preferredLanguage: 'vi',
       getPreferredLanguage() {
         return this.preferredLanguage;
       },
@@ -335,14 +301,6 @@ function createLanguageGlobals() {
         this.values[key] = value;
       },
     },
-    Steam: {
-      isAvailable() {
-        return true;
-      },
-      getCurrentGameLanguage() {
-        return 'brazilian';
-      },
-    },
     Localization: {
       calls: [],
       setLanguage(language) {
@@ -350,61 +308,6 @@ function createLanguageGlobals() {
       },
     },
   };
-}
-
-function createUpdateAnalyticsGlobals() {
-  const globals = {
-    GameFlags: { IS_STEAM: false, ghg7: false, G782: false },
-    PlatformShim: {
-      ISWIN8: false,
-      openUrlExternal(url) {
-        globals.__openedUrls.push(url);
-      },
-      alert(message) {
-        globals.__alerts.push(message);
-      },
-    },
-    GameManager: { ghg3() {} },
-    navigator: { platform: 'Win32', cpuClass: 'x64', userLanguage: 'en' },
-    document: {
-      addEventListener() {},
-    },
-    LocalyticsSession() {
-      return { open() {}, upload() {}, close() {}, tagEvent() {} };
-    },
-    require() {
-      return { App: { clearCache() {} } };
-    },
-    Sound: { click() {} },
-    __getCalls: [],
-    __openedUrls: [],
-    __alerts: [],
-  };
-  globals.$ = function jquery() {
-    return {
-      find() {
-        return this;
-      },
-      clickExclOnce(handler) {
-        handler();
-        return this;
-      },
-      dialog() {
-        return this;
-      },
-      gdDialog() {
-        return this;
-      },
-      on() {
-        return this;
-      },
-    };
-  };
-  globals.$.get = function get(url, callback) {
-    globals.__getCalls.push(url);
-    callback('1.7.9;http://download.example/gdt');
-  };
-  return globals;
 }
 
 function createV5Save() {

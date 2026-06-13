@@ -1,7 +1,7 @@
 /**
  * Export the in-repo dev game payload to the installed Game Dev Tycoon folder.
  *
- * This intentionally copies web assets, scripts, mods and native Steam extension files only.
+ * This intentionally copies web assets, scripts and local mods only.
  * Runtime binaries such as nw.exe/GameDevTycoon.exe/DLLs stay owned by the installed game.
  */
 import { cpSync, existsSync, mkdirSync, rmSync, statSync } from 'fs';
@@ -45,7 +45,6 @@ const payloadFiles = [
 
 const overlayDirs = [
   'mods/gdt-modAPI',
-  'steamIntegration/steam_settings',
 ];
 
 const optionalOverlayDirs = [
@@ -54,8 +53,6 @@ const optionalOverlayDirs = [
 
 const overlayFiles = [
   'mods/_Modding Agreement.rtf',
-  'steamIntegration/greenworks-win.node',
-  'steamIntegration/steam_api.dll',
 ];
 
 if (!existsSync(sourceRoot)) {

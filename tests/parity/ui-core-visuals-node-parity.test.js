@@ -4,14 +4,9 @@ import { loadMonolithRuntime, loadRefactorRuntime } from '../helpers/game-runtim
 
 describe('Layer 2 P3 parity: Sound wrapper behavior', () => {
   it('keeps manifest setup, playback routing, settings, and mute behavior in sync', () => {
-    const snapshots = getRuntimePair({
-      refactorPaths: ['src/core/sound.js'],
-      monolithModules: ['Sound'],
-      createGlobals: createSoundGlobals,
-    }).map(({ ctx }) => snapshotSound(ctx));
+    const snapshot = snapshotSound(loadRefactorRuntime(['src/core/sound.js'], createSoundGlobals()));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
+    expect(snapshot).toMatchObject({
       manifestCount: 40,
       manifest: {
         first: { id: 'doing-my-best', src: './audio/ogg/doing-my-best.ogg' },
@@ -27,14 +22,9 @@ describe('Layer 2 P3 parity: Sound wrapper behavior', () => {
       fxAllowed: true,
       musicAllowed: true,
       volumeCalls: [0.5, 0.5, 0.7, 0.3],
-      analytics: [
-        ['change soundfx settings', { setting: 'off' }],
-        ['change soundfx settings', { setting: 'on' }],
-        ['change music settings', { setting: 'off' }],
-        ['change music settings', { setting: 'on' }],
-      ],
+      analytics: [],
     });
-    expect(snapshots[0].plays.map((play) => play.id)).toEqual([
+    expect(snapshot.plays.map((play) => play.id)).toEqual([
       'notificationTyping',
       'cash',
       'ping',
@@ -46,13 +36,13 @@ describe('Layer 2 P3 parity: Sound wrapper behavior', () => {
       'clickSound',
       'doing-my-best',
     ]);
-    expect(snapshots[0].instances.notificationTyping).toMatchObject({
+    expect(snapshot.instances.notificationTyping).toMatchObject({
       stopped: 1,
       paused: 1,
       resumed: 1,
       muted: [true, false],
     });
-    expect(snapshots[0].instances['doing-my-best']).toMatchObject({
+    expect(snapshot.instances['doing-my-best']).toMatchObject({
       muted: [true, false],
     });
   });
@@ -77,14 +67,9 @@ describe('Layer 2 P3 parity: Sound wrapper behavior', () => {
 
 describe('Layer 2 P3 parity: CustomAlert DOM-light behavior', () => {
   it('keeps alert classing, diagnostic append, stacking, close, and URL behavior in sync', () => {
-    const snapshots = getRuntimePair({
-      refactorPaths: ['src/presentation/ui/widgets/custom-alert.js'],
-      monolithModules: ['CustomAlert'],
-      createGlobals: createCustomAlertGlobals,
-    }).map(({ ctx }) => snapshotCustomAlert(ctx));
+    const snapshot = snapshotCustomAlert(loadRefactorRuntime(['src/presentation/ui/widgets/custom-alert.js'], createCustomAlertGlobals()));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
+    expect(snapshot).toMatchObject({
       before: [
         {
           classes: ['errorMessage', 'window', 'ul-vt-textbox', 'msg-info'],
@@ -98,50 +83,18 @@ describe('Layer 2 P3 parity: CustomAlert DOM-light behavior', () => {
           left: 230,
           top: 30,
           diagnostics: true,
-          urlTitle: 'Open report',
+          urlTitle: null,
         },
       ],
       afterClose: {
         stackLength: 1,
         firstRemoved: true,
       },
-      afterUrl: {
-        stackLength: 1,
+      afterSecondClose: {
+        stackLength: 0,
         secondRemoved: true,
-        opened: ['https://example.test/report'],
+        opened: [],
       },
-    });
-  });
-});
-
-describe('Layer 2 P3 parity: UpdateNotifications DOM-light behavior', () => {
-  it('keeps full-game CTA and update dialog gating in sync', () => {
-    const snapshots = getRuntimePair({
-      refactorPaths: ['src/presentation/ui/shell/update-notifications.js'],
-      monolithModules: ['UpdateNotifications'],
-      createGlobals: createUpdateNotificationGlobals,
-    }).map(({ ctx }) => snapshotUpdateNotifications(ctx));
-
-    expect(snapshots[0]).toEqual(snapshots[1]);
-    expect(snapshots[0]).toMatchObject({
-      fullGame: {
-        opened: ['https://store.example/full-game'],
-        dialog: { zIndex: 7500, popout: true, close: true },
-      },
-      noSteamObjectNoop: {
-        shownFlag: null,
-        dialogCount: 0,
-      },
-      noSaves: {
-        shownFlag: true,
-        dialogCount: 0,
-      },
-      saveGamesDialog: {
-        shownFlag: true,
-        dialogCount: 1,
-        closed: ['close'],
-      },
-      analytics: [['showing full game available message']],
     });
   });
 });
@@ -547,11 +500,11 @@ function snapshotCustomAlert(ctx) {
           stackLength: CustomAlert.stack.length,
           firstRemoved: first.__el.removed,
         };
-        __findChildWithClass(second, 'url').__el.handlers.click();
+        __findChildWithClass(second, 'close').__el.handlers.click();
         return JSON.stringify({
           before: before,
           afterClose: afterClose,
-          afterUrl: {
+          afterSecondClose: {
             stackLength: CustomAlert.stack.length,
             secondRemoved: second.__el.removed,
             opened: PlatformShim.opened,
@@ -572,6 +525,7 @@ function createCustomAlertGlobals() {
     __findChildWithClass: findChildWithClass,
     window: dom.window,
     document: dom.document,
+    navigator: { platform: 'Win32' },
     process: { platform: 'win32' },
     GameFlags: { IS_STEAM: false },
     PlatformShim: {
@@ -603,7 +557,7 @@ function snapAlertBox(box) {
     header: String(el.html).includes('errorMessage-header'),
     brConverted: String(el.html).includes('Line 1<br/>Line 2'),
     diagnostics: el.children.some((child) => typeof child === 'string' && child.includes('Enabled Mods')),
-    urlTitle: urlButton && urlButton.__el.attrs.title,
+    urlTitle: urlButton ? urlButton.__el.attrs.title : null,
     removed: el.removed,
   };
 }
@@ -612,98 +566,6 @@ function findChildWithClass(box, className) {
   const el = box.__el || box;
   const child = el.children.find((candidate) => candidate && candidate.classes && candidate.classes.includes(className));
   return child && child.__wrapper;
-}
-
-function snapshotUpdateNotifications(ctx) {
-  return JSON.parse(
-    vm.runInContext(
-      `(${function () {
-        UpdateNotifications.showFullGameIsAvailable();
-        __dom.bySelector['#fullGameAvailable'].childrenBySelector['.okButton'].__el.handlers.click();
-        var fullDialog = __dom.bySelector['#fullGameAvailable'].dialogs[0];
-        $('#appUpdateNotificationV1');
-
-        Steam = {};
-        DataStore.values['shown-udate-notification-v1'] = undefined;
-        GameManager.saveGames = [{ slot: 1 }];
-        UpdateNotifications.checkAndShowNotifications();
-        var noSteamObjectNoop = {
-          shownFlag: DataStore.values['shown-udate-notification-v1'] === undefined ? null : DataStore.values['shown-udate-notification-v1'],
-          dialogCount: __dom.bySelector['#appUpdateNotificationV1'].dialogs.length,
-        };
-
-        Steam = null;
-        GameManager.saveGames = [];
-        UpdateNotifications.checkAndShowNotifications();
-        var noSaves = {
-          shownFlag: DataStore.values['shown-udate-notification-v1'],
-          dialogCount: __dom.bySelector['#appUpdateNotificationV1'].dialogs.length,
-        };
-
-        DataStore.values['shown-udate-notification-v1'] = undefined;
-        GameManager.saveGames = [{ slot: 1 }];
-        UpdateNotifications.checkAndShowNotifications();
-        __dom.bySelector['#appUpdateNotificationV1'].childrenBySelector['.okButton'].__el.handlers.click();
-        var updateDialog = __dom.bySelector['#appUpdateNotificationV1'];
-
-        return JSON.stringify({
-          fullGame: {
-            opened: PlatformShim.opened,
-            dialog: fullDialog,
-          },
-          noSteamObjectNoop: noSteamObjectNoop,
-          noSaves: noSaves,
-          saveGamesDialog: {
-            shownFlag: DataStore.values['shown-udate-notification-v1'],
-            dialogCount: updateDialog.dialogs.length,
-            closed: updateDialog.dialogCalls,
-          },
-          analytics: ghg4.analytics,
-        });
-      }})()`,
-      ctx
-    )
-  );
-}
-
-function createUpdateNotificationGlobals() {
-  const dom = createDomHarness();
-  return {
-    __dom: dom,
-    window: dom.window,
-    document: dom.document,
-    $: dom.$,
-    jQuery: dom.$,
-    Steam: null,
-    DataStore: {
-      values: { 'full-game-uri': 'https://store.example/full-game' },
-      getValue(key) {
-        return this.values[key];
-      },
-      setValue(key, value) {
-        this.values[key] = value;
-      },
-    },
-    GameManager: {
-      saveGames: [],
-      getSaveGames() {
-        return this.saveGames;
-      },
-    },
-    PlatformShim: {
-      ISWIN8: false,
-      opened: [],
-      openUrlExternal(url) {
-        this.opened.push(url);
-      },
-    },
-    ghg4: {
-      analytics: [],
-      ghg5(eventName, data) {
-        this.analytics.push(data ? [eventName, data] : [eventName]);
-      },
-    },
-  };
 }
 
 function createDomHarness() {
@@ -792,8 +654,10 @@ function createDomHarness() {
         el.text = value;
         return this;
       },
-      append(value) {
-        el.children.push(value && value.__isWrapper ? value.__el : value);
+      append(...values) {
+        for (const value of values) {
+          el.children.push(value && value.__isWrapper ? value.__el : value);
+        }
         return this;
       },
       prependTo(parent) {

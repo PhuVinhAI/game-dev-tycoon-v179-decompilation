@@ -12,7 +12,6 @@ android/local.properties
 game/temp/
 game/ugc/
 game/mods_ws/
-game/steamIntegration/userdata/
 game/*.log
 game/debug.log
 game/nw.exe
