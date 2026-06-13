@@ -17,5 +17,15 @@ game/debug.log
 game/nw.exe
 game/GameDevTycoon.exe
 game/nw.pak
+game/nw.dll
+game/nw_elf.dll
+game/nw_100_percent.pak
+game/nw_200_percent.pak
+game/resources.pak
+game/icudtl.dat
+game/v8_context_snapshot.bin
+game/vk_swiftshader_icd.json
+game/node.dll
+game/notification_helper.exe
 game/*.dll
 game/locales/

@@ -338,6 +338,141 @@ GameFlags = Object.freeze(GameFlags);
 })();
 
 /**
+ * RuntimeEnv — phát hiện môi trường chạy: desktop NW.js, web tĩnh, Android WebView.
+ * Global: `RuntimeEnv`.
+ */
+var RuntimeEnv = {};
+(function () {
+  function hasNodeRuntime() {
+    return (
+      'function' == typeof require &&
+      'undefined' != typeof process &&
+      process &&
+      process.versions &&
+      process.versions.node
+    );
+  }
+
+  function isNwDesktop() {
+    return !!(hasNodeRuntime() && process.versions && process.versions.nw);
+  }
+
+  function isCapacitorNative() {
+    return !!(
+      'undefined' != typeof window &&
+      window.Capacitor &&
+      'function' == typeof window.Capacitor.isNativePlatform &&
+      window.Capacitor.isNativePlatform()
+    );
+  }
+
+  function isAndroidUserAgent() {
+    return /Android/i.test(('undefined' != typeof navigator && navigator.userAgent) || '');
+  }
+
+  RuntimeEnv.getKind = function () {
+    if (isNwDesktop()) return 'desktop-nw';
+    if (isCapacitorNative() || isAndroidUserAgent()) return 'android';
+    return 'web';
+  };
+
+  RuntimeEnv.isDesktopNw = function () {
+    return 'desktop-nw' === RuntimeEnv.getKind();
+  };
+
+  RuntimeEnv.isWeb = function () {
+    return 'web' === RuntimeEnv.getKind();
+  };
+
+  RuntimeEnv.isAndroid = function () {
+    return 'android' === RuntimeEnv.getKind();
+  };
+
+  RuntimeEnv.hasNode = hasNodeRuntime;
+})();
+
+/**
+ * NwAdapter — bọc API NW.js desktop-only, tránh gọi trực tiếp require("nw.gui") rải rác.
+ * Global: `NwAdapter`.
+ */
+var NwAdapter = {};
+(function () {
+  var guiModule = null;
+  var guiUnavailable = !1;
+
+  function getGui() {
+    if (guiUnavailable) return null;
+    if (guiModule) return guiModule;
+    try {
+      if ('function' != typeof require) {
+        guiUnavailable = !0;
+        return null;
+      }
+      guiModule = require('nw.gui');
+      return guiModule;
+    } catch (error) {
+      guiUnavailable = !0;
+      return null;
+    }
+  }
+
+  NwAdapter.isAvailable = function () {
+    return !!getGui();
+  };
+
+  NwAdapter.getWindow = function () {
+    var gui = getGui();
+    return gui && gui.Window ? gui.Window.get() : null;
+  };
+
+  NwAdapter.openExternal = function (url) {
+    var gui = getGui();
+    gui && gui.Shell && gui.Shell.openExternal(url);
+  };
+
+  NwAdapter.toggleFullscreen = function () {
+    var win = NwAdapter.getWindow();
+    if (!win || !win.toggleFullscreen) return !1;
+    win.toggleFullscreen();
+    return win.isFullscreen;
+  };
+
+  NwAdapter.reloadApp = function (mode) {
+    var win = NwAdapter.getWindow();
+    if (win && win.reload) {
+      win.reload(null == mode ? 3 : mode);
+      return;
+    }
+    'undefined' != typeof window && window.location && window.location.reload();
+  };
+
+  NwAdapter.closeAllWindows = function () {
+    var gui = getGui();
+    gui && gui.App && gui.App.closeAllWindows();
+  };
+
+  NwAdapter.clearCache = function () {
+    var gui = getGui();
+    gui && gui.App && gui.App.clearCache();
+  };
+
+  NwAdapter.focusWindow = function () {
+    var win = NwAdapter.getWindow();
+    win && win.focus && win.focus();
+  };
+
+  NwAdapter.closeWindow = function (force) {
+    var win = NwAdapter.getWindow();
+    win && win.close && win.close(force);
+  };
+
+  NwAdapter.onWindowClose = function (handler) {
+    var win = NwAdapter.getWindow();
+    win && win.on && win.on('close', handler);
+  };
+})();
+
+/**
  * Logger — ghi log lỗi bền vững (slot "errorLogs" trong DataStore, giữ 100
  * dòng cuối) + hiển thị cho người chơi:
  * - LogError/LogModError: alert chặn màn hình (kèm gợi ý báo support).
@@ -512,27 +647,28 @@ var PlatformShim = {};
         err
       );
     };
-    PlatformShim.openUrlExternal = function (url) {};
+    PlatformShim.openUrlExternal = function (url) {
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw() && NwAdapter.isAvailable()) {
+        NwAdapter.openExternal(url);
+      }
+    };
     // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
-      if (!hasNodeRuntime()) return !1;
-      var win = require('nw.gui').Window.get();
-      win.toggleFullscreen();
-      return win.isFullscreen;
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw() && NwAdapter.isAvailable()) {
+        return NwAdapter.toggleFullscreen();
+      }
+      return !1;
     };
     PlatformShim.getVersion = function () {
       return '1.7.9';
     };
     PlatformShim.restartApp = function () {
-      if (!hasNodeRuntime()) {
-        window.location.reload();
-        return;
-      }
-      require('nw.gui').Window.get().reload(3);
+      NwAdapter.reloadApp(3);
     };
     PlatformShim.terminateApp = function () {
-      if (!hasNodeRuntime()) return;
-      require('nw.gui').App.closeAllWindows();
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw()) {
+        NwAdapter.closeAllWindows();
+      }
     };
     // Đường dẫn file script đang chạy (bỏ tiền tố file:/// và các "../")
     PlatformShim.getScriptFile = function (resolvePath) {
@@ -558,7 +694,10 @@ var PlatformShim = {};
   PlatformShim.hasNode = hasNodeRuntime;
   PlatformShim.ISWIN8 = !1;
   PlatformShim.ISLOWRES = GameFlags.IS_LOW_RES;
-  PlatformShim.IS_MOBILE_WEBVIEW = !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
+  PlatformShim.IS_MOBILE_WEBVIEW =
+    RuntimeEnv.isAndroid && RuntimeEnv.isAndroid()
+      ? !0
+      : !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
   PlatformShim.isTouchCapable = function () {
     return !!(
       ('undefined' != typeof window && 'ontouchstart' in window) ||
@@ -2189,9 +2328,13 @@ var SplashScreen = {},
   // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
   function onGameReady() {
     // Setting "windowed" = true nghĩa là đang fullscreen từ phiên trước -> toggle lại
-    try { var nwWindow = require("nw.gui").Window.get(),
-        windowedSetting = DataStore.getValue("windowed"); try {!0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {} nwWindow.focus() } catch (err) {} $("#commandsAppBar")[0].disabled = !1;
-    nwWindow = $("#splashScreen"); // tái sử dụng biến (quirk gốc): giờ là phần tử splash
+    try {
+      var windowedSetting = DataStore.getValue("windowed");
+      try { !0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {}
+      NwAdapter.focusWindow();
+    } catch (err) {}
+    var splashElement = $("#splashScreen");
+    $("#commandsAppBar")[0].disabled = !1;
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
@@ -2201,8 +2344,8 @@ var SplashScreen = {},
       isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
       gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
       GameManager.pause(!0);
-      enableContinueGame(nwWindow, gameToContinue);
-      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(nwWindow);
+      enableContinueGame(splashElement, gameToContinue);
+      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(splashElement);
     GameManager.startDrawLoop()
   }
   CustomAlert.init();
@@ -2315,9 +2458,12 @@ var SplashScreen = {},
     return result
   };
   // Autosave trước khi đóng cửa sổ NW.js
-  if (PlatformShim.hasNode && PlatformShim.hasNode()) { var appWindow = require("nw.gui").Window.get();
-    appWindow.on("close", function() { GameManager.autoSave();
-      appWindow.close(!0) }) }
+  if (PlatformShim.hasNode && PlatformShim.hasNode() && NwAdapter.isAvailable()) {
+    NwAdapter.onWindowClose(function() {
+      GameManager.autoSave();
+      NwAdapter.closeWindow(!0);
+    });
+  }
   // Chặn cuộn ngang (trackpad) và click chuột giữa
   document.addEventListener("DOMMouseScroll", function(event) { event.axis == event.HORIZONTAL_AXIS && (event.stopPropagation(), event.preventDefault(), event.cancelBubble = !1); return !1 }, !1);
   document.onmousedown = function(event) { 2 == event.which && event.preventDefault() }
