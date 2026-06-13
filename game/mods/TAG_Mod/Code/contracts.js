@@ -93,11 +93,11 @@ $(function() {
           $("#findContractWorkWindow .tm-modal-title-main").text(contract.name);
           $("#findContractWorkWindow .tm-modal-title-sub").text(publisherName);
 
-          var detailPanel = $(
+          var detailPanel = $((
             '<div class="tm-list-content"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-contract-pitch"></div></div>' +
             '<div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div>' +
             '<div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'
-              .format("Conditions".localize(), "Platforms".localize())
+          ).format("Conditions".localize(), "Platforms".localize())
           );
 
           var ratingElement = detailPanel.find(".tm-contract-rating");

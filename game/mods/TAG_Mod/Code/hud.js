@@ -416,7 +416,7 @@ $(function() {
   var trendContainer;
 
   // Thanh trạng thái dưới cùng — ngày, fans, tiền, thu/chi
-  $("body").append(
+  $("body").append((
     '<div id="tagBottomBar"> <div class="tagStatusBarItem"> <div class="tagTimeFans"><div class="tagTimeAll"><img class="timeIcon" src="' +
     MOD_DIR +
     'Img/SVG/tag-clock.svg" width="28px"/><div id="tagDate">Y1 M1 W1</div><div class="tm-weekly-ticks"></div></div><div class="tagFansAll"><img class="fansIcon" src="' +
@@ -426,7 +426,7 @@ $(function() {
     'Img/SVG/tag-moneyGain.svg" class="profitIcon"/><div id="tagIncome">800M</div></div> <div class="tagLossAll"><img src="' +
     MOD_DIR +
     'Img/SVG/tag-moneyLoss.svg" class="profitIcon"/><div id="tagLoss">800M</div></div> </div> <div class="tagStatusBarItem tagInfoStatsButt tm-icon tm-icon-levels tm-icon-lg" onclick="tagMod.showInfoStats()"><span>{0}</span></div> <div class="tagStatusBarItem tagStaffButt tm-icon tm-icon-people tm-icon-lg" onclick="UI.showStaffList()"><span>{1}</span></div></div>'
-    .format("Info & Stats".localize(), "Staff".localize())
+  ).format("Info & Stats".localize(), "Staff".localize())
   );
   $("#statusBar").remove();
 

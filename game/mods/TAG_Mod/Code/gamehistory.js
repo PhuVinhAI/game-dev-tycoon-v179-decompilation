@@ -17,21 +17,21 @@ $(function() {
 
     var modalContainer = $("#gameHistoryDialog").parent();
     modalContainer.css("width", "520px").css("left", parseFloat(modalContainer.css("left")) + 70 + "px");
-    modalContainer.append(
+    modalContainer.append((
       '<div class="tm-modal-side-panel tm-modal-side-panel-left"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-game-controller-white">{0}</div><div class="tm-modal-side-panel-content tm-game-list"></div></div>' +
       '<div class="tm-modal-side-panel tm-modal-side-panel-right"><div class="tm-modal-title tm-icon tm-icon-grey-square tm-icon-info">{1}</div><div class="tm-game-info-actions"></div><div class="tm-game-info tm-modal-side-panel-content">' +
       '<div class="tm-titled-separator tm-icon tm-icon-gear">{2}</div><div class="tm-game-info-engine"></div>' +
       '<div class="tm-titled-separator tm-icon tm-icon-features">{3}</div><div class="tm-game-info-features tm-feature-list"></div>' +
       '<div class="tm-titled-separator tm-icon tm-icon-hammer">{4}</div><div class="tm-game-info-dev-stages"></div>' +
       '<div class="tm-titled-separator tm-icon tm-icon-insights">{5}</div><div class="tm-game-info-post-mortem"></div></div>'
-        .format(
-          "Game History".localize(),
-          "Game Info".localize(),
-          "Engine".localize(),
-          "Features".localize(),
-          "Development".localize(),
-          "Insights".localize()
-        )
+    ).format(
+      "Game History".localize(),
+      "Game Info".localize(),
+      "Engine".localize(),
+      "Features".localize(),
+      "Development".localize(),
+      "Insights".localize()
+    )
     );
 
     $("#gameHistoryDialog .windowTitle").removeClass("windowTitle").addClass("tm-modal-title has-subtitle").html(
@@ -46,11 +46,11 @@ $(function() {
         $("#gameHistoryDialog .tm-modal-title-main").text(game.title);
         $("#gameHistoryDialog .tm-modal-title-sub").text(tagMod.getGameTopicGenreString(game));
 
-        var detailPanel = $(
+        var detailPanel = $((
           '<div class="tm-list-content rsActiveSlide"><div class="tm-contract-row"><div class="tm-contract-rating"></div><div class="tm-game-history-badges"><img class="backdrop" src="' +
           MOD_DIR +
           'Img/Badges/badgesBackdrop.png"></div></div><div class="tm-contract-row"><div class="tm-contract-req-aud"><div class="tm-contract-row-title">{0}</div><div class="tm-contract-requirements"></div><div class="tm-contract-audience"></div></div><div class="tm-contract-platforms-wrapper"><div class="tm-contract-row-title">{1}</div><div class="tm-contract-platforms"></div></div></div></div>'
-            .format("Statistics".localize(), "Platforms".localize())
+        ).format("Statistics".localize(), "Platforms".localize())
         );
 
         var ratingContainer = detailPanel.find(".tm-contract-rating");

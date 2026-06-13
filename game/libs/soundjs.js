@@ -2154,7 +2154,12 @@ this.createjs = this.createjs || {};
 			if (this.remainingLoops == -1) {
 				this.tag.loop = true;
 			}
-			this.tag.play();
+			var playResult = this.tag.play();
+			if (playResult && typeof playResult.then == "function") {
+				playResult.then(null, createjs.proxy(function () {
+					this.playFailed();
+				}, this));
+			}
 		},
 
 		pause:function () {

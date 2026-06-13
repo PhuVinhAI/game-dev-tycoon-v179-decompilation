@@ -1,10 +1,10 @@
 $(function() {
-  $("#reviewWindow").html(
+  var reviewWindowHtml = (
     '<div id="tagReviewWindow">' +
     '<div class="tagReviewSideContainer windowBorder"><div class="tagSideTitleBox windowTitle">{0}</div>' +
     '<div class="tagReviewAverageScore"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> </div> ' +
     '<div class="tagReviewContinueButton btn-tm-action btn-tm-action-success">{1}</div> </div>'
-      .format("Overall Score".localize(), "Continue".localize()) +
+      +
     '<div class="tagReviewMainContainer windowBorder"><div class="tagVR"></div><div class="tagVR"></div><div class="tagVR"></div> ' +
     '<div class="tagReviewGameTitle windowTitle"><span> Reviews:</span></div><div class="tagReviewsContainer">  ' +
     '<div class="tagReviewItem tagReview1"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div>' +
@@ -14,7 +14,9 @@ $(function() {
     '<div class="tagReviewItem tagReview3"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"><div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div> ' +
     '<div class="tagVR" style="margin-left: 675.8px;"></div> ' +
     '<div class="tagReviewItem tagReview4"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"><div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div></div></div></div></div>'
-  );
+  ).format("Overall Score".localize(), "Continue".localize());
+
+  $("#reviewWindow").html(reviewWindowHtml);
 
   $("#reviewWindow").removeAttr("class");
   $("#reviewItemTemplate").html(
@@ -124,7 +126,7 @@ $(function() {
 
     var reviewWindow = $("#tagReviewWindow");
     var reviews = GameManager.company.gameLog.last().reviews;
-    reviewWindow.find(".tagReviewGameTitle").html(GameManager.company.gameLog.last().title + " Reviews:");
+    reviewWindow.find(".tagReviewGameTitle").html("Reviews for {0}".localize().format(GameManager.company.gameLog.last().title));
     reviewWindow.find(".tagReviewsContainer").empty();
     reviewWindow.find(".tagVR").hide();
     reviewWindow.find(".tagReviewSideContainer").hide();

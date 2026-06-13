@@ -109,6 +109,9 @@ describe('Giai đoạn 2: nw-adapter', () => {
 
     expect(ctx.NwAdapter.isAvailable()).toBe(true);
     expect(ctx.NwAdapter.toggleFullscreen()).toBe(true);
+    expect(fakeWindow.isFullscreen).toBe(true);
+    expect(ctx.NwAdapter.toggleFullscreen()).toBe(false);
+    expect(fakeWindow.isFullscreen).toBe(false);
     ctx.NwAdapter.openExternal('https://techindustrylabs.com');
     ctx.NwAdapter.reloadApp(3);
     ctx.NwAdapter.focusWindow();
@@ -117,6 +120,7 @@ describe('Giai đoạn 2: nw-adapter', () => {
     expect(ctx.NwAdapter.showDevTools()).toBe(true);
 
     expect(calls).toEqual([
+      'toggle',
       'toggle',
       ['openExternal', 'https://techindustrylabs.com'],
       ['reload', 3],

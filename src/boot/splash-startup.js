@@ -66,7 +66,7 @@ var SplashScreen = {},
 
   // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
   function onGameReady() {
-    // Setting "windowed" = true nghĩa là đang fullscreen từ phiên trước -> toggle lại
+    // App luôn mở fullscreen (package.json); windowed=true nghĩa là phiên trước chọn cửa sổ -> toggle một lần.
     try {
       var windowedSetting = DataStore.getValue("windowed");
       try { !0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {}

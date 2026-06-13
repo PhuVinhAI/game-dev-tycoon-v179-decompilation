@@ -16,11 +16,11 @@
     $("#selectFeatureMenuTemplate .topicGenre").remove();
 
     featureTemplate.prepend("<hr>");
-    featureTemplate.prepend(
+    featureTemplate.prepend((
       '<div class="tagDevScreenStageContainer"><div id="tagDevScreenStage1" class="tagDevScreenStage">{0}</div>' +
       '<div id="tagDevScreenStage2" class="tagDevScreenStage">{1}</div>' +
       '<div id="tagDevScreenStage3" class="tagDevScreenStage">{2}</div></div>'
-        .format("Stage 1".localize(), "Stage 2".localize(), "Stage 3".localize())
+    ).format("Stage 1".localize(), "Stage 2".localize(), "Stage 3".localize())
     );
 
     var currentStage = GameManager.getCurrentDevStage();

@@ -40,8 +40,10 @@ var NwAdapter = {};
   NwAdapter.toggleFullscreen = function () {
     var win = NwAdapter.getWindow();
     if (!win || !win.toggleFullscreen) return !1;
+    // NW.js có thể chưa cập nhật win.isFullscreen ngay sau toggle — đọc trước rồi suy ra trạng thái mới.
+    var wasFullscreen = !!win.isFullscreen;
     win.toggleFullscreen();
-    return win.isFullscreen;
+    return !wasFullscreen;
   };
 
   NwAdapter.reloadApp = function (mode) {
