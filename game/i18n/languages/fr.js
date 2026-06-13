@@ -6267,30 +6267,6 @@ Languages["fr"] = {
       "translation": "Animations"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Se tenir informé"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Inscription"
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Inscription réussie !"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Vous aimez ce jeu ? Tenez vous informer en vous inscrivant."
-    },
-    {
-      "value": "email address",
-      "translation": "email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "S'inscrire"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Charger"
     },
@@ -6668,15 +6644,6 @@ Languages["fr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Pardon, nous sommes tous occupés"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "S'abonner"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7446,6 +7413,7 @@ Languages["fr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Impossible d'authentifier votre compte Nintendo. Réessayez."
     }
+
   ]
 };
 Languages["fr_moderators"] = "Toxicat, Pascal Desmesttre, Valentin Provost";

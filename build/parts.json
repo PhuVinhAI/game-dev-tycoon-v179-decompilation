@@ -80,7 +80,6 @@
   "src/presentation/ui/widgets/context-menu.js",
   "src/presentation/ui/shell/support-us.js",
   "src/presentation/ui/widgets/jquery-typewrite.js",
-  "src/presentation/ui/shell/newsletter-signup.js",
   "src/presentation/ui/shell/main-menu-banner.js",
   "src/presentation/ui/shell/mod-mismatch-dialog.js",
   "src/presentation/ui/shell/greenworks-workshop.js",

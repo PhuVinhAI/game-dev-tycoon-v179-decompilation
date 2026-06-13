@@ -14,7 +14,6 @@ var UI = {};
   UI.isTransitionVisible; // QUIRK gốc: câu lệnh đọc thuộc tính vô tác dụng (chỉ mang tính "khai báo") — GIỮ
   // Overlay đen mờ dần VÀO (800ms) — dùng khi chuyển level/màn; gọi onComplete sau khi xong.
   UI.fadeInTransitionOverlay = function(onComplete) {
-    UI.closeNewsletterWidget();
     UI.hideMainMenuBanner();
     UI.isTransitionVisible = !0;
     $("#transitionOverlay").show().css({ opacity: 0 }).transition({ opacity: 1 },

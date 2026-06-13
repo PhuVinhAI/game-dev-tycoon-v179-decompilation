@@ -6279,30 +6279,6 @@ Languages["cs"] = {
       "translation": "Animace"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Přihlásit se k odběru novinek"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Přihlašuji se..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Přihlášení dokončeno!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Líbí se vám tato hra? Zůstaňte v obraze o našich nových hrách a přihlašte se k odběru novinek."
-    },
-    {
-      "value": "email address",
-      "translation": "emailová adresa"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Přihlásit se"
-    },
-    {
       "value": "Load Anyway",
       "translation": "I tak načíst"
     },
@@ -6664,15 +6640,6 @@ Languages["cs"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Bohužel nikdo z nás nemá čas"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Přihlásit k odběru"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7442,6 +7409,7 @@ Languages["cs"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nelze ověřit váš účet Nintendo. Zkuste to znovu."
     }
+
   ]
 };
 Languages["cs_topContributors"] = "Ladislav Maksoud 'Aladalar',  Michal Kalaš 'Khalashnikovf'";

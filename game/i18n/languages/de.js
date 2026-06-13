@@ -6280,30 +6280,6 @@ Languages["de"] = {
       "translation": "Animationen"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Für unseren Newsletter anmelden"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Anmelden ..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Anmeldung erfolgreich!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Dir gefällt das Spiel? Bleib über unsere nächsten Spiele auf dem Laufenden und melde dich für den Newsletter an."
-    },
-    {
-      "value": "email address",
-      "translation": "E-Mail-Adresse"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Anmelden"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Trotzdem laden"
     },
@@ -6673,15 +6649,6 @@ Languages["de"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Wir sind leider alle beschäftigt"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abonnieren"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7451,6 +7418,7 @@ Languages["de"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Dein Nintendo-Konto konnte nicht authentifiziert werden. Bitte versuche es später noch einmal."
     }
+
   ]
 };
 Languages["de_moderators"] = "Christoph 'Hyphon' Thißen, Daniel Klug";

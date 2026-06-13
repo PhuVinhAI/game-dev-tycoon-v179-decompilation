@@ -73,7 +73,6 @@ var SplashScreen = {},
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
-    UI.showNewsletterWidget();
     UI.showMainMenuBanner();
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
@@ -146,7 +145,6 @@ var SplashScreen = {},
         gameManager.loadInProgress = !1
       });
       UI.showAboutBadge();
-      UI.showNewsletterWidget();
       UI.showMainMenuBanner()
     }, 300)
   };

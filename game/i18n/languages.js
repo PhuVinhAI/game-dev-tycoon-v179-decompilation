@@ -6281,30 +6281,6 @@ Languages["arsa"] = {
       "translation": "التحريك"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "قم بالتسجيل للحصول على آخر أخبارنا عبر البريد"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "يجري التسجيل..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "تم التسجيل بنجاح!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "أتحب هذه اللعبة؟ كن على إطلاع على آخر ألعابنا عبر التسجيل في خدمة الأخبار البريدية."
-    },
-    {
-      "value": "email address",
-      "translation": "عنوان البريد الإلكتروني"
-    },
-    {
-      "value": "Sign up",
-      "translation": "تسجيل"
-    },
-    {
       "value": "Load Anyway",
       "translation": "التحميل على أية حال"
     },
@@ -6666,15 +6642,6 @@ Languages["arsa"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "عفواً فنحن جميعاً مشغولون"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "الاشتراك"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter "
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7368,6 +7335,7 @@ Languages["arsa"] = {
       "value": "Message Queue",
       "translation": "قائمة انتظار الرسائل"
     }
+
   ]
 };
 // cs localization pack. Generated from game/i18n/languages.js; edit this file for translations.
@@ -13651,30 +13619,6 @@ Languages["cs"] = {
       "translation": "Animace"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Přihlásit se k odběru novinek"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Přihlašuji se..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Přihlášení dokončeno!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Líbí se vám tato hra? Zůstaňte v obraze o našich nových hrách a přihlašte se k odběru novinek."
-    },
-    {
-      "value": "email address",
-      "translation": "emailová adresa"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Přihlásit se"
-    },
-    {
       "value": "Load Anyway",
       "translation": "I tak načíst"
     },
@@ -14036,15 +13980,6 @@ Languages["cs"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Bohužel nikdo z nás nemá čas"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Přihlásit k odběru"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -14814,6 +14749,7 @@ Languages["cs"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nelze ověřit váš účet Nintendo. Zkuste to znovu."
     }
+
   ]
 };
 Languages["cs_topContributors"] = "Ladislav Maksoud 'Aladalar',  Michal Kalaš 'Khalashnikovf'";
@@ -21100,30 +21036,6 @@ Languages["de"] = {
       "translation": "Animationen"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Für unseren Newsletter anmelden"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Anmelden ..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Anmeldung erfolgreich!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Dir gefällt das Spiel? Bleib über unsere nächsten Spiele auf dem Laufenden und melde dich für den Newsletter an."
-    },
-    {
-      "value": "email address",
-      "translation": "E-Mail-Adresse"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Anmelden"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Trotzdem laden"
     },
@@ -21493,15 +21405,6 @@ Languages["de"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Wir sind leider alle beschäftigt"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abonnieren"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -22271,6 +22174,7 @@ Languages["de"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Dein Nintendo-Konto konnte nicht authentifiziert werden. Bitte versuche es später noch einmal."
     }
+
   ]
 };
 Languages["de_moderators"] = "Christoph 'Hyphon' Thißen, Daniel Klug";
@@ -28558,30 +28462,6 @@ Languages["el"] = {
       "translation": "Animations"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Κάντε εγγραφή στο newsletter μας"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Γίνεται εγγραφή..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Εγγραφή επιτυχής!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Σας αρέσει αυτό το παιχνίδι; Μείνετε ενημερωμένοι για καινούρια παιχνίδια από εμάς κάνοντας εγγραφή στο newsletter μας."
-    },
-    {
-      "value": "email address",
-      "translation": "διεύθυνση email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Εγγραφή"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Φόρτωση Παρόλα Αυτά"
     },
@@ -28823,15 +28703,6 @@ Languages["el"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Δυστυχώς, είμαστε όλοι απασχολημένοι"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Εγγραφή"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -29601,6 +29472,7 @@ Languages["el"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Δεν είναι δυνατή η πιστοποίηση του λογαριασμού Nintendo. Δοκιμάστε ξανά."
     }
+
   ]
 };
 Languages["el_moderators"] = "Jim Iliadis";
@@ -35885,30 +35757,6 @@ Languages["es"] = {
       "translation": "Animaciones"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Suscribirse al newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Suscribiendose..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "¡Suscripción confirmada!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "¿Te gusta el juego? Entérate de nuevos juegos nuestros suscribiéndote al newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "correo electrónico"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Suscribirse"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Cargar igualmente"
     },
@@ -36150,15 +35998,6 @@ Languages["es"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Lo sentimos, estamos ocupados"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Suscribirse"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -36928,6 +36767,7 @@ Languages["es"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "No se ha podido autenticar tu cuenta de Nintendo. Inténtalo de nuevo."
     }
+
   ]
 };
 Languages["es_moderators"] = "Fernando Belaza, Julián Cárdenas";
@@ -43202,30 +43042,6 @@ Languages["fr"] = {
       "translation": "Animations"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Se tenir informé"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Inscription"
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Inscription réussie !"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Vous aimez ce jeu ? Tenez vous informer en vous inscrivant."
-    },
-    {
-      "value": "email address",
-      "translation": "email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "S'inscrire"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Charger"
     },
@@ -43603,15 +43419,6 @@ Languages["fr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Pardon, nous sommes tous occupés"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "S'abonner"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -44381,6 +44188,7 @@ Languages["fr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Impossible d'authentifier votre compte Nintendo. Réessayez."
     }
+
   ]
 };
 Languages["fr_moderators"] = "Toxicat, Pascal Desmesttre, Valentin Provost";
@@ -50817,15 +50625,6 @@ Languages["hu"] = {
       "translation": "Sajnálom, mindannyian elfoglaltak vagyunk"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Feliratkozás"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "A labort úgy nyithatod meg, hogy a képernyőt balra húzod. Ugyanezt éred el úgy is, ha megérinted a képernyő alján lévő kis Kutató-fejlesztő labor ikont."
     },
@@ -51593,6 +51392,7 @@ Languages["hu"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo fiók hitelesítése nem lehetséges. Próbáld újra."
     }
+
   ]
 };
 // it localization pack. Generated from game/i18n/languages.js; edit this file for translations.
@@ -58025,15 +57825,6 @@ Languages["it"] = {
       "translation": "Spiacenti, abbiamo tutti da fare"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Iscriviti"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "Per visitare il laboratorio, tocca la schermata e trascinala verso sinistra. Altrimenti, puoi anche fare clic sulla piccola scheda informativa Laboratorio R&S in basso sullo schermo."
     },
@@ -58801,6 +58592,7 @@ Languages["it"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Impossibile autenticare il tuo account di Nintendo. Riprova."
     }
+
   ]
 };
 Languages["it_moderators"] = "Dario Gulotta 'DarioZ'";
@@ -65087,30 +64879,6 @@ Languages["ko"] = {
       "translation": "애니메이션"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "뉴스레터 구독신청"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "신청중..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "신청 완료!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "게임이 마음에 드시나요? 저희 뉴스레터를 구독신청하셔서 새 게임에 대한 정보를 바로 받아보세요."
-    },
-    {
-      "value": "email address",
-      "translation": "이메일 주소"
-    },
-    {
-      "value": "Sign up",
-      "translation": "구독신청"
-    },
-    {
       "value": "Load Anyway",
       "translation": "그냥 불러와요"
     },
@@ -65488,15 +65256,6 @@ Languages["ko"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "죄송합니다. 저희도 모두 바쁩니다."
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "구독"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -66266,6 +66025,7 @@ Languages["ko"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "닌텐도 계정을 인증할 수 없습니다. 다시 시도해 주세요."
     }
+
   ]
 };
 Languages["ko_topContributors"] = "ricemaster87";
@@ -72720,15 +72480,6 @@ Languages["nl"] = {
       "translation": "Sorry, we hebben het allemaal druk"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abonneren"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "Om naar het lab te gaan, raak je het scherm aan en sleep je naar links. Je kunt ook op het kleine informatielabel 'Onderzoekslab' onder in het scherm klikken."
     },
@@ -73496,6 +73247,7 @@ Languages["nl"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Authenticeren van je Nintendo-account niet mogelijk. Probeer het opnieuw."
     }
+
   ]
 };
 Languages["nl_moderators"] = "Line Liar 'Matthijs', Jay Cheetah";
@@ -79838,30 +79590,6 @@ Languages["pl"] = {
       "translation": "Animacje"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Zamów newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Zapisywanie..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Zrobione!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Podoba ci się ta gra? Bądź na bieżąco z naszymi nowymi produkcjami, zamawiając newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "Adres e-mail"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Zapisz się"
-    },
-    {
       "value": "Tutorials",
       "translation": "Poradniki"
     },
@@ -80055,15 +79783,6 @@ Languages["pl"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Przepraszam, ale jesteśmy zajęci"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Subskrybuj"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -80833,6 +80552,7 @@ Languages["pl"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nie udało się uwierzytelnić Twojego konta Nintendo. Spróbuj ponownie."
     }
+
   ]
 };
 Languages["pl_html"] = "<small>Translated by <a href=\"http://www.bdip.pl\">BDIP<a>.<small>";
@@ -87117,30 +86837,6 @@ Languages["ptbr"] = {
       "translation": "Animações"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Cadastre-se para a nossa newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Cadastrando..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Cadastro concluído!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Gostou do jogo? Informe-se sobre os nossos novos jogos cadastrando-se para a nossa newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "endereço de email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Cadastro"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Forçar Carregamento"
     },
@@ -87502,15 +87198,6 @@ Languages["ptbr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Desculpe, estamos todos ocupados."
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Assinar"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -88280,6 +87967,7 @@ Languages["ptbr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Não foi possível autenticar sua conta Nintendo. Por favor, tente novamente."
     }
+
   ]
 };
 Languages["ptbr_moderators"] = "Guilherme Santos, Alexandre Maier, Vitor G. Vellozo, Antônio Lucas Araújo";
@@ -94359,30 +94047,6 @@ Languages["ru"] = {
       "translation": "Анимация"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Подпишитесь на нас"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Подписываемся..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Успешно подписались!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Нравится игра? Подпишитесь на нашу рассылку и узнавайте о наших новых играх."
-    },
-    {
-      "value": "email address",
-      "translation": "ваша электронная почта"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Подписаться"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Загрузить"
     },
@@ -94760,15 +94424,6 @@ Languages["ru"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Простите, мы все заняты"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Подписаться"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -95538,6 +95193,7 @@ Languages["ru"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не удалось войти в вашу учетную запись Nintendo. Повторите попытку."
     }
+
   ]
 };
 Languages["ru_moderators"] = "Andrew Uvarov (Stormbird)";
@@ -101828,30 +101484,6 @@ Languages["sv"] = {
       "translation": "Animeringar"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Registrera dig för vårt nyhetsbrev"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Registrerar..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Registrering lyckad!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Gillar du detta spelet? Bli informerad om nya spel som vi gör genom att registrera dig för vårt nyhetsbrev."
-    },
-    {
-      "value": "email address",
-      "translation": "e-postadress"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Registrera"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Ladda ändå"
     },
@@ -102233,15 +101865,6 @@ Languages["sv"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Beklagar, vi är upptagna allihop"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Prenumerera"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -103011,6 +102634,7 @@ Languages["sv"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Det gick inte att autentisera ditt Nintendo-konto. Försök igen."
     }
+
   ]
 };
 Languages["sv_moderators"] = "Viktor Bengtsson, Samuel Hjorth";
@@ -109297,30 +108921,6 @@ Languages["tr"] = {
       "translation": "Animasyonlar"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Haber bültenleri için kaydol"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Kayıt olunuyor..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Kayıt Başarılı!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Bu oyunu beğendiniz mi? Bültenimize kaydolarak tarafımızdan gönderilen yeni oyunlar hakkında sizi bilgilendirelim."
-    },
-    {
-      "value": "email address",
-      "translation": "e-posta adresi"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Kaydol"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Yine de Yükle"
     },
@@ -109562,15 +109162,6 @@ Languages["tr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Üzgünüm, meşgulüz"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abone ol"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -110340,6 +109931,7 @@ Languages["tr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo Hesabın için kimlik doğrulaması yapılamadı. Lütfen tekrar dene."
     }
+
   ]
 };
 Languages["tr_topContributors"] = "Baha Acur, Cenk Korkmaz, Fırat Dönmezer, Mehmet Ali Yeşildağ, Umut Cilak, Yiğit Tatlıpınar";
@@ -116626,30 +116218,6 @@ Languages["uk"] = {
       "translation": "Анімація"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Підпишіться на наші новини"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Оформлення підписки..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Підписку оформлено!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Подобається гра? Підпішіться на новини, щоб відслідковувати інформацію про наші нові проекти."
-    },
-    {
-      "value": "email address",
-      "translation": "електронна скринька"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Підписатись"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Все одно завантажити"
     },
@@ -117011,15 +116579,6 @@ Languages["uk"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Вибачте, ми всі зайняті"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Підписатися"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -117789,6 +117348,7 @@ Languages["uk"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не вдається автентифікувати ваш обліковий запис Nintendo. Повторіть спробу."
     }
+
   ]
 };
 Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavorskyi 'Virake', Oleksandr Velychko 'Xray_StyleZ'";
@@ -124075,30 +123635,6 @@ Languages["vi"] = {
       "translation": "Hoạt ảnh"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Đăng ký nhận bản tin của chúng tôi"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Đang đăng ký..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Đăng ký thành công!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Thích game này? Hãy đăng ký nhận bản tin của chúng tôi để cập nhật thông tin về các game mới sắp ra mắt của chúng tôi."
-    },
-    {
-      "value": "email address",
-      "translation": "Địa chỉ email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Đăng ký"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Tải bất kể"
     },
@@ -124468,15 +124004,6 @@ Languages["vi"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Xin lỗi, tất cả chúng tôi đều đang bận"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Đăng ký"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Bản tin Greenheart Games"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -125652,6 +125179,7 @@ Languages["vi"] = {
       "value": "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.",
       "translation": "Cửa hàng số Steam của Valve đang bắt đầu thay đổi cách game PC được bán ra. Sau nhiều năm phụ thuộc vào hộp đĩa bán lẻ, ngày càng nhiều người chơi đã quen với việc mua và cập nhật game trực tuyến.{n}Giới phân tích dự đoán phân phối số sẽ mở ra con đường tốt hơn để các studio nhỏ tiếp cận người chơi, trong khi các nhà phát hành lớn đang theo dõi sát sự thay đổi này."
     }
+
   ]
 };
 // zhcn localization pack. Generated from game/i18n/languages.js; edit this file for translations.

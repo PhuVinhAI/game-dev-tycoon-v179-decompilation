@@ -6073,30 +6073,6 @@ Languages["ru"] = {
       "translation": "Анимация"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Подпишитесь на нас"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Подписываемся..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Успешно подписались!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Нравится игра? Подпишитесь на нашу рассылку и узнавайте о наших новых играх."
-    },
-    {
-      "value": "email address",
-      "translation": "ваша электронная почта"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Подписаться"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Загрузить"
     },
@@ -6474,15 +6450,6 @@ Languages["ru"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Простите, мы все заняты"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Подписаться"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7252,6 +7219,7 @@ Languages["ru"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не удалось войти в вашу учетную запись Nintendo. Повторите попытку."
     }
+
   ]
 };
 Languages["ru_moderators"] = "Andrew Uvarov (Stormbird)";

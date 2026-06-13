@@ -6280,30 +6280,6 @@ Languages["ko"] = {
       "translation": "애니메이션"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "뉴스레터 구독신청"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "신청중..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "신청 완료!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "게임이 마음에 드시나요? 저희 뉴스레터를 구독신청하셔서 새 게임에 대한 정보를 바로 받아보세요."
-    },
-    {
-      "value": "email address",
-      "translation": "이메일 주소"
-    },
-    {
-      "value": "Sign up",
-      "translation": "구독신청"
-    },
-    {
       "value": "Load Anyway",
       "translation": "그냥 불러와요"
     },
@@ -6681,15 +6657,6 @@ Languages["ko"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "죄송합니다. 저희도 모두 바쁩니다."
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "구독"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7459,6 +7426,7 @@ Languages["ko"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "닌텐도 계정을 인증할 수 없습니다. 다시 시도해 주세요."
     }
+
   ]
 };
 Languages["ko_topContributors"] = "ricemaster87";

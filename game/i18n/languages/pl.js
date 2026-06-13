@@ -6335,30 +6335,6 @@ Languages["pl"] = {
       "translation": "Animacje"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Zamów newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Zapisywanie..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Zrobione!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Podoba ci się ta gra? Bądź na bieżąco z naszymi nowymi produkcjami, zamawiając newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "Adres e-mail"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Zapisz się"
-    },
-    {
       "value": "Tutorials",
       "translation": "Poradniki"
     },
@@ -6552,15 +6528,6 @@ Languages["pl"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Przepraszam, ale jesteśmy zajęci"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Subskrybuj"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7330,6 +7297,7 @@ Languages["pl"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nie udało się uwierzytelnić Twojego konta Nintendo. Spróbuj ponownie."
     }
+
   ]
 };
 Languages["pl_html"] = "<small>Translated by <a href=\"http://www.bdip.pl\">BDIP<a>.<small>";

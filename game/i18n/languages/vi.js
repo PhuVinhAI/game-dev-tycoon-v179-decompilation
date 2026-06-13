@@ -6280,30 +6280,6 @@ Languages["vi"] = {
       "translation": "Hoạt ảnh"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Đăng ký nhận bản tin của chúng tôi"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Đang đăng ký..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Đăng ký thành công!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Thích game này? Hãy đăng ký nhận bản tin của chúng tôi để cập nhật thông tin về các game mới sắp ra mắt của chúng tôi."
-    },
-    {
-      "value": "email address",
-      "translation": "Địa chỉ email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Đăng ký"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Tải bất kể"
     },
@@ -6673,15 +6649,6 @@ Languages["vi"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Xin lỗi, tất cả chúng tôi đều đang bận"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Đăng ký"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Bản tin Greenheart Games"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7857,5 +7824,6 @@ Languages["vi"] = {
       "value": "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.",
       "translation": "Cửa hàng số Steam của Valve đang bắt đầu thay đổi cách game PC được bán ra. Sau nhiều năm phụ thuộc vào hộp đĩa bán lẻ, ngày càng nhiều người chơi đã quen với việc mua và cập nhật game trực tuyến.{n}Giới phân tích dự đoán phân phối số sẽ mở ra con đường tốt hơn để các studio nhỏ tiếp cận người chơi, trong khi các nhà phát hành lớn đang theo dõi sát sự thay đổi này."
     }
+
   ]
 };

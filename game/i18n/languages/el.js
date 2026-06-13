@@ -6279,30 +6279,6 @@ Languages["el"] = {
       "translation": "Animations"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Κάντε εγγραφή στο newsletter μας"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Γίνεται εγγραφή..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Εγγραφή επιτυχής!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Σας αρέσει αυτό το παιχνίδι; Μείνετε ενημερωμένοι για καινούρια παιχνίδια από εμάς κάνοντας εγγραφή στο newsletter μας."
-    },
-    {
-      "value": "email address",
-      "translation": "διεύθυνση email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Εγγραφή"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Φόρτωση Παρόλα Αυτά"
     },
@@ -6544,15 +6520,6 @@ Languages["el"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Δυστυχώς, είμαστε όλοι απασχολημένοι"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Εγγραφή"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7322,6 +7289,7 @@ Languages["el"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Δεν είναι δυνατή η πιστοποίηση του λογαριασμού Nintendo. Δοκιμάστε ξανά."
     }
+
   ]
 };
 Languages["el_moderators"] = "Jim Iliadis";

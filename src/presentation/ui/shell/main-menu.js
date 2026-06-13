@@ -26,7 +26,6 @@
         menu.find(".newButton").clickExclOnce(function() { Sound.click();
           GameManager.resume(!0, !0);
           SplashScreen.isVisible() || UI.hideAboutBadge();
-          UI.closeNewsletterWidget();
           UI.hideMainMenuBanner();
           GameManager.startNewGame() });
         button = menu.find(".saveButton");
@@ -67,12 +66,11 @@
           onClose: function() {
             GameManager.resume(!0,
               !0);
-            // Ở splash: hiện lại widget newsletter + banner; trong game: ẩn đi
-            SplashScreen.isVisible() ? (UI.showNewsletterWidget(), UI.showMainMenuBanner()) : (UI.hideAboutBadge(), UI.closeNewsletterWidget());
+            // Ở splash: hiện lại banner; trong game: ẩn about badge
+            SplashScreen.isVisible() ? UI.showMainMenuBanner() : UI.hideAboutBadge();
             isOpen = !1
           },
           onOpen: function() { UI.showAboutBadge();
-            UI.showNewsletterWidget();
             UI.hideMainMenuBanner() }
         });
         isOpen = !0

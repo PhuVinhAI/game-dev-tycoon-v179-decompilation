@@ -240,14 +240,6 @@ label,
 	float: right;
 }
 
-#newsletterSignup {
-	direction: rtl;
-}
-
-	#newsletterSignup input {
-		direction: ltr;
-	}
-
 .loadSaveButton.load .saveSlotOptions {
 	left:-70px;
 }

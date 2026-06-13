@@ -6449,15 +6449,6 @@ Languages["nl"] = {
       "translation": "Sorry, we hebben het allemaal druk"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abonneren"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "Om naar het lab te gaan, raak je het scherm aan en sleep je naar links. Je kunt ook op het kleine informatielabel 'Onderzoekslab' onder in het scherm klikken."
     },
@@ -7225,6 +7216,7 @@ Languages["nl"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Authenticeren van je Nintendo-account niet mogelijk. Probeer het opnieuw."
     }
+
   ]
 };
 Languages["nl_moderators"] = "Line Liar 'Matthijs', Jay Cheetah";

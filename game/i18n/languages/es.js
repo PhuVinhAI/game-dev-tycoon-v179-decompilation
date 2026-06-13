@@ -6278,30 +6278,6 @@ Languages["es"] = {
       "translation": "Animaciones"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Suscribirse al newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Suscribiendose..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "¡Suscripción confirmada!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "¿Te gusta el juego? Entérate de nuevos juegos nuestros suscribiéndote al newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "correo electrónico"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Suscribirse"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Cargar igualmente"
     },
@@ -6543,15 +6519,6 @@ Languages["es"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Lo sentimos, estamos ocupados"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Suscribirse"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7321,6 +7288,7 @@ Languages["es"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "No se ha podido autenticar tu cuenta de Nintendo. Inténtalo de nuevo."
     }
+
   ]
 };
 Languages["es_moderators"] = "Fernando Belaza, Julián Cárdenas";

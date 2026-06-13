@@ -6279,30 +6279,6 @@ Languages["uk"] = {
       "translation": "Анімація"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Підпишіться на наші новини"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Оформлення підписки..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Підписку оформлено!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Подобається гра? Підпішіться на новини, щоб відслідковувати інформацію про наші нові проекти."
-    },
-    {
-      "value": "email address",
-      "translation": "електронна скринька"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Підписатись"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Все одно завантажити"
     },
@@ -6664,15 +6640,6 @@ Languages["uk"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Вибачте, ми всі зайняті"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Підписатися"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7442,6 +7409,7 @@ Languages["uk"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не вдається автентифікувати ваш обліковий запис Nintendo. Повторіть спробу."
     }
+
   ]
 };
 Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavorskyi 'Virake', Oleksandr Velychko 'Xray_StyleZ'";

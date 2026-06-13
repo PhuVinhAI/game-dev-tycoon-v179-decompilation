@@ -6278,30 +6278,6 @@ Languages["ptbr"] = {
       "translation": "Animações"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Cadastre-se para a nossa newsletter"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Cadastrando..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Cadastro concluído!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Gostou do jogo? Informe-se sobre os nossos novos jogos cadastrando-se para a nossa newsletter."
-    },
-    {
-      "value": "email address",
-      "translation": "endereço de email"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Cadastro"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Forçar Carregamento"
     },
@@ -6663,15 +6639,6 @@ Languages["ptbr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Desculpe, estamos todos ocupados."
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Assinar"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7441,6 +7408,7 @@ Languages["ptbr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Não foi possível autenticar sua conta Nintendo. Por favor, tente novamente."
     }
+
   ]
 };
 Languages["ptbr_moderators"] = "Guilherme Santos, Alexandre Maier, Vitor G. Vellozo, Antônio Lucas Araújo";

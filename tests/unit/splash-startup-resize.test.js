@@ -140,7 +140,6 @@ function createStartupSandbox() {
       },
     },
     UI: {
-      showNewsletterWidget() {},
       showMainMenuBanner() {},
       isPanelOpen() {
         return false;

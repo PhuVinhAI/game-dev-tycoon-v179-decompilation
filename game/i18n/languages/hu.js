@@ -6429,15 +6429,6 @@ Languages["hu"] = {
       "translation": "Sajnálom, mindannyian elfoglaltak vagyunk"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Feliratkozás"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "A labort úgy nyithatod meg, hogy a képernyőt balra húzod. Ugyanezt éred el úgy is, ha megérinted a képernyő alján lévő kis Kutató-fejlesztő labor ikont."
     },
@@ -7205,5 +7196,6 @@ Languages["hu"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo fiók hitelesítése nem lehetséges. Próbáld újra."
     }
+
   ]
 };

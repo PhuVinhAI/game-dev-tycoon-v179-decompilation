@@ -6279,30 +6279,6 @@ Languages["arsa"] = {
       "translation": "التحريك"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "قم بالتسجيل للحصول على آخر أخبارنا عبر البريد"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "يجري التسجيل..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "تم التسجيل بنجاح!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "أتحب هذه اللعبة؟ كن على إطلاع على آخر ألعابنا عبر التسجيل في خدمة الأخبار البريدية."
-    },
-    {
-      "value": "email address",
-      "translation": "عنوان البريد الإلكتروني"
-    },
-    {
-      "value": "Sign up",
-      "translation": "تسجيل"
-    },
-    {
       "value": "Load Anyway",
       "translation": "التحميل على أية حال"
     },
@@ -6664,15 +6640,6 @@ Languages["arsa"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "عفواً فنحن جميعاً مشغولون"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "الاشتراك"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter "
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7366,5 +7333,6 @@ Languages["arsa"] = {
       "value": "Message Queue",
       "translation": "قائمة انتظار الرسائل"
     }
+
   ]
 };

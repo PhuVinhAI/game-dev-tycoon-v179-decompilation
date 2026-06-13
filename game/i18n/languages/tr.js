@@ -6279,30 +6279,6 @@ Languages["tr"] = {
       "translation": "Animasyonlar"
     },
     {
-      "value": "Sign up to our newsletter",
-      "translation": "Haber bültenleri için kaydol"
-    },
-    {
-      "value": "Signing up...",
-      "translation": "Kayıt olunuyor..."
-    },
-    {
-      "value": "Signup successful!",
-      "translation": "Kayıt Başarılı!"
-    },
-    {
-      "value": "Like this game? Stay informed about new games coming from us by signing up to our newsletter.",
-      "translation": "Bu oyunu beğendiniz mi? Bültenimize kaydolarak tarafımızdan gönderilen yeni oyunlar hakkında sizi bilgilendirelim."
-    },
-    {
-      "value": "email address",
-      "translation": "e-posta adresi"
-    },
-    {
-      "value": "Sign up",
-      "translation": "Kaydol"
-    },
-    {
       "value": "Load Anyway",
       "translation": "Yine de Yükle"
     },
@@ -6544,15 +6520,6 @@ Languages["tr"] = {
     {
       "value": "Sorry, we are all busy",
       "translation": "Üzgünüm, meşgulüz"
-    },
-    {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Abone ol"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
     },
     {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
@@ -7322,6 +7289,7 @@ Languages["tr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo Hesabın için kimlik doğrulaması yapılamadı. Lütfen tekrar dene."
     }
+
   ]
 };
 Languages["tr_topContributors"] = "Baha Acur, Cenk Korkmaz, Fırat Dönmezer, Mehmet Ali Yeşildağ, Umut Cilak, Yiğit Tatlıpınar";

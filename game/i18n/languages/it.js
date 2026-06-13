@@ -6428,15 +6428,6 @@ Languages["it"] = {
       "translation": "Spiacenti, abbiamo tutti da fare"
     },
     {
-      "value": "Subscribe",
-      "comment": "button. Context: User confirms to subscribe to an e-mail newsletter",
-      "translation": "Iscriviti"
-    },
-    {
-      "value": "Greenheart Games Newsletter",
-      "translation": "Greenheart Games Newsletter"
-    },
-    {
       "value": "To visit the lab simply touch the screen and drag to the left. Alternatively, you can also click on the little R&D Lab information card at the bottom of the screen.",
       "translation": "Per visitare il laboratorio, tocca la schermata e trascinala verso sinistra. Altrimenti, puoi anche fare clic sulla piccola scheda informativa Laboratorio R&S in basso sullo schermo."
     },
@@ -7204,6 +7195,7 @@ Languages["it"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Impossibile autenticare il tuo account di Nintendo. Riprova."
     }
+
   ]
 };
 Languages["it_moderators"] = "Dario Gulotta 'DarioZ'";

@@ -229,9 +229,6 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       hideAboutBadge() {
         events.push('hideAboutBadge');
       },
-      closeNewsletterWidget() {
-        events.push('closeNewsletterWidget');
-      },
       hideMainMenuBanner() {
         events.push('hideMainMenuBanner');
       },
@@ -252,9 +249,6 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       },
       showAboutBadge() {
         events.push('showAboutBadge');
-      },
-      showNewsletterWidget() {
-        events.push('showNewsletterWidget');
       },
       showMainMenuBanner() {
         events.push('showMainMenuBanner');

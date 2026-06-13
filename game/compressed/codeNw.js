@@ -2411,7 +2411,6 @@ var SplashScreen = {},
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
-    UI.showNewsletterWidget();
     UI.showMainMenuBanner();
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
@@ -2484,7 +2483,6 @@ var SplashScreen = {},
         gameManager.loadInProgress = !1
       });
       UI.showAboutBadge();
-      UI.showNewsletterWidget();
       UI.showMainMenuBanner()
     }, 300)
   };
@@ -9072,7 +9070,6 @@ var UI = {};
   UI.isTransitionVisible; // QUIRK gốc: câu lệnh đọc thuộc tính vô tác dụng (chỉ mang tính "khai báo") — GIỮ
   // Overlay đen mờ dần VÀO (800ms) — dùng khi chuyển level/màn; gọi onComplete sau khi xong.
   UI.fadeInTransitionOverlay = function(onComplete) {
-    UI.closeNewsletterWidget();
     UI.hideMainMenuBanner();
     UI.isTransitionVisible = !0;
     $("#transitionOverlay").show().css({ opacity: 0 }).transition({ opacity: 1 },
@@ -9585,7 +9582,6 @@ var UI = {};
         menu.find(".newButton").clickExclOnce(function() { Sound.click();
           GameManager.resume(!0, !0);
           SplashScreen.isVisible() || UI.hideAboutBadge();
-          UI.closeNewsletterWidget();
           UI.hideMainMenuBanner();
           GameManager.startNewGame() });
         button = menu.find(".saveButton");
@@ -9626,12 +9622,11 @@ var UI = {};
           onClose: function() {
             GameManager.resume(!0,
               !0);
-            // Ở splash: hiện lại widget newsletter + banner; trong game: ẩn đi
-            SplashScreen.isVisible() ? (UI.showNewsletterWidget(), UI.showMainMenuBanner()) : (UI.hideAboutBadge(), UI.closeNewsletterWidget());
+            // Ở splash: hiện lại banner; trong game: ẩn about badge
+            SplashScreen.isVisible() ? UI.showMainMenuBanner() : UI.hideAboutBadge();
             isOpen = !1
           },
           onOpen: function() { UI.showAboutBadge();
-            UI.showNewsletterWidget();
             UI.hideMainMenuBanner() }
         });
         isOpen = !0
@@ -14854,63 +14849,6 @@ var UI = {};
         case -1:
           tmpK = "inadequate".localize() } tmpK && insights.push({ category: category, msg: "The effectiveness of our copy protection technology was {0}.".localize().format(tmpK) }) }
     return insights
-  }
-})();
-
-/**
- * Widget đăng ký newsletter (góc main menu) — chỉ hiện khi người chơi đã
- * "gắn bó" (có save vượt năm thứ 3) và chưa từng tắt widget.
- * Gửi email lên API Azure của Greenheart; thành công → tự ẩn vĩnh viễn.
- * LƯU Ý: `showing = !0` là implicit global từ bản gốc — giữ nguyên.
- */
-(function() {
-  var widgetElement;
-  // Chỉ hiện nếu chưa bị tắt và có ít nhất một save qua năm thứ 3
-  UI.showNewsletterWidget = function() { if (!UI.isNewsletterWidgetDisabled()) { var saveGames = GameManager.getSaveGames();
-      saveGames && saveGames.first(function(saveGame) { return saveGame && saveGame.currentWeek && 3 < Company.getDate(saveGame.currentWeek).year }) && UI._showNewsletterWidget() } };
-  UI.isNewsletterWidgetDisabled = function() { return DataStore.getValue("isNewsletterWidgetDisabled") };
-  UI.disableNewsletterWidget = function() { DataStore.setValue("isNewsletterWidgetDisabled", !0) };
-  UI._showNewsletterWidget = function() {
-    widgetElement = $("#newsletterSignup");
-    widgetElement.clearQueue();
-    showing = !0;
-    widgetElement.find(".newsletterIconText").removeAttr("style").text("Sign up to our newsletter".localize());
-    // Nút X: tắt vĩnh viễn widget
-    widgetElement.find(".deleteButton").clickExcl(function() { UI.disableNewsletterWidget();
-      widgetElement.transit({ opacity: 0 }, 400);
-      setTimeout(function() { widgetElement.hide() }, 400) });
-    widgetElement.find(".orangeButton").clickExcl(function() { submitSignup(widgetElement) });
-    widgetElement.find("input").on("focus", function(event) { $(document).click(function(event) { widgetElement.removeClass("active");
-        event.stopPropagation() });
-      widgetElement.click(function(event) { event.stopPropagation() }) });
-    widgetElement.on("mouseenter mouseleave touchstart", function(event) {
-      var isActive =
-        $(this).find("input").is(":focus") || "mouseenter" === event.type || "touchstart" === event.type;
-      $(this).toggleClass("active", isActive)
-    });
-    0 < widgetElement.length && (widgetElement.css("opacity", 0).show(), widgetElement.transit({ opacity: 1 }, 400))
-  };
-  UI.closeNewsletterWidget = function() { widgetElement && widgetElement.hide() };
-  // Gửi email đăng ký; "1" = thành công (hiện thông báo xanh rồi tự ẩn),
-  // ngược lại server trả chuỗi lỗi → hiện đỏ rồi cho nhập lại
-  var submitSignup = function(widget) {
-    widget.removeClass("active").off("mouseenter mouseleave touchstart").find(".newsletterIconText").text("Signing up...".localize()).css({ width: "auto", "margin-right": "10px" });
-    widget.children().effect("pulsate", { times: 10 }, 1500);
-    var email = widget.find("input").val();
-    $.ajax({
-      type: "GET",
-      url: "http://greenback.azurewebsites.net/api/newsletter/subscribe",
-      data: { list: "bpgZ4tZtAeBVss3M0t0PSA", email: email, "boolean": "true" },
-      cache: !1
-    }).complete(function(response) {
-      response = response.responseText;
-      widget.children().stop(!0, !0).css("opacity", "");
-      "1" == response ? (widget.find(".newsletterIconText").text("Signup successful!".localize()).typewrite({ delay: 20 }), widget.css("color", "darkgreen"), setTimeout(function() { widget.children().effect("pulsate", { times: 2 }, 400) }, 1500), setTimeout(function() { widget.transit({ opacity: 0 }, 500).hide();
-          UI.disableNewsletterWidget() },
-        2500)) : (widget.find(".newsletterIconText").text(response).typewrite({ delay: 20 }), widget.css("color", "red"), setTimeout(function() { widget.children().effect("pulsate", { times: 2 }, 400) }, 1500), setTimeout(function() { widget.find(".newsletterIconText").text("");
-        widget.removeAttr("style");
-        UI._showNewsletterWidget() }, 2500))
-    })
   }
 })();
 
