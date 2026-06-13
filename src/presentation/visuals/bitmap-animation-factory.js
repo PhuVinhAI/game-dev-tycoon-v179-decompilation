@@ -16,8 +16,7 @@
  *   chỉ body theo bodyVariant — đúng nguyên bản (bộ sprite đánh số theo đầu).
  * - createScreenAnimation trả undefined nếu không phải hướng NW hoặc level ngoài 1-4.
  * - draw() đệ quy tối đa 10 lần chờ spriteSheet tính frame; quá 10 → return undefined.
- * - CharacterNameVisual: textBaseline = "alphabetical" (giá trị không hợp lệ — chuẩn là
- *   "alphabetic"); nhân vật id 0 (người chơi) hiện tên rỗng.
+ * - CharacterNameVisual: nhân vật id 0 (người chơi) hiện tên rỗng.
  * - Nhiều biến/tham số bị minifier tái sử dụng — đặt tên tmpX + comment từng giai đoạn.
  */
 var BitmapAnimationFactory = {
@@ -191,10 +190,10 @@ CharacterNameVisual = function(character) { createjs.Container.apply(this, argum
     tmpF = createjs.Graphics.getHSL(0, 0, 34);
     tmpD = this.character.flags.expert ?
       "{0}({1})".format("" != displayName ? "\n" : "", Missions.getMissionWithId(this.character.flags.expert).name) : "";
-    // QUIRK: textBaseline = "alphabetical" — giá trị không hợp lệ (chuẩn là "alphabetic") — giữ.
+    // Dùng giá trị chuẩn để Chromium mới không cảnh báo CanvasTextBaseline.
     tmpD = new createjs.Text(displayName + tmpD, "bold 32pt {0}".format(fontFamily), tmpF);
     tmpD.textAlign = "center";
-    tmpD.textBaseline = "alphabetical";
+    tmpD.textBaseline = "alphabetic";
     this.addChildAt(tmpD, 0);
     this.scaleX = tmpB * CanvasManager.globalScale;
     this.scaleY = tmpB * CanvasManager.globalScale;

@@ -177,8 +177,34 @@ var CheatModKristof1104 = {};
 		unlockRnDLab();
 		unlockHwLab();
 	}		
+
+	function ensureConsoleDevelopmentResearch(){
+		if(!GameManager.company || !GameManager.company.researchCompleted || typeof Research == "undefined" || !Research.CustomEngine){
+			return;
+		}
+
+		if(GameManager.company.researchCompleted.indexOf(Research.CustomEngine) == -1){
+			GameManager.company.researchCompleted.push(Research.CustomEngine);
+		}
+
+		if(GameManager.company.availableResearch){
+			var index = GameManager.company.availableResearch.indexOf(Research.CustomEngine);
+			if(index != -1){
+				GameManager.company.availableResearch.splice(index, 1);
+			}
+		}
+	}
+
+	var oldShowDevelopConsoleMenu = UI.showDevelopConsoleMenu;
+	if(oldShowDevelopConsoleMenu){
+		UI.showDevelopConsoleMenu = function(){
+			ensureConsoleDevelopmentResearch();
+			return oldShowDevelopConsoleMenu.apply(this, arguments);
+		}
+	}
 	
 	function unlockHwLab(){
+		ensureConsoleDevelopmentResearch();
 		if(! GameManager.company.flags.hwLabUnlocked){
 			GameManager.company.flags.hwLabUnlocked = !0;
 			GameManager.company.flags.hwBudget = 0;

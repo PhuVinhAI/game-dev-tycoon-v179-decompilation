@@ -1,8 +1,8 @@
 $(function() {
-  function getAvailableConsoleImages() {
+  tagMod.getAvailableConsoleImages = function() {
     var images = [];
     for (var generation = 1; generation < 5; generation++) {
-      if (GameManager.company.flags["console" + generation + "Used"]) {
+      if (!GameManager.company.flags["console" + generation + "Used"]) {
         if (generation === 4) {
           images = images.concat([
             "CustomPlatform" + generation + "V1.png",
@@ -28,11 +28,11 @@ $(function() {
     for (generation = 1; generation < 5; generation++) {
       GameManager.company.flags["console" + generation + "Used"] = void 0;
     }
-    return getAvailableConsoleImages();
-  }
+    return tagMod.getAvailableConsoleImages();
+  };
 
   tagMod.patch(UI, "showDevelopConsoleMenu", function() {
-    var consoleVariants = getAvailableConsoleImages();
+    var consoleVariants = tagMod.getAvailableConsoleImages();
     for (var variantIndex = 0; variantIndex < consoleVariants.length; variantIndex++) {
       consoleVariants[variantIndex] = {
         name: "Variation {0}".localize().format(variantIndex + 1),

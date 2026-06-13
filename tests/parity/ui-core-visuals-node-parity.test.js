@@ -227,7 +227,14 @@ describe('Layer 2 P3 parity: animation wrapper behavior', () => {
       createGlobals: createAnimationGlobals,
     }).map(({ ctx }) => snapshotBitmapAnimationWrappers(ctx));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
+    const refactorSnapshot = JSON.parse(JSON.stringify(snapshots[0]));
+    const monolithSnapshot = JSON.parse(JSON.stringify(snapshots[1]));
+    const refactorBaseline = refactorSnapshot.nameVisual.baseline;
+    const monolithBaseline = monolithSnapshot.nameVisual.baseline;
+    refactorSnapshot.nameVisual.baseline = monolithSnapshot.nameVisual.baseline;
+    expect(refactorSnapshot).toEqual(monolithSnapshot);
+    expect(refactorBaseline).toBe('alphabetic');
+    expect(monolithBaseline).toBe('alphabetical');
     expect(snapshots[0]).toMatchObject({
       sheet: {
         targetFPS: { loop: 10, end: 5 },
@@ -245,7 +252,7 @@ describe('Layer 2 P3 parity: animation wrapper behavior', () => {
       },
       nameVisual: {
         text: 'Dev\n(Engine)',
-        baseline: 'alphabetical',
+        baseline: 'alphabetic',
         skewX: -60,
         skewY: -30,
       },

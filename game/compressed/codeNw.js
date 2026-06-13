@@ -17888,8 +17888,7 @@ spriteSheets.typingScreenL1 = {
  *   chỉ body theo bodyVariant — đúng nguyên bản (bộ sprite đánh số theo đầu).
  * - createScreenAnimation trả undefined nếu không phải hướng NW hoặc level ngoài 1-4.
  * - draw() đệ quy tối đa 10 lần chờ spriteSheet tính frame; quá 10 → return undefined.
- * - CharacterNameVisual: textBaseline = "alphabetical" (giá trị không hợp lệ — chuẩn là
- *   "alphabetic"); nhân vật id 0 (người chơi) hiện tên rỗng.
+ * - CharacterNameVisual: nhân vật id 0 (người chơi) hiện tên rỗng.
  * - Nhiều biến/tham số bị minifier tái sử dụng — đặt tên tmpX + comment từng giai đoạn.
  */
 var BitmapAnimationFactory = {
@@ -18063,10 +18062,10 @@ CharacterNameVisual = function(character) { createjs.Container.apply(this, argum
     tmpF = createjs.Graphics.getHSL(0, 0, 34);
     tmpD = this.character.flags.expert ?
       "{0}({1})".format("" != displayName ? "\n" : "", Missions.getMissionWithId(this.character.flags.expert).name) : "";
-    // QUIRK: textBaseline = "alphabetical" — giá trị không hợp lệ (chuẩn là "alphabetic") — giữ.
+    // Dùng giá trị chuẩn để Chromium mới không cảnh báo CanvasTextBaseline.
     tmpD = new createjs.Text(displayName + tmpD, "bold 32pt {0}".format(fontFamily), tmpF);
     tmpD.textAlign = "center";
-    tmpD.textBaseline = "alphabetical";
+    tmpD.textBaseline = "alphabetic";
     this.addChildAt(tmpD, 0);
     this.scaleX = tmpB * CanvasManager.globalScale;
     this.scaleY = tmpB * CanvasManager.globalScale;
@@ -19056,7 +19055,6 @@ var CharacterOverlay = function(character) {
  * - RNG điểm bay dùng chung MersenneTwister(0) mức module — seed cố định cho mọi worker.
  * - _spawnPoint dựng mảng tween nhưng không dùng/trả về (khác CharacterOverlay.spawnPoint).
  * - _doWork: gặp console cần bảo trì là return thoát hẳn — điểm dư của tick bị bỏ.
- * - updateVisual: textBaseline = "alphabetical" (giá trị không hợp lệ, chuẩn là "alphabetic").
  * - setRndLabPosition chèn case id 11 giữa 5 và 6, không có nhánh mặc định (hw lab có).
  * - Nhiều biến/tham số bị minifier tái sử dụng — đặt tên tmpX + comment từng giai đoạn.
  */
@@ -19265,9 +19263,9 @@ IsometricCompanyNameVisual = function() { createjs.Container.apply(this, argumen
     do var tmpD = "{0}pt {1}".format(tmpF, "Calibri"),
       tmpD = new createjs.Text(companyName, tmpD, "black"),
       tmpF = tmpF - 2; while (tmpD.getMeasuredWidth() > tmpC && 10 < tmpF);
-    // QUIRK: textBaseline = "alphabetical" — giá trị không hợp lệ (chuẩn là "alphabetic") — giữ.
+    // Dùng giá trị chuẩn để Chromium mới không cảnh báo CanvasTextBaseline.
     for (var tmpC = tmpF / 32, tmpF = useFlatStyle ? 1 : 5, i = 0; i < tmpF; i++) tmpD = createjs.Graphics.getHSL(0, 0, 0 == i ? 70 : 60 / i), useFlatStyle && (tmpD = createjs.Graphics.getHSL(0,
-      0, 41)), tmpD = new createjs.Text(companyName, "32pt {0}".format("Calibri"), tmpD), tmpD.textAlign = "center", tmpD.textBaseline = "alphabetical", tmpD.x += 1 * i, tmpD.y -= 1 * i, this.addChildAt(tmpD, 0);
+      0, 41)), tmpD = new createjs.Text(companyName, "32pt {0}".format("Calibri"), tmpD), tmpD.textAlign = "center", tmpD.textBaseline = "alphabetic", tmpD.x += 1 * i, tmpD.y -= 1 * i, this.addChildAt(tmpD, 0);
     this.skewY = 30;
     this.scaleX = tmpC * CanvasManager.globalScale;
     this.scaleY = tmpC * CanvasManager.globalScale;

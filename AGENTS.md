@@ -15,3 +15,17 @@
 - Khi thêm logic runtime mới, ưu tiên tách file nhỏ, namespace/global hiện có, adapter rõ ràng và test parity; không đổi bản chất gameplay, save/load, UI logic, mod API hoặc workflow người chơi nếu không được yêu cầu rõ.
 - Trước khi sửa game runtime core, đọc `docs/RUNTIME_SOURCE_MAP.md` và `build/parts.json` để nắm thứ tự load, global chính và file liên quan. File map chỉ là bản đồ định hướng để search/đọc đúng chỗ; không được đoán bừa từ map. Khi sửa tính năng hoặc bug cụ thể, phải đọc kỹ source thật và các dependency liên quan trước khi chỉnh. File map này chỉ áp dụng cho core runtime; không cần đọc source mod riêng nếu không sửa mod loader hoặc hành vi mod.
 - Khi thêm/xóa/đổi vị trí file runtime hoặc thay đổi global/load order quan trọng, chạy check/test liên quan trước. Nếu check ổn thì chạy `npm run docs:runtime-map` để cập nhật `docs/RUNTIME_SOURCE_MAP.md`, rồi chạy `npm run docs:runtime-map:check` để xác nhận file map khớp source hiện tại.
+
+## Agent skills
+
+### Issue tracker
+
+Issue và PRD được lưu bằng local markdown trong `.scratch/`. Xem `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Repo dùng bộ nhãn triage mặc định: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Xem `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Repo dùng layout single-context với `CONTEXT.md` ở root và ADR trong `docs/adr/`. Xem `docs/agents/domain.md`.
