@@ -9,7 +9,8 @@ Ngày chốt mốc tham chiếu: 2026-06-13.
 - [x] Game mới chạy local-only: không Steam, không cloud save, không workshop, không Greenworks/native Steam module.
 - [x] Gameplay, save/load, UI logic, balancing, timing, data ID, rendering/audio behavior và workflow người chơi hiện có là baseline bất biến.
 - [x] CẤM THAY ĐỔI bản chất gameplay, save/load, UI logic hoặc bất kỳ hành vi người chơi thấy được nào khi chỉ đang nâng core/runtime/API/dependency/module system.
-- [x] Save/load hiện có là baseline bất biến: CẤM THAY ĐỔI save schema, migrator, platform ID trong save, field save hoặc behavior load/save nếu không có quyết định riêng.
+- [x] Save/load hiện có là baseline bất biến: CẤM THAY ĐỔI save schema v8, tên field, ID platform/topic/research hoặc behavior load/save slot v8 nếu không có quyết định riêng.
+- [x] Baseline save cho lộ trình NW/ESM chỉ chốt **version 8** (`GameManager.VERSION = 8`). Save cũ v1–v7 **không** nằm trong phạm vi regression bắt buộc; migrator v1–v7 giữ trong code nhưng không cần test/smoke cho từng bước nâng runtime.
 - [x] Nếu API cũ hoặc logic lỗi thời cần sửa để chạy trên NW/core mới, phải bọc bằng adapter hoặc migration tương đương để kết quả runtime vẫn giữ nguyên bản chất.
 - [x] Nếu phát hiện bug thật trong core, được sửa như bug riêng có test chứng minh; bản sửa không được đổi gameplay, save/load, UI logic hoặc workflow ngoài phạm vi bug đó.
 - [x] Package npm là nguồn dependency chính; không commit vendor library thủ công nếu có package phù hợp.
@@ -98,14 +99,18 @@ Các mốc dưới đây là trạng thái kiểm tra ngày 2026-06-13, phải c
 - [ ] Smoke web qua trình duyệt và xác nhận main menu boot được nếu web vẫn là target.
 - [x] Smoke desktop runtime thủ công: game boot/chạy ổn theo xác nhận trực quan ngày 2026-06-13.
 
-## Giai đoạn 1: khóa save/load hiện có
+## Giai đoạn 1: khóa save/load version 8
 
-- [ ] Ghi snapshot save/load hiện tại làm baseline trước khi đổi runtime.
-- [ ] Viết regression test cho migrator hiện có, serializer, desktop/mobile converter và load/save slot.
-- [ ] Tạo `storage-adapter` nếu cần cho NW mới, nhưng adapter phải giữ nguyên dữ liệu đọc/ghi.
-- [ ] Không đổi `GameManager.VERSION`, schema save, tên field, ID platform/topic/research hoặc migration behavior nếu không có quyết định riêng đã tách khỏi lộ trình nâng core.
-- [ ] Nếu phát hiện bug thật trong save/load, sửa như bug riêng và chứng minh bằng test tối thiểu; bản chất save/load hợp lệ đang có vẫn phải giữ nguyên.
-- [ ] Xác nhận save cũ đang được hỗ trợ vẫn load được sau mỗi bước nâng runtime.
+Phạm vi: chỉ save **v8** (format hiện tại). Save v1–v7 không regression bắt buộc trong lộ trình này.
+
+- [x] Ghi snapshot save v8 làm baseline trước khi đổi runtime (`tests/fixtures/save-baseline/v8-minimal.json`).
+- [x] Viết regression test contract v8: `GameManager.VERSION`, key DataStore (`slot_*` / header slot), `SaveGameData` header, body keys top-level (`tests/save-load-baseline.test.js`).
+- [x] Regression serializer, desktop/mobile converter và load/save slot v8 vẫn chạy qua test parity hiện có (`serializers-parity`, `persistence-core-parity`, `game-manager-native-parity`).
+- [ ] Tạo `storage-adapter` nếu cần cho NW mới (chuyển sang Giai đoạn 2); adapter phải giữ nguyên dữ liệu đọc/ghi slot v8.
+- [x] Không đổi `GameManager.VERSION = 8`, schema save v8, tên field, ID platform/topic/research trong save v8.
+- [ ] Nếu phát hiện bug thật trong save/load v8, sửa như bug riêng và chứng minh bằng test tối thiểu.
+- [x] ~~Xác nhận save cũ v1–v7 vẫn load được sau mỗi bước nâng runtime~~ — **ngoài phạm vi** (đã chốt chỉ quan tâm v8).
+- [x] ~~Regression migrator v1→v8 từng bước~~ — **ngoài phạm vi** (migrator giữ nguyên trong code, không test bắt buộc).
 
 ## Giai đoạn 2: runtime adapter và NW mới
 
@@ -197,7 +202,7 @@ Các mốc dưới đây là trạng thái kiểm tra ngày 2026-06-13, phải c
 - [ ] Desktop NW mới boot tới main menu.
 - [ ] New game vào được garage level 1.
 - [ ] Tạo game nhỏ, chờ ra review và sales vài tuần.
-- [ ] Save/load hiện có hoạt động như cũ.
+- [ ] Save/load slot **v8** hoạt động như cũ sau khi nâng core/runtime.
 - [ ] Không còn code path Steam/cloud/workshop trong runtime chính.
 - [ ] Đổi ngôn ngữ không lỗi.
 - [ ] Build web smoke xanh nếu web còn là target.
@@ -221,5 +226,5 @@ Các mốc dưới đây là trạng thái kiểm tra ngày 2026-06-13, phải c
 - [ ] `game/steamIntegration/` không còn được runtime chính load.
 - [ ] Code cloud save/workshop/Steam đã bị xóa hoặc tách khỏi build chính.
 - [ ] Dependency vendor cũ trong `game/Scripts` và `game/libs` đã được thay bằng npm package hoặc code mới.
-- [ ] Save/load hiện có có regression test xanh sau khi nâng core/runtime.
+- [ ] Save/load slot **v8** có regression test xanh sau khi nâng core/runtime.
 - [ ] README, docs architecture và checklist mặc định đã cập nhật theo runtime local-only mới.
