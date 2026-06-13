@@ -55,27 +55,28 @@ var PlatformShim = {};
         err
       );
     };
-    PlatformShim.openUrlExternal = function (url) {};
+    PlatformShim.openUrlExternal = function (url) {
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw() && NwAdapter.isAvailable()) {
+        NwAdapter.openExternal(url);
+      }
+    };
     // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
-      if (!hasNodeRuntime()) return !1;
-      var win = require('nw.gui').Window.get();
-      win.toggleFullscreen();
-      return win.isFullscreen;
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw() && NwAdapter.isAvailable()) {
+        return NwAdapter.toggleFullscreen();
+      }
+      return !1;
     };
     PlatformShim.getVersion = function () {
       return '1.7.9';
     };
     PlatformShim.restartApp = function () {
-      if (!hasNodeRuntime()) {
-        window.location.reload();
-        return;
-      }
-      require('nw.gui').Window.get().reload(3);
+      NwAdapter.reloadApp(3);
     };
     PlatformShim.terminateApp = function () {
-      if (!hasNodeRuntime()) return;
-      require('nw.gui').App.closeAllWindows();
+      if (RuntimeEnv.isDesktopNw && RuntimeEnv.isDesktopNw()) {
+        NwAdapter.closeAllWindows();
+      }
     };
     // Đường dẫn file script đang chạy (bỏ tiền tố file:/// và các "../")
     PlatformShim.getScriptFile = function (resolvePath) {
@@ -101,7 +102,10 @@ var PlatformShim = {};
   PlatformShim.hasNode = hasNodeRuntime;
   PlatformShim.ISWIN8 = !1;
   PlatformShim.ISLOWRES = GameFlags.IS_LOW_RES;
-  PlatformShim.IS_MOBILE_WEBVIEW = !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
+  PlatformShim.IS_MOBILE_WEBVIEW =
+    RuntimeEnv.isAndroid && RuntimeEnv.isAndroid()
+      ? !0
+      : !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
   PlatformShim.isTouchCapable = function () {
     return !!(
       ('undefined' != typeof window && 'ontouchstart' in window) ||

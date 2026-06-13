@@ -1,71 +1,84 @@
 /**
- * Copy the installed NW.js runtime next to the in-repo game payload.
+ * Copy NW.js runtime next to the in-repo game payload.
  *
- * The legacy game resolves several folders from path.dirname(process.execPath).
- * For dev runs we therefore keep nw.exe beside game/package.json so mods/temp
- * resolve to gdt-core/game instead of the installed game folder.
+ * Ưu tiên package npm `nw` (node_modules/nw/nwjs-v*). Fallback: thư mục cài game cha
+ * qua biến môi trường GDT_RUNTIME_ROOT.
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const coreRoot = resolve(__dirname, '..');
 const gameRoot = join(coreRoot, 'game');
+const manifest = JSON.parse(readFileSync(join(coreRoot, 'build/nw-runtime.manifest.json'), 'utf8'));
 const defaultRuntimeRoot = resolve(coreRoot, '..');
-const runtimeRoot = resolve(process.env.GDT_RUNTIME_ROOT || defaultRuntimeRoot);
+const fallbackRuntimeRoot = resolve(process.env[manifest.fallbackEnvVar] || defaultRuntimeRoot);
+const npmPackageRoot = join(coreRoot, 'node_modules', manifest.npmPackage);
+const skipNames = new Set(manifest.skipNames || []);
 
-const requiredRuntimeFiles = [
-  'nw.exe',
-  'nw.pak',
-  'ffmpegsumo.dll',
-  'icudt.dll',
-  'libEGL.dll',
-  'libGLESv2.dll',
-];
+function findNpmNwjsRoot() {
+  if (!existsSync(npmPackageRoot)) return null;
+  const nwjsDir = readdirSync(npmPackageRoot).find((entry) => entry.startsWith(manifest.sourceDirPattern));
+  return nwjsDir ? join(npmPackageRoot, nwjsDir) : null;
+}
 
-const optionalRuntimeFiles = [
-  'GameDevTycoon.exe',
-];
+function shouldSkip(name) {
+  return skipNames.has(name) || name.endsWith('.zip');
+}
 
-function copyRuntimeFile(fileName, required = true) {
-  const source = join(runtimeRoot, fileName);
-  const target = join(gameRoot, fileName);
-  if (!existsSync(source)) {
-    if (required) {
-      throw new Error(`Missing runtime file: ${source}`);
+function copyRuntimeEntry(sourceRoot, relativePath = '') {
+  const sourceDir = join(sourceRoot, relativePath);
+  for (const entry of readdirSync(sourceDir, { withFileTypes: true })) {
+    if (shouldSkip(entry.name)) continue;
+
+    const relativeEntry = relativePath ? join(relativePath, entry.name) : entry.name;
+    const source = join(sourceRoot, relativeEntry);
+    const target = join(gameRoot, relativeEntry);
+
+    if (entry.isDirectory()) {
+      if (relativePath === '' && entry.name === 'locales' && !manifest.copyLocales) continue;
+      mkdirSync(target, { recursive: true });
+      copyRuntimeEntry(sourceRoot, relativeEntry);
+      continue;
     }
-    console.log(`[setup-dev-runtime] skip optional missing: ${source}`);
-    return;
+
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(source, target);
+    console.log(`[setup-dev-runtime] ${source} -> ${target}`);
   }
-  copyFileSync(source, target);
-  console.log(`[setup-dev-runtime] ${source} -> ${target}`);
+}
+
+function resolveRuntimeRoot() {
+  const npmRoot = findNpmNwjsRoot();
+  if (npmRoot) {
+    console.log(`[setup-dev-runtime] using npm package at ${npmRoot}`);
+    return npmRoot;
+  }
+  console.log(`[setup-dev-runtime] npm runtime missing, fallback ${fallbackRuntimeRoot}`);
+  return fallbackRuntimeRoot;
+}
+
+function assertExecutablePresent(sourceRoot) {
+  const executableName = manifest.executables[process.platform] || manifest.executables.linux;
+  const executablePath = join(sourceRoot, executableName);
+  if (!existsSync(executablePath)) {
+    throw new Error(`Missing runtime executable: ${executablePath}`);
+  }
 }
 
 if (!existsSync(gameRoot)) {
   throw new Error(`Missing game payload: ${gameRoot}`);
 }
 
-for (const fileName of requiredRuntimeFiles) {
-  copyRuntimeFile(fileName);
-}
-
-for (const fileName of optionalRuntimeFiles) {
-  copyRuntimeFile(fileName, false);
-}
-
-const runtimeLocales = join(runtimeRoot, 'locales');
-const devLocales = join(gameRoot, 'locales');
-if (existsSync(runtimeLocales)) {
-  mkdirSync(devLocales, { recursive: true });
-  for (const fileName of readdirSync(runtimeLocales)) {
-    copyFileSync(join(runtimeLocales, fileName), join(devLocales, fileName));
-  }
-  console.log(`[setup-dev-runtime] ${runtimeLocales} -> ${devLocales}`);
-}
+const runtimeRoot = resolveRuntimeRoot();
+assertExecutablePresent(runtimeRoot);
+copyRuntimeEntry(runtimeRoot);
 
 for (const dirName of ['temp']) {
   const dir = join(gameRoot, dirName);
   mkdirSync(dir, { recursive: true });
   console.log(`[setup-dev-runtime] ensured ${basename(dir)}/`);
 }
+
+console.log(`[setup-dev-runtime] NW ${manifest.nwVersion} ready in ${gameRoot}`);

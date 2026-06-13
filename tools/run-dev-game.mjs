@@ -1,7 +1,7 @@
 /**
- * Build and launch the in-repo Game Dev Tycoon payload with the local NW.js runtime.
+ * Build and launch the in-repo Game Dev Tycoon payload with NW.js.
  */
-import { existsSync, mkdirSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync } from 'fs';
 import http from 'http';
 import { dirname, join, resolve } from 'path';
 import { spawnSync, spawn } from 'child_process';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const coreRoot = resolve(__dirname, '..');
 const gameRoot = join(coreRoot, 'game');
-const nwExe = join(gameRoot, 'nw.exe');
+const manifest = JSON.parse(readFileSync(join(coreRoot, 'build/nw-runtime.manifest.json'), 'utf8'));
 const rawArgs = process.argv.slice(2);
 const args = new Set(rawArgs);
 const devtoolsEnabled = !args.has('--no-devtools');
@@ -31,6 +31,49 @@ function getArgValue(name, fallback) {
   }
 
   return fallback;
+}
+
+function getNwCliPath() {
+  return join(coreRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'nw.cmd' : 'nw');
+}
+
+function getCopiedNwExePath() {
+  const executableName = manifest.executables[process.platform] || manifest.executables.linux;
+  return join(gameRoot, pathBasename(executableName));
+}
+
+function pathBasename(filePath) {
+  return filePath.replace(/\\/g, '/').split('/').pop();
+}
+
+function resolveNwLaunchCommand() {
+  const copiedExe = getCopiedNwExePath();
+  if (existsSync(copiedExe)) {
+    return { command: copiedExe, args: nwArgs, cwd: gameRoot, label: copiedExe };
+  }
+
+  const nwCli = getNwCliPath();
+  if (existsSync(nwCli)) {
+    return { command: nwCli, args: [...nwArgs], cwd: gameRoot, label: nwCli };
+  }
+
+  return null;
+}
+
+function ensureRuntimeReady() {
+  if (args.has('--setup-runtime')) {
+    runNodeScript('setup-dev-runtime.mjs');
+  }
+
+  let launch = resolveNwLaunchCommand();
+  if (launch) return launch;
+
+  runNodeScript('setup-dev-runtime.mjs');
+  launch = resolveNwLaunchCommand();
+  if (!launch) {
+    throw new Error('Không tìm thấy NW.js runtime. Chạy npm install và thử lại.');
+  }
+  return launch;
 }
 
 function runNodeScript(scriptName, scriptArgs = []) {
@@ -171,9 +214,9 @@ async function openDevtoolsPage() {
   openUrl(url);
 }
 
-function spawnGame(stdio) {
-  return spawn(nwExe, nwArgs, {
-    cwd: gameRoot,
+function spawnGame(launch, stdio) {
+  return spawn(launch.command, launch.args, {
+    cwd: launch.cwd,
     detached: stdio === 'ignore',
     stdio,
     windowsHide: false,
@@ -184,9 +227,7 @@ if (!existsSync(gameRoot)) {
   throw new Error(`Missing game payload: ${gameRoot}`);
 }
 
-if (args.has('--setup-runtime') || !existsSync(nwExe)) {
-  runNodeScript('setup-dev-runtime.mjs');
-}
+const launch = ensureRuntimeReady();
 
 if (!args.has('--no-build')) {
   runBuild();
@@ -196,14 +237,14 @@ for (const dirName of ['temp']) {
   mkdirSync(join(gameRoot, dirName), { recursive: true });
 }
 
-console.log(`[dev:game] launch ${nwExe}`);
+console.log(`[dev:game] launch ${launch.label}`);
 console.log(`[dev:game] cwd ${gameRoot}`);
 if (devtoolsEnabled) {
   console.log(`[dev:game] remote debugging ${getDebugRootUrl()}`);
 }
 
 if (args.has('--wait')) {
-  const child = spawnGame('inherit');
+  const child = spawnGame(launch, 'inherit');
   if (shouldOpenDevtools) {
     openDevtoolsPage().catch((error) => {
       console.log(`[dev:game] không tự mở được DevTools: ${error.message}`);
@@ -216,7 +257,7 @@ if (args.has('--wait')) {
   process.exit(exitCode);
 }
 
-const child = spawnGame('ignore');
+const child = spawnGame(launch, 'ignore');
 child.unref();
 
 if (shouldOpenDevtools) {

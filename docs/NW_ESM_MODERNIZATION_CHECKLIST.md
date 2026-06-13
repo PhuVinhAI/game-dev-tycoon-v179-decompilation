@@ -114,17 +114,18 @@ Phạm vi: chỉ save **v8** (format hiện tại). Save v1–v7 không regressi
 
 ## Giai đoạn 2: runtime adapter và NW mới
 
-- [ ] Tạo `src/platform/runtime-env.js` để phát hiện `desktop-nw`, `web`, `android`.
-- [ ] Tạo `src/platform/nw-adapter.js` bọc: open external URL, fullscreen, reload, close app, app path, user data path, DevTools.
-- [ ] Thay `require("nw.gui").Window.get()` bằng adapter.
-- [ ] Thay `require("nw.gui").App.closeAllWindows()` bằng adapter.
-- [ ] Thay `require("nw.gui").Shell.openExternal(...)` bằng adapter.
-- [ ] Đổi cách cài runtime sang package/script rõ ràng thay vì phụ thuộc binary ở thư mục cha.
-- [ ] Cập nhật `tools/setup-dev-runtime.mjs` để đọc manifest runtime mới, không hard-code danh sách file cũ.
-- [ ] Cập nhật `tools/run-dev-game.mjs` để launch NW mới và mở DevTools bằng endpoint remote debugging hiện tại.
-- [ ] Cập nhật `game/package.json` cho manifest NW mới.
-- [ ] Kiểm tra quyền Node trong DOM theo tài liệu NW mới.
-- [ ] Tick giai đoạn này khi menu, new game, save/load hiện có, UI flow, audio cơ bản và canvas level 1 chạy như cũ trên NW mới.
+- [x] Tạo `src/platform/runtime-env.js` để phát hiện `desktop-nw`, `web`, `android`.
+- [x] Tạo `src/platform/nw-adapter.js` bọc: open external URL, fullscreen, reload, close app, focus window, clear cache, window close hook.
+- [x] Thay `require("nw.gui").Window.get()` trong `src/core/platform-shim.js` và `src/boot/splash-startup.js` bằng adapter.
+- [x] Thay `require("nw.gui").App.closeAllWindows()` bằng adapter.
+- [x] Thay `require("nw.gui").Shell.openExternal(...)` bằng adapter (qua `PlatformShim.openUrlExternal`).
+- [x] Thêm dependency dev `nw@0.112.0` và manifest `build/nw-runtime.manifest.json`.
+- [x] Cập nhật `tools/setup-dev-runtime.mjs` đọc manifest và ưu tiên runtime từ npm package.
+- [x] Cập nhật `tools/run-dev-game.mjs` launch NW qua `nw.cmd` hoặc binary đã copy.
+- [x] Cập nhật `game/package.json` chromium-args cho remote debugging NW mới.
+- [x] Test unit `tests/platform-runtime.test.js` cho RuntimeEnv và NwAdapter.
+- [ ] Smoke desktop NW 0.112: menu, new game, save/load v8, UI flow, audio cơ bản, canvas level 1 chạy như cũ.
+- [ ] Kiểm tra quyền Node trong DOM theo tài liệu NW mới (fs/path trong splash EULA vẫn hoạt động).
 
 ## Giai đoạn 3: dựng ESM build chính
 

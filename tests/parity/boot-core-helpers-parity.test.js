@@ -67,14 +67,19 @@ describe('Layer 2 P3 parity: boot/core helper behavior', () => {
   });
 
   it('keeps PlatformShim browser branch behavior in sync', () => {
-    const snapshot = snapshotPlatformShim(loadRefactorRuntime(['src/core/platform-shim.js'], createPlatformShimGlobals()));
+    const snapshot = snapshotPlatformShim(
+      loadRefactorRuntime(
+        ['src/platform/runtime-env.js', 'src/platform/nw-adapter.js', 'src/core/platform-shim.js'],
+        createPlatformShimGlobals()
+      )
+    );
 
     expect(snapshot).toMatchObject({
       userName: 'Player',
       html: '<b>x</b>',
       xhrCalls: ['fail'],
       alerts: ['hello'],
-      opened: [],
+      opened: ['https://example.test'],
       fullscreen: true,
       versionFallback: '1.7.9',
       versionLoaded: '1.7.9',
@@ -364,7 +369,7 @@ function createPlatformShimGlobals() {
     window: {},
     document: { currentScript: { src: 'file:///C:/game/../scripts/app.js' } },
     navigator: { userAgent: 'NW.js test', platform: 'Win32', maxTouchPoints: 0 },
-    process: { execPath: 'C:/game/nw.exe', versions: { node: '22.0.0' }, platform: 'win32' },
+    process: { execPath: 'C:/game/nw.exe', versions: { node: '22.0.0', nw: '0.112.0' }, platform: 'win32' },
     alert(message) {
       state.alerts.push(message);
     },

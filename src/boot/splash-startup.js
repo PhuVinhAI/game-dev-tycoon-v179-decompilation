@@ -67,9 +67,13 @@ var SplashScreen = {},
   // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
   function onGameReady() {
     // Setting "windowed" = true nghĩa là đang fullscreen từ phiên trước -> toggle lại
-    try { var nwWindow = require("nw.gui").Window.get(),
-        windowedSetting = DataStore.getValue("windowed"); try {!0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {} nwWindow.focus() } catch (err) {} $("#commandsAppBar")[0].disabled = !1;
-    nwWindow = $("#splashScreen"); // tái sử dụng biến (quirk gốc): giờ là phần tử splash
+    try {
+      var windowedSetting = DataStore.getValue("windowed");
+      try { !0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {}
+      NwAdapter.focusWindow();
+    } catch (err) {}
+    var splashElement = $("#splashScreen");
+    $("#commandsAppBar")[0].disabled = !1;
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
@@ -79,8 +83,8 @@ var SplashScreen = {},
       isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
       gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
       GameManager.pause(!0);
-      enableContinueGame(nwWindow, gameToContinue);
-      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(nwWindow);
+      enableContinueGame(splashElement, gameToContinue);
+      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(splashElement);
     GameManager.startDrawLoop()
   }
   CustomAlert.init();
@@ -193,9 +197,12 @@ var SplashScreen = {},
     return result
   };
   // Autosave trước khi đóng cửa sổ NW.js
-  if (PlatformShim.hasNode && PlatformShim.hasNode()) { var appWindow = require("nw.gui").Window.get();
-    appWindow.on("close", function() { GameManager.autoSave();
-      appWindow.close(!0) }) }
+  if (PlatformShim.hasNode && PlatformShim.hasNode() && NwAdapter.isAvailable()) {
+    NwAdapter.onWindowClose(function() {
+      GameManager.autoSave();
+      NwAdapter.closeWindow(!0);
+    });
+  }
   // Chặn cuộn ngang (trackpad) và click chuột giữa
   document.addEventListener("DOMMouseScroll", function(event) { event.axis == event.HORIZONTAL_AXIS && (event.stopPropagation(), event.preventDefault(), event.cancelBubble = !1); return !1 }, !1);
   document.onmousedown = function(event) { 2 == event.which && event.preventDefault() }

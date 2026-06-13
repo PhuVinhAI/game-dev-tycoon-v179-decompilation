@@ -2,6 +2,8 @@
   "src/boot/copyright.js",
   "src/boot/game-flags.js",
   "src/boot/polyfills.js",
+  "src/platform/runtime-env.js",
+  "src/platform/nw-adapter.js",
   "src/core/logger.js",
   "src/core/platform-shim.js",
   "src/core/error-reporting.js",

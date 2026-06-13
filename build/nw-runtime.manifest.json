@@ -1,0 +1,13 @@
+{
+  "nwVersion": "0.112.0",
+  "npmPackage": "nw",
+  "sourceDirPattern": "nwjs-v",
+  "executables": {
+    "win32": "nw.exe",
+    "darwin": "nw.app/Contents/MacOS/nwjs",
+    "linux": "nw"
+  },
+  "skipNames": ["credits.html"],
+  "copyLocales": true,
+  "fallbackEnvVar": "GDT_RUNTIME_ROOT"
+}
