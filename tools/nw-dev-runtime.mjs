@@ -18,18 +18,16 @@ export function getExecutableName(manifest) {
   return manifest.executables[process.platform] || manifest.executables.linux;
 }
 
+function getSdkDirName(manifest) {
+  return `nwjs-sdk-v${manifest.nwVersion}-${getHostPlatform()}-${getHostArch()}`;
+}
+
 export function findSdkRoot(manifest = loadNwManifest()) {
   const npmRoot = getNwPackageRoot(manifest);
   if (!existsSync(npmRoot)) return null;
 
-  const match = readdirSync(npmRoot).find((entry) => {
-    if (!entry.startsWith(manifest.sdkDirPattern || 'nwjs-sdk-v') || entry.endsWith('.zip')) return false;
-    return statSync(join(npmRoot, entry)).isDirectory();
-  });
-
-  if (!match) return null;
-
-  const sdkRoot = join(npmRoot, match);
+  const sdkRoot = join(npmRoot, getSdkDirName(manifest));
+  if (!existsSync(sdkRoot) || !statSync(sdkRoot).isDirectory()) return null;
   const executable = join(sdkRoot, getExecutableName(manifest));
   return existsSync(executable) ? sdkRoot : null;
 }
@@ -52,7 +50,7 @@ function clearBrokenSdkCache(manifest) {
   }
 
   for (const entry of readdirSync(npmRoot)) {
-    if (!entry.startsWith(manifest.sdkDirPattern || 'nwjs-sdk-v') || entry.endsWith('.zip')) continue;
+    if (entry !== getSdkDirName(manifest)) continue;
     const dir = join(npmRoot, entry);
     if (statSync(dir).isDirectory() && !existsSync(join(dir, getExecutableName(manifest)))) {
       rmSync(dir, { recursive: true, force: true });

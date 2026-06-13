@@ -4,7 +4,7 @@
 
 | Thành phần | Công nghệ |
 |---|---|
-| Desktop shell | Installed Game Dev Tycoon NW.js runtime (`nw.exe` / `GameDevTycoon.exe`) |
+| Desktop shell | NW.js SDK 0.112 local runtime |
 | Android shell | Capacitor WebView |
 | Entry HTML | `game/defaultBrowser.html` |
 | Game logic | `game/compressed/codeNw.js`, built from `src/` |
@@ -25,7 +25,7 @@ js/GDT.js
 js/modSupport.js
 ```
 
-`codeNw.js` is a legacy global script. The game runtime does not consume ESM directly.
+`codeNw.js` là legacy global script được ghép theo thứ tự trong `build/parts.json`.
 
 `i18n/languages.js` is a generated runtime bundle. Its editable sources are split by language under `game/i18n/languages/`, then rebuilt by `npm run build:i18n` or any normal `npm run build`.
 
@@ -61,14 +61,14 @@ Khi thay đổi một bề mặt tương thích, cần có migration/default han
 
 ## Game Payload
 
-`game/` contains the web/runtime payload needed for development: HTML, CSS, JS libraries, images, audio, animation assets, i18n and local mod API.
+`game/` chứa payload runtime cần để phát triển: HTML, CSS, JS libraries, images, audio, animation assets, i18n và local mod API.
 
 Ignored runtime data:
 
 - `game/temp/`
-- runtime binaries in the installed game folder
+- runtime binaries sinh ra dưới `game/`
 
-Use `npm run export:game` to copy the repo payload back to the installed game folder.
+Mặc định dùng `npm run dev:game` để chạy trực tiếp từ repo. `npm run export:game` chỉ dùng khi cần copy payload sang thư mục game cha.
 
 ## Android Payload
 

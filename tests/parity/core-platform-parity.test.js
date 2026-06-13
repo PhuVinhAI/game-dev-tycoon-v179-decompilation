@@ -240,7 +240,13 @@ function createFeatureRegistryLogger() {
 function extractStateSlice() {
   const source = readFileSync(join(repoRoot, 'src/_monolith/beautified.js'), 'utf8');
   const start = source.indexOf('State = { GameStarting:');
-  const end = source.indexOf(';\n(function()', start);
+  const end = findLineEndingAgnostic(source, ';\n(function()', start);
   if (start < 0 || end < 0) throw new Error('Cannot find State slice in monolith');
   return source.slice(start, end + 1);
+}
+
+function findLineEndingAgnostic(source, marker, fromIndex = 0) {
+  return source.indexOf(marker, fromIndex) >= 0
+    ? source.indexOf(marker, fromIndex)
+    : source.indexOf(marker.replace(/\n/g, '\r\n'), fromIndex);
 }

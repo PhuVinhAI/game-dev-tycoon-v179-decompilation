@@ -294,17 +294,29 @@ function withoutLegacyProjectAnalytics(source) {
 }
 
 function sliceMonolithSource(startMarker, endMarker, endOffset = 0) {
-  const start = monolithSource.indexOf(startMarker);
+  const start = findLineEndingAgnostic(monolithSource, startMarker);
   if (start < 0) throw new Error(`Cannot find monolith slice start: ${startMarker}`);
-  const end = monolithSource.indexOf(endMarker, start);
+  const end = findLineEndingAgnostic(monolithSource, endMarker, start);
   if (end < 0) throw new Error(`Cannot find monolith slice end: ${endMarker}`);
   return monolithSource.slice(start, end + endOffset);
 }
 
 function sliceMonolithSourceAfter(startMarker, endMarker) {
-  const start = monolithSource.indexOf(startMarker);
+  const startMatch = findLineEndingAgnosticMatch(monolithSource, startMarker);
+  const start = startMatch.index;
   if (start < 0) throw new Error(`Cannot find monolith slice start: ${startMarker}`);
-  const end = monolithSource.indexOf(endMarker, start);
+  const end = findLineEndingAgnostic(monolithSource, endMarker, start);
   if (end < 0) throw new Error(`Cannot find monolith slice end: ${endMarker}`);
-  return monolithSource.slice(start + startMarker.length, end);
+  return monolithSource.slice(start + startMatch.marker.length, end);
+}
+
+function findLineEndingAgnostic(source, marker, fromIndex = 0) {
+  return findLineEndingAgnosticMatch(source, marker, fromIndex).index;
+}
+
+function findLineEndingAgnosticMatch(source, marker, fromIndex = 0) {
+  var index = source.indexOf(marker, fromIndex);
+  if (index >= 0) return { index, marker };
+  var crlfMarker = marker.replace(/\n/g, '\r\n');
+  return { index: source.indexOf(crlfMarker, fromIndex), marker: crlfMarker };
 }

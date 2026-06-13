@@ -6,7 +6,7 @@
   "normalDirPattern": "nwjs-v",
   "executables": {
     "win32": "nw.exe",
-    "darwin": "nw.app/Contents/MacOS/nwjs",
+    "darwin": "nwjs.app/Contents/MacOS/nwjs",
     "linux": "nw"
   },
   "skipNames": ["credits.html"],

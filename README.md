@@ -11,7 +11,7 @@ Repo này chứa:
 - `game/i18n/languages/`: source bản dịch tách theo ngôn ngữ; build lại thành `game/i18n/languages.js`.
 - `tests/`: test core/behavior/unit chạy trong Node/Vitest.
 
-Repo này không track runtime binary của bản cài thật như `nw.exe`, `GameDevTycoon.exe`, DLL NW hoặc temp runtime.
+Repo này không track runtime binary sinh ra dưới `game/` như `nw.exe`, DLL NW hoặc temp runtime.
 
 Quy tắc ghi tài liệu: mọi nội dung tiếng Việt mới phải viết có dấu và lưu UTF-8.
 
@@ -30,14 +30,14 @@ Build output:
 game/compressed/codeNw.js
 ```
 
-Khi cần chạy bằng runtime game thật:
+Khi cần chạy desktop local bằng NW.js SDK:
 
 ```powershell
 npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build, chạy payload trong repo trực tiếp và mặc định mở DevTools qua `http://127.0.0.1:9222`.
+`setup:dev-runtime` copy NW.js SDK vào các file local ignored dưới `game/`. `dev:game` build, chạy payload trong repo trực tiếp bằng NW.js SDK 0.112 và mặc định mở DevTools gắn trong cửa sổ game qua `http://127.0.0.1:9222`.
 
 Tuỳ chọn debug thường dùng:
 
@@ -98,11 +98,11 @@ Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục
 | `npm run build:mobile` | Build payload WebView vào `build/mobile-www/`. |
 | `npm run mobile:sync` | Build payload mobile và sync Android Capacitor. |
 | `npm run apk:debug` | Build APK debug. |
-| `npm run setup:dev-runtime` | Copy runtime NW.js vào `game/` để chạy dev trực tiếp từ repo. |
-| `npm run dev:game` | Build, launch game trực tiếp từ `game/` và tự mở DevTools. |
+| `npm run setup:dev-runtime` | Copy NW.js SDK vào `game/` để chạy dev trực tiếp từ repo. |
+| `npm run dev:game` | Build, launch game trực tiếp từ `game/` bằng NW.js SDK và mở DevTools trong cửa sổ game. |
 | `npm run dev:game:no-build` | Launch nhanh payload đã build, không build lại. |
 | `npm run dev:game:wait` | Launch và giữ terminal chờ đến khi game đóng. |
-| `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary/userdata. |
+| `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary. |
 | `npm run build:i18n` | Ghép các file trong `game/i18n/languages/` thành `game/i18n/languages.js`. |
 | `npm test` | Chạy test core/behavior/unit hiện có. |
 | `npm run validate-assets` | Kiểm tra asset referenced trong bundle có trong `game/`. |
@@ -148,6 +148,6 @@ gdt-core/
 
 - Dự án đang phát triển trực tiếp trên core hiện tại.
 - Test mới đặt trọng tâm vào hành vi core/runtime mong muốn.
-- Runtime desktop vẫn dùng NW.js/global script.
+- Runtime desktop chạy local bằng NW.js SDK và legacy global bundle.
 - Runtime Android dùng Capacitor WebView.
 - Khi đổi save format, DataStore key, localization key hoặc public global, cần có migration/default handling và test.

@@ -13,9 +13,10 @@ import {
 const gameRoot = join(coreRoot, 'game');
 const manifest = loadNwManifest();
 const skipNames = new Set(manifest.skipNames || []);
+const devOnlyNames = new Set(['chromedriver.exe', 'nwjc.exe']);
 
 function shouldSkip(name) {
-  return skipNames.has(name) || name.endsWith('.zip');
+  return skipNames.has(name) || devOnlyNames.has(name) || name.endsWith('.zip');
 }
 
 function copyRuntimeEntry(sourceRoot, relativePath = '') {

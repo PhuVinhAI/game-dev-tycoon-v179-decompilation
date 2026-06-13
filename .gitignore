@@ -27,5 +27,7 @@ game/v8_context_snapshot.bin
 game/vk_swiftshader_icd.json
 game/node.dll
 game/notification_helper.exe
+game/chromedriver.exe
+game/nwjc.exe
 game/*.dll
 game/locales/

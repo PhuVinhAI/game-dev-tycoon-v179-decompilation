@@ -10,7 +10,7 @@ Checklist mặc định cho mọi thay đổi đang phát triển trực tiếp 
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
 - [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
 - [ ] Nếu có đổi hành vi: thêm hoặc cập nhật test trong `tests/` theo hợp đồng core/runtime mong muốn.
-- [ ] Với lộ trình NW/ESM/core mới: không đổi bản chất gameplay, save/load, UI logic hoặc workflow người chơi nếu không có quyết định riêng.
+- [ ] Với lộ trình nâng NW/runtime local-only: không đổi bản chất gameplay, save/load, UI logic hoặc workflow người chơi nếu không có quyết định riêng.
 - [ ] Nội dung tiếng Việt mới trong docs/checklist/comment/hướng dẫn phải viết có dấu.
 
 ## Smoke Test Runtime Desktop
@@ -20,13 +20,13 @@ Chỉ cần làm khi muốn kiểm tra trong game thật hoặc trước mốc p
 1. `npm run setup:dev-runtime`
 2. `npm run dev:game`
 
-`dev:game` mặc định mở DevTools qua `http://127.0.0.1:9222`. Nếu muốn smoke test không DevTools, chạy `npm run dev:game -- --no-devtools`.
+`dev:game` mặc định bật remote debugging qua `http://127.0.0.1:9222` và mở DevTools gắn trong cửa sổ game. Nếu muốn smoke test không DevTools, chạy `npm run dev:game -- --no-devtools`.
 
-Nếu cần đẩy payload sang thư mục game cha thay vì chạy trực tiếp từ repo:
+Nếu cần export payload sang thư mục game cha để kiểm tra riêng:
 
 1. `npm run build`
 2. `npm run export:game`
-3. Mở `GameDevTycoon.exe` hoặc `nw.exe` ở thư mục game cha.
+3. Chạy runtime ở thư mục game cha.
 
 Checklist runtime:
 

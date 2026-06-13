@@ -59,7 +59,7 @@ Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn
 
 ## Quy Tắc Source
 
-- Build hiện tại vẫn là legacy global bundle; không cần ESM.
+- Build hiện tại vẫn là legacy global bundle theo `build/parts.json`.
 - `build/parts.json` là nguồn duy nhất cho thứ tự load.
 - `game/i18n/languages.js` là output runtime. Source bản dịch nằm trong `game/i18n/languages/*.js`.
 - Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
