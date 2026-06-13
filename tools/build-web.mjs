@@ -112,6 +112,19 @@ function patchWebRuntime() {
   html = html.replace(/\s*<script src="\.\/libs\/mkdirp\.js"><\/script>\r?\n?/g, '\n');
   html = html.replace(/\.\/images\/splashScreen\.png/g, './images/splashscreen.png');
   html = html.replace(
+    '    <script src="./i18n/languages.js"></script>',
+    [
+      '    <script>',
+      '        try {',
+      '            if (window.localStorage && !window.localStorage.getItem("language")) {',
+      '                window.localStorage.setItem("language", "vi");',
+      '            }',
+      '        } catch (error) {}',
+      '    </script>',
+      '    <script src="./i18n/languages.js"></script>',
+    ].join('\n')
+  );
+  html = html.replace(
     '</head>',
     '    <link rel="stylesheet" href="./css/web-static.css" />\n</head>'
   );
@@ -183,6 +196,9 @@ function assertPayload() {
   }
   if (html.includes('./images/splashScreen.png')) {
     throw new Error('build web: index.html still references images/splashScreen.png');
+  }
+  if (!html.includes('window.localStorage.setItem("language", "vi")')) {
+    throw new Error('build web: index.html does not default to Vietnamese');
   }
 }
 
