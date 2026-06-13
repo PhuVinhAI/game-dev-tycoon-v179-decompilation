@@ -1,26 +1,26 @@
-# Tools
+# Công Cụ
 
-## Active Tools
+## Công Cụ Đang Dùng
 
-| Tool | Use |
+| Công cụ | Cách dùng |
 |---|---|
-| `build.mjs` | Concatenate `build/parts.json` into `game/compressed/codeNw.js`; optionally deploy dev mods. |
+| `build.mjs` | Ghép `build/parts.json` thành `game/compressed/codeNw.js`; có thể deploy dev mods. |
 | `tools/build-web.mjs` | Build payload web tĩnh không mod đọc thư mục vào `build/web/`. |
 | `tools/run-web.mjs` | Build và serve payload web qua HTTP, mặc định `http://127.0.0.1:4179/`. |
-| `tools/build-mobile.mjs` | Build WebView payload for Capacitor Android. |
-| `tools/build-i18n.mjs` | Build `game/i18n/languages.js` from split language files in `game/i18n/languages/`. |
-| `tools/deploy-dev-mods.mjs` | Copy `dev-mods/*` into `game/mods/`. |
+| `tools/build-mobile.mjs` | Build payload WebView cho Capacitor Android, kèm bridge input và mod ngoài app. |
+| `tools/build-i18n.mjs` | Build `game/i18n/languages.js` từ các file ngôn ngữ tách trong `game/i18n/languages/`. |
+| `tools/deploy-dev-mods.mjs` | Copy `dev-mods/*` vào `game/mods/`. |
 | `tools/nw-dev-runtime.mjs` | Chuẩn bị đúng NW.js SDK theo manifest runtime. |
 | `tools/setup-dev-runtime.mjs` | Copy NW.js SDK vào `game/` dưới dạng file local ignored. |
 | `tools/run-dev-game.mjs` | Build và chạy desktop local bằng NW.js SDK. |
 | `tools/export-game.mjs` | Export payload `game/` sang thư mục game cha khi cần. |
-| `tools/validate-assets.mjs` | Validate referenced high-res/game-present assets in `game/`. |
-| `tools/check-free-vars.mjs` | Detect suspicious free variables after source edits. |
-| `tools/diff-strings.mjs` | Compare string literal multiset for a touched file against `HEAD` when cleanup must preserve strings. |
-| `tools/diff-numbers.mjs` | Compare number literal multiset for a touched file against `HEAD` when cleanup must preserve numbers. |
-| `tools/diff-structure.mjs` | Compare token structure for behavior-neutral cleanup. |
+| `tools/validate-assets.mjs` | Kiểm tra asset high-res/game-present được tham chiếu có trong `game/`. |
+| `tools/check-free-vars.mjs` | Phát hiện biến tự do đáng ngờ sau khi sửa source. |
+| `tools/diff-strings.mjs` | So sánh tập literal chuỗi của file đã sửa với `HEAD` khi cleanup phải giữ nguyên chuỗi. |
+| `tools/diff-numbers.mjs` | So sánh tập literal số của file đã sửa với `HEAD` khi cleanup phải giữ nguyên số. |
+| `tools/diff-structure.mjs` | So sánh cấu trúc token cho cleanup không đổi hành vi. |
 
-## Verify
+## Kiểm Tra
 
 Chạy đầy đủ:
 
@@ -63,18 +63,17 @@ Chỉ build payload web:
 npm run build:web
 ```
 
-Output web nằm trong `build/web/` và không được commit. Bản web tĩnh tắt mod đọc thư mục, bỏ script desktop-only và ẩn các nút chỉ có ý nghĩa trong runtime desktop.
+Kết quả web nằm trong `build/web/` và không được commit. Bản web tĩnh tắt mod đọc thư mục, bỏ script desktop-only và ẩn các nút chỉ có ý nghĩa trong runtime desktop.
 
 ## Desktop Local
 
 Chạy desktop bằng NW.js SDK:
 
 ```powershell
-npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`dev:game` mặc định mở DevTools gắn trong cửa sổ game. Dùng `npm run dev:game -- --no-devtools` khi cần smoke test sạch hơn.
+`dev:game` tự chuẩn bị NW.js SDK từ package `nw` và mặc định mở DevTools gắn trong cửa sổ game. Dùng `npm run dev:game -- --no-devtools` khi cần smoke test sạch hơn. `npm run setup:dev-runtime` là bước tùy chọn để copy runtime SDK vào `game/` dưới dạng file local ignored.
 
 ## Android
 

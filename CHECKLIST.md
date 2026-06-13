@@ -10,17 +10,16 @@ Checklist mặc định cho mọi thay đổi đang phát triển trực tiếp 
 - [ ] Nếu có thêm file source: `build/parts.json` đã có file mới đúng thứ tự load.
 - [ ] Nếu có sửa bản dịch: `npm run build:i18n` đã sinh lại `game/i18n/languages.js`.
 - [ ] Nếu có đổi hành vi: thêm hoặc cập nhật test trong `tests/` theo hợp đồng core/runtime mong muốn.
-- [ ] Với lộ trình nâng NW/runtime local-only: không đổi bản chất gameplay, save/load, UI logic hoặc workflow người chơi nếu không có quyết định riêng.
+- [ ] Với thay đổi runtime NW/local-only: không đổi bản chất gameplay, save/load, UI logic hoặc workflow người chơi nếu không có quyết định riêng.
 - [ ] Nội dung tiếng Việt mới trong docs/checklist/comment/hướng dẫn phải viết có dấu.
 
-## Smoke Test Runtime Desktop
+## Kiểm Tra Nhanh Runtime Desktop
 
 Chỉ cần làm khi muốn kiểm tra trong game thật hoặc trước mốc phát hành nội bộ:
 
-1. `npm run setup:dev-runtime`
-2. `npm run dev:game`
+1. `npm run dev:game`
 
-`dev:game` mặc định bật remote debugging qua `http://127.0.0.1:9222` và mở DevTools gắn trong cửa sổ game. Nếu muốn smoke test không DevTools, chạy `npm run dev:game -- --no-devtools`.
+`dev:game` tự chuẩn bị NW.js SDK từ package `nw`, mặc định bật remote debugging qua `http://127.0.0.1:9222` và mở DevTools gắn trong cửa sổ game. Nếu muốn smoke test không DevTools, chạy `npm run dev:game -- --no-devtools`. Chỉ chạy `npm run setup:dev-runtime` khi cần copy runtime SDK vào `game/` dưới dạng file local ignored.
 
 Nếu cần export payload sang thư mục game cha để kiểm tra riêng:
 
@@ -37,7 +36,7 @@ Checklist runtime:
 - [ ] Save/load slot hoạt động.
 - [ ] Không có error overlay ngay lúc boot.
 
-## Smoke Test APK
+## Kiểm Tra Nhanh APK
 
 1. `npm run apk:debug`
 2. Cài `android/app/build/outputs/apk/debug/app-debug.apk` lên thiết bị/emulator.
@@ -64,5 +63,5 @@ Checklist APK:
 ## Pending Có Chủ Ý
 
 - Runtime NW.js/browser/canvas/audio thật chưa được tự động hóa đầy đủ.
-- APK hiện tạm tắt mod đọc thư mục local.
+- APK dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Game Dev Tycoon/mods`; khi test mod cần kiểm tra quyền quản lý tệp.
 - Runtime binary và temp runtime không track trong repo.

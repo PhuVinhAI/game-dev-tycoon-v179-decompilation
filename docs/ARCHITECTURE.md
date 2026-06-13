@@ -1,22 +1,23 @@
-# Architecture
+# Kiến Trúc
 
-## Runtime Stack
+## Runtime
 
 | Thành phần | Công nghệ |
 |---|---|
-| Desktop shell | NW.js SDK 0.112 local runtime |
-| Android shell | Capacitor WebView |
-| Entry HTML | `game/defaultBrowser.html` |
-| Game logic | `game/compressed/codeNw.js`, built from `src/` |
+| Shell desktop | NW.js SDK 0.112 local runtime |
+| Shell Android | Capacitor WebView |
+| HTML vào game | `game/defaultBrowser.html` |
+| Logic game | `game/compressed/codeNw.js`, build từ `src/` |
 | Mod loader desktop | `game/js/GDT.js`, `game/js/modSupport.js` |
-| Rendering | EaselJS / Canvas 2D |
+| Mod loader Android | `AndroidModBridge` + `game/js/modSupport.js` đọc `/sdcard/Game Dev Tycoon/mods` khi có quyền |
+| Render | EaselJS / Canvas 2D |
 | UI | jQuery 1.7 + jQuery UI 1.8 |
 | Audio | SoundJS / PreloadJS |
-| Storage | `DataStore`, localStorage/WebView storage |
+| Lưu trữ | `DataStore`, localStorage/WebView storage |
 
-## Load Order
+## Thứ Tự Load
 
-`defaultBrowser.html` loads libraries first, then:
+`defaultBrowser.html` load thư viện trước, sau đó load:
 
 ```text
 i18n/languages.js
@@ -27,54 +28,54 @@ js/modSupport.js
 
 `codeNw.js` là legacy global script được ghép theo thứ tự trong `build/parts.json`.
 
-`i18n/languages.js` is a generated runtime bundle. Its editable sources are split by language under `game/i18n/languages/`, then rebuilt by `npm run build:i18n` or any normal `npm run build`.
+`i18n/languages.js` là bundle runtime sinh ra từ các source tách theo ngôn ngữ trong `game/i18n/languages/`, rồi build lại bằng `npm run build:i18n` hoặc bất kỳ lệnh `npm run build` bình thường.
 
-## Source Layout
+## Bố Cục Source
 
-| Path | Role |
+| Path | Vai trò |
 |---|---|
-| `src/boot/` | Startup flags, polyfills and splash/startup behavior. |
-| `src/core/` | Game manager, state machine, sound, localization, resource helpers. |
-| `src/domain/models/` | Save-backed model objects such as company, game, character and notification. |
-| `src/domain/simulation/` | Weekly/gameplay simulation systems such as sales, reviews, media and achievements. |
-| `src/domain/content/` | Static catalogs: topics, platforms, research, training, decisions. |
-| `src/presentation/ui/` | DOM/dialog/menu/sidebar UI. |
-| `src/presentation/visuals/` | Canvas/easel visual classes, overlays and sprite sheet data. |
-| `src/persistence/` | Save data, converters, migrators and serializers. |
-| `src/platform/` | Runtime integration and Android/WebView guards. |
-| `src/framework/` | Shared support code. |
+| `src/boot/` | Cờ startup, polyfill và hành vi splash/startup. |
+| `src/core/` | Game manager, state machine, âm thanh, localization, helper tài nguyên. |
+| `src/domain/models/` | Model có mặt trong save như company, game, character và notification. |
+| `src/domain/simulation/` | Hệ thống mô phỏng tuần/gameplay như sales, reviews, media và achievements. |
+| `src/domain/content/` | Catalog tĩnh: topics, platforms, research, training, decisions. |
+| `src/presentation/ui/` | UI DOM/dialog/menu/sidebar. |
+| `src/presentation/visuals/` | Class visual Canvas/EaselJS, overlay và dữ liệu sprite sheet. |
+| `src/persistence/` | Save data, converter, migrator và serializer. |
+| `src/platform/` | Tích hợp runtime và guard Android/WebView. |
+| `src/framework/` | Mã hỗ trợ dùng chung. |
 
-`build/parts.json` is the single source of truth for runtime order. Moving a file on disk does not change load order unless this manifest changes.
+`build/parts.json` là nguồn sự thật duy nhất cho thứ tự load runtime. Di chuyển file trên disk không đổi thứ tự load nếu manifest này không đổi.
 
-## Development Contract
+## Hợp Đồng Phát Triển
 
-Dự án hiện phát triển trực tiếp trên core trong `src/`. Test mới mô tả hành vi core/runtime mong muốn, kèm ràng buộc tương thích save, mod API và public globals.
+Dự án hiện phát triển trực tiếp trên core trong `src/`. Test mới mô tả hành vi core/runtime mong muốn, kèm ràng buộc tương thích save, mod API và public globals. Source active là runtime local-only: Steam, Greenworks, Steam Cloud và Workshop chỉ còn là ngữ cảnh lịch sử trong monolith gốc, không phải đường chạy hiện tại.
 
 Khi thay đổi một bề mặt tương thích, cần có migration/default handling và test:
 
-- object property names stored in save files
-- serializer output keys
+- tên property được lưu trong save
+- key output của serializer
 - DataStore keys
-- localization strings and content IDs
-- public globals used by mods
+- chuỗi localization và content ID
+- public global mà mod đang dùng
 - runtime API dùng chung giữa desktop và Android WebView
 
-## Game Payload
+## Payload Game
 
 `game/` chứa payload runtime cần để phát triển: HTML, CSS, JS libraries, images, audio, animation assets, i18n và local mod API.
 
-Ignored runtime data:
+Runtime data bị ignore:
 
 - `game/temp/`
 - runtime binaries sinh ra dưới `game/`
 
-Mặc định dùng `npm run dev:game` để chạy trực tiếp từ repo. `npm run export:game` chỉ dùng khi cần copy payload sang thư mục game cha.
+Mặc định dùng `npm run dev:game` để chạy trực tiếp từ repo; lệnh này tự chuẩn bị NW.js SDK từ package `nw`. `npm run setup:dev-runtime` chỉ dùng khi cần copy runtime SDK vào `game/` dưới dạng file local ignored, còn `npm run export:game` chỉ dùng khi cần copy payload sang thư mục game cha.
 
-## Android Payload
+## Payload Android
 
-`tools/build-mobile.mjs` builds the WebView payload into `build/mobile-www/`, disables desktop-only paths for APK, then Capacitor sync copies it into Android assets.
+`tools/build-mobile.mjs` build payload WebView vào `build/mobile-www/`, tắt các đường chạy chỉ dành cho desktop, thêm bridge input Android và giữ `AndroidModBridge` để đọc mod ngoài app khi có quyền. Sau đó Capacitor sync copy payload này vào Android assets.
 
-Ignored Android data:
+Android data bị ignore:
 
 - `build/mobile-www/`
 - `android/local.properties`
@@ -83,19 +84,19 @@ Ignored Android data:
 - `android/app/build/`
 - `android/app/src/main/assets/public/`
 
-## Verification
+## Kiểm Tra
 
-Default verification:
+Kiểm tra mặc định:
 
 ```powershell
 npm run verify
 git diff --check
 ```
 
-APK verification:
+Kiểm tra APK:
 
 ```powershell
 npm run apk:debug
 ```
 
-Runtime smoke testing still requires launching the desktop game or installing the APK on a device/emulator.
+Smoke test runtime thật vẫn cần mở desktop game hoặc cài APK lên thiết bị/emulator.

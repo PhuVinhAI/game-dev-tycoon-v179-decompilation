@@ -23,11 +23,10 @@ git diff --check
 7. Khi cần chạy bằng bản game thật:
 
 ```powershell
-npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`npm run dev:game` mặc định bật remote debugging ở `http://127.0.0.1:9222` và mở DevTools **gắn trong cửa sổ game** (`--auto-open-devtools-for-tabs`). Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug (cho `chrome://inspect`) nhưng không tự mở DevTools, dùng `npm run dev:game -- --no-open-devtools`. Trong game: **F12** để mở/đóng DevTools.
+`npm run dev:game` tự chuẩn bị NW.js SDK từ package `nw`, mặc định bật remote debugging ở `http://127.0.0.1:9222` và mở DevTools **gắn trong cửa sổ game** (`--auto-open-devtools-for-tabs`). Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug (cho `chrome://inspect`) nhưng không tự mở DevTools, dùng `npm run dev:game -- --no-open-devtools`. Trong game: **F12** để mở/đóng DevTools.
 
 8. Khi cần smoke test bản web tĩnh không mod đọc thư mục:
 
@@ -41,7 +40,7 @@ npm run web
 npm run apk:debug
 ```
 
-`setup:dev-runtime` copy runtime NW.js vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
+`setup:dev-runtime` chỉ cần dùng khi muốn copy runtime NW.js SDK vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
 
 ## Khi Chạy Bản Web Tĩnh
 
@@ -109,4 +108,4 @@ APK debug nằm tại:
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Trong APK hiện tại, mod folder local được tắt để WebView Android boot ổn trước.
+Trong APK hiện tại, WebView dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Game Dev Tycoon/mods` khi người dùng cấp quyền quản lý tệp.

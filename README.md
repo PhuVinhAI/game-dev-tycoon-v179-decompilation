@@ -15,7 +15,7 @@ Repo này không track runtime binary sinh ra dưới `game/` như `nw.exe`, DLL
 
 Quy tắc ghi tài liệu: mọi nội dung tiếng Việt mới phải viết có dấu và lưu UTF-8.
 
-## Quick Start
+## Khởi Chạy Nhanh
 
 ```powershell
 npm install
@@ -24,7 +24,7 @@ node build.mjs --no-deploy
 npm run validate-assets
 ```
 
-Build output:
+Kết quả build:
 
 ```text
 game/compressed/codeNw.js
@@ -33,11 +33,10 @@ game/compressed/codeNw.js
 Khi cần chạy desktop local bằng NW.js SDK:
 
 ```powershell
-npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`setup:dev-runtime` copy NW.js SDK vào các file local ignored dưới `game/`. `dev:game` build, chạy payload trong repo trực tiếp bằng NW.js SDK 0.112 và mặc định mở DevTools gắn trong cửa sổ game qua `http://127.0.0.1:9222`.
+`dev:game` tự chuẩn bị NW.js SDK 0.112 từ package `nw`, build payload trong repo và mặc định mở DevTools gắn trong cửa sổ game qua `http://127.0.0.1:9222`. Chỉ chạy `npm run setup:dev-runtime` khi cần copy runtime SDK thành file local ignored dưới `game/`.
 
 Tuỳ chọn debug thường dùng:
 
@@ -47,7 +46,7 @@ npm run dev:game -- --no-open-devtools
 npm run dev:game -- --debug-port 9333
 ```
 
-## Web Static
+## Web Tĩnh
 
 Chạy bản web tĩnh không mod đọc thư mục:
 
@@ -67,7 +66,7 @@ http://127.0.0.1:4179/
 npm run web -- --port 4200
 ```
 
-Output web nằm trong `build/web/` và bị ignore.
+Kết quả web nằm trong `build/web/` và bị ignore.
 
 ## Android APK
 
@@ -77,7 +76,7 @@ Build APK debug:
 npm run apk:debug
 ```
 
-Output:
+Kết quả:
 
 ```text
 android/app/build/outputs/apk/debug/app-debug.apk
@@ -85,11 +84,11 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 Payload Android được sinh từ `game/` vào `build/mobile-www/`, sau đó sync vào Capacitor. Các output sinh ra, `android/local.properties` và assets sync trong `android/app/src/main/assets/public/` đều bị ignore.
 
-Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục local để ưu tiên boot/chơi ổn. Save dùng storage của WebView.
+Bản APK hiện tại chạy WebView Android, save dùng storage của WebView và có `AndroidModBridge` để đọc mod từ `/sdcard/Game Dev Tycoon/mods` khi app có quyền quản lý tệp.
 
-## Commands
+## Lệnh
 
-| Command | Purpose |
+| Lệnh | Mục đích |
 |---|---|
 | `npm run build` | Build `src/` vào `game/compressed/codeNw.js` và deploy `dev-mods/*` vào `game/mods/`. |
 | `node build.mjs --no-deploy` | Build bundle nhưng không deploy dev mods. |
@@ -98,7 +97,7 @@ Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục
 | `npm run build:mobile` | Build payload WebView vào `build/mobile-www/`. |
 | `npm run mobile:sync` | Build payload mobile và sync Android Capacitor. |
 | `npm run apk:debug` | Build APK debug. |
-| `npm run setup:dev-runtime` | Copy NW.js SDK vào `game/` để chạy dev trực tiếp từ repo. |
+| `npm run setup:dev-runtime` | Copy NW.js SDK vào `game/` dưới dạng runtime local ignored khi cần kiểm tra bản copy runtime. |
 | `npm run dev:game` | Build, launch game trực tiếp từ `game/` bằng NW.js SDK và mở DevTools trong cửa sổ game. |
 | `npm run dev:game:no-build` | Launch nhanh payload đã build, không build lại. |
 | `npm run dev:game:wait` | Launch và giữ terminal chờ đến khi game đóng. |
@@ -108,7 +107,7 @@ Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục
 | `npm run validate-assets` | Kiểm tra asset referenced trong bundle có trong `game/`. |
 | `npm run verify` | Chạy test, build, asset check, syntax check và free-var check. |
 
-## Development Flow
+## Luồng Phát Triển
 
 1. Sửa source trong `src/`.
 2. Nếu thêm file source mới, thêm path đúng vị trí vào `build/parts.json`.
@@ -120,7 +119,7 @@ Bản APK hiện tại chạy WebView Android, tạm tắt mod đọc thư mục
 
 Chi tiết: [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md)
 
-## Layout
+## Bố Cục
 
 ```text
 gdt-core/
@@ -150,4 +149,5 @@ gdt-core/
 - Test mới đặt trọng tâm vào hành vi core/runtime mong muốn.
 - Runtime desktop chạy local bằng NW.js SDK và legacy global bundle.
 - Runtime Android dùng Capacitor WebView.
+- Source active là local-only: Steam, Greenworks, Steam Cloud và Workshop không còn là đường chạy runtime hiện tại.
 - Khi đổi save format, DataStore key, localization key hoặc public global, cần có migration/default handling và test.

@@ -1,4 +1,4 @@
-# Quick Testing Guide
+# Hướng Dẫn Kiểm Tra Nhanh
 
 Hướng dẫn này dùng để smoke test runtime thật cho core hiện tại. Smoke test không thay thế test tự động.
 
@@ -35,7 +35,7 @@ Sau khi sửa `src/boot/game-flags.js`: chạy lại `npm run dev:game`.
 
 ## Mod `gdt-quickTest` Tùy Chọn
 
-Source: `gdt-core/dev-mods/gdt-quickTest/`
+Source mod: `gdt-core/dev-mods/gdt-quickTest/`
 
 Deploy: tự copy → `game/mods/gdt-quickTest/` mỗi lần `npm run build`.
 

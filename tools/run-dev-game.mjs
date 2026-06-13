@@ -46,7 +46,7 @@ async function resolveNwLaunchCommand() {
   if (args.has('--use-local-runtime')) {
     const localExe = join(gameRoot, getExecutableName(manifest));
     if (!existsSync(localExe)) {
-      throw new Error(`Không tìm thấy ${localExe}. Chạy npm run setup-dev-runtime trước.`);
+      throw new Error(`Không tìm thấy ${localExe}. Chạy npm run setup:dev-runtime trước.`);
     }
     console.log('[dev:game] --use-local-runtime: dùng game/nw.exe (có thể không có DevTools nếu là bản cũ).');
     return { command: localExe, args: nwArgs, cwd: gameRoot, label: `${localExe} (game)` };
