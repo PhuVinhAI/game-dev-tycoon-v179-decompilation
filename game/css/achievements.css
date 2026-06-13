@@ -4,7 +4,7 @@
 	position: relative;
 	background-color: black;
 	background-image: radial-gradient(at top, #2B2B2B, black);
-	background-image: -webkit-radial-gradient(at top, #2B2B2B, black);
+	background-image: -webkit-radial-gradient(top, #2B2B2B, black);
 	border: 2px solid #3D3D3D;
 	color: white;
 }

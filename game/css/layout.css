@@ -1904,10 +1904,6 @@ body {
 		width: 2990px; /*set in code behind diagonal size of 2560x1440 screen: 2938 + 60~ for off-center display*/
 		height: 2990px;
 		background: url("../images/sunrays.png") 50% 50% no-repeat;
-		animation-name: rotate;
-		animation-duration: 120s;
-		animation-iteration-count: infinite;
-		animation-timing-function: linear;
 		-webkit-animation: rotate 120s infinite linear;
 	}
 
@@ -2384,12 +2380,9 @@ body {
 	border: 1px solid black;
 	border-top-right-radius: 5px;
 	border-bottom-right-radius: 5px;
-	perspective: 250px;
-	transform-origin: 0% 50%;
-	transform: rotateY(90deg); /*hidden by default*/
+	-webkit-perspective: 250px;
 	-webkit-transform-origin: 0% 50%;
-	-webkit-transform-perspective: 250px;
-	-webkit-transform: rotateY(90deg);
+	-webkit-transform: rotateY(90deg); /*hidden by default*/
 }
 
 
@@ -3357,8 +3350,8 @@ body {
 	}
 
 .smallScreenPopup {
-	transform: scale(0.8);
-	transform-origin: 50% 50%;
+	-webkit-transform: scale(0.8);
+	-webkit-transform-origin: 50% 50%;
 }
 
 .volumeSlider .ui-slider-range {

@@ -19,6 +19,8 @@ Chỉ cần làm khi muốn kiểm tra trong game thật hoặc trước mốc p
 1. `npm run setup:dev-runtime`
 2. `npm run dev:game`
 
+`dev:game` mặc định mở DevTools qua `http://127.0.0.1:9222`. Nếu muốn smoke test không DevTools, chạy `npm run dev:game -- --no-devtools`.
+
 Nếu cần đẩy payload sang thư mục game cha thay vì chạy trực tiếp từ repo:
 
 1. `npm run build`

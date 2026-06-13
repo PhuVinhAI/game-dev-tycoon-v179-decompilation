@@ -1,19 +1,6 @@
 ﻿body {
 }
 
-@media screen and (-ms-view-state: fullscreen-landscape) {
-}
-
-@media screen and (-ms-view-state: filled) {
-}
-
-@media screen and (-ms-view-state: snapped) {
-}
-
-@media screen and (-ms-view-state: fullscreen-portrait) {
-}
-
-
 /*WinJS custom style overrides - created with http://code.msdn.microsoft.com/windowsapps/Theme-roller-sample-64b679f2
 	settings:
 	1: 255, 182, 56
@@ -132,7 +119,7 @@ ListView control colors.
 }
 
 .win-rtl .win-selectioncheckmarkbackground {
-	border-top: solid 20px rgb(255, 165, 0));
+	border-top: solid 20px rgb(255, 165, 0);
 	border-left: solid 20px rgb(255, 165, 0);
 	border-right: solid 20px transparent;
 	border-bottom: solid 20px transparent;

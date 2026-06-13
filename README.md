@@ -37,7 +37,15 @@ npm run setup:dev-runtime
 npm run dev:game
 ```
 
-`setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build và chạy payload trong repo trực tiếp.
+`setup:dev-runtime` copy runtime NW.js vào các file local ignored dưới `game/`. `dev:game` build, chạy payload trong repo trực tiếp và mặc định mở DevTools qua `http://127.0.0.1:9222`.
+
+Tuỳ chọn debug thường dùng:
+
+```powershell
+npm run dev:game -- --no-devtools
+npm run dev:game -- --no-open-devtools
+npm run dev:game -- --debug-port 9333
+```
 
 ## Web Static
 
@@ -91,7 +99,7 @@ Bản APK hiện tại chạy WebView Android, tạm tắt Steam/Greenworks/Work
 | `npm run mobile:sync` | Build payload mobile và sync Android Capacitor. |
 | `npm run apk:debug` | Build APK debug. |
 | `npm run setup:dev-runtime` | Copy runtime NW.js vào `game/` để chạy dev trực tiếp từ repo. |
-| `npm run dev:game` | Build và launch game trực tiếp từ `game/`. |
+| `npm run dev:game` | Build, launch game trực tiếp từ `game/` và tự mở DevTools. |
 | `npm run dev:game:no-build` | Launch nhanh payload đã build, không build lại. |
 | `npm run dev:game:wait` | Launch và giữ terminal chờ đến khi game đóng. |
 | `npm run export:game` | Copy payload `game/` sang thư mục game cha, không thay runtime binary/userdata. |

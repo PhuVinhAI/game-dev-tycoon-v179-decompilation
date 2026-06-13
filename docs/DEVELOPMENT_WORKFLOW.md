@@ -27,6 +27,8 @@ npm run setup:dev-runtime
 npm run dev:game
 ```
 
+`npm run dev:game` mặc định bật remote debugging ở `http://127.0.0.1:9222` và tự mở DevTools. Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug nhưng không tự mở trình duyệt, dùng `npm run dev:game -- --no-open-devtools`.
+
 8. Khi cần smoke test bản web tĩnh không Steam/mod:
 
 ```powershell
