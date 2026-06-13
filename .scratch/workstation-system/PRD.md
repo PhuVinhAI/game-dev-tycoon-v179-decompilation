@@ -227,3 +227,25 @@ Files modified:
 Files deleted:
 
 - Không có.
+
+Issue 02 hoàn tất flow mua Workstation trước khi tuyển nhân viên: nút slot trống đầu tiên giữ gate Staff Management, dùng slot hợp lệ theo level văn phòng, mở dialog mua preset nếu slot chưa có máy, sau khi mua thì cùng slot chuyển về luồng tìm/tuyển nhân viên hiện có. Workstation trống được vẽ bằng asset PC hiện có và staff search đang chạy khóa action slot tương ứng.
+
+Files created:
+
+- `tests/unit/workstation-hiring-flow.test.js` - test acceptance cho Staff Management gate, giới hạn slot level 2/3/4, mua preset đủ/thiếu tiền, khóa staff search và smoke UI buy-to-hire.
+
+Files modified:
+
+- `src/domain/workstation/workstation-service.js` - thêm preset có giá, helper slot hợp lệ, kiểm tra/mua Workstation theo slot và guard cash/capacity/staff search.
+- `src/presentation/ui/company/staff.js` - thêm modal mua WorkstationPreset, xử lý thiếu tiền, trừ cash log và sync occupancy sau khi thuê.
+- `src/presentation/visuals/visuals-manager.js` - đổi nút vị trí trống sang mua Workstation khi cần, khóa trạng thái searching và vẽ máy cho Workstation trống.
+- `game/defaultBrowser.html` - thêm template dialog mua Workstation.
+- `game/css/layout.css` - thêm style cho nút mua Workstation và danh sách preset.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map cho API/UI Workstation mới.
+- `.scratch/workstation-system/issues/02-buy-workstation-before-hiring.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 02.
+
+Files deleted:
+
+- Không có.

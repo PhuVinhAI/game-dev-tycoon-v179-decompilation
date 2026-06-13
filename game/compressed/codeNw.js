@@ -2804,7 +2804,9 @@ var WorkstationService = {};
       { id: "storage-basic-1", category: "storage", name: "Lưu trữ cơ bản", tier: 1, cost: 0, maintenance: 0 }
     ],
     PRESETS = [
-      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", parts: DEFAULT_PARTS, tier: 1, cost: 0, maintenance: 0 }
+      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", description: "Máy cơ bản để mở một vị trí làm việc mới.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 0 },
+      { id: "balanced-office-pc", name: "Máy văn phòng cân bằng", description: "Cấu hình ổn định cho nhân viên mới.", parts: DEFAULT_PARTS, tier: 2, cost: 9E4, maintenance: 0 },
+      { id: "pro-office-pc", name: "Máy trạm mạnh", description: "Máy khởi điểm tốt hơn cho studio đang phát triển.", parts: DEFAULT_PARTS, tier: 3, cost: 15E4, maintenance: 0 }
     ];
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
@@ -2821,8 +2823,14 @@ var WorkstationService = {};
   WorkstationService.getPreset = function(presetId) {
     return PRESETS.first(function(item) { return item.id === presetId }) || PRESETS[0]
   };
+  WorkstationService.getPresetById = function(presetId) {
+    return PRESETS.first(function(item) { return item.id === presetId }) || null
+  };
   WorkstationService.getDefaultPreset = function() {
     return PRESETS[0]
+  };
+  WorkstationService.getAvailablePresets = function(company) {
+    return PRESETS.slice()
   };
   WorkstationService.createDefaultWorkstation = function(slot, occupied) {
     return WorkstationService.createWorkstationFromPreset(slot, DEFAULT_PRESET_ID, occupied)
@@ -2842,6 +2850,58 @@ var WorkstationService = {};
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
     }
+  };
+  WorkstationService.getMaxStaffSlot = function(company) {
+    if (!company || 2 > company.currentLevel) return 0;
+    return 4 === company.currentLevel ? 6 : 4
+  };
+  WorkstationService.isStaffSlotAllowed = function(company, slot) {
+    slot = parseInt(slot, 10);
+    return 0 < slot && slot <= WorkstationService.getMaxStaffSlot(company)
+  };
+  WorkstationService.getFirstOpenStaffSlot = function(company) {
+    if (!company || !company.staff) return null;
+    if (1 < company.maxStaff && company.staff.length >= company.maxStaff) return null;
+    var maxSlot = WorkstationService.getMaxStaffSlot(company);
+    for (var slot = 1; slot <= maxSlot; slot++)
+      if (!company.staff.some(function(member) { return member.slot == slot })) return slot;
+    return null
+  };
+  WorkstationService.getWorkstation = function(company, slot) {
+    if (!company) return null;
+    company.workstations || (company.workstations = {});
+    return company.workstations[slot] || null
+  };
+  WorkstationService.hasWorkstation = function(company, slot) {
+    return !!WorkstationService.getWorkstation(company, slot)
+  };
+  WorkstationService.isStaffSearchLocked = function(slot) {
+    var searchData = "undefined" != typeof GameManager && GameManager.uiSettings ? GameManager.uiSettings.findStaffData : null;
+    return !!(searchData && searchData.slot == slot)
+  };
+  WorkstationService.canPurchasePresetForSlot = function(company, slot, presetId) {
+    slot = parseInt(slot, 10);
+    var preset = WorkstationService.getPresetById(presetId),
+      reason = null;
+    if (!company) reason = "no-company";
+    else if (1 >= company.maxStaff) reason = "staff-management-locked";
+    else if (company.staff && company.staff.length >= company.maxStaff) reason = "staff-cap-reached";
+    else if (!WorkstationService.isStaffSlotAllowed(company, slot)) reason = "invalid-slot";
+    else if (WorkstationService.hasWorkstation(company, slot)) reason = "slot-has-workstation";
+    else if (company.staff && company.staff.some(function(member) { return member.slot == slot })) reason = "slot-occupied";
+    else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
+    else if (!preset) reason = "invalid-preset";
+    else if (company.cash < preset.cost) reason = "not-enough-cash";
+    return { ok: null === reason, reason: reason, preset: preset, slot: slot, cost: preset ? preset.cost : 0 }
+  };
+  WorkstationService.purchasePresetForSlot = function(company, slot, presetId) {
+    var result = WorkstationService.canPurchasePresetForSlot(company, slot, presetId);
+    if (!result.ok) return result;
+    company.workstations || (company.workstations = {});
+    company.adjustCash(-result.preset.cost, "Workstation".localize("cash log"));
+    company.workstations[result.slot] = WorkstationService.createWorkstationFromPreset(result.slot, result.preset.id, !1);
+    result.workstation = company.workstations[result.slot];
+    return result
   };
   WorkstationService.getStaffSlots = function(company) {
     var slots = [];
@@ -13277,6 +13337,60 @@ var UI = {};
       UI.showModalContent("#findStaffDialog", { close: !0, onOpen: function() { recalcSearchCost() } })
     }
   };
+  var selectedWorkstationSlot = 0,
+    selectedWorkstationPreset = null;
+  UI.showBuyWorkstationWindow = function(slot) {
+    if (!UI.isStaffSearchInProgress()) {
+      selectedWorkstationSlot = slot;
+      selectedWorkstationPreset = null;
+      var dialog = $("#buyWorkstationDialog"),
+        container = dialog.find(".workstationPresetList"),
+        presets = WorkstationService.getAvailablePresets(GameManager.company);
+      container.empty();
+      for (var i = 0; i < presets.length; i++) container.append(createWorkstationPresetItem(presets[i]));
+      presets.length && selectWorkstationPreset(presets[0]);
+      dialog.find(".okButton").clickExcl(confirmWorkstationPurchase);
+      UI.showModalContent("#buyWorkstationDialog", { close: !0, onOpen: function() { updateWorkstationCostLabel() } })
+    }
+  };
+  function confirmWorkstationPurchase() {
+    if (!selectedWorkstationPreset) return;
+    var result = WorkstationService.purchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
+    if (!result.ok) $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
+    else {
+      UI.closeModal();
+      VisualsManager.addComputer(selectedWorkstationSlot);
+      VisualsManager.refreshHiringButtons()
+    }
+  }
+  function createWorkstationPresetItem(preset) {
+    var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
+      name = $('<div class="workstationPresetName"></div>').text(preset.name),
+      description = $('<div class="workstationPresetDescription"></div>').text(preset.description || ""),
+      cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
+    item.append(name);
+    item.append(description);
+    item.append(cost);
+    item.clickExcl(function() { selectWorkstationPreset(preset) });
+    item.data("presetId", preset.id);
+    return item
+  }
+  function selectWorkstationPreset(preset) {
+    selectedWorkstationPreset = preset;
+    var dialog = $("#buyWorkstationDialog");
+    dialog.find(".workstationPresetItem").removeClass("selectedFeature");
+    dialog.find(".workstationPresetItem").each(function() { $(this).data("presetId") === preset.id && $(this).addClass("selectedFeature") });
+    updateWorkstationCostLabel()
+  }
+  function updateWorkstationCostLabel() {
+    if (selectedWorkstationPreset) {
+      var modal = $(".simplemodal-data"),
+        costLabel = modal.find(".windowCostLabel"),
+        result = WorkstationService.canPurchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
+      UI.maxFont(void 0, costLabel, 20, "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationPreset.cost)));
+      costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
+    }
+  }
   // Một ô bộ lọc bài test — chỉ chọn được tối đa MỘT (bấm lại = bỏ chọn).
   var createFilterItem = function(test) {
       var item = $('<div class="selectableGameFeatureItem"></div>').text(test.name);
@@ -13441,6 +13555,7 @@ var UI = {};
       GameManager.uiSettings.findStaffData = null;
       company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) });
       company.staff.push(tmpC);
+      company.workstations = WorkstationService.normalizeCompanyWorkstations(company);
       Tutorial.staffHired();
       TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
       VisualsManager.reloadAllCharacters();
@@ -14548,11 +14663,11 @@ var DESIGN_POINTS_COLOR = "orange",
     GameDev.ResourceManager.ensureResources(ResourceKeys.getLevelResources(level), function() { var elapsed = Date.now() - startTime;
       2E3 > elapsed ? setTimeout(function() { applyNewLevel() }, 2E3 - elapsed) : applyNewLevel() })
   };
-  // Vẽ ảnh máy tính của nhân viên vào nền theo slot (chỉ level 2-4; slot > 0).
+  // Vẽ ảnh máy tính vào nền theo slot (chỉ level 2-4; slot > 0).
   visuals.addComputer = function(staffMember) {
-    if (0 < staffMember.slot) {
-      // QUIRK gốc: từ đây tham số staffMember bị tái sử dụng để chứa SỐ SLOT (1..6).
-      staffMember = staffMember.slot;
+    var slot = "number" === typeof staffMember ? staffMember : staffMember.slot;
+    if (0 < slot) {
+      staffMember = slot;
       var image = void 0,
         zIndex = 1,
         tmpF = GameManager.company.currentLevel, // tmpF pha 1: level hiện tại (2/3/4)
@@ -14589,8 +14704,9 @@ var DESIGN_POINTS_COLOR = "orange",
   };
   visuals.removeComputer = function(staffMember) {
     var stage = CanvasManager.backgroundStage;
-    visuals.computerImages[staffMember.slot] &&
-      (stage.removeChild(visuals.computerImages[staffMember.slot]), visuals.computerImages[staffMember.slot] = void 0, CanvasManager.invalidateBackground())
+    staffMember = "number" === typeof staffMember ? staffMember : staffMember.slot;
+    visuals.computerImages[staffMember] &&
+      (stage.removeChild(visuals.computerImages[staffMember]), visuals.computerImages[staffMember] = void 0, CanvasManager.invalidateBackground())
   };
   // Tạo bảng tên phòng lab ("Hardware lab"/"R&D lab") tự co cỡ chữ cho vừa khung.
   // QUIRK gốc: cả 5 tham số đều bị tái sử dụng làm biến tạm (chú thích từng pha bên dưới).
@@ -14766,7 +14882,17 @@ var DESIGN_POINTS_COLOR = "orange",
     visuals._zoneChanged(zone, animated);
     GameManager.company.flags.currentZone = zone
   };
-  visuals.updateComputers = function() { GameManager.company.staff.slice().sort(function(staffA, staffB) { return staffA.slot - staffB.slot }).forEach(function(staffMember) { visuals.addComputer(staffMember) }) };
+  visuals.updateComputers = function() {
+    var slots = [],
+      workstations = GameManager.company.workstations || {};
+    for (var key in workstations)
+      if (workstations.hasOwnProperty(key)) {
+        var slot = parseInt(key, 10);
+        0 < slot && -1 === slots.indexOf(slot) && slots.push(slot)
+      }
+    GameManager.company.staff.forEach(function(staffMember) { 0 < staffMember.slot && -1 === slots.indexOf(staffMember.slot) && slots.push(staffMember.slot) });
+    slots.sort(function(slotA, slotB) { return slotA - slotB }).forEach(function(slot) { visuals.addComputer(slot) })
+  };
   var companyNameVisual; // biển tên công ty isometric trong văn phòng (lazy, bị reset trong loadStage)
   visuals.updateCompanyNameInOffice = function() {
     var level = GameManager.company.currentLevel;
@@ -14837,17 +14963,16 @@ var DESIGN_POINTS_COLOR = "orange",
     canvas.getContext("2d").drawImage(GameDev.ResourceManager.resources[resourceKey], -((x - visuals.currentXOffset) / CanvasManager.globalScale), -y / CanvasManager.globalScale);
     x = new Image; // QUIRK gốc: tham số x tái sử dụng làm ảnh kết quả
     x.src = canvas.toDataURL("image/png"); return x };
-  // Vẽ nút "Fill Position" ở bàn trống đầu tiên (level 2/3 tối đa 5 người, level 4 tối đa 7).
+  // Vẽ nút vị trí trống đầu tiên: mua Workstation trước, rồi mới tìm nhân viên.
   visuals.refreshHiringButtons = function() {
     var container =
       $("#canvasContainer");
     container.find(".hireStaffButtonBase").remove();
-    var tmpC = GameManager.company.currentLevel, // tmpC pha 1: level hiện tại
-      staff = GameManager.company.staff;
-    if (1 < tmpC && (2 != tmpC && 3 != tmpC || 5 != staff.length) && !(3 < tmpC && 7 == staff.length)) { var freeSlot = [1, 2, 3, 4, 5, 6].first(function(slot) { return !staff.some(function(member) { return member.slot == slot }) }),
-        tmpC = visuals.createHireButton(tmpC, freeSlot); // tmpC pha 2: nút thuê vừa tạo
-      container.append(tmpC);
-      UI.maxFont("bold", container.find(".hireButtonLabel"), 12) }
+    var level = GameManager.company.currentLevel,
+      freeSlot = WorkstationService.getFirstOpenStaffSlot(GameManager.company);
+    if (1 < level && null !== freeSlot) { var button = visuals.createHireButton(level, freeSlot);
+      container.append(button);
+      UI.maxFont("bold", button.find(".hireButtonLabel"), 12) }
   };
   var releaseButton; // nút "Finish" nổi giữa màn hình (lazy)
   visuals.updateReleaseReadyButton = function() {
@@ -14873,7 +14998,11 @@ var DESIGN_POINTS_COLOR = "orange",
   };
   // Tạo nút thuê nhân viên tại toạ độ thiết kế của (level, slot).
   visuals.createHireButton = function(level, slot) {
-    var button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + "Fill Position".localize() + '</div><div class="hireStaffProgress"></div></div>')),
+    var staffManagementLocked = 1 == GameManager.company.maxStaff,
+      hasWorkstation = WorkstationService.hasWorkstation(GameManager.company, slot),
+      isSearching = WorkstationService.isStaffSearchLocked(slot),
+      label = staffManagementLocked || isSearching ? isSearching ? "Searching...".localize("button") : "Fill Position".localize() : hasWorkstation ? "Fill Position".localize() : "Buy Workstation".localize("button"),
+      button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + label + '</div><div class="hireStaffProgress"></div></div>')),
       x = 0,
       y = 0;
     if (2 === level || 3 === level) switch (slot) {
@@ -14909,10 +15038,13 @@ var DESIGN_POINTS_COLOR = "orange",
     y = visuals.toScreenCoordinates(y, CanvasManager.globalScale);
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
+    button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    isSearching && button.removeClass("hireStaffButton");
+    if (isSearching) return button;
     button.clickExcl(function() {
       Sound.click();
       // maxStaff == 1 → chưa học Staff Management: chỉ hiện hint; ngược lại mở cửa sổ tìm người.
-      1 == GameManager.company.maxStaff ? (GameManager.company.activeNotifications.insertAt(0, new Notification("Hint".localize(), "You have to complete the Staff Management training before you can hire someone. Simply {0} on your player character to access the training menu.".localize().format(Tutorial.getClickVerb()))), GameManager.showPendingNotifications()) : UI.isStaffSearchInProgress() || (1 < GameManager.company.staff.length ? Tutorial.hireMoreStaff() : Tutorial.findStaff(), UI.showFindStaffWindow(slot));
+      1 == GameManager.company.maxStaff ? (GameManager.company.activeNotifications.insertAt(0, new Notification("Hint".localize(), "You have to complete the Staff Management training before you can hire someone. Simply {0} on your player character to access the training menu.".localize().format(Tutorial.getClickVerb()))), GameManager.showPendingNotifications()) : UI.isStaffSearchInProgress() || (WorkstationService.hasWorkstation(GameManager.company, slot) ? (1 < GameManager.company.staff.length ? Tutorial.hireMoreStaff() : Tutorial.findStaff(), UI.showFindStaffWindow(slot)) : UI.showBuyWorkstationWindow(slot));
       window.event.cancelBubble = !0 // QUIRK gốc: chặn nổi bọt kiểu IE cổ — GIỮ
     });
     return button

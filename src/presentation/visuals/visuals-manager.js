@@ -110,11 +110,11 @@
     GameDev.ResourceManager.ensureResources(ResourceKeys.getLevelResources(level), function() { var elapsed = Date.now() - startTime;
       2E3 > elapsed ? setTimeout(function() { applyNewLevel() }, 2E3 - elapsed) : applyNewLevel() })
   };
-  // Vẽ ảnh máy tính của nhân viên vào nền theo slot (chỉ level 2-4; slot > 0).
+  // Vẽ ảnh máy tính vào nền theo slot (chỉ level 2-4; slot > 0).
   visuals.addComputer = function(staffMember) {
-    if (0 < staffMember.slot) {
-      // QUIRK gốc: từ đây tham số staffMember bị tái sử dụng để chứa SỐ SLOT (1..6).
-      staffMember = staffMember.slot;
+    var slot = "number" === typeof staffMember ? staffMember : staffMember.slot;
+    if (0 < slot) {
+      staffMember = slot;
       var image = void 0,
         zIndex = 1,
         tmpF = GameManager.company.currentLevel, // tmpF pha 1: level hiện tại (2/3/4)
@@ -151,8 +151,9 @@
   };
   visuals.removeComputer = function(staffMember) {
     var stage = CanvasManager.backgroundStage;
-    visuals.computerImages[staffMember.slot] &&
-      (stage.removeChild(visuals.computerImages[staffMember.slot]), visuals.computerImages[staffMember.slot] = void 0, CanvasManager.invalidateBackground())
+    staffMember = "number" === typeof staffMember ? staffMember : staffMember.slot;
+    visuals.computerImages[staffMember] &&
+      (stage.removeChild(visuals.computerImages[staffMember]), visuals.computerImages[staffMember] = void 0, CanvasManager.invalidateBackground())
   };
   // Tạo bảng tên phòng lab ("Hardware lab"/"R&D lab") tự co cỡ chữ cho vừa khung.
   // QUIRK gốc: cả 5 tham số đều bị tái sử dụng làm biến tạm (chú thích từng pha bên dưới).
@@ -328,7 +329,17 @@
     visuals._zoneChanged(zone, animated);
     GameManager.company.flags.currentZone = zone
   };
-  visuals.updateComputers = function() { GameManager.company.staff.slice().sort(function(staffA, staffB) { return staffA.slot - staffB.slot }).forEach(function(staffMember) { visuals.addComputer(staffMember) }) };
+  visuals.updateComputers = function() {
+    var slots = [],
+      workstations = GameManager.company.workstations || {};
+    for (var key in workstations)
+      if (workstations.hasOwnProperty(key)) {
+        var slot = parseInt(key, 10);
+        0 < slot && -1 === slots.indexOf(slot) && slots.push(slot)
+      }
+    GameManager.company.staff.forEach(function(staffMember) { 0 < staffMember.slot && -1 === slots.indexOf(staffMember.slot) && slots.push(staffMember.slot) });
+    slots.sort(function(slotA, slotB) { return slotA - slotB }).forEach(function(slot) { visuals.addComputer(slot) })
+  };
   var companyNameVisual; // biển tên công ty isometric trong văn phòng (lazy, bị reset trong loadStage)
   visuals.updateCompanyNameInOffice = function() {
     var level = GameManager.company.currentLevel;
@@ -399,17 +410,16 @@
     canvas.getContext("2d").drawImage(GameDev.ResourceManager.resources[resourceKey], -((x - visuals.currentXOffset) / CanvasManager.globalScale), -y / CanvasManager.globalScale);
     x = new Image; // QUIRK gốc: tham số x tái sử dụng làm ảnh kết quả
     x.src = canvas.toDataURL("image/png"); return x };
-  // Vẽ nút "Fill Position" ở bàn trống đầu tiên (level 2/3 tối đa 5 người, level 4 tối đa 7).
+  // Vẽ nút vị trí trống đầu tiên: mua Workstation trước, rồi mới tìm nhân viên.
   visuals.refreshHiringButtons = function() {
     var container =
       $("#canvasContainer");
     container.find(".hireStaffButtonBase").remove();
-    var tmpC = GameManager.company.currentLevel, // tmpC pha 1: level hiện tại
-      staff = GameManager.company.staff;
-    if (1 < tmpC && (2 != tmpC && 3 != tmpC || 5 != staff.length) && !(3 < tmpC && 7 == staff.length)) { var freeSlot = [1, 2, 3, 4, 5, 6].first(function(slot) { return !staff.some(function(member) { return member.slot == slot }) }),
-        tmpC = visuals.createHireButton(tmpC, freeSlot); // tmpC pha 2: nút thuê vừa tạo
-      container.append(tmpC);
-      UI.maxFont("bold", container.find(".hireButtonLabel"), 12) }
+    var level = GameManager.company.currentLevel,
+      freeSlot = WorkstationService.getFirstOpenStaffSlot(GameManager.company);
+    if (1 < level && null !== freeSlot) { var button = visuals.createHireButton(level, freeSlot);
+      container.append(button);
+      UI.maxFont("bold", button.find(".hireButtonLabel"), 12) }
   };
   var releaseButton; // nút "Finish" nổi giữa màn hình (lazy)
   visuals.updateReleaseReadyButton = function() {
@@ -435,7 +445,11 @@
   };
   // Tạo nút thuê nhân viên tại toạ độ thiết kế của (level, slot).
   visuals.createHireButton = function(level, slot) {
-    var button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + "Fill Position".localize() + '</div><div class="hireStaffProgress"></div></div>')),
+    var staffManagementLocked = 1 == GameManager.company.maxStaff,
+      hasWorkstation = WorkstationService.hasWorkstation(GameManager.company, slot),
+      isSearching = WorkstationService.isStaffSearchLocked(slot),
+      label = staffManagementLocked || isSearching ? isSearching ? "Searching...".localize("button") : "Fill Position".localize() : hasWorkstation ? "Fill Position".localize() : "Buy Workstation".localize("button"),
+      button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + label + '</div><div class="hireStaffProgress"></div></div>')),
       x = 0,
       y = 0;
     if (2 === level || 3 === level) switch (slot) {
@@ -471,10 +485,13 @@
     y = visuals.toScreenCoordinates(y, CanvasManager.globalScale);
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
+    button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    isSearching && button.removeClass("hireStaffButton");
+    if (isSearching) return button;
     button.clickExcl(function() {
       Sound.click();
       // maxStaff == 1 → chưa học Staff Management: chỉ hiện hint; ngược lại mở cửa sổ tìm người.
-      1 == GameManager.company.maxStaff ? (GameManager.company.activeNotifications.insertAt(0, new Notification("Hint".localize(), "You have to complete the Staff Management training before you can hire someone. Simply {0} on your player character to access the training menu.".localize().format(Tutorial.getClickVerb()))), GameManager.showPendingNotifications()) : UI.isStaffSearchInProgress() || (1 < GameManager.company.staff.length ? Tutorial.hireMoreStaff() : Tutorial.findStaff(), UI.showFindStaffWindow(slot));
+      1 == GameManager.company.maxStaff ? (GameManager.company.activeNotifications.insertAt(0, new Notification("Hint".localize(), "You have to complete the Staff Management training before you can hire someone. Simply {0} on your player character to access the training menu.".localize().format(Tutorial.getClickVerb()))), GameManager.showPendingNotifications()) : UI.isStaffSearchInProgress() || (WorkstationService.hasWorkstation(GameManager.company, slot) ? (1 < GameManager.company.staff.length ? Tutorial.hireMoreStaff() : Tutorial.findStaff(), UI.showFindStaffWindow(slot)) : UI.showBuyWorkstationWindow(slot));
       window.event.cancelBubble = !0 // QUIRK gốc: chặn nổi bọt kiểu IE cổ — GIỮ
     });
     return button

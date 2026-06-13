@@ -21,7 +21,9 @@ var WorkstationService = {};
       { id: "storage-basic-1", category: "storage", name: "Lưu trữ cơ bản", tier: 1, cost: 0, maintenance: 0 }
     ],
     PRESETS = [
-      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", parts: DEFAULT_PARTS, tier: 1, cost: 0, maintenance: 0 }
+      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", description: "Máy cơ bản để mở một vị trí làm việc mới.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 0 },
+      { id: "balanced-office-pc", name: "Máy văn phòng cân bằng", description: "Cấu hình ổn định cho nhân viên mới.", parts: DEFAULT_PARTS, tier: 2, cost: 9E4, maintenance: 0 },
+      { id: "pro-office-pc", name: "Máy trạm mạnh", description: "Máy khởi điểm tốt hơn cho studio đang phát triển.", parts: DEFAULT_PARTS, tier: 3, cost: 15E4, maintenance: 0 }
     ];
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
@@ -38,8 +40,14 @@ var WorkstationService = {};
   WorkstationService.getPreset = function(presetId) {
     return PRESETS.first(function(item) { return item.id === presetId }) || PRESETS[0]
   };
+  WorkstationService.getPresetById = function(presetId) {
+    return PRESETS.first(function(item) { return item.id === presetId }) || null
+  };
   WorkstationService.getDefaultPreset = function() {
     return PRESETS[0]
+  };
+  WorkstationService.getAvailablePresets = function(company) {
+    return PRESETS.slice()
   };
   WorkstationService.createDefaultWorkstation = function(slot, occupied) {
     return WorkstationService.createWorkstationFromPreset(slot, DEFAULT_PRESET_ID, occupied)
@@ -59,6 +67,58 @@ var WorkstationService = {};
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
     }
+  };
+  WorkstationService.getMaxStaffSlot = function(company) {
+    if (!company || 2 > company.currentLevel) return 0;
+    return 4 === company.currentLevel ? 6 : 4
+  };
+  WorkstationService.isStaffSlotAllowed = function(company, slot) {
+    slot = parseInt(slot, 10);
+    return 0 < slot && slot <= WorkstationService.getMaxStaffSlot(company)
+  };
+  WorkstationService.getFirstOpenStaffSlot = function(company) {
+    if (!company || !company.staff) return null;
+    if (1 < company.maxStaff && company.staff.length >= company.maxStaff) return null;
+    var maxSlot = WorkstationService.getMaxStaffSlot(company);
+    for (var slot = 1; slot <= maxSlot; slot++)
+      if (!company.staff.some(function(member) { return member.slot == slot })) return slot;
+    return null
+  };
+  WorkstationService.getWorkstation = function(company, slot) {
+    if (!company) return null;
+    company.workstations || (company.workstations = {});
+    return company.workstations[slot] || null
+  };
+  WorkstationService.hasWorkstation = function(company, slot) {
+    return !!WorkstationService.getWorkstation(company, slot)
+  };
+  WorkstationService.isStaffSearchLocked = function(slot) {
+    var searchData = "undefined" != typeof GameManager && GameManager.uiSettings ? GameManager.uiSettings.findStaffData : null;
+    return !!(searchData && searchData.slot == slot)
+  };
+  WorkstationService.canPurchasePresetForSlot = function(company, slot, presetId) {
+    slot = parseInt(slot, 10);
+    var preset = WorkstationService.getPresetById(presetId),
+      reason = null;
+    if (!company) reason = "no-company";
+    else if (1 >= company.maxStaff) reason = "staff-management-locked";
+    else if (company.staff && company.staff.length >= company.maxStaff) reason = "staff-cap-reached";
+    else if (!WorkstationService.isStaffSlotAllowed(company, slot)) reason = "invalid-slot";
+    else if (WorkstationService.hasWorkstation(company, slot)) reason = "slot-has-workstation";
+    else if (company.staff && company.staff.some(function(member) { return member.slot == slot })) reason = "slot-occupied";
+    else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
+    else if (!preset) reason = "invalid-preset";
+    else if (company.cash < preset.cost) reason = "not-enough-cash";
+    return { ok: null === reason, reason: reason, preset: preset, slot: slot, cost: preset ? preset.cost : 0 }
+  };
+  WorkstationService.purchasePresetForSlot = function(company, slot, presetId) {
+    var result = WorkstationService.canPurchasePresetForSlot(company, slot, presetId);
+    if (!result.ok) return result;
+    company.workstations || (company.workstations = {});
+    company.adjustCash(-result.preset.cost, "Workstation".localize("cash log"));
+    company.workstations[result.slot] = WorkstationService.createWorkstationFromPreset(result.slot, result.preset.id, !1);
+    result.workstation = company.workstations[result.slot];
+    return result
   };
   WorkstationService.getStaffSlots = function(company) {
     var slots = [];

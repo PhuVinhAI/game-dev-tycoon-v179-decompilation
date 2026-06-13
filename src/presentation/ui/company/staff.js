@@ -92,6 +92,60 @@
       UI.showModalContent("#findStaffDialog", { close: !0, onOpen: function() { recalcSearchCost() } })
     }
   };
+  var selectedWorkstationSlot = 0,
+    selectedWorkstationPreset = null;
+  UI.showBuyWorkstationWindow = function(slot) {
+    if (!UI.isStaffSearchInProgress()) {
+      selectedWorkstationSlot = slot;
+      selectedWorkstationPreset = null;
+      var dialog = $("#buyWorkstationDialog"),
+        container = dialog.find(".workstationPresetList"),
+        presets = WorkstationService.getAvailablePresets(GameManager.company);
+      container.empty();
+      for (var i = 0; i < presets.length; i++) container.append(createWorkstationPresetItem(presets[i]));
+      presets.length && selectWorkstationPreset(presets[0]);
+      dialog.find(".okButton").clickExcl(confirmWorkstationPurchase);
+      UI.showModalContent("#buyWorkstationDialog", { close: !0, onOpen: function() { updateWorkstationCostLabel() } })
+    }
+  };
+  function confirmWorkstationPurchase() {
+    if (!selectedWorkstationPreset) return;
+    var result = WorkstationService.purchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
+    if (!result.ok) $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
+    else {
+      UI.closeModal();
+      VisualsManager.addComputer(selectedWorkstationSlot);
+      VisualsManager.refreshHiringButtons()
+    }
+  }
+  function createWorkstationPresetItem(preset) {
+    var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
+      name = $('<div class="workstationPresetName"></div>').text(preset.name),
+      description = $('<div class="workstationPresetDescription"></div>').text(preset.description || ""),
+      cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
+    item.append(name);
+    item.append(description);
+    item.append(cost);
+    item.clickExcl(function() { selectWorkstationPreset(preset) });
+    item.data("presetId", preset.id);
+    return item
+  }
+  function selectWorkstationPreset(preset) {
+    selectedWorkstationPreset = preset;
+    var dialog = $("#buyWorkstationDialog");
+    dialog.find(".workstationPresetItem").removeClass("selectedFeature");
+    dialog.find(".workstationPresetItem").each(function() { $(this).data("presetId") === preset.id && $(this).addClass("selectedFeature") });
+    updateWorkstationCostLabel()
+  }
+  function updateWorkstationCostLabel() {
+    if (selectedWorkstationPreset) {
+      var modal = $(".simplemodal-data"),
+        costLabel = modal.find(".windowCostLabel"),
+        result = WorkstationService.canPurchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
+      UI.maxFont(void 0, costLabel, 20, "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationPreset.cost)));
+      costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
+    }
+  }
   // Một ô bộ lọc bài test — chỉ chọn được tối đa MỘT (bấm lại = bỏ chọn).
   var createFilterItem = function(test) {
       var item = $('<div class="selectableGameFeatureItem"></div>').text(test.name);
@@ -256,6 +310,7 @@
       GameManager.uiSettings.findStaffData = null;
       company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) });
       company.staff.push(tmpC);
+      company.workstations = WorkstationService.normalizeCompanyWorkstations(company);
       Tutorial.staffHired();
       TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.staffHired, { character: tmpC, applicant: applicant });
       VisualsManager.reloadAllCharacters();

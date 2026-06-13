@@ -2113,6 +2113,10 @@ body {
   opacity: 0.3;
 }
 
+.buyWorkstationButton {
+  background: #f6e4b4;
+}
+
 .hireStaffButton:hover {
   opacity: 0.6;
 }
@@ -2133,6 +2137,31 @@ body {
   height: 100%;
   background-color: #00BFFF;
   z-index: -1;
+}
+
+.workstationPresetItem {
+  position: relative;
+  min-height: 56px;
+  margin: 8px 20px;
+  padding: 8px 84px 8px 12px;
+  text-align: left;
+}
+
+.workstationPresetName {
+  font-weight: bold;
+  font-size: 13pt;
+}
+
+.workstationPresetDescription {
+  margin-top: 4px;
+  font-size: 9pt;
+}
+
+.workstationPresetCost {
+  position: absolute;
+  right: 12px;
+  top: 18px;
+  font-weight: bold;
 }
 
 .boostHost {
