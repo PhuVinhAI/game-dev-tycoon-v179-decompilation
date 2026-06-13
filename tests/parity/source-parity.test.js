@@ -25,6 +25,7 @@ const layer3RefactoredFiles = [
   'src/presentation/visuals/canvas-manager.js',
   'src/core/resource-manager.js',
   'src/domain/models/booth.js',
+  'src/domain/workstation/workstation-service.js',
   'src/domain/models/company.js',
   'src/domain/models/game.js',
   'src/domain/models/game-state.js',

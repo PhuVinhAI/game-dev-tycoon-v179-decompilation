@@ -7,13 +7,13 @@ import { createGameSandbox, loadMonolithRuntime, loadRefactorRuntime, repoRoot }
 describe('Layer 2 P2 parity: savegame migration and conversion', () => {
   const runtimes = getPersistenceRuntimes();
 
-  it('migrates v5 desktop saves to the compatible v8 shape', () => {
+  it('migrates v5 desktop saves to the compatible v9 shape', () => {
     const { ctx } = runtimes[0];
     const save = withArrayHelpers(createV5Save());
     const migrated = ctx.SavegameMigrator.migrate(save);
 
     expect(snapshotMigratedSave(migrated)).toEqual({
-      version: 8,
+      version: 9,
       gameLogPlatforms: [['XboxOne']],
       trashedGamePlatforms: [['PC']],
       currentGamePlatforms: [['XboxSeriesX']],
@@ -35,7 +35,9 @@ describe('Layer 2 P2 parity: savegame migration and conversion', () => {
         [5, 6],
         [6, 7],
         [7, 8],
+        [8, 9],
       ],
+      workstations: ['0'],
     });
   });
 
@@ -145,11 +147,19 @@ describe('Layer 2 P2 parity: core small modules', () => {
 });
 
 function getPersistenceRuntimes() {
-  return getRuntimePairManual({
-    refactorPaths: ['src/persistence/savegame-migrator.js', 'src/persistence/savegame-converter.js'],
-    monolithModules: ['SavegameMigrator', 'SavegameConverter'],
-    extraGlobals: createPersistenceGlobals(),
-  });
+  return [
+    {
+      name: 'refactor',
+      ctx: loadRefactorRuntime(
+        ['src/domain/workstation/workstation-service.js', 'src/persistence/savegame-migrator.js', 'src/persistence/savegame-converter.js'],
+        createPersistenceGlobals(9)
+      ),
+    },
+    {
+      name: 'monolith',
+      ctx: loadMonolithRuntime(['SavegameMigrator', 'SavegameConverter'], createPersistenceGlobals(8)),
+    },
+  ];
 }
 
 function getRuntimePairManual({ refactorPaths, monolithModules, extraGlobals }) {
@@ -176,14 +186,15 @@ function getSettingsGameplayRuntimes() {
   ];
 }
 
-function createPersistenceGlobals() {
+function createPersistenceGlobals(version) {
   return {
     GameManager: {
-      VERSION: 8,
+      VERSION: version,
       getGUID() {
         return 'guid';
       },
     },
+    WorkstationService: {},
     GameFlags: { ghg6: false },
     PlatformShim: {
       ISWIN8: false,
@@ -411,6 +422,7 @@ function snapshotMigratedSave(save) {
       hasGhg8: Object.prototype.hasOwnProperty.call(custom, 'ghg8'),
     },
     upgradePath: save.upgradeHistory.map((entry) => [entry.from, entry.to]),
+    workstations: Object.keys(save.company.workstations || {}).sort(),
   };
 }
 

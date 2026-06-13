@@ -1,5 +1,5 @@
 /**
- * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v8) từng bước:
+ * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v9) từng bước:
  *   v1→2: vá save bản preview (merge company mặc định, đổi mission "finishing"
  *          thành "BugFixing", reset bug game đang dev, cảnh báo người chơi).
  *   v2→3: hoàn tiền console project bị kẹt do bug; dọn notification
@@ -10,6 +10,7 @@
  *          game.platforms (mảng); tặng research mới; topic "Startups"→"Business".
  *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
  *   v7→8: chỉ ghi lịch sử nâng cấp.
+ *   v8→9: thêm Workstation theo slot vào Company.
  * Mỗi bước đều ghi upgradeHistory (from/to, app-version, ngày).
  *
  * Global: `SavegameMigrator`.
@@ -74,6 +75,7 @@ var SavegameMigrator = {};
         for (tmpB = 0; tmpB < data.company.licencedPlatforms.length; tmpB++) tmpQ = data.company.licencedPlatforms[tmpB], tmpQ.isCustom && (tmpQ.genreWeightings = tmpQ.ghg7, delete tmpQ.ghg7, tmpQ.audienceWeightings = tmpQ.ghg8, delete tmpQ.ghg8);
       recordUpgrade(data, 6, 7);
       data.version = 7 } 7 == data.version && (recordUpgrade(data, 7, 8), data.version = 8);
+    8 == data.version && (WorkstationService.migrateCompanySave(data.company), recordUpgrade(data, 8, 9), data.version = 9);
     if (data.version != GameManager.VERSION) throw "unable to load game - could not upgrade to latest file version";
     return data
   };

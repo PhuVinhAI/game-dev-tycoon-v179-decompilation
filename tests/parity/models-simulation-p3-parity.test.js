@@ -168,6 +168,7 @@ describe('Layer 2 P3 parity: large model save/load helpers', () => {
       'src/domain/models/game-genre.js',
       'src/domain/models/character.js',
       'src/domain/models/game.js',
+      'src/domain/workstation/workstation-service.js',
       'src/domain/models/company.js',
     ],
     monolithModules: ['Booth', 'GameState', 'GameGenre', 'SPAWN_POINTS_DURATION', 'Game', 'Company'],

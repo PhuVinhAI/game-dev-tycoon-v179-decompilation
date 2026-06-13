@@ -199,3 +199,31 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 - The UI should make current status readable: installed parts, active/discontinued state, requirement warning, net upgrade cost, maintenance and whether the slot is vacant or occupied.
 - Balance should start conservative. Hardware should matter enough that outdated machines are noticeable, but staff skill, topic/genre fit and existing game systems should remain important.
 - Before implementing runtime code, read the runtime source map and build parts list, then update load order documentation if new runtime files are added.
+
+## Implementation notes
+
+Issue 01 hoàn tất phần nền persistence: Workstation được lưu theo slot trong `Company`, ván mới có slot `0`, save cũ version `8` được migrate lên version `9` với máy mặc định cho player và staff hiện có mà không đổi tiền/lương/stat/slot nhân sự.
+
+Files created:
+
+- `src/domain/workstation/workstation-service.js` - service nền cho preset/part mặc định, normalize Workstation theo slot, serialize và migration helper.
+- `tests/unit/workstation-save-foundation.test.js` - test hành vi cho ván mới, round-trip save/load, migration save cũ và fallback dữ liệu thiếu.
+
+Files modified:
+
+- `src/core/game-manager.js` - bump save version lên `9`.
+- `src/domain/models/company.js` - tích hợp `workstations` vào constructor, load và save của Company.
+- `src/persistence/savegame-migrator.js` - thêm migration `8 → 9`.
+- `build/parts.json` - thêm file Workstation runtime theo đúng load order.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `.scratch/workstation-system/issues/01-workstation-save-foundation.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 01.
+- `tests/parity/source-parity.test.js` - theo dõi file runtime mới trong source parity.
+- `tests/parity/game-manager-native-parity.test.js` - cập nhật test save version mới.
+- `tests/parity/models-simulation-p3-parity.test.js` - nạp service mới trước Company trong test refactor.
+- `tests/parity/persistence-core-parity.test.js` - cập nhật migration/converter test cho version `9`.
+
+Files deleted:
+
+- Không có.

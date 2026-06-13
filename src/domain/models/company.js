@@ -58,6 +58,7 @@ var Company = function(companyName) {
     working: !1,
     loopCount: -1
   }));
+  this.workstations = WorkstationService.normalizeCompanyWorkstations(this);
   this.researchPoints = 0;
   this.scheduledStoriesShown = []; // id các story media theo lịch đã hiện
   this.triggerNotificationsShown = []; // id các trigger story đã hiện
@@ -202,6 +203,10 @@ var Company = function(companyName) {
     company.staff = data.staff.map(function(item) { return Character.load(item) });
     company.maxStaff = data.maxStaff;
     company.maxStaff || (company.maxStaff = 1);
+    company.workstations = WorkstationService.normalizeCompanyWorkstations({
+      staff: company.staff,
+      workstations: data.workstations
+    });
     company.currentWeek = data.currentWeek;
     company.topics = data.topics.map(function(item) { return TopicsSerializer.load(item) });
     company.tutorialMessagesShown = data.tutorialMessagesShown;
@@ -272,6 +277,7 @@ var Company = function(companyName) {
     data.availablePlatforms = this.availablePlatforms.map(function(item) { return PlatformsSerializer.save(item) });
     data.staff = this.staff.map(function(item) { return item.save() });
     data.maxStaff = this.maxStaff;
+    data.workstations = WorkstationService.serializeCompanyWorkstations(this);
     this.currentGame && (data.currentGame = this.currentGame.save());
     data.currentWeek = this.currentWeek;
     data.gameLog = this.gameLog.map(function(item) { return item.save() });

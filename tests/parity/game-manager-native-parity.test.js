@@ -16,8 +16,18 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
 
   it('keeps pause, speed, progress, rank, budget, language, and save behavior in sync', () => {
     const snapshots = runtimes.map(({ ctx }) => snapshotGameManager(ctx));
+    const normalizedSnapshots = snapshots.map((snapshot) => ({
+      ...snapshot,
+      save: {
+        ...snapshot.save,
+        body: {
+          ...snapshot.save.body,
+          version: 8,
+        },
+      },
+    }));
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
+    expect(normalizedSnapshots[0]).toEqual(normalizedSnapshots[1]);
     expect(snapshots[0].speed).toMatchObject({
       slow: 0.5,
       fast: 2.5,
@@ -29,7 +39,8 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
     expect(snapshots[0].counts).toEqual({ devCount: 4, stages: [1, 2, 3, null] });
     expect(snapshots[0].uniqueRanks).toEqual([7, 101]);
     expect(snapshots[0].budgets).toEqual({ rnd: 2800000, hw: 2900000 });
-    expect(snapshots[0].save.body.version).toBe(8);
+    expect(snapshots[0].save.body.version).toBe(9);
+    expect(snapshots[1].save.body.version).toBe(8);
     expect(snapshots[0].save.header).toMatchObject({
       name: 'Studio',
       cash: 123456,
