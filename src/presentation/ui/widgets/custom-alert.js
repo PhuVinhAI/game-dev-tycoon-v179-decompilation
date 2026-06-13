@@ -2,7 +2,7 @@
  * CustomAlert — thay window.alert bằng hộp thông báo trong game (xếp chồng
  * lệch 5px mỗi hộp). Loại: ERR/SUCC/HINT/WARN/INFO/RESP/TUT — đổi màu + icon.
  * Với lỗi (ERR): đính kèm danh sách mod đang bật, version, HĐH, kênh phân phối
- * để người chơi báo lỗi. Nút link mở forum Greenheart (hoặc url tùy chọn).
+ * để người chơi tự kiểm tra lỗi local. Không mở URL ngoài.
  * LƯU Ý: `headerText` là implicit global từ bản gốc — giữ nguyên.
  */
 var CustomAlert = {};
@@ -31,18 +31,14 @@ var CustomAlert = {};
     var left = 0.5 * windowWidth - 360,
       box = $(document.createElement("div")),
       closeButton = $(document.createElement("div")),
-      urlButton = $(document.createElement("div")),
       iconClass = "",
-      targetUrl = url ? url : "http://forum.greenheartgames.com";
+      targetUrl = url;
     box.addClass("errorMessage window");
     box.addClass("ul-vt-textbox");
     box.css({ left: left, top: 20 });
     closeButton.addClass("icon-remove-sign");
     closeButton.addClass("errorMessage button close");
     closeButton.attr("title", "Close this update notification");
-    urlButton.addClass("icon-external-link");
-    urlButton.addClass("errorMessage button url");
-    urlTitle ? urlButton.attr("title", urlTitle) : urlButton.attr("title", "Click here to head to the Greenheart Games Forums (http://forum.greenheartgames.com/)");
     switch (type) {
       case "ERR":
         headerText = "Error Alert";
@@ -89,7 +85,7 @@ var CustomAlert = {};
     if ("ERROR" === type || "ERR" === type) try {
       var modListHtml = "";
       var distribution = "";
-      distribution = GameFlags.IS_STEAM ? distribution + "Steam" : PlatformShim.ISWIN8 ? distribution + "Metro" : distribution + "Standalone";
+      distribution = "Standalone";
       var platformName = "";
       var runtimePlatform = PlatformShim.hasNode && PlatformShim.hasNode() && "undefined" != typeof process ? process.platform : navigator.platform || "";
       switch (runtimePlatform) {
@@ -116,10 +112,7 @@ var CustomAlert = {};
       box.append("{0}Distribution: {1}{2}{3}".format("<p class='errorMessage left'><span>",
         "</span> ", distribution, "</p>"))
     } catch (e) { box.append("{0}Note: {1}{2}{3}".format("<p class='errorMessage left'><span>", "</span> ", "Error occurred before the game finished intialising.", "</p>")) } closeButton.prependTo(box);
-    urlButton.prependTo(box);
     closeButton.clickExcl(function() { var stackIndex = customAlert.stack.indexOf(box); - 1 < stackIndex && customAlert.stack.splice(stackIndex, 1);
-      box.remove() });
-    urlButton.clickExcl(function() { PlatformShim.openUrlExternal(targetUrl);
       box.remove() });
     customAlert.stack.push(box);
     // Hộp sau lệch dần 5px theo số hộp đang mở

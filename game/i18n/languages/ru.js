@@ -31,10 +31,6 @@ Languages["ru"] = {
       "translation": "Щелкните, чтобы продолжить ..."
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Упрощённая версия <<"
-    },
-    {
       "value": "Starting ...",
       "translation": "Начинаем..."
     },
@@ -378,11 +374,6 @@ Languages["ru"] = {
     {
       "value": "trial",
       "translation": "пробная"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} версия"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -1248,32 +1239,12 @@ Languages["ru"] = {
       "translation": "Это плохо отразилось на продажах."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Ошибка инициализации Steam"
-    },
-    {
       "value": "Save failed",
       "translation": "Не удалось сохранить"
     },
     {
       "value": "Load failed",
       "translation": "Не удалось загрузить"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Не удалось загрузить настройки из Steam Cloud"
-    },
-    {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Не удалось сохранить настройки в Steam Cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Не удалось сохранить игру в Steam Cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Не удалось загрузить игру из Steam Cloud"
     },
     {
       "value": "Could not save settings",
@@ -2279,22 +2250,6 @@ Languages["ru"] = {
       "translation": "Похоже, при покупке игры что-то пошло не так.\nОбычно такое случается из-за проблем в Store. Попробуйте снова через некоторое время, и если проблема повторяется, напишите нам:\n\n{0}"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Похоже, что-то пошло не так при попытке открыть в Store страницу с полной версией игры.\nПопробуйте ещё раз, и если проблема повторяется, напишите нам ({0}) или попробуйте поискать Game Dev Tycoon в Windows Store вручную."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Здесь завершается {0} версия игры.\nЕсли она вам понравилась, то вам определённо стоит попробовать полную версию. Ниже — краткое описание того, что ждёт вас дальше."
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Перейти к полной версии ..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Разблокировать полную версию ..."
-    },
-    {
       "value": "Cash",
       "translation": "Деньги"
     },
@@ -2349,14 +2304,6 @@ Languages["ru"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Самый частый жанр ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Спасибо за игру.\nЕсли вам понравилась {0} версия, то вам определённо стоит попробовать полную."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Если вы приобретёте полную игру, то сможете продолжить уже начатую."
     },
     {
       "value": "Complex Algorithms",
@@ -2547,20 +2494,8 @@ Languages["ru"] = {
       "translation": "Вы должны пройти тренинг по управлению персоналом, прежде чем сможете нанимать новых сотрудников. Просто {0} по своему персонажу, чтобы открыть меню обучения."
     },
     {
-      "value": "Get Steam Key",
-      "translation": "Получить ключ Steam"
-    },
-    {
       "value": "No response from server. Please try again later.",
       "translation": "Нет ответа от сервера. Попробуйте позже."
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Не удалось проверить лицензию в Windows Store."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Не удалось получить лицензию из Windows Store."
     },
     {
       "value": "Tutorial",
@@ -3151,10 +3086,6 @@ Languages["ru"] = {
     {
       "value": "Advanced physics",
       "translation": "Расширенная физика"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Сохранения в облаке"
     },
     {
       "value": "MMO Support",
@@ -4324,10 +4255,6 @@ Languages["ru"] = {
       "translation": "Не пропускать"
     },
     {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "translation": "Вы накопили {0}!\nВ таких случаях я обычно предлагаю переехать в более просторный офис, но, к сожалению, в упрощённой версии поблизости нет других офисов.{n}Вы можете продолжить игру до четвёртого года и посмотреть, сколько денег вам удастся заработать и скольких фанатов привлечь."
-    },
-    {
       "value": "New Office?",
       "translation": "Новый офис?"
     },
@@ -5260,11 +5187,6 @@ Languages["ru"] = {
       "translation": "Поддержите молодую компанию — купите игру."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Поддержите Greenheart Games, купив дополнительный контент-пак."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Поклонник"
@@ -5509,16 +5431,8 @@ Languages["ru"] = {
       "translation": "Откройте секретные лаборатории и запустите проекты, которые изменят индустрию."
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Разблокировать полную версию ..."
-    },
-    {
       "value": "Close",
       "translation": "Закрыть"
-    },
-    {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Хотите дать нам обратную связь или сообщить об ошибке? Отправьте письмо на support@greenheartgames.com — Мы внимательно читаем все письма, хоть и не можем ответить на каждое."
     },
     {
       "value": "Rate and Review",
@@ -5527,10 +5441,6 @@ Languages["ru"] = {
     {
       "value": "Rate and Review ...",
       "translation": "Оценки и отзывы ..."
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Если вы готовы заплатить за игру чуть больше или просто хотите помочь нам делать новые игры, вы можете купить один из предложенных ниже дополнительных наборов. Так вы поддержите независимых разработчиков. Это не даст никаких привилегий в игре, но вы получите достижение :)"
     },
     {
       "value": "Current Game Statistics",
@@ -5648,10 +5558,6 @@ Languages["ru"] = {
     {
       "value": "Congratulations!\nYou've successfully completed {0}.",
       "translation": "Поздравляем!\nВы успешно завершили {0}."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Если вы приобретёте полную игру, то сможете продолжить уже начатую.</strong>"
     },
     {
       "value": "The optimal team size for a {0} game seems to be {1}.",
@@ -5786,10 +5692,6 @@ Languages["ru"] = {
       "translation": "Лицензия"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Некоторые возможности полной версии игры"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Переехать в более просторный офис"
     },
@@ -5812,10 +5714,6 @@ Languages["ru"] = {
     {
       "value": "Send feedback ...",
       "translation": "Отправка отзыва ..."
-    },
-    {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Если вам понравилась игра, оставьте отзыв о ней в магазине. Если вы хотите сообщить о проблеме, пожалуйста, не делайте это через отзыв в магазине, так как мы не сможем ответить."
     },
     {
       "value": "Vote with your wallet",
@@ -5982,10 +5880,6 @@ Languages["ru"] = {
       "translation": "Несовершенный код"
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Ваше сохранение с компьютера отличается от сохранения в Steam Cloud. Откуда вы хотите загрузить сохранение?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Из Cloud"
@@ -5994,10 +5888,6 @@ Languages["ru"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "С компьютера"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Обратите внимание: при сохранении игры файл будет храниться и на вашем компьютере, и в Steam Cloud (если вы не отключили использование Cloud в настройках Steam)."
     },
     {
       "value": "Moderators",
@@ -6105,14 +5995,6 @@ Languages["ru"] = {
       "translation": "Обнаружено несоответствие между модами, которые были активными в момент сохранения игры, и модами, активными сейчас:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Эта ячейка содержит повреждённое сохранение, возможно, из-за ошибки при синхронизации с облачным сервисом. Повторите синхронизацию игры со Steam Cloud и попробуйте загрузить снова."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Эта ячейка содержит повреждённое сохранение, возможно, из-за ошибки при синхронизации с облачным сервисом. Сообщите об этой ошибке в поддержку Microsoft."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "Эта ячейка содержит повреждённое сохранение, попробуйте перезапустить игру."
     },
@@ -6123,14 +6005,6 @@ Languages["ru"] = {
     {
       "value": "Please wait...",
       "translation": "Подождите..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "Требования Greenworks не соблюдены!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Мастерская Steam"
     },
     {
       "value": "Publish Mod",
@@ -6231,14 +6105,6 @@ Languages["ru"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "Ошибка. Отсутствует: {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "Загружая этот мод в Steam, вы соглашаетесь с"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "условиями обслуживания Steam Workshop"
     },
     {
       "value": "Tutorials",
@@ -6458,14 +6324,6 @@ Languages["ru"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Ваша игровая консоль вышла на рынок. Консоли — сложные технические устройства, и вполне естественно, что иногда некоторые из них выходят из строя.{n}Пока идут продажи, ваш аппаратный отдел занимается консолями, требующими ремонта. Их количество меняется с каждой неделей в зависимости от качества консоли и объема продаж.{n}Постарайтесь выделять аппаратной лаборатории достаточно средств, чтобы они могли справляться с потоком неисправных консолей, иначе клиенты будут недовольны слишком долгим ожиданием своих консолей из ремонта. График в правой части экрана показывает, насколько хорошо обстоят дела с продажами консолей."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Версия, сохраненная на устройстве, отличается от версии, сохраненной в облаке. Какую из них загрузить?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Внимание! При сохранении игры ее файл сохранится и на устройстве, и в облаке."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7219,7 +7077,6 @@ Languages["ru"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не удалось войти в вашу учетную запись Nintendo. Повторите попытку."
     }
-
   ]
 };
 Languages["ru_moderators"] = "Andrew Uvarov (Stormbird)";

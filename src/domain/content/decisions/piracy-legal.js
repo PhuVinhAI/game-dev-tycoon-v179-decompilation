@@ -43,10 +43,8 @@
           });
         company.flags.sponsoredWomenInTech = !0;
         company.notifications.push(newsText);
-        company.flags.good++;
-        ghg4.ghg5("good")
+        company.flags.good++
       } else company.staff.skip(1).forEach(function(member) { member.adjustEfficiency(-0.3) });
-      ghg4.ghg5("womenInTech?", { decision: 0 === choice })
     }
   };
   decisions.piracy1 = {
@@ -71,7 +69,6 @@
         fansDelta = 0 === choice ? Math.floor(-(1E3 + 1300 * company.getRandom())) : Math.floor(100 + 300 * company.getRandom());
       if (0 === choice) {
         company.flags.evil++;
-        ghg4.ghg5("evil");
         var legalClaims = 1E4 * Math.floor(2 + 7 * company.getRandom()),
           newsTail = newsTail + ("{n}" + "We have lost {0} fans but won {1} in legal claims.".localize("{0} nr of fans, {1} cash amount").format(UI.getLongNumberString(fansDelta), UI.getShortNumberString(legalClaims))),
           gameTitle = new Notification({
@@ -83,7 +80,7 @@
             previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
           });
         gameTitle.adjustCash(legalClaims, "legal claims".localize("expense label"))
-      } else company.flags.good++, ghg4.ghg5("good"), newsTail += "{n}" + "We have gained {0} fans!".localize().format(UI.getLongNumberString(fansDelta)), gameTitle = new Notification({
+      } else company.flags.good++, newsTail += "{n}" + "We have gained {0} fans!".localize().format(UI.getLongNumberString(fansDelta)), gameTitle = new Notification({
         header: "News".localize("heading"),
         text: "{0} has recently sent warnings to several players using illegal copies of their game {1}.".localize("{0} company name, {1} game title").format(company.name,
           gameTitle) + newsTail,
@@ -93,7 +90,6 @@
       });
       gameTitle.adjustFans(fansDelta);
       company.notifications.push(gameTitle);
-      ghg4.ghg5("piracy?", { decision: 0 === choice })
     }
   };
   decisions.infringment = {
@@ -119,19 +115,18 @@
     // Dẹp: +evil, thư giận dữ (sau đó mất ~5-10% fan); để yên: +good, thư cảm ơn (thêm fan)
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice ? (company.flags.infringment = !0, company.activeNotifications.insertAt(0, new Notification({ header: company.flags.selectedStaffName, text: "Right away!".localize() })), company.flags.evil++, ghg4.ghg5("evil"), company.notifications.push(new Notification({
+      0 === choice ? (company.flags.infringment = !0, company.activeNotifications.insertAt(0, new Notification({ header: company.flags.selectedStaffName, text: "Right away!".localize() })), company.flags.evil++, company.notifications.push(new Notification({
         sourceId: "infringmentCallback",
         header: "Project disbanded".localize("heading"),
         text: "Hi, I'm Denise Ried the main developer of the {0} fan game. I just want to tell you that upon your recent 'request' from your legal department my project has shut down.{n}I poured a lot of effort into this and have always loved your company but I guarantee you that I shall not 'bother' nor support you ever again.".localize("{0} game name").format(company.flags.infringmentGameName),
         weeksUntilFired: 2 + 3 * company.getRandom()
-      }))) : (company.flags.infringment = !1, company.flags.good++, ghg4.ghg5("good"), company.notifications.push(new Notification({
+      }))) : (company.flags.infringment = !1, company.flags.good++, company.notifications.push(new Notification({
         sourceId: "infringmentCallback",
         header: "Thank you".localize("heading"),
         text: "Hi, I'm Denise Ried the main developer of the {0} fan game. I've recently been informed that your legal department has advised you to stop us and I just wanted to say that I'm very grateful that you didn't.{n}{1} is the best company in the world and I'm glad I can be part of the fan community.".localize("{0} game name, {1} company name").format(company.flags.infringmentGameName,
           company.name),
         weeksUntilFired: 2 + 3 * company.getRandom()
-      })));
-      ghg4.ghg5("infringement?", { decision: 0 === choice })
+      })))
     }
   };
   // Khi thư của Denise được đăng: cộng/trừ 5-10% fan tuỳ quyết định trước đó

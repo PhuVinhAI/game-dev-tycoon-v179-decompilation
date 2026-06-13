@@ -105,7 +105,7 @@ var CanvasManager = {};
       project = {}; "custom console" === projectDef.id && $.extend(project, projectDef);
     $.extend(project, { id: projectDef.id, name: projectDef.name, progress: 0, startPoints: projectDef.pointsCost, remainingPoints: projectDef.pointsCost, iconUri: projectDef.iconUri, targetZone: targetZone, startTime: GameManager.gameTime });
     0 == targetZone ? (manager.currentHwProject = project, VisualsManager.putConsoleToPedestal()) : 2 == targetZone && (manager.currentRnDProject = project, Tutorial.rndProjectStarted()) };
-  manager.finishProject = function(project) { manager.currentHwProject == project ? manager.currentHwProject = null : manager.currentRnDProject == project && (manager.currentRnDProject = null); "custom console" === project.id ? (manager.finishCustomConsole(project), VisualsManager.putConsoleToPedestal()) : (Research.bigProjects.first(function(item) { return item.id == project.id }).complete(GameManager.company), ghg4.ghg5("project complete", { id: project.id })) };
+  manager.finishProject = function(project) { manager.currentHwProject == project ? manager.currentHwProject = null : manager.currentRnDProject == project && (manager.currentRnDProject = null); "custom console" === project.id ? (manager.finishCustomConsole(project), VisualsManager.putConsoleToPedestal()) : Research.bigProjects.first(function(item) { return item.id == project.id }).complete(GameManager.company) };
   manager.cancelProject = function(project) {
     GameManager.currentHwProject == project && (GameManager.currentHwProject = null, VisualsManager.putConsoleToPedestal());
     GameManager.currentRnDProject ==

@@ -37,8 +37,8 @@ var LOGWEEKSALES = !1,
     weekOverride && (week = weekOverride);
     if (0 < week) {
       var date = company.getDate(week);
-      // Hết trial (bản dùng thử, ghg2 = check bản quyền) hoặc tới năm 30 (x modifier): kết thúc game.
-      4 < date.year && GameManager.ghg2() ? company.notifications.push(new Notification("{TrialEnd}")) : date.year > 30 * GameManager.flags.gameLengthModifier && !company.flags.endGameShown && (Media.createFinishGameStories(), company.flags.endGameShown = !0);
+      // Tới năm 30 (x modifier) thì kết thúc cốt truyện.
+      date.year > 30 * GameManager.flags.gameLengthModifier && !company.flags.endGameShown && (Media.createFinishGameStories(), company.flags.endGameShown = !0);
       var tmpG = company.cash;
       Sales.processSales(company);
       // Tuần đầu mỗi tháng: trả chi phí + thu tiền SDK + thu nhập Grid.

@@ -136,11 +136,6 @@ Languages["nl"] = {
       "translation": "Niet overslaan"
     },
     {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "je hebt al meer dan {0} aan geld verdient.\nNormaal gesproken zou ik adviseren om je bedrijf uit te breiden, door naar een groter kantoor te verhuizen. Helaas zijn er geen grotere kantoren beschikbaar in de demo versie.{n} Je kan wel het spel voortzetten om te zien hoeveel geld je kan verdienen en of je nog meer fans kan vergaren."
-    },
-    {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
       "translation": "Gefeliciteerd! Je hebt een behoorlijke naam opgebouwd en heel wat kapitaal opgespaard. Als je wilt kun je verhuizen om je bedrijf verder te laten groeien. Ik heb het perfecte kantoor gevonden, gelegen in een technologiepark. Wil je jouw bedrijf naar het volgende niveau tillen?"
     },
@@ -738,10 +733,6 @@ Languages["nl"] = {
       "translation": "Privacybeleid (online)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Lite versie <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Demo <<"
     },
@@ -1299,11 +1290,6 @@ Languages["nl"] = {
     {
       "value": "trial",
       "translation": "proef"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} versie"
     },
     {
       "value": "Welcome",
@@ -2020,10 +2006,6 @@ Languages["nl"] = {
     {
       "value": "Online play",
       "translation": "Online spelen"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Opslaan naar Cloud"
     },
     {
       "value": "MMO Support",
@@ -4123,26 +4105,6 @@ Languages["nl"] = {
       "translation": "Winkelerror"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Er is iets misgegaan toen we je naar de Store-pagina wilden leiden voor de volledige app.\nGelieve opnieuw te proberen. Als het probleem blijft, gelieve contact op te nemen met {0} of de Windows Store handmatig te doorzoeken naar Game Dev Tycoon."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Je hebt het einde van de {0}-versie bereikt.\nAls je het leuk hebt gevonden moet je zeker naar de volledige game kijken. Je kunt een samenvatting van alles wat op je ligt te wachten beneden vinden."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Als je het volledige spel vrijkoopt kun je het spel waar je al aan begonnen bent verder spelen.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Ga naar volledige game..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Koop volledige game..."
-    },
-    {
       "value": "Cash",
       "translation": "Contanten"
     },
@@ -4197,14 +4159,6 @@ Languages["nl"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Meest gebruikte genre ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Dank je voor het spelen van de {0}-versie!\nAls je er van hebt genoten, moet je zeker het volledige spel proberen!"
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Als je het volledige spel koopt, kun je verder spelen met het spel waar je al aan was begonnen."
     },
     {
       "value": "coming soon",
@@ -4686,10 +4640,6 @@ Languages["nl"] = {
       "translation": "Wil je echt deze game overschrijven?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Enkele van de functies in het volledige spel"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Verhuis je bedrijf naar een groter kantoor."
     },
@@ -4710,10 +4660,6 @@ Languages["nl"] = {
       "translation": "En veel meer!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Ontgrendel het volledige spel..."
-    },
-    {
       "value": "Final Score",
       "translation": "Eindscore"
     },
@@ -4726,10 +4672,6 @@ Languages["nl"] = {
       "translation": "Stuur ons feedback"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Wilt u een feedback geven of problemen rapporteren? Stuur een mailtje naar support@greenheartgames.com - terwijl we misschien niet op elke e-mail reageren, lezen wij alles dat naar ons wordt verzonden."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Stuur feedback..."
     },
@@ -4738,20 +4680,12 @@ Languages["nl"] = {
       "translation": "Waardeer en Review"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Als je de game leuk vindt, overweeg het dan ons een waardering te geven in de Store. Als je een ondersteuning voor een probleem wil krijgen, doe dit alsjeblieft niet via de Store-rating. We kunnen dan niet op jouw bericht antwoorden."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Geef cijfer en Review..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Stemmen met je portemonnee"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Als je graag een beetje extra betaalt voor een spel, of je wilt ons gewoon helpen zodat we je meer games kunnen brengen in de toekomst, kun je een van onze ondersteuningspakketten kopen. Je zult hiermee een kleine, onafhankelijke, beginnende studio ondersteunen. Dit speelt geen in-game-voordelen vrij en is volledig optioneel. Je krijgt er wel een achievement voor :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5183,11 +5117,6 @@ Languages["nl"] = {
       "translation": "Ondersteun een jonge starter. Koop de game."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Ondersteun Greenheart Games door een optioneel supporters pack te kopen."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Bewonderaar"
@@ -5241,14 +5170,6 @@ Languages["nl"] = {
     {
       "value": "Save failed",
       "translation": "Fout met opslaan"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "We konden je instellingen niet ophalen vanuit Steam Cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "We konden niet opslaan naar Steam Cloud"
     },
     {
       "value": "Could not save settings",
@@ -5582,10 +5503,6 @@ Languages["nl"] = {
       "translation": "Dit heeft een algeheel negatief effect op de verkoop gehad."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Steam initialisatie mislukt"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombies"
@@ -5628,14 +5545,6 @@ Languages["nl"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Game Rapporten"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Verkrijg Steam Key"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Kan app ontvangstbewijs van Windows Store niet verifiëren."
     },
     {
       "value": "Generate game report...",
@@ -5784,14 +5693,6 @@ Languages["nl"] = {
       "translation": "Laden mislukt"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Opslaan naar steam cloud mislukt"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Laden vanuit steam cloud mislukt"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Laden externe instellingen mislukt"
     },
@@ -5914,10 +5815,6 @@ Languages["nl"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Server reageert niet. probeer het later nog eens."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "App licentie opvragen vanuit Windows Store mislukt."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6192,10 +6089,6 @@ Languages["nl"] = {
       "translation": "Als je ooit de hulp berichten nogmaals wilt lezen, kun je dit doen in het Hulp menu. Om toegang te krijgen tot het Hulp menu en andere opties zoals, opslaan, laden en het starten van een nieuw spel, kun je simpelweg op de ESC knoppen drukken en daarmee in het hoofdmenu komen."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Het lijkt erop dat je lokale opgeslagen spellen verschillen met die zijn opgeslagen op Steam Cloud. Welke wil je laden?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Cloud"
@@ -6204,10 +6097,6 @@ Languages["nl"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Lokale"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Notitie: Wanneer een spel opslaat zal deze zowel lokaal als op Cloud worden opgeslagen, tenzij je dit via steam hebt uitgezet."
     },
     {
       "value": "Moderators",
@@ -6455,14 +6344,6 @@ Languages["nl"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Je eigen gameconsole is nu op de markt. Gameconsoles zijn complexe machines en wanneer je er veel van verkoopt, is het niet meer dan logisch dat er een paar gerepareerd moeten worden.{n}Terwijl je console wordt verkocht, moet je hardwareteam onderhoudspunten wegwerken. Afhankelijk van de kwaliteit van de console en het aantal dat je ervan verkoopt, wisselen deze punten van week tot week.{n}Probeer je hardwarelab genoeg budget te geven zodat het boven op het onderhoud blijft zitten. Doen ze dat niet, dan worden klanten ontevreden als ze te lang moeten wachten totdat hun consoles zijn gerepareerd. Je kunt zien hoe goed je team het doet via de verkoopgrafiek van consoles aan de rechterkant van het scherm."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Je lokale opgeslagen spel wijkt af van het spel dat is opgeslagen in de cloud. Welk spel wil je laden?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Let op: zodra je het spel opslaat, wordt het nieuwe opslagbestand opgeslagen in zowel de cloud als lokaal."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7216,9 +7097,7 @@ Languages["nl"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Authenticeren van je Nintendo-account niet mogelijk. Probeer het opnieuw."
     }
-
   ]
 };
 Languages["nl_moderators"] = "Line Liar 'Matthijs', Jay Cheetah";
 Languages["nl_topContributors"] = "Tom H";
-Languages["nl_discussionLink"] = "http://forum.greenheartgames.com/t/dutch-translation-feedback/9758";

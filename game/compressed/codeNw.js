@@ -1,11 +1,8 @@
 /*
 Copyright 2012-2025 Greenheart Games Pty. Ltd.
-Reverse engineering or code re-use prohibited. Please support us by buying our games.
+Reverse engineering or code re-use prohibited.
 
-Modding only allowed in compliance with the Modding Agreement available under ./mods
-
-www.greenheartgames.com
-support@greenheartgames.com
+Local build for offline play.
 
 All Rights Reserved.*/
 
@@ -13,10 +10,8 @@ All Rights Reserved.*/
  * GameFlags — cờ tính năng + hằng số cân bằng gameplay toàn cục (đóng băng).
  * Phải load TRƯỚC polyfills (String.log dùng ghg6).
  * - ghg6: chế độ debug/dev (phím tắt: ` pause, 1-5 tốc độ, S/L save-load)
- * - ghg7: bản trial/lite; IS_STEAM: bản phân phối Steam
+ * - ghg7/IS_STEAM: cờ phân phối cũ, bản local luôn tắt
  * - *_DURATION_FACTOR / *_POINTS_FACTOR: hệ số thời gian & điểm theo cỡ game
- * Các key trùng lặp phía dưới là override của bản Steam (quirk gốc — giữ nguyên,
- * key sau đè key trước trong object literal).
  */
 var GameFlags = {
   ghg6: !0,
@@ -52,14 +47,6 @@ var GameFlags = {
   SLOWDOWN_BASEIMAGE: !1,
   IS_STEAM: !1,
   G782: !1,
-  // ----- Override bản Steam (key trùng cố ý — bản fork bật ghg6 để debug) -----
-  ghg6: !0,
-  TUTORIAL_DISABLED: !1,
-  CONFERENCE_DISABLED: !1,
-  GAME_OVER_DISABLED: !1,
-  SHOW_FPS: !1,
-  ESC_MENU: !0,
-  IS_STEAM: !0,
 };
 GameFlags = Object.freeze(GameFlags);
 
@@ -443,13 +430,6 @@ var Logger = {};
     if (err) {
       msg += '\n' + err + '\n';
     }
-    if (!GameManager.areModsEnabled()) {
-      msg +=
-        '\n\n' +
-        'If the issue persists please report this error to {0}'
-          .localize()
-          .format('support@greenheartgames.com');
-    }
     PlatformShim.alert(msg, 'Error'.localize());
   };
 
@@ -476,7 +456,7 @@ var Logger = {};
 })();
 
 /**
- * core/platform-shim.js — Lớp trừu tượng nền tảng: NW.js (desktop) vs Windows 8 (WinJS).
+ * core/platform-shim.js — Lớp trừu tượng nền tảng cho bản local NW.js/browser.
  * Định nghĩa global: PlatformShim (được gán = browserShim hoặc win8Shim ngay lúc nạp).
  * Cung cấp: alert, xhr, mở URL ngoài, fullscreen, version, restart/terminate app,
  * đường dẫn script đang chạy, và handler lỗi toàn cục cho từng nền tảng.
@@ -493,7 +473,6 @@ var PlatformShim = {};
     );
   }
 
-  // Shim cho NW.js / trình duyệt thường
   var browserShim = {};
   (function () {
     browserShim.execUnsafeLocalFunction = function (fn) {
@@ -506,85 +485,15 @@ var PlatformShim = {};
       return 'Player'.localize();
     };
     browserShim.goToReviewPage = function () {};
-    // Quirk gốc: xhr bản desktop là hàm giả — không request gì, gọi ok() ngay lập tức
     browserShim.xhr = function (opts, ok, fail) {
-      ok();
+      fail && fail();
     };
     // Quirk gốc: alert() của trình duyệt không có tiêu đề — tham số title bị bỏ qua
     browserShim.alert = function (msg, title) {
       alert(msg);
     };
   })();
-
-  // Shim cho Windows 8 (WinJS / WinRT)
-  var win8Shim = {};
-  (function () {
-    win8Shim.execUnsafeLocalFunction = function (fn) {
-      MSApp.execUnsafeLocalFunction(fn);
-    };
-    win8Shim.toStaticHtml = function (html) {
-      return toStaticHTML(html);
-    };
-    win8Shim.getUserName = function () {
-      return WindowsIntegration.getUserName();
-    };
-    win8Shim.goToReviewPage = function () {
-      WindowsIntegration.goToReviewPage();
-    };
-    win8Shim.xhr = function (opts, ok, fail) {
-      WinJS.xhr(opts).done(ok, fail);
-    };
-    win8Shim.alert = function (msg, title) {
-      new Windows.UI.Popups.MessageDialog(msg, title).showAsync();
-    };
-    win8Shim.ISWIN8 = !0;
-    win8Shim.ISLOWRES = GameFlags.IS_LOW_RES;
-    win8Shim.getVersion = function () {
-      var v = Windows.ApplicationModel.Package.current.id.version;
-      return [v.major, v.minor, v.build, v.revision].join('.');
-    };
-    win8Shim.openUrlExternal = function (url) {
-      url = new Windows.Foundation.Uri(url); // tái sử dụng biến: chuỗi -> Uri (quirk gốc)
-      Windows.System.Launcher.launchUriAsync(url).done();
-    };
-  })();
-
-  // Phát hiện môi trường: MSApp chỉ tồn tại trong WinJS, ngoài đó sẽ throw ReferenceError
-  var isWin8 = !1;
-  try {
-    isWin8 = void 0 != MSApp;
-  } catch (e) {
-    Logger.LogInfo('hasMSapp check failed', e);
-  }
-
-  if (isWin8) {
-    PlatformShim = win8Shim;
-    // Handler lỗi toàn cục WinJS: report về server + alert cho người chơi
-    WinJS.Application.onerror = function (ev) {
-      if ('error' == ev.type) {
-        if (ev.detail.stack) {
-          ErrorReporting.report(ev.detail);
-          PlatformShim.alert(
-            'Unexpected error. You might have to restart the game.'.localize() +
-              '\n{0}'.format(ev.detail.message),
-            'Unexpected error'.localize()
-          );
-        } else {
-          var msg = ev.detail.errorMessage;
-          var line = ev.detail.errorLine;
-          var url = ev.detail.errorUrl;
-          ErrorReporting.report('{0}-{1}-{2}'.format(msg, url, line));
-          PlatformShim.alert(
-            'Unexpected error. You might have to restart the game.'.localize() +
-              '\n{0}-{1}-{2}'.format(msg, url, line),
-            'Unexpected error'.localize()
-          );
-        }
-        return !0;
-      }
-    };
-  } else {
-    PlatformShim = browserShim;
+  PlatformShim = browserShim;
     // NW.js: chặn kéo-thả file vào cửa sổ game
     window.ondragover = function (e) {
       e.preventDefault();
@@ -603,13 +512,7 @@ var PlatformShim = {};
         err
       );
     };
-    PlatformShim.openUrlExternal = function (url) {
-      if (hasNodeRuntime()) {
-        require('nw.gui').Shell.openExternal(url);
-        return;
-      }
-      window.open(url, '_blank');
-    };
+    PlatformShim.openUrlExternal = function (url) {};
     // Bật/tắt fullscreen, trả về trạng thái sau khi đổi
     PlatformShim.toggleFullscreen = function () {
       if (!hasNodeRuntime()) return !1;
@@ -617,9 +520,8 @@ var PlatformShim = {};
       win.toggleFullscreen();
       return win.isFullscreen;
     };
-    // '{VERSION}' là placeholder khi UpdateChecker chưa nạp
     PlatformShim.getVersion = function () {
-      return 'undefined' != typeof UpdateChecker ? UpdateChecker.VERSION : '{VERSION}';
+      return '1.7.9';
     };
     PlatformShim.restartApp = function () {
       if (!hasNodeRuntime()) {
@@ -652,28 +554,24 @@ var PlatformShim = {};
         ? file.substr(0, file.lastIndexOf('/'))
         : file;
     };
-  }
 
   PlatformShim.hasNode = hasNodeRuntime;
-  PlatformShim.IS_MOBILE_WEBVIEW = !PlatformShim.ISWIN8 && !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
+  PlatformShim.ISWIN8 = !1;
+  PlatformShim.ISLOWRES = GameFlags.IS_LOW_RES;
+  PlatformShim.IS_MOBILE_WEBVIEW = !hasNodeRuntime() && /Android/i.test(navigator.userAgent || '');
   PlatformShim.isTouchCapable = function () {
     return !!(
-      (PlatformShim.ISWIN8 &&
-        'undefined' != typeof WindowsIntegration &&
-        WindowsIntegration &&
-        WindowsIntegration.isTouchCapable) ||
       ('undefined' != typeof window && 'ontouchstart' in window) ||
       ('undefined' != typeof navigator && navigator.maxTouchPoints && 0 < navigator.maxTouchPoints)
     );
   };
 
-  // Chuỗi version đầy đủ: <ver>[-winstore][-arm](-steam|-standalone)[-debug]
+  // Chuỗi version đầy đủ cho bản local.
   PlatformShim.getFullVersionString = function () {
     var ver = PlatformShim.getVersion();
     var suffix = '';
-    if (PlatformShim.ISWIN8) suffix += '-winstore';
     if (GameFlags.ARM_VERSION) suffix += '-arm';
-    suffix = GameFlags.IS_STEAM ? suffix + '-steam' : suffix + '-standalone';
+    suffix = suffix + '-standalone';
     return '{0}{1}{2}'.format(ver, suffix, GameFlags.ghg6 ? '-debug' : '');
   };
 })();
@@ -767,7 +665,6 @@ var Localization = {};
     } catch (err) {
       var errNum = err ? err.number : null;
       active = !1;
-      ghg4 && ghg4.ghg5('invalidateLanguage failed', { 'error-nr': errNum });
       Logger.LogInfo('invalidateLanguage failed', err);
     }
   };
@@ -827,7 +724,6 @@ var GameManager = { VERSION: 8 };
   function initializeLoadedGame(data, onSuccess, onError) {
     try {
       $("#splashScreen").remove();
-      UpdateNotifications.checkAndShowNotifications();
       GDT.fire(manager, GDT.eventKeys.saves.loading, { data: data });
       Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
       Research.getAllItems().forEach(function(item) { item.experience = 0 });
@@ -868,7 +764,6 @@ var GameManager = { VERSION: 8 };
       manager.plannedFeatures = null;
       data.plannedFeatures && (manager.plannedFeatures = data.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.load(item) }));
       manager.gameId = Math.random();
-      GameFlags.IS_STEAM && Achievements.checkForAchievmentsNotCompletedOnSteam();
       GDT.fire(manager, GDT.eventKeys.saves.loaded);
       onSuccess && onSuccess()
     } catch (error) { Logger.LogError("Could not initialize loaded game! ", error, "Could not initialize loaded game".localize()), onError && onError(error) }
@@ -877,31 +772,12 @@ var GameManager = { VERSION: 8 };
   manager.gameId = Math.random(); // đổi mỗi lần load/new game — chặn callback của ván cũ
   manager.company = void 0;
   manager.init = function() { manager._initKeyboardShortcuts() };
-  // ghg* = tên nội bộ GDT (store/trial/anti-crack) — GIỮ NGUYÊN tên.
-  manager.ghg3 = function() { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp : null };
-  manager.ghg0 = function() { return GameFlags.ghg7 };
-  // Bản trial: lấy URI mua bản đầy đủ từ server Greenheart; lần đầu lấy được thì hiện thông báo.
-  manager.ghg1 = function() {
-    if (!manager.ghg0()) return !1;
-    PlatformShim.ISWIN8 ? WinJS.xhr({ url: "http://www.greenheartgames.com/utils/gamedevtycoonappuri" }).done(function(response) { if (response && response.responseText) { response = response.responseText; try { new Windows.Foundation.Uri(response) } catch (error) { Logger.LogInfo("Could not check latest game version", error) } var isFirstStore = !1;
-        DataStore.getValue("full-game-uri") || (isFirstStore = !0);
-        DataStore.setValue("full-game-uri", response);
-        isFirstStore && UpdateNotifications.showFullGameIsAvailable() } }, function(error) {}) : $.get("http://www.greenheartgames.com/utils/gamedevtycoonwinnativeeappuri",
-      function(response) { if (response && response.startsWith("http")) { var isFirstStore = !1;
-          DataStore.getValue("full-game-uri") || (isFirstStore = !0);
-          DataStore.setValue("full-game-uri", response);
-          isFirstStore && UpdateNotifications.showFullGameIsAvailable() } })
-  };
+  // ghg* giữ tên public cũ, nhưng bản local luôn là bản đầy đủ và không gọi Store/remote.
+  manager.ghg3 = function() { return null };
+  manager.ghg0 = function() { return !1 };
+  manager.ghg1 = function() { return !1 };
   manager.isSupporter = function() { return !manager.ghg2() };
-  // "Đang là bản trial?" — Win8 dựa vào licenseInformation; lỗi thì coi như trial.
-  manager.ghg2 = function() {
-    if (!PlatformShim.ISWIN8) return manager.ghg0();
-    if (!0 === GameFlags.ghg6) return !1;
-    try { if (manager.ghg0()) return !0; var storeApp = manager.ghg3(); return storeApp && storeApp.licenseInformation.isActive ? storeApp.licenseInformation.isTrial : !0 } catch (error) {
-      return ghg4.ghg5("isTrial error"), Logger.LogInfo("isTrial failed",
-        error), !0
-    }
-  };
+  manager.ghg2 = function() { return !1 };
   // Phím tắt: ←/→ cuộn zone; `(192) pause; 1/2/3 tốc độ (cần cheat ghg141 hoặc
   // debug); 4/5 tốc độ siêu nhanh, R test save/load, S save, L load (chỉ debug ghg6).
   manager._initKeyboardShortcuts = function() {
@@ -1237,7 +1113,7 @@ var GameManager = { VERSION: 8 };
           notification.type = NotificationType.Others;
           manager.company.notifications.push(notification) } manager.company.topics.push(tmpL)
       } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
-        1 == manager.company.researchCompleted.length && ghg4.ghg5("first research", { id: tmpL.id }), 1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
+        1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
           notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
       GDT.fire(manager, GDT.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
@@ -1415,16 +1291,14 @@ var GameManager = { VERSION: 8 };
     system && showOverlay && ($(document).find("#gamePausedOverlay").css("top",
       CanvasManager.backgroundCanvas.height / 2 - 150), $(document).find("#gamePausedOverlay").css("opacity", 0).show().transit({ opacity: 1 }));
     system ? manager.systemPause = !0 : manager.playerPause = !0;
-    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0);
-    if (!system && PlatformShim.ISWIN8) WindowsIntegration.onPause()
+    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0)
   };
   // Resume: chỉ chạy lại thời gian khi không còn modal + cả 2 loại pause đều tắt.
   manager.resume = function(system, hideOverlay) {
     var panelOpen = UI.isPanelOpen();
     !manager.playerPause && system && hideOverlay && !panelOpen && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
     system && !panelOpen ? manager.systemPause = !1 : manager.playerPause = !1;
-    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier);
-    if (!manager.playerPause && !system && PlatformShim.ISWIN8) WindowsIntegration.onResume()
+    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier)
   };
   // Save vào slot hiện tại của company, kèm overlay "game saved" mờ dần.
   manager.saveActualGame = function() { manager.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), manager.save(manager.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };
@@ -1473,7 +1347,8 @@ var GameManager = { VERSION: 8 };
           header.date = new Date;
           header.pirateMode = company.flags.pirateMode;
           DataStore.setValue(slot, JSON.stringify(header));
-          DataStore.commit && DataStore.commit(); if (PlatformShim.ISWIN8) try { WindowsIntegration.updateImageTile() } catch (error) { Logger.LogInfo("game tile update failed", error) } onSuccess && onSuccess() },
+          DataStore.commit && DataStore.commit();
+          onSuccess && onSuccess() },
         function(error) { onError ? onError() : (Logger.LogError("Could not save game", error, "Could not save game".localize()), onSuccess && onSuccess()) })
     }
   };
@@ -1483,15 +1358,12 @@ var GameManager = { VERSION: 8 };
   manager.load = function(slot, onSuccess, onError) {
     DataStore.loadSlotAsync(slot, function(raw) {
       try { var data = JSON.parse(raw) } catch (error) {
-        Steam && Steam.isAvailable && Steam.isAvailable() ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.".localize()) :
-          PlatformShim.ISWIN8 ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.".localize()) : Logger.LogError("This save slot is corrupt, please try restarting your game.", error, "This save slot is corrupt, please try restarting your game.".localize());
+        Logger.LogError("This save slot is corrupt, please try restarting your game.", error, "This save slot is corrupt, please try restarting your game.".localize());
         SplashScreen.reshow();
         return
       }
-      if (PlatformShim.ISWIN8) initializeLoadedGame(data,
-        onSuccess, onError);
-      else { raw = data.company.mods; var currentMods = ModSupport.currentMods;
-        raw && currentMods ? UI.showModMismatchDialog(function() { initializeLoadedGame(data, onSuccess, onError) }, ModSupport.checkMissingMods(raw, currentMods), ModSupport.checkAdditionalMods(raw, currentMods)) : initializeLoadedGame(data, onSuccess, onError) }
+      raw = data.company.mods; var currentMods = ModSupport.currentMods;
+      raw && currentMods ? UI.showModMismatchDialog(function() { initializeLoadedGame(data, onSuccess, onError) }, ModSupport.checkMissingMods(raw, currentMods), ModSupport.checkAdditionalMods(raw, currentMods)) : initializeLoadedGame(data, onSuccess, onError)
     }, function(error) { Logger.LogError("Could not load game", error, "Could not load game".localize());
       onError && onError(error) })
   };
@@ -1513,7 +1385,7 @@ var GameManager = { VERSION: 8 };
     return !0
   };
   // Autosave vào slot "auto". Cờ G782: từ năm 11 trở đi KHÔNG autosave nữa (chế độ thử thách).
-  manager.autoSave = function(callback) { GameFlags.G782 && 11 <= (void 0 == manager.company ? 0 : manager.company.getCurrentDate().year) ? callback && callback() : manager.save("auto", callback, function(error) { ghg4.ghg5("auto-save failed") }) };
+  manager.autoSave = function(callback) { GameFlags.G782 && 11 <= (void 0 == manager.company ? 0 : manager.company.getCurrentDate().year) ? callback && callback() : manager.save("auto", callback) };
   // Đọc header các slot: "auto" + slot 1..5 (slot trống = null); cắt bớt null
   // thừa ở cuối, giữ lại 1 ô trống. Thanh ghi: tmpB = header "auto" -> chỉ số
   // slot -> phần tử null cuối; tmpG = SaveGameData -> chuỗi header -> SaveGameData.
@@ -1555,7 +1427,6 @@ var GameManager = { VERSION: 8 };
           if (tmpA.currentGame && 0.6 < manager.getCurrentGameProgress() && DecisionNotifications.inDevBailout.canUse(tmpA)) { tmpG = DecisionNotifications.inDevBailout.getNotification(tmpA);
             tmpA.notifications.push(tmpG);
             manager.showPendingNotifications(); return } tmpA = manager.company.getCurrentDate();
-          ghg4.ghg5("game over (bankrupt)", { year: tmpA.year });
           manager.company.notifications.push(new Notification("Game Over".localize("heading"), "Unfortunately you are bankrupt.".localize(), ":-(", { type: NotificationType.AutoPopup }));
           tmpA = 15 > tmpA.year ? "Electronic Mass Productions" : "Stynga";
           tmpG = "We have just got confirmation that {0}, which has been in financial trouble lately, has gone bankrupt.\nIt appears that {1}, a behemoth in the gaming industry, has purchased the remains of the company.".localize().format(manager.company.name,
@@ -1661,10 +1532,7 @@ var GameManager = { VERSION: 8 };
   manager.getMaxHwBudget = function() { var specialists = manager.company.staff.filter(function(item) { return item.flags.technologySpecialist }).count(); return Math.max(5E5, manager.MAX_HW_COST - (specialists - 1).clamp(0, 7) * manager.HW_DECREASE_PER_SPECIALIST) };
   manager.checkAchievements = function() { var newAchievements = Achievements.checkForNew(manager.company);
     0 < newAchievements.length && UI.showAchievements(newAchievements) };
-  manager.pauseAppBarShown = function(area) {
-    ("string" == typeof area || area instanceof String) && ghg4.ghg5("fragment activated", { area: area });
-    manager.pause(!0, !0)
-  };
+  manager.pauseAppBarShown = function(area) { manager.pause(!0, !0) };
   manager.resumeAppBarShown = function() { GameManager.loadScreenOpened ? (GameManager.loadScreenOpened = !1, manager.resume(!1, !0)) : manager.resume(!0, !0) };
   // Danh sách tick listener: isGameTime=true nhận delta đã nhân tốc độ game,
   // false nhận delta thời gian thực.
@@ -1735,8 +1603,7 @@ var GameManager = { VERSION: 8 };
       var tmpA = Date.now(),
         tmpG = (tmpA - lastDrawTime).clamp(0, 500);
       lastDrawTime = tmpA;
-      0 >= tmpG || (tmpG *= manager._timeModifier, createjs.Tween.tick(tmpG, !1), manager._skipFrameCount++, 0 != manager._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != manager._skipFrameCount || manager.update(), 0 !== manager._timeModifier && CanvasManager ? CanvasManager.update() : GameFlags.IS_STEAM && Steam && CanvasManager && CanvasManager.backgroundStage && Steam.isAvailable() && 2 == manager._skipFrameCount &&
-        CanvasManager.backgroundStage.update(), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0), GameFlags.SHOW_FPS && (tmpG = 1E3 / ((tmpA = new Date) - lastFpsTime), isNaN(fpsAverage) && (fpsAverage = 0), fpsAverage += (tmpG - fpsAverage) / 1, lastFpsTime = tmpA), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0))
+      0 >= tmpG || (tmpG *= manager._timeModifier, createjs.Tween.tick(tmpG, !1), manager._skipFrameCount++, 0 != manager._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != manager._skipFrameCount || manager.update(), 0 !== manager._timeModifier && CanvasManager && CanvasManager.update(), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0), GameFlags.SHOW_FPS && (tmpG = 1E3 / ((tmpA = new Date) - lastFpsTime), isNaN(fpsAverage) && (fpsAverage = 0), fpsAverage += (tmpG - fpsAverage) / 1, lastFpsTime = tmpA), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0))
     } else lastDrawTime = Date.now();
     requestAnimFrame(drawLoop)
   };
@@ -1752,292 +1619,47 @@ var GameManager = { VERSION: 8 };
 })();
 
 /**
- * Steam — cầu nối native Greenworks (Steamworks cho NW.js).
- * Thử require đúng binary theo HĐH (win/osx/linux 32-64). Nếu không có
- * binary hoặc init thất bại → mọi API trả về "không khả dụng" một cách êm.
- * API: isAvailable, saveTextToFile/readTextFromFile (Steam Cloud),
- * activateAchievement, getCurrentGameLanguage, api (raw greenworks).
- */
-var Steam = {};
-(function() {
-  var greenworksApi = null,
-    initAttempted = !1;
-  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { try { greenworksApi = require("./steamIntegration/greenworks-win") } catch (e) { greenworksApi = null } if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx64") } catch (e) { greenworksApi = null }
-    if (!greenworksApi) try { greenworksApi = require("./steamIntegration/greenworks-osx") } catch (e) { greenworksApi = null }
-    if (!greenworksApi) try { greenworksApi = require("./steamIntegration/64/greenworks-linux64") } catch (e) { greenworksApi = null }
-    if (!greenworksApi) try { greenworksApi = require("./steamIntegration/32/greenworks-linux32") } catch (e) { greenworksApi = null } }
-  // Kiểm tra Steam sẵn sàng chưa; lần gọi đầu sẽ initAPI() (chỉ thử một lần duy nhất)
-  Steam.isAvailable = function(errorCallback) {
-    if (!greenworksApi) return errorCallback && errorCallback("no steam integration available"),
-      !1;
-    if (!initAttempted) { var initSucceeded;
-      initBlock: { if (!initAttempted) { initAttempted = !0; try { if (!greenworksApi.initAPI()) { greenworksApi = null;
-              errorCallback && errorCallback("steam Init failed");
-              initSucceeded = !1; break initBlock } } catch (initError) { greenworksApi = null;
-            Logger.LogWarning("Steam initialization failed", initError, "Steam initialization failed".localize());
-            // Quirk gốc: gọi chính exception thay vì errorCallback — giữ nguyên hành vi
-            initError && initError("steam Init failed");
-            initSucceeded = !1; break initBlock } } initSucceeded = !0 }
-      if (!initSucceeded) return !1 }
-    return !0
-  };
-  // Ghi file text lên Steam Cloud
-  Steam.saveTextToFile = function(fileName, content, onSuccess, onError) { Steam.isAvailable(onError) && greenworksApi.saveTextToFile(fileName, content, onSuccess, onError) };
-  // Đọc file text từ Steam Cloud
-  Steam.readTextFromFile = function(fileName, onSuccess, onError, onUnavailable) { Steam.isAvailable(onUnavailable) && greenworksApi.readTextFromFile(fileName, onSuccess, onError, onUnavailable) };
-  // Mở khóa achievement trên Steam (hiện alert khi debug ghg6 nếu lỗi)
-  Steam.activateAchievement = function(achievementId, onSuccess) {
-    Steam.isAvailable() &&
-      greenworksApi.activateAchievement(achievementId, onSuccess, function(error) { GameFlags.ghg6 && PlatformShim.alert(error, "Error".localize()) })
-  };
-  // Ngôn ngữ hiện tại của Steam client (mặc định "en" nếu không có Steam)
-  Steam.getCurrentGameLanguage = function(errorCallback) { return Steam.isAvailable(errorCallback) ? greenworksApi.getCurrentGameLanguage() : "en" };
-  Steam.api = greenworksApi
-})();
-
-/**
- * DataStore — tầng lưu trữ key/value + save slot, chọn backend theo platform:
- *   - nullStore: môi trường không có storage (no-op, getValue trả null).
- *   - win8Store: Windows 8 roaming (settings + file, có hash SHA256 chống sửa).
- *   - localStore: trình duyệt/desktop dùng window.localStorage.
- *   - steamStore: bọc localStore + đồng bộ Steam Cloud (merge, xử lý lệch save).
- *
- * Global: `DataStore` (bị GÁN ĐÈ bằng backend được chọn, sau đó gắn thêm các
- * hàm chung initSettings/saveSettings/…), `SaveMismatchStrategy` (implicit
- * global — không có `var`, cố ý để file khác dùng).
- *
- * CẢNH BÁO: mọi KEY storage ("settings", "general", "slot_*", "hash*",
- * "remote-settings", "language", "hintsEnabled"…) là format dữ liệu người chơi
- * đã có — KHÔNG được đổi chuỗi key.
+ * DataStore — lưu key/value và save slot local cho bản chạy độc lập.
+ * Các key storage local ("settings", "general", "slot_*", "language"...)
+ * vẫn giữ nguyên để save cũ tiếp tục đọc được.
  */
 var DataStore = {};
-SaveMismatchStrategy = { AskPlayer: "AskPlayer", UseLocal: "UseLocal", UseCloud: "UseCloud" };
 (function() {
-  // Backend rỗng — dùng khi không có bất kỳ storage nào khả dụng.
   var nullStore = {};
-  (function() { nullStore.setValue = function(key, value) {};
-    nullStore.getValue = function(key) { return null };
-    nullStore.saveToSlotAsync = function(slot, content, onSuccess, onError) { onSuccess() };
-    nullStore.loadSlotAsync = function(slot, onSuccess, onError) {};
-    nullStore.saveCanvasToFile = function(canvas, filename, onSuccess, onError) {} })();
-  if (PlatformShim.ISWIN8) {
-    var win8Store = {};
-    (function() {
-      var roamingSettings = Windows.Storage.ApplicationData.current.roamingSettings,
-        roamingFolder = Windows.Storage.ApplicationData.current.roamingFolder;
-      win8Store.setValue = function(key, value) { roamingSettings.values[key] = value };
-      win8Store.getValue = function(key) { return roamingSettings.values[key] };
-      // Ghi save vào file roaming + lưu hash SHA256 ("hash" + slot) để phát hiện hỏng/sửa file.
-      win8Store.saveToSlotAsync = function(slot, content, onSuccess, onError) {
-        roamingFolder.createFileAsync(slot,
-          Windows.Storage.CreationCollisionOption.replaceExisting).then(function(file) { Windows.Storage.FileIO.writeTextAsync(file, content).then(function() { try { var hash = computeHash(content);
-              DataStore.setValue("hash" + slot, hash) } catch (error) { Logger.LogInfo("hash save failed", error) } DataStore.saveSettings();
-            onSuccess && onSuccess() }, function(error) { ghg4.ghg5("save-error", { method: "writeTextAsync", "error-nr": error ? error.number : null });
-            onError && onError(error) }) }, function(error) { ghg4.ghg5("save-error", { method: "createFileAsync", "error-nr": error ? error.number : null });
-          onError && onError(error) })
+  nullStore.setValue = function(key, value) {};
+  nullStore.getValue = function(key) { return null };
+  nullStore.saveToSlotAsync = function(slot, content, onSuccess, onError) { onSuccess && onSuccess() };
+  nullStore.loadSlotAsync = function(slot, onSuccess, onError) { onError && onError() };
+  nullStore.saveCanvasToFile = function(canvas, filename, onSuccess, onError) { onError && onError() };
+
+  var localStore = null;
+  try {
+    if ("localStorage" in window && null !== window.localStorage) {
+      localStore = {};
+      localStore.setValue = function(key, value) { window.localStorage.setItem(key, value) };
+      localStore.getValue = function(key) { return window.localStorage.getItem(key) };
+      localStore.saveToSlotAsync = function(slot, content, onSuccess, onError) {
+        try { localStore.setValue("slot_" + slot, content) } catch (error) {
+          Logger.LogWarning("Save failed", error, "Save failed".localize());
+          onError && onError(error);
+          return
+        }
+        onSuccess && onSuccess()
       };
-      // SHA256 hex của chuỗi. QUIRK gốc: tham số text bị tái sử dụng làm buffer,
-      // biến provider bị tái sử dụng làm kết quả hash.
-      var computeHash = function(text) {
-        var provider = Windows.Security.Cryptography.Core.HashAlgorithmProvider.openAlgorithm("SHA256");
-        text = Windows.Security.Cryptography.CryptographicBuffer.convertStringToBinary(text, Windows.Security.Cryptography.BinaryStringEncoding.utf8);
-        provider = provider.hashData(text);
-        return Windows.Security.Cryptography.CryptographicBuffer.encodeToHexString(provider)
+      localStore.loadSlotAsync = function(slot, onSuccess, onError) {
+        try { onSuccess(localStore.getValue("slot_" + slot)) } catch (error) {
+          Logger.LogWarning("Load failed", error, "Load failed".localize());
+          onError && onError(error)
+        }
       };
-      // Đọc save + so hash đã lưu; lệch hash -> lỗi "save file corrupt"
-      // (trừ khi remoteSettings.ignoreHashMismatch cho phép bỏ qua).
-      win8Store.loadSlotAsync = function(slot, onSuccess, onError) {
-        roamingFolder.getFileAsync(slot).then(function(file) {
-          file || onError();
-          Windows.Storage.FileIO.readTextAsync(file).then(function(content) {
-            var storedHash, actualHash;
-            try {
-              (storedHash = DataStore.getValue("hash" + slot)) && (actualHash = computeHash(content)) } catch (error) { Logger.LogInfo("hash load failed", error) } storedHash == actualHash || DataStore.remoteSettings.ignoreHashMismatch ?
-              onSuccess(content) : (ghg4.ghg5("load game error", { reason: "hash mismatch" }), onError("save file corrupt"))
-          }, onError)
-        }, onError)
-      };
-      win8Store.saveCanvasToFile = function(canvas, filename, onSuccess, onError) { Windows.Storage.ApplicationData.current.localFolder.createFileAsync(filename, Windows.Storage.CreationCollisionOption.replaceExisting).then(function(file) { writeCanvasToFile(canvas, file, onSuccess, onError) }) };
-      // Chép blob của canvas vào file (stream copy + flush + đóng tài nguyên).
-      var writeCanvasToFile = function(canvas, file, onSuccess, onError) {
-        var blob = canvas.msToBlob(),
-          inputStream = blob.msDetachStream().getInputStreamAt(0);
-        file.openAsync(Windows.Storage.FileAccessMode.readWrite).then(function(outputStream) {
-          return Windows.Storage.Streams.RandomAccessStream.copyAsync(inputStream,
-            outputStream).then(function() { outputStream.flushAsync().then(function() { outputStream.close();
-              inputStream.close();
-              blob.msClose();
-              onSuccess && onSuccess() }, onError) }, onError)
-        }, onError)
-      }
-    })();
-    DataStore = win8Store
-  } else {
-    var hasLocalStorage;
-    try { hasLocalStorage = "localStorage" in window && null !== window.localStorage } catch (error) { Logger.LogInfo("local storage check failed", error), hasLocalStorage = !1 }
-    if (hasLocalStorage) {
-      var localStore = {};
-      (function() {
-        localStore.setValue = function(key, value) { window.localStorage.setItem(key, value) };
-        localStore.getValue = function(key) { return window.localStorage.getItem(key) };
-        localStore.saveToSlotAsync = function(slot, content, onSuccess, onError) {
-          try { localStore.setValue("slot_" + slot, content) } catch (error) {
-            Logger.LogWarning("Save failed",
-              error, "Save failed".localize());
-            onError(error);
-            return
-          }
-          onSuccess && onSuccess()
-        };
-        localStore.loadSlotAsync = function(slot, onSuccess, onError) { try { onSuccess(localStore.getValue("slot_" + slot)) } catch (error) { Logger.LogWarning("Load failed", error, "Load failed".localize()), onError(error) } };
-        // QUIRK gốc: bản web không hỗ trợ lưu canvas — gọi thẳng callback LỖI.
-        localStore.saveCanvasToFile = function(canvas, filename, onSuccess, onError) { onError() }
-      })();
-      DataStore = localStore;
-      if (Steam && Steam.isAvailable && Steam.isAvailable()) {
-        var steamStore = {};
-        (function() {
-          // Slot "knowledge": hợp nhất dữ liệu local + cloud (không chọn 1 trong 2).
-          function loadMergedKnowledge(slot, cloudFile, onSuccess, onError) { localStore.loadSlotAsync(slot, function(localData) { Steam.readTextFromFile(cloudFile, function(cloudData) { onSuccess(Knowledge.merge(localData, cloudData)) }, function(error) { onSuccess(localData) }) }, function(error) { Steam.readTextFromFile(cloudFile, onSuccess, onError) }) }
-          // generalSettings: object key/value tổng (local), có version tăng dần để so với cloud.
-          var generalSettings = localStore.getValue("general");
-          generalSettings ? generalSettings = JSON.parse(generalSettings) : (generalSettings = { version: 1 }, localStore.setValue("general", JSON.stringify(generalSettings)));
-          var isDirty = !1,
-            cloudSettings;
-          steamStore.setValue = function(key, value) { generalSettings[key] = value;
-            generalSettings.version++;
-            cloudSettings && (cloudSettings[key] = value, cloudSettings.version++);
-            localStore && localStore.setValue(key, value);
-            isDirty = !0 };
-          // Ưu tiên cloud khi cloud mới hơn (version lớn hơn) và có key; QUIRK: tham số thứ 2 không dùng.
-          steamStore.getValue = function(key, unusedArg) { return cloudSettings && cloudSettings.version && cloudSettings.version > generalSettings.version && cloudSettings[key] ? cloudSettings[key] : generalSettings[key] ? generalSettings[key] : localStore.getValue(key) };
-          // Bù header save thiếu ở local bằng bản cloud (key gốc + biến thể L1..L5).
-          var mergeSlotHeaders = function(slotKey) {
-            !generalSettings[slotKey] && cloudSettings[slotKey] && (generalSettings[slotKey] = cloudSettings[slotKey]);
-            !generalSettings[slotKey + "L1"] && cloudSettings[slotKey + "L1"] && (generalSettings[slotKey + "L1"] = cloudSettings[slotKey + "L1"]);
-            !generalSettings[slotKey + "L2"] && cloudSettings[slotKey + "L2"] && (generalSettings[slotKey + "L2"] = cloudSettings[slotKey + "L2"]);
-            !generalSettings[slotKey + "L3"] && cloudSettings[slotKey + "L3"] && (generalSettings[slotKey + "L3"] = cloudSettings[slotKey + "L3"]);
-            !generalSettings[slotKey + "L4"] && cloudSettings[slotKey + "L4"] && (generalSettings[slotKey + "L4"] = cloudSettings[slotKey + "L4"]);
-            !generalSettings[slotKey + "L5"] && cloudSettings[slotKey + "L5"] && (generalSettings[slotKey + "L5"] = cloudSettings[slotKey + "L5"])
-          };
-          // Đọc "general" từ Steam Cloud; version lệch -> nạp lại settings và bù header các slot.
-          steamStore.init = function(callback) { Steam.readTextFromFile("general", function(content) { try {
-                (cloudSettings = JSON.parse(content)) && cloudSettings.version && cloudSettings.version != generalSettings.version && (DataStore.initSettings(), DataStore.initRemoteSettings(), isDirty = !1), cloudSettings && (mergeSlotHeaders("auto"), mergeSlotHeaders("1"), mergeSlotHeaders("2"), mergeSlotHeaders("3"), mergeSlotHeaders("4"), mergeSlotHeaders("5")) } catch (error) { Logger.LogWarning("Could not load settings from steam cloud", error, "Could not load settings from steam cloud".localize()) } callback && callback() }, function(error) { callback && callback();
-              Logger.LogWarning("Could not load settings from steam cloud", error, "Could not load settings from steam cloud".localize()) }) };
-          // Đẩy generalSettings lên cloud nếu có thay đổi (isDirty).
-          steamStore.commit = function(onSuccess, onError) { if (isDirty) try { var json = JSON.stringify(generalSettings);
-              localStore.setValue("general", json);
-              Steam.saveTextToFile("general", json, function() { isDirty = !1;
-                onSuccess && onSuccess() }, function(error) { Logger.LogWarning("Could not save settings to steam cloud", error, "Could not save settings to steam cloud".localize()) }) } catch (error) { Logger.LogWarning("Could not save settings to steam cloud", error, "Could not save settings to steam cloud".localize()), onError && onError(error) } else onSuccess && onSuccess() };
-          // Ghi save local + cloud. QUIRK gốc: tham số onError bị GHI ĐÈ làm tên
-          // file cloud ("slot_" + slot) — lỗi cloud chỉ log rồi vẫn gọi onSuccess.
-          steamStore.saveToSlotAsync = function(slot, content, onSuccess, onError) {
-            onError = "slot_" + slot;
-            localStore.saveToSlotAsync(slot, content);
-            "" == content ? onSuccess && onSuccess() : Steam.saveTextToFile(onError,
-              content, onSuccess,
-              function(error) { Logger.LogWarning("Could not save to steam cloud", error, "Could not save to steam cloud".localize());
-                onSuccess && onSuccess() })
-          };
-          // Dialog "save local khác save cloud — chọn bản nào?": render 2 dòng save
-          // (cloud + local) bằng UI._getElementForSaveGame với company giả.
-          // QUIRK: cloudHeader/localHeader bị tái sử dụng làm phần tử DOM sau khi render.
-          var showMismatchDialog = function(slot, onSuccess, onError, cloudFile, cloudHeader, localHeader, options) {
-            var container = $("#loadViewContent");
-            container.empty();
-            container.append($("<small></small>").text("Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?".localize()));
-            var dummyCompany = new Company("x");
-            cloudHeader.date && (cloudHeader.saveTime = cloudHeader.date);
-            cloudHeader.name && (cloudHeader.companyName = cloudHeader.name);
-            cloudHeader.slot = slot;
-            cloudHeader = UI._getElementForSaveGame(cloudHeader, dummyCompany);
-            cloudHeader.find(".saveGameLocation").text("Cloud".localize("savegame"));
-            cloudHeader.find(".saveSlotOptions").remove();
-            container.append(cloudHeader);
-            cloudHeader.get(0).onclick = function() { Sound.click();
-              options && (options.chosenMismatchStrategy = SaveMismatchStrategy.UseCloud);
-              Steam.readTextFromFile(cloudFile, onSuccess, function(error) { Logger.LogWarning("Could not load from steam cloud", error, "Could not load from steam cloud".localize());
-                localStore.loadSlotAsync(slot, onSuccess, onError) });
-              UI.closeAllLoadSaveViews() };
-            localHeader.date && (localHeader.saveTime = localHeader.date);
-            localHeader.name && (localHeader.companyName = localHeader.name);
-            localHeader.slot = slot;
-            localHeader = UI._getElementForSaveGame(localHeader, dummyCompany);
-            localHeader.find(".saveGameLocation").text("Local".localize("savegame"));
-            localHeader.find(".saveSlotOptions").remove();
-            container.append(localHeader);
-            localHeader.get(0).onclick = function() { Sound.click();
-              options && (options.chosenMismatchStrategy = SaveMismatchStrategy.UseLocal);
-              localStore.loadSlotAsync(slot, onSuccess, onError);
-              UI.closeAllLoadSaveViews() };
-            container.append($("<small></small>").text("Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.".localize()));
-            UI.closeAllLoadSaveViews();
-            GameManager.pause(!0);
-            GameManager.loadScreenOpened = !0;
-            $("#loadView").dialog({
-              width: 630,
-              draggable: !1,
-              modal: !0,
-              resizable: !1,
-              show: "fade",
-              zIndex: 6800,
-              open: function() { var closeButton = $(UI.closeButtonTemplate);
-                closeButton.zIndex = 6900;
-                closeButton.clickExclOnce(function() { Sound.click();
-                  $("#loadView").dialog("close");
-                  GameManager.resume(!0) });
-                $(this).siblings(".ui-dialog-titlebar").remove();
-                $(this).parents(".ui-dialog:first").addClass("tallWindow");
-                $(this).parents(".ui-dialog:first").addClass("windowBorder");
-                $(this).parents(".ui-dialog:first").removeClass("ui-widget-content") },
-              close: function() {
-                $(this).dialog("destroy");
-                this.style.cssText =
-                  "display:none;";
-                GameManager.resume(!0)
-              }
-            })
-          };
-          // Đọc save: "knowledge" -> merge; cả 2 nơi có save mà NGÀY khác nhau ->
-          // theo mismatchStrategy (mặc định hỏi người chơi); còn lại ưu tiên cloud,
-          // lỗi cloud thì rơi về local.
-          steamStore.loadSlotAsync = function(slot, onSuccess, onError, options) {
-            var cloudFile = "slot_" + slot;
-            try {
-              if ("knowledge" == slot) loadMergedKnowledge(slot, cloudFile, onSuccess, onError);
-              else if (generalSettings[slot] || cloudSettings && cloudSettings[slot])
-                if (generalSettings && cloudSettings && generalSettings[slot] && cloudSettings[slot] && Date.parse(JSON.parse(generalSettings[slot]).date) != Date.parse(JSON.parse(cloudSettings[slot]).date)) {
-                  var strategy = SaveMismatchStrategy.AskPlayer;
-                  options && options.mismatchStrategy && (strategy = options.mismatchStrategy);
-                  if (strategy == SaveMismatchStrategy.UseLocal) localStore.loadSlotAsync(slot, onSuccess, onError);
-                  else if (strategy == SaveMismatchStrategy.UseCloud) Steam.readTextFromFile(cloudFile, onSuccess, function(error) {
-                    Logger.LogWarning("Could not load from steam cloud",
-                      error, "Could not load from steam cloud".localize());
-                    localStore.loadSlotAsync(slot, onSuccess, onError)
-                  });
-                  else { var cloudHeader = JSON.parse(cloudSettings[slot]),
-                      localHeader = JSON.parse(generalSettings[slot]);
-                    showMismatchDialog(slot, onSuccess, onError, cloudFile, cloudHeader, localHeader, options) }
-                } else Steam.readTextFromFile(cloudFile, onSuccess, function(error) { Logger.LogWarning("Could not load from steam cloud", error, "Could not load from steam cloud".localize());
-                  localStore.loadSlotAsync(slot, onSuccess, onError) });
-              else localStore.loadSlotAsync(slot, onSuccess, onError)
-            } catch (error) {
-              Steam.readTextFromFile(cloudFile, onSuccess, function(error) {
-                Logger.LogWarning("Could not load from steam cloud", error, "Could not load from steam cloud".localize());
-                localStore.loadSlotAsync(slot,
-                  onSuccess, onError)
-              })
-            }
-          };
-          // QUIRK gốc: giống bản web — "lưu canvas" gọi thẳng callback LỖI.
-          steamStore.saveCanvasToFile = function(canvas, filename, onSuccess, onError) { onError() }
-        })();
-        DataStore = steamStore
-      }
-    } else DataStore = nullStore
+      localStore.saveCanvasToFile = function(canvas, filename, onSuccess, onError) { onError && onError() }
+    }
+  } catch (error) {
+    Logger.LogInfo("local storage check failed", error)
   }
-  // ----- Các hàm chung gắn lên backend đã chọn -----
-  // settings: object cấu hình máy (achievements, tutorial, high score…) dưới key "settings".
+
+  DataStore = localStore || nullStore;
+
   DataStore.initSettings = function() { var settings = DataStore.getValue("settings"),
       settings = settings ? JSON.parse(settings) : {};
     DataStore.settings = settings };
@@ -2053,39 +1675,10 @@ SaveMismatchStrategy = { AskPlayer: "AskPlayer", UseLocal: "UseLocal", UseCloud:
   DataStore.getMessageSettings = function() { var messageSettings = DataStore.settings.messageSettings;
     messageSettings || (messageSettings = {}, DataStore.settings.messageSettings = messageSettings); return messageSettings };
   DataStore.saveSettings = function() { try { DataStore.setValue("settings", JSON.stringify(DataStore.settings)) } catch (error) { Logger.LogWarning("Could not save settings", error, "Could not save settings".localize()) } };
-  // remote-settings: cấu hình điều khiển từ xa của Greenheart (id tăng dần).
-  DataStore.initRemoteSettings = function() {
-    var remoteSettings = DataStore.getValue("remote-settings");
-    if (remoteSettings) try { remoteSettings = JSON.parse(remoteSettings) } catch (error) {
-      remoteSettings =
-        null
-    }
-    remoteSettings || (remoteSettings = { id: 3, supporterPacksEnabled: !1, ignoreHashMismatch: !0, enableSteamKey: !0 });
-    void 0 === remoteSettings.enableSteamKey && (remoteSettings.enableSteamKey = !0);
-    DataStore.remoteSettings = remoteSettings
+  DataStore.commit = function(onSuccess, onError) {
+    DataStore.saveSettings();
+    onSuccess && onSuccess()
   };
-  DataStore.initRemoteSettings();
-  // Hỏi server xem có remote settings mới hơn không (so id) — có thì tải về thay thế.
-  (function() {
-    try {
-      PlatformShim.xhr({ url: "http://www.greenheartgames.com/utils/remoteSettingsId" }, function(response) {
-        if (response && response.responseText) {
-          response = response.responseText;
-          try {
-            parseInt(response) > DataStore.remoteSettings.id && PlatformShim.xhr({ url: "http://www.greenheartgames.com/utils/remoteSettings" }, function(response) {
-              if (response && response.responseText) {
-                response = response.responseText;
-                try { var parsed = JSON.parse(response);
-                  DataStore.setValue("remote-settings", response);
-                  DataStore.remoteSettings = parsed } catch (error) { Logger.LogWarning("Could not load remote settings", error, "Could not load remote settings".localize()) }
-              }
-            })
-          } catch (error) { Logger.LogWarning("Could not load remote settings", error, "Could not load remote settings".localize()) }
-        }
-      })
-    } catch (error) { Logger.LogWarning("Could not load remote settings", error, "Could not load remote settings".localize()) }
-  })();
-  // Lưu high score cho slot (chỉ khi cao hơn điểm cũ) + save game vào slot đó.
   DataStore.setScore = function(slot, name, score) {
     var settings = DataStore.settings;
     settings.highScore || (settings.highScore = {});
@@ -2098,22 +1691,12 @@ SaveMismatchStrategy = { AskPlayer: "AskPlayer", UseLocal: "UseLocal", UseCloud:
 })();
 
 /**
- * LanguageMgr — đồng bộ ngôn ngữ Steam → ngôn ngữ game.
- * Map tên ngôn ngữ Steam (vd "brazilian") sang mã locale của game (vd "ptbr").
- * Tự chạy init() ngay khi load file (dòng cuối).
- * Phụ thuộc: GameManager, DataStore, GameFlags, Steam, Localization.
+ * LanguageMgr — áp dụng ngôn ngữ đã lưu local.
  */
 var LanguageMgr = {};
 (function() {
   var mgr = LanguageMgr;
-  mgr.map = { brazilian: "ptbr", bulgarian: "en", czech: "cs", danish: "en", dutch: "nl", english: "en", finnish: "en", french: "fr", german: "de", greek: "el", hungarian: "hu", italian: "it", japanese: "en", koreana: "en", norwegian: "en", polish: "pl", portuguese: "en", romanian: "en", russian: "ru", schinese: "zhcn", spanish: "es", swedish: "sv", tchinese: "zhcn", thai: "en", turkish: "tr", ukrainian: "uk" };
-  mgr.gameLanguage = GameManager.getPreferredLanguage();
-  mgr.steamGameLanguage = "english";
-  mgr.storedSteamGameLanguage = DataStore.getValue("steamlanguage");
-  // Nếu chạy bản Steam: lấy ngôn ngữ hiện tại từ Steam, lưu lại khi có thay đổi
-  // và map sang locale game; cuối cùng áp dụng vào Localization.
-  mgr.init = function() { GameFlags.IS_STEAM && (Steam.isAvailable() && (mgr.steamGameLanguage = Steam.getCurrentGameLanguage(), mgr.steamGameLanguage != mgr.storedSteamGameLanguage && (mgr.storedSteamGameLanguage = mgr.steamGameLanguage, DataStore.setValue("steamlanguage", mgr.storedSteamGameLanguage), mgr.gameLanguage != mgr.map[mgr.storedSteamGameLanguage] && (mgr.gameLanguage = mgr.map[mgr.storedSteamGameLanguage]))), GameManager.setPreferredLanguage(mgr.gameLanguage));
-    Localization.setLanguage(GameManager.getPreferredLanguage()) }
+  mgr.init = function() { Localization.setLanguage(GameManager.getPreferredLanguage()) }
 })();
 LanguageMgr.init();
 
@@ -2210,7 +1793,7 @@ var ResourceKeys = {};
  * CustomAlert — thay window.alert bằng hộp thông báo trong game (xếp chồng
  * lệch 5px mỗi hộp). Loại: ERR/SUCC/HINT/WARN/INFO/RESP/TUT — đổi màu + icon.
  * Với lỗi (ERR): đính kèm danh sách mod đang bật, version, HĐH, kênh phân phối
- * để người chơi báo lỗi. Nút link mở forum Greenheart (hoặc url tùy chọn).
+ * để người chơi tự kiểm tra lỗi local. Không mở URL ngoài.
  * LƯU Ý: `headerText` là implicit global từ bản gốc — giữ nguyên.
  */
 var CustomAlert = {};
@@ -2239,18 +1822,14 @@ var CustomAlert = {};
     var left = 0.5 * windowWidth - 360,
       box = $(document.createElement("div")),
       closeButton = $(document.createElement("div")),
-      urlButton = $(document.createElement("div")),
       iconClass = "",
-      targetUrl = url ? url : "http://forum.greenheartgames.com";
+      targetUrl = url;
     box.addClass("errorMessage window");
     box.addClass("ul-vt-textbox");
     box.css({ left: left, top: 20 });
     closeButton.addClass("icon-remove-sign");
     closeButton.addClass("errorMessage button close");
     closeButton.attr("title", "Close this update notification");
-    urlButton.addClass("icon-external-link");
-    urlButton.addClass("errorMessage button url");
-    urlTitle ? urlButton.attr("title", urlTitle) : urlButton.attr("title", "Click here to head to the Greenheart Games Forums (http://forum.greenheartgames.com/)");
     switch (type) {
       case "ERR":
         headerText = "Error Alert";
@@ -2297,7 +1876,7 @@ var CustomAlert = {};
     if ("ERROR" === type || "ERR" === type) try {
       var modListHtml = "";
       var distribution = "";
-      distribution = GameFlags.IS_STEAM ? distribution + "Steam" : PlatformShim.ISWIN8 ? distribution + "Metro" : distribution + "Standalone";
+      distribution = "Standalone";
       var platformName = "";
       var runtimePlatform = PlatformShim.hasNode && PlatformShim.hasNode() && "undefined" != typeof process ? process.platform : navigator.platform || "";
       switch (runtimePlatform) {
@@ -2324,10 +1903,7 @@ var CustomAlert = {};
       box.append("{0}Distribution: {1}{2}{3}".format("<p class='errorMessage left'><span>",
         "</span> ", distribution, "</p>"))
     } catch (e) { box.append("{0}Note: {1}{2}{3}".format("<p class='errorMessage left'><span>", "</span> ", "Error occurred before the game finished intialising.", "</p>")) } closeButton.prependTo(box);
-    urlButton.prependTo(box);
     closeButton.clickExcl(function() { var stackIndex = customAlert.stack.indexOf(box); - 1 < stackIndex && customAlert.stack.splice(stackIndex, 1);
-      box.remove() });
-    urlButton.clickExcl(function() { PlatformShim.openUrlExternal(targetUrl);
       box.remove() });
     customAlert.stack.push(box);
     // Hộp sau lệch dần 5px theo số hộp đang mở
@@ -2411,7 +1987,6 @@ var SplashScreen = {},
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
-    UI.showMainMenuBanner();
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
       saveGames = "Tap to continue ...";
@@ -2442,8 +2017,6 @@ var SplashScreen = {},
       CanvasManager.initRightScreen(document.getElementById("canvasContainerRight"));
       startupInitialized = !0;
       updateSplashPosition();
-      // ghg0/ghg1: chế độ Lite/trial (tên nội bộ GDT — giữ nguyên)
-      GameManager.ghg0() ? ($("#gamePreviewLabel").text(">> Lite Version <<".localize()), GameManager.ghg1()) : $("#gamePreviewLabel").hide();
       $("#gameSavedOverlay").css({ opacity: 0 });
       $("#gamePausedOverlay").css({ opacity: 0 });
       $("#gameErrorOverlay").css({ opacity: 0 });
@@ -2462,7 +2035,7 @@ var SplashScreen = {},
       });
       lastWindowWidth = $(window).width();
       lastWindowHeight = $(window).height();
-      ghg4.init()
+      return
     },
     // Đặt text cho nhãn (mặc định #gameReadyLabel) và cho nhấp nháy "pulsate"
     pulseLabel = function(text, labelElement) { labelElement || (labelElement = $("#gameReadyLabel"));
@@ -2482,8 +2055,7 @@ var SplashScreen = {},
         gameManager.playerPause ? gameManager.pause(!1) : gameManager.resume(!1);
         gameManager.loadInProgress = !1
       });
-      UI.showAboutBadge();
-      UI.showMainMenuBanner()
+      UI.showAboutBadge()
     }, 300)
   };
   // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
@@ -2523,9 +2095,9 @@ var SplashScreen = {},
     applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào: chỉ desktop/WebView thường (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
-  PlatformShim.ISWIN8 || $(document).ready(function() { initGame();
-    "undefined" != typeof Greenworks && Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
+  // Điểm vào local: khởi tạo game và nạp mod nội bộ trực tiếp.
+  $(document).ready(function() { initGame();
+    ModSupport.init() });
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {
@@ -2672,11 +2244,10 @@ var Sound = {},
     if (!SOUND_DISABLED) {
       DataStore.setValue("fxAllowed", allowed);
       fxAllowedCache = allowed;
-      for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed);
-      ghg4.ghg5("change soundfx settings", { setting: allowed ? "on" : "off" })
+      for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed)
     }
   };
-  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed), ghg4.ghg5("change music settings", { setting: allowed ? "on" : "off" })) }
+  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed)) }
 })();
 
 /**
@@ -2786,7 +2357,7 @@ var CanvasManager = {};
       project = {}; "custom console" === projectDef.id && $.extend(project, projectDef);
     $.extend(project, { id: projectDef.id, name: projectDef.name, progress: 0, startPoints: projectDef.pointsCost, remainingPoints: projectDef.pointsCost, iconUri: projectDef.iconUri, targetZone: targetZone, startTime: GameManager.gameTime });
     0 == targetZone ? (manager.currentHwProject = project, VisualsManager.putConsoleToPedestal()) : 2 == targetZone && (manager.currentRnDProject = project, Tutorial.rndProjectStarted()) };
-  manager.finishProject = function(project) { manager.currentHwProject == project ? manager.currentHwProject = null : manager.currentRnDProject == project && (manager.currentRnDProject = null); "custom console" === project.id ? (manager.finishCustomConsole(project), VisualsManager.putConsoleToPedestal()) : (Research.bigProjects.first(function(item) { return item.id == project.id }).complete(GameManager.company), ghg4.ghg5("project complete", { id: project.id })) };
+  manager.finishProject = function(project) { manager.currentHwProject == project ? manager.currentHwProject = null : manager.currentRnDProject == project && (manager.currentRnDProject = null); "custom console" === project.id ? (manager.finishCustomConsole(project), VisualsManager.putConsoleToPedestal()) : Research.bigProjects.first(function(item) { return item.id == project.id }).complete(GameManager.company) };
   manager.cancelProject = function(project) {
     GameManager.currentHwProject == project && (GameManager.currentHwProject = null, VisualsManager.putConsoleToPedestal());
     GameManager.currentRnDProject ==
@@ -4374,8 +3945,8 @@ var LOGWEEKSALES = !1,
     weekOverride && (week = weekOverride);
     if (0 < week) {
       var date = company.getDate(week);
-      // Hết trial (bản dùng thử, ghg2 = check bản quyền) hoặc tới năm 30 (x modifier): kết thúc game.
-      4 < date.year && GameManager.ghg2() ? company.notifications.push(new Notification("{TrialEnd}")) : date.year > 30 * GameManager.flags.gameLengthModifier && !company.flags.endGameShown && (Media.createFinishGameStories(), company.flags.endGameShown = !0);
+      // Tới năm 30 (x modifier) thì kết thúc cốt truyện.
+      date.year > 30 * GameManager.flags.gameLengthModifier && !company.flags.endGameShown && (Media.createFinishGameStories(), company.flags.endGameShown = !0);
       var tmpG = company.cash;
       Sales.processSales(company);
       // Tuần đầu mỗi tháng: trả chi phí + thu tiền SDK + thu nhập Grid.
@@ -4877,7 +4448,6 @@ var Media = {};
   xbox360Story.notification.image = "./images/platforms/superb/Xbox360.png";
   var wiiStory = { id: "Wii", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
   wiiStory.notification.image = "./images/platforms/superb/Wii.png";
-  var steamDistributionStory = { id: "SteamDistribution", date: "15/2/1", notification: new Notification(Media.industryNewsHeadline, "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.".localize(), { type: NotificationType.IndustryNews, image: "./images/platforms/superb/PC-3.png" }) };
   var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.".localize()) };
   iPadStory.notification.image = "./images/platforms/superb/iPad.png";
   var SurfaceReportStory = { id: "SurfaceReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.".localize()) };
@@ -5028,7 +4598,7 @@ var Media = {};
         })
       }
     },
-    steamDistributionStory, gen7RumoursStory, xbox360Story, {
+    gen7RumoursStory, xbox360Story, {
       id: "Surface",
       date: "20/6/4",
       getNotification: function() {
@@ -5208,19 +4778,11 @@ var Media = {};
     game.flags.sequelsTooClose && (originalGame = Math.floor(game.releaseWeek - originalGame.releaseWeek), text += "{n}A major negative reaction came from fans who felt that with the main game coming out just {0} weeks before, the company is trying to milk the franchise for more money without delivering much new for players to enjoy.".localize().format(originalGame));
     company.notifications.push(new Notification("Expansion Pack".localize(), text, "OK".localize(), 2 + 2 * company.getRandom(), { type: NotificationType.SalesReports }))
   };
-  // Thông báo chào mừng khi bắt đầu game mới (+ cảnh báo bản lite/trial).
+  // Thông báo chào mừng khi bắt đầu game mới.
   // QUIRK gốc: biến edition bị tái sử dụng làm nội dung chào mừng.
   media.createWelcomeNotifications = function() {
     var company = GameManager.company;
-    if (GameManager.ghg2()) {
-      var edition = GameManager.ghg0() ? "lite".localize("as in lite edition of the game") : "trial".localize();
-      company.notifications.push(new Notification({
-        header: "{0} version".localize("could either be lite version or trial version").format(edition),
-        text: "This is the {0} version of Game Dev Tycoon in which you can play until year five.".localize("{0} is either lite or trial").format(edition),
-        type: NotificationType.AutoPopup
-      }))
-    }
-    edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
+    var edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
     company.notifications.push(new Notification("Welcome".localize("heading to greet the player"),
       edition, { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{enterCompanyName}"))
@@ -7145,8 +6707,7 @@ var DecisionNotifications = {};
     // Đủ điều kiện chuyển (idle, level 1, >= 1M); bản Lite chỉ hiện thông báo giới hạn rồi chặn
     trigger: function(company) {
       var canMove = GameManager.isIdle() && 1 === company.currentLevel && 0 < company.gameLog.length && 1E6 <= company.cash && (!company.flags.lastMoveUpLevelQ || company.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK);
-      return canMove && GameManager.ghg0() ? (company.flags.shownLvl2Move || (company.notifications.push(new Notification("Lite version",
-        "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.".localize("{0} cash amount").format(UI.getShortNumberString(company.cash)))), company.flags.shownLvl2Move = !0), !1) : canMove
+      return canMove
     },
     getNotification: function(company) {
       company.flags.lastMoveUpLevelQ = GameManager.gameTime;
@@ -7163,8 +6724,7 @@ var DecisionNotifications = {};
     },
     // Chuyển: -150k, lên level 2, tự lưu save mốc "L2"
     complete: function(choice) { var company = GameManager.company;
-      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2"));
-      ghg4.ghg5("move to level 2?", { decision: 0 === choice }) }
+      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
   };
   decisions.bailout = {
     id: "bailout",
@@ -7209,7 +6769,6 @@ var DecisionNotifications = {};
         company.notifications.push(paybackNotification)
       }
       company.flags.bailoutOffered = !0;
-      ghg4.ghg5("bailout?", { decision: 0 === choice, year: company.getCurrentDate().year });
       0 !== choice && GameManager.checkGameOver()
     }
   };
@@ -7278,8 +6837,7 @@ var DecisionNotifications = {};
     getNotification: function(company) { return new Notification({ sourceId: "gameOver", header: "Game Over".localize("heading"), text: "This is the end of your journey.\n\nYou can either load a saved game, restart this level or start a new game.".localize(), options: ["Restart level".localize("decision action button"), "Start over".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup }) },
     // Restart level: nạp save mốc "L<level>" được lưu lúc chuyển văn phòng
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? GameManager.reload(company.slot + "L" + company.currentLevel) : GameManager.startNewGame();
-      ghg4.ghg5("Restart level?", { decision: 0 === choice }) }
+      0 === choice ? GameManager.reload(company.slot + "L" + company.currentLevel) : GameManager.startNewGame() }
   };
   decisions.moveToLevel3 = {
     id: "moveToLevel3",
@@ -7304,7 +6862,6 @@ var DecisionNotifications = {};
         company.notifications.push(g3Notification);
         GameManager.save(GameManager.company.slot + "L3")
       }
-      ghg4.ghg5("move to level 3?", { decision: 0 === choice })
     }
   };
   decisions.moveToLevel4 = {
@@ -7323,8 +6880,7 @@ var DecisionNotifications = {};
     // Chuyển: -8M, level 4, tối đa 7 nhân viên, lưu save mốc "L4"
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"));
-      ghg4.ghg5("move to level 4?", { decision: 0 === choice })
+      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
     }
   };
   decisions.unlockHwLab = {
@@ -7345,8 +6901,7 @@ var DecisionNotifications = {};
         "Our hardware lab is ready.".localize(), { type: NotificationType.AutoPopup })), Tutorial.hwLabReady(), GameManager.pause(!0), UI.fadeInTransitionOverlay(function() { VisualsManager.loadStage(!0);
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
-        UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) }) }));
-      ghg4.ghg5("unlocked hardware lab?", { decision: 0 === choice })
+        UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) }) }))
     }
   };
   decisions.unlockrnDLab = {
@@ -7378,8 +6933,7 @@ var DecisionNotifications = {};
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
         UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) })
-      }));
-      ghg4.ghg5("unlocked r&d lab?", { decision: 0 === choice })
+      }))
     }
   };
 })();
@@ -7413,7 +6967,7 @@ var DecisionNotifications = {};
       })
     },
     // Tái sử dụng biến (quirk gốc): choice (0 = Yes) -> object nhân viên tìm được
-    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), GDT.fire(GameManager, GDT.eventKeys.gameplay.staffFired, { character: choice }), ghg4.ghg5("fired staff")) }
+    complete: function(choice) { 0 === choice && (choice = GameManager.company.staff.first(function(member) { return member.id === GameManager.company.flags.fireEmployeeId })) && (choice.currentResearch && GameManager.currentResearches.remove(choice.currentResearch), choice.fire(), GDT.fire(GameManager, GDT.eventKeys.gameplay.staffFired, { character: choice })) }
   };
   decisions.securityUpgrade = {
     id: "securityUpgrade1",
@@ -7483,7 +7037,6 @@ var DecisionNotifications = {};
     complete: function(choice) {
       var company = GameManager.company;
       0 === choice && (company.adjustCash(-12E4, "Gullibility Tax".localize("name of expense when player falls into the scam trap.")), company.staff.skip(1).forEach(function(member) { member.adjustEfficiency(-0.3) }));
-      ghg4.ghg5("scam", { decision: 0 === choice });
       company.notifications.push(new Notification("News".localize("heading"), "It appears that recently a few companies have fallen victim to Nigerian scammers.\nThe scammers often claimed to invest large sums of money into companies but required a sizable up-front payment to make the deal.{n}Those who were unwise enough to pay will not see their money again.\nPolice are investigating but seem helpless to stop these international scammers.".localize(),
         "OK".localize(), 5 + 4 * company.getRandom(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))
     }
@@ -7547,9 +7100,7 @@ var DecisionNotifications = {};
         var replyText = "OLvsz3uLP6QeZEeL0XuUDw===={n}" + "Thank you for your business.".localize() + "\n\n" + "You have successfully researched {0}.".localize("{0} topic name").format(topic.name);
         company.activeNotifications.addRangeAt(0, (new Notification({ header: "Transaction complete".localize("heading"), text: replyText, buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()] })).split());
         company.flags.evil++;
-        ghg4.ghg5("evil")
-      } else company.flags.secrecy && company.flags.secrecy++, company.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("accepted spy?", { decision: 0 === choice })
+      } else company.flags.secrecy && company.flags.secrecy++, company.flags.good++
     }
   };
   decisions.industrialSabotage = {
@@ -7584,7 +7135,6 @@ var DecisionNotifications = {};
           buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()]
         })).split());
         company.flags.evil++;
-        ghg4.ghg5("evil");
         company.getRandom(); // quirk gốc: roll RNG rồi bỏ kết quả — vẫn phải giữ để không lệch chuỗi random
         company.notifications.push(new Notification({
           header: "News".localize("heading"),
@@ -7593,8 +7143,7 @@ var DecisionNotifications = {};
           type: NotificationType.Others,
           previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
         }))
-      } else company.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("sabotaged?", { decision: 0 === choice })
+      } else company.flags.good++
     }
   };
 })();
@@ -7644,10 +7193,8 @@ var DecisionNotifications = {};
           });
         company.flags.sponsoredWomenInTech = !0;
         company.notifications.push(newsText);
-        company.flags.good++;
-        ghg4.ghg5("good")
+        company.flags.good++
       } else company.staff.skip(1).forEach(function(member) { member.adjustEfficiency(-0.3) });
-      ghg4.ghg5("womenInTech?", { decision: 0 === choice })
     }
   };
   decisions.piracy1 = {
@@ -7672,7 +7219,6 @@ var DecisionNotifications = {};
         fansDelta = 0 === choice ? Math.floor(-(1E3 + 1300 * company.getRandom())) : Math.floor(100 + 300 * company.getRandom());
       if (0 === choice) {
         company.flags.evil++;
-        ghg4.ghg5("evil");
         var legalClaims = 1E4 * Math.floor(2 + 7 * company.getRandom()),
           newsTail = newsTail + ("{n}" + "We have lost {0} fans but won {1} in legal claims.".localize("{0} nr of fans, {1} cash amount").format(UI.getLongNumberString(fansDelta), UI.getShortNumberString(legalClaims))),
           gameTitle = new Notification({
@@ -7684,7 +7230,7 @@ var DecisionNotifications = {};
             previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
           });
         gameTitle.adjustCash(legalClaims, "legal claims".localize("expense label"))
-      } else company.flags.good++, ghg4.ghg5("good"), newsTail += "{n}" + "We have gained {0} fans!".localize().format(UI.getLongNumberString(fansDelta)), gameTitle = new Notification({
+      } else company.flags.good++, newsTail += "{n}" + "We have gained {0} fans!".localize().format(UI.getLongNumberString(fansDelta)), gameTitle = new Notification({
         header: "News".localize("heading"),
         text: "{0} has recently sent warnings to several players using illegal copies of their game {1}.".localize("{0} company name, {1} game title").format(company.name,
           gameTitle) + newsTail,
@@ -7694,7 +7240,6 @@ var DecisionNotifications = {};
       });
       gameTitle.adjustFans(fansDelta);
       company.notifications.push(gameTitle);
-      ghg4.ghg5("piracy?", { decision: 0 === choice })
     }
   };
   decisions.infringment = {
@@ -7720,19 +7265,18 @@ var DecisionNotifications = {};
     // Dẹp: +evil, thư giận dữ (sau đó mất ~5-10% fan); để yên: +good, thư cảm ơn (thêm fan)
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice ? (company.flags.infringment = !0, company.activeNotifications.insertAt(0, new Notification({ header: company.flags.selectedStaffName, text: "Right away!".localize() })), company.flags.evil++, ghg4.ghg5("evil"), company.notifications.push(new Notification({
+      0 === choice ? (company.flags.infringment = !0, company.activeNotifications.insertAt(0, new Notification({ header: company.flags.selectedStaffName, text: "Right away!".localize() })), company.flags.evil++, company.notifications.push(new Notification({
         sourceId: "infringmentCallback",
         header: "Project disbanded".localize("heading"),
         text: "Hi, I'm Denise Ried the main developer of the {0} fan game. I just want to tell you that upon your recent 'request' from your legal department my project has shut down.{n}I poured a lot of effort into this and have always loved your company but I guarantee you that I shall not 'bother' nor support you ever again.".localize("{0} game name").format(company.flags.infringmentGameName),
         weeksUntilFired: 2 + 3 * company.getRandom()
-      }))) : (company.flags.infringment = !1, company.flags.good++, ghg4.ghg5("good"), company.notifications.push(new Notification({
+      }))) : (company.flags.infringment = !1, company.flags.good++, company.notifications.push(new Notification({
         sourceId: "infringmentCallback",
         header: "Thank you".localize("heading"),
         text: "Hi, I'm Denise Ried the main developer of the {0} fan game. I've recently been informed that your legal department has advised you to stop us and I just wanted to say that I'm very grateful that you didn't.{n}{1} is the best company in the world and I'm glad I can be part of the fan community.".localize("{0} game name, {1} company name").format(company.flags.infringmentGameName,
           company.name),
         weeksUntilFired: 2 + 3 * company.getRandom()
-      })));
-      ghg4.ghg5("infringement?", { decision: 0 === choice })
+      })))
     }
   };
   // Khi thư của Denise được đăng: cộng/trừ 5-10% fan tuỳ quyết định trước đó
@@ -7843,8 +7387,8 @@ var DecisionNotifications = {};
     // Lắp: -200k, +good, đẩy tin tốt; từ chối: +evil
     complete: function(choice) {
       // Tái sử dụng biến (quirk gốc): choice -> company ở cả hai nhánh
-      0 === choice ? (choice = GameManager.company, choice.flags.good++, ghg4.ghg5("good"), choice.flags.solarPowerInstalled = !0, choice.adjustCash(-2E5, "solar panels".localize("heading")), choice.activeNotifications.insertAt(0, new Notification(EPA_HEADER, "Great, it was a wise decision installing a solar collector!".localize(), ":-)")), choice.notifications.push(new Notification("Industry News".localize("heading"),
-        "{0} has recently installed solar panels in their offices. While the video game and software industries are one of the cleanest industries on earth they do eat up a lot of electricity so installing solar panels can really make an impact.".localize("{0} company name").format(choice.name), "OK".localize(), 4, { type: NotificationType.IndustryNews, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))) : (choice = GameManager.company, choice.flags.evil++, ghg4.ghg5("evil"), choice.activeNotifications.insertAt(0,
+      0 === choice ? (choice = GameManager.company, choice.flags.good++, choice.flags.solarPowerInstalled = !0, choice.adjustCash(-2E5, "solar panels".localize("heading")), choice.activeNotifications.insertAt(0, new Notification(EPA_HEADER, "Great, it was a wise decision installing a solar collector!".localize(), ":-)")), choice.notifications.push(new Notification("Industry News".localize("heading"),
+        "{0} has recently installed solar panels in their offices. While the video game and software industries are one of the cleanest industries on earth they do eat up a lot of electricity so installing solar panels can really make an impact.".localize("{0} company name").format(choice.name), "OK".localize(), 4, { type: NotificationType.IndustryNews, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))) : (choice = GameManager.company, choice.flags.evil++, choice.activeNotifications.insertAt(0,
         new Notification(EPA_HEADER, "Sorry to hear that you are declining our offer".localize(), "OK".localize())))
     }
   };
@@ -7865,8 +7409,7 @@ var DecisionNotifications = {};
     },
     // Mua: -90k + hiệu ứng hình điều hoà; từ chối: cả team -0.3 hiệu suất + hẹn callback đắt gấp đôi
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? (company.adjustCash(-9E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.3) }), company.flags.airCon1Declined = 15 + 15 * company.getRandom() + company.currentWeek);
-      ghg4.ghg5("aircon1?", { decision: 0 === choice }) }
+      0 === choice ? (company.adjustCash(-9E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.3) }), company.flags.airCon1Declined = 15 + 15 * company.getRandom() + company.currentWeek) }
   };
   decisions.airCon1Callback = {
     id: "airCon1Callback",
@@ -7887,8 +7430,7 @@ var DecisionNotifications = {};
       })
     },
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? (company.adjustCash(-18E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) }), company.flags.airCon2 = !0, company.flags.airCon2Declined = 15 + 15 * company.getRandom() + company.currentWeek);
-      ghg4.ghg5("aircon2?", { decision: 0 === choice }) }
+      0 === choice ? (company.adjustCash(-18E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) }), company.flags.airCon2 = !0, company.flags.airCon2Declined = 15 + 15 * company.getRandom() + company.currentWeek) }
   };
   decisions.airCon2Callback = {
     id: "airCon2Callback",
@@ -7900,10 +7442,8 @@ var DecisionNotifications = {};
       // Tái sử dụng biến (quirk gốc): choice -> company
       choice = GameManager.company;
       choice.flags.evil -= 2;
-      ghg4.ghg5("evil");
       choice.flags.airConInstalled = !0;
-      VisualsManager.installAirCon();
-      ghg4.ghg5("aircon3")
+      VisualsManager.installAirCon()
     }
   };
   decisions.productPlacement = {
@@ -7920,8 +7460,7 @@ var DecisionNotifications = {};
     complete: function(choice) {
       var company = GameManager.company;
       0 === choice && (company.adjustCash(2E5, "Departure Science".localize("see Portal 2 reference hint")), company.activeNotifications.push(new Notification("Message".localize("heading"), "Excellent! Good to hear you have some spirit in you. One more thing: Don't feel like you have to go and rush those barrels into your next game. I'd rather have you place them in a game where they fit well.\nJohnson out.".localize("see Portal 2 reference hint"))),
-        company.flags.productPlacement1Active = !0, company.specialItems.push(Research.ProductPlacement1));
-      ghg4.ghg5("productPlacement?", { decision: 0 === choice })
+        company.flags.productPlacement1Active = !0, company.specialItems.push(Research.ProductPlacement1))
     }
   };
   decisions.productPlacement1Finished = {
@@ -7941,7 +7480,6 @@ var DecisionNotifications = {};
       // Tái sử dụng biến (quirk gốc): company -> notification kết quả
       company = new Notification("Message".localize("heading"), messageText, "OK".localize(), 4);
       isActionGame && (company.image = "./images/misc/cake.png", company.activateAchievement(Achievements.cake));
-      ghg4.ghg5("product placement finished", { success: isActionGame });
       return company
     }
   };
@@ -7950,7 +7488,7 @@ var DecisionNotifications = {};
 /**
  * domain/content/decisions/console-endgame.js — Sự kiện console tự làm & kết thúc cốt truyện:
  *   - announceConsole: hỏi có công bố console đang phát triển không (từ hardware lab).
- *   - endOfGame1 / endOfGameNative: thông điệp cảm ơn khi hết cốt truyện (bản Store/bản thường).
+ *   - endOfGame1 / endOfGameNative: thông điệp cảm ơn khi hết cốt truyện.
  *   - gameinterview: báo chí xin phỏng vấn về game đang dev (dẫn tới gameInterviewQ1/Q2).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  */
@@ -7983,8 +7521,7 @@ var DecisionNotifications = {};
         var announceNotification = new Notification({ header: "Industry News".localize("heading"), text: newsText, image: GameManager.currentHwProject.iconUri, weeksUntilFired: 0.7 });
         hwProject.announced = !0;
         company.notifications.push(announceNotification)
-      } else company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()));
-      ghg4.ghg5("announce console?", { decision: 0 === choice })
+      } else company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()))
     }
   };
   decisions.endOfGame1 = {
@@ -7992,21 +7529,13 @@ var DecisionNotifications = {};
     trigger: function() { return !1 },
     isRandom: !1,
     getNotification: function(company) {
-      // Tái sử dụng biến (quirk gốc): company -> cờ supporterPacksEnabled
-      company = DataStore.remoteSettings.supporterPacksEnabled;
-      // Quirk gốc: `text` khai báo var 2 lần trong cùng câu lệnh (nối thêm fragment)
-      var text = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback".localize("gameFinishMsg, either stops with a . or continues with fragment"),
-        text = company ? text + " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.".localize("fragment of gameFinishMsg") :
-        text + ".";
-      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: text, image: "images/greenheart.png", options: ["See options...".localize("decision action button"), "No, thanks".localize("decision action button")], type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
     },
     complete: function(choice) {
       var company = GameManager.company,
         continueNotification = new Notification("Continue game".localize("heading"), "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize(), { type: NotificationType.AutoPopup });
-      // "{SupportGreenheartGames}" là notification đặc biệt — UI render màn hình ủng hộ
-      0 === choice && company.notifications.push(new Notification("{SupportGreenheartGames}"));
       company.notifications.push(continueNotification);
-      ghg4.ghg5("show support options?", { decision: 0 === choice })
     }
   };
   decisions.endOfGameNative = {
@@ -8967,7 +8496,7 @@ var Knowledge = {};
   // Có tri thức xuyên-save nào không? (để hỏi "dùng lại tri thức?" khi tạo game mới)
   // QUIRK gốc: không kiểm tra trainingKnowledge.
   Knowledge.isPlayerKnowledgeAvailable = function() { return [playerKnowledge.combos, playerKnowledge.missionWeightings, playerKnowledge.platformKnowledge, playerKnowledge.topicKnowledge].some(function(list) { return list && 0 < list.length }) };
-  // Gộp 2 chuỗi JSON tri thức (dùng khi sync save cloud/local): lấy hợp của
+  // Gộp 2 chuỗi JSON tri thức local: lấy hợp của
   // combos/missionWeightings/trainingKnowledge, còn platform/topicKnowledge
   // thì điền các ô trọng số còn 0 bằng giá trị từ bản kia. Trả về chuỗi JSON.
   Knowledge.merge = function(jsonA, jsonB) {
@@ -9014,7 +8543,7 @@ var Knowledge = {};
  * core/settings-gameplay.js.
  */
 var CompanyNames = "Original Anvil;Macroprose;Bulldog Entertainment;Red Isles Studios;Obscure Entertainment;Lionfeet Studios;Rockville Softworks;Bungy;Comclap;Epoch Games;Namoni;NGSoftware".split(";"),
-  RealCompanyNames = "Origin;Origin Systems;Obsidian;Obsidian Ent.;Blizzard;Valve;Introversion;Cloud Imperium;Broderbund;Bethesda;JoWood;Infrogrames;Black Isle;Sierra;Sierra Entertainment;Sierra On-line;Westwood Studios;MicroProse;0verflow;1st Playable Productions;2K Czech;2XL Games;343 Studios;3DO;38 Studios;3G Studios;42 Entertainment;4A Games;5pb. Inc.;5th Cell;989 Studios;Acclaim Entertainment;Accolade;Access Games;ACE Team;Acheron Design;Acquire;Active Gaming Media;Activision;Activision Blizzard;Adventure Soft;Akella;Aki Corporation;Alfa System;Ancient;Anino Games;Appmania;AQ Interactive;Arc System Works;Arkane Studios;Arkedo Studio;ArenaNet;Arika;Artdink;ArtePiazza;Artificial Mind and Movement;A2M;Artificial Studios;Artoon;Asobo Studio;Ascaron;Aspect;Aspyr Media;Atari;Atlus;Atomic Planet Entertainment;Attic Entertainment Software;Avalanche Studios;Avalanche Software;Aventurine SA;Babaroga;Backbone Entertainment;BattleGoat Studios;Banpresto;Bauhaus Entertainment;Beenox;Behemoth, The;Bethesda Softworks;Big Blue Bubble;Big Huge Games;Binary Hammer;BioWare;Bioware;The Bitmap Brothers;Bizarre Creations;Black Rock Studio;Blitz Games Studios;Blizzard Entertainment;Blue Byte Software;Blue Fang Games;Bohemia Interactive;BreakAway Games;Br\u00f8derbund;Brownie Brown;BSure Interactive;Bullfrog Productions;Bullfrog;Buka Entertainment;Bugbear Entertainment;Bungie Studios;Capcom;Cave;Cavia;Cazap;CCP Games;CD Projekt RED;Centuri;Chunsoft;Cinemaware;Cing;Clap Hanz;Climax Entertainment;Climax Studios;Coded Illusions;Codemasters;Coktel Vision;ColdWood Interactive;Compile Heart;Core Design;Crafts & Meister;Creat Studios;Creative Assembly;Criterion Games;Cryptic Studios;Crystal Dynamics;Crytek;Cyberlore Studios;Cyanide;CyberConnect2;Day 1 Studios;Deadline Games;Deck13;Deep Silver;Demiurge Studios;Digital Illusions;Dimps;Disney Interactive Studios;Double Fine Productions;Double Helix Games;Dynamite Idea;Egosoft;Eidos Interactive;Electronic Arts;EA Games;Engine Software;Epic Games;Epicenter Studios;Epyx;Etranges Libellules;Eugen Systems;Eurocom;Evolution Studios;F4;FarSight Studios;Fatshark;feelplus;Firaxis Games;Firaxis;Firefly Studios;First Star Software;Flagship Games;Flying Lab Software;Foundation 9 Entertainment;Free Radical Design;Frictional Games;From Software;Frozenbyte;Frontier Developments;FUN Labs;Funcom;Futuremark;Game Arts;GameHouse;Gameloft;Games2win;Game Freak;Gearbox Software;Genki;Giants Software;Gogii Games;Good-Feel;Grasshopper Manufacture;Gravity;Griptonite Games;GSC Game World;Guerrilla Games;GungHo Online Entertainment;Gust Corporation;Haemimont Games;HAL Laboratory;Hanaho;Harmonix Music Systems;Hasbro Interactive;HB Studios;HeroCraft;High Moon Studios;High Voltage Software;Hoplon Infotainment;Hothead Games;Housemarque;Hudson Soft;Human Head Studios;Humongous Entertainment;Hyperion Entertainment;id Software;Idea Factory;Ignition Entertainment;IguanaBee;Imageepoch;Infinity Ward;Introversion Software;Incredible Technologies;indieszero;Infogrames;Insomniac Games;Intelligent Systems;Interplay Entertainment;Interplay;IO Interactive;Irem;Irrational Games;Transmission Games;Jadestone Group;Jagex;Jaleco;Javaground;Juice Games;Jupiter;JV Games;Klei Entertainment;Koei;Konami;Krome Studios;Kuju Entertainment;Kush Games;Kuma Reality Games;Ludia;Larian Studios;Legacy Interactive;Legendo Entertainment;Level-5;Lionhead Studios;Llamasoft;Looking Glass Studios;LucasArts;Lucas Arts;Luma Arcade;Luxoflux;Majesco Entertainment;Marvelous Entertainment;Massive Entertainment;Masthead Studios;Mattel;Maxis Software;Mean Hamster Software;Media Molecule;Media.Vision;Mercury Steam;Microsoft Game Studios;Milestone;Milestone S.r.l.;M-Inverse;Mistwalker;Mitchell Corporation;Mojang AB;Monolith Productions;Monolith Soft;Monumental Games;Mythic Entertainment;Namco Bandai;Natsume;Naughty Dog;NCsoft;Ndoors;Neowiz;Nerve Software;NetDevil;Neverland;Neversoft;Nexon;Next Level Games;NGD Studios;Nihon Bussan;Nihon Falcom;Ninjabee;Nintendo;Nippon Ichi Software;Nokia;NHN;Novalogic;Novarama;n-Space;Oddworld Inhabitants;Obsidian Entertainment;Oxygen Studios;Page 44 Studios;Paon;Papaya Studio;Paradox Interactive;Pandemic Studios;Pax Softnica;Pendulo Studios;Penguin Software;People Can Fly;Petroglyph;Phantagram;Piranha Bytes;Pi Studios;Pivotal Games;Playdead;Playdom;Playfish;Playlogic Entertainment;PlayFirst;Platinum Games;Polyphony Digital;PopCap Games;Punch Entertainment;Pyro Studios;Q Entertainment;Q-Games;Quantic Dream;Radical Entertainment;Rainbow Studios;Rare Limited;Raven Software;Reality Pump Studios;Realtime Associates;Realtime Worlds;RedLynx;Red Storm Entertainment;Redtribe;Reflexive Entertainment;Relic Entertainment;Remedy Entertainment;Retro Studios;Revolution Software;Rising Star Games;Rockstar North;Rockstar Games;Rocksteady Studios;Ruffian Games;Runic Games;Running with Scissors;Sarbakan;Sega;SCE Studio Liverpool;Sidhe;Silicon Knights;Silicon Sisters;Silicon Studio;SNK Playmore;Sobee Studios;Snowblind Studios;Software 2000;Sonic Team;Sony Computer Entertainment;Sony Computer Entertainment America;Sony Computer Entertainment Europe;Sora Ltd.;Spectrum HoloByte;Spellborn International;Splash Damage;Square Enix;Starbreeze Studios;Stardock;Star Vault;Strawdog Studios;Sting Entertainment;Straylight Studios;Streamline Studios;Sucker Punch Productions;Sumo Digital;Sunflowers;SuperVillain Studios;Swingin' Ape Studios;Taito Corporation;Tag Games;Take-Two Interactive;Tale of Tales;TaleWorlds;Tamsoft;Tantrumedia;Tantalus Media;Team17;Techland;Tecmo Koei;Telltale Games;Terminal Reality;THQ;Three Rings Design;TimeGate Studios;Torpex Games;Torus Games;Tose;Trapdoor;Traveller's Tales;Treyarch;Tri-Ace;Tripwire Interactive;Triumph Studios;Turn 10 Studios;Two Tribes;Tygron;Ubisoft;Ultimate Play The Game;United Front Games;Universomo;Vivendi Games;Valve Corporation;Vanillaware;Venan Entertainment;Vertigo Games;Vicarious Visions;Viwawa;Virtual Playground;Visceral Games;W!Games;Wahoo Studios;Wanako Games;Wangame Studios;WB Games;Webfoot Technologies;Wideload Games;Wildfire Studios;Wolfire Games;World Forge;Xseed Games;YoYo Games;Yuke's;ZapSpot;ZeniMax;Zipper Interactive;Zylom;Zynga;2.0 Studios;2D Boy;3G Studios;4D Rulers Software;ACE Team;Aldorlea Games;Alec Holowka;Almost Human;Amanita Design;Amaranth Games;Ambrosia Software;Artix Entertainment;Babaroga;Basilisk Games;The Behemoth;Benjamin Rivers;Big Finish Games;Bit Blot;Blitz Games Studios;Blossomsoft;Blue Fang Games;Bohemia Interactive Studio;Boomzap Entertainment;Bplus;Bubble Gum Interactive;Broken Rules;Capybara Games;Caravel Games;Castle Thorn;Chedburn Networks Limited;Christopher Howard Wolf;Chronic Logic;Cing;Cit\u00e9r\u00e9mis;ClockStone Software;cly5m;Coffee Stain Studios;ColdWood Interactive;Crytek Black Sea;Dark Water Studios;Daniel Benmergui;Dejobaan Games;Derek Yu;Digital Eel;Dovogame;Dreadlocks Ltd;Edmund McMillen;Elite Gudz;Elixir Studios;Erik Sved\u00e4ng;Ethereal Darkness Interactive;Eurocom;Evony;Exotypos;Facepunch Studios;Ferry Halim;Firefly Studios;Flashbang Studios;Flying Lab Software;Freebird Games;Frictional Games;Frogwares;Frontier Developments;GameLab;Gaijin Games;GarageGames;Gogii Games;Grasshopper Manufacture;Grey Alien Games;Guild Software;Haemimont Games;Hanako Games;Hemisphere Games;Himalaya Studios;IguanaBee;Insomniac Games;Introversion Software;InvisibleInkStudios;Iron Tower Studio;Irrgheist;Jagex;Jason Rohrer;Jonas Kyratzes;Jph Wacheski;KatGames;Klei Entertainment;Kloonigames;Krillbite;Laminar Research;Level-5;Lexaloffle;Little Green Men Games;Llamasoft;Longbow Digital Arts;M-Inverse;Mad Genius Software;Mangled Eye Studios;Metanet Software;mif2000;Mind Control Software;Mojang;Moonpod;Mousechief;New Star Games;Nicalis;Nifflas;Nival Interactive;Number None;The Odd Gentlemen;OmniSystems;OTS Software;Paladin Studios;Parallax Studio;Pieces Interactive;PixelJAM Games;Playdead;Playtechtonics;Pocketwatch Games;Positech Games;Private Moon Studios;Pronto Games;Prorattafactor;Provox games;PST Team;Psyonix Studios;Punch Entertainment;Q-Games;Queasy Games;Re-logic;realtech VR;Reflexive Entertainment;Relentless Software;Renegade Kid;Reverge Labs;Ronimo Games;Rovio Entertainment;S2 Games;Saber Interactive;Sandlot Games;Santa Cruz Games;Santa Cruz Games;Scientifically Proven;Secret Exit;Seed Studios;Silver Creek Entertainment;Ska Studios;Snowstep Development;Soldak Entertainment;Source Studio;Spiderweb Software;Stoic Studio;Star Vault;Storm Impact;Studio Pixel;Subatomic Studios;Supergiant Games;SuperVillain Studios;Swedish Game Development;Swing Swing Submarine;Tale of Tales;TaleWorlds;Team Shanghai Alice;TeamTNT;thatgamecompany;TheorySpark;Three Rings Design;Torpex Games;Trade Games International;Trendy Entertainment;Tribetoy;Tyler Glaiel;uCool;Unreal Software;Ville M\u00f6nkk\u00f6nen;Vlambeer;WayForward Technologies;Wolfire Games;XMG Studio;Zachary Barth;Zoetrope Interactive;Zoonami;ZootFly;Tale of Tales;TaleWorlds;Tamsoft;Tantrumedia;Tantalus Media;Team17;Techland;Tecmo Koei;Telltale Games;Terminal Reality;THQ;Three Rings Design;TimeGate Studios;Torpex Games;Torus Games;Tose;Trapdoor;Traveller's Tales;Treyarch;Tri-Ace;Tripwire Interactive;Triumph Studios;Turn 10 Studios;Two Tribes;Tygron;Ubisoft;Ultimate Play The Game;United Front Games;Universomo;Vivendi Games;Valve Corporation;Vanillaware;Venan Entertainment;Vertigo Games;Vicarious Visions;Viwawa;Virtual Heroes;Virtual Playground;Visceral Games;Volition;W!Games;Wahoo Studios;Wanako Games;Wangame Studios;WB Games;Webfoot Technologies;Wideload Games;Wildfire Studios;Wolfire Games;World Forge;Xseed Games;YoYo Games;Yuke's;ZapSpot;Zipper Interactive;Zylom".split(";");
+  RealCompanyNames = "Origin;Origin Systems;Obsidian;Obsidian Ent.;Blizzard;Introversion;Broderbund;Bethesda;JoWood;Infrogrames;Black Isle;Sierra;Sierra Entertainment;Sierra On-line;Westwood Studios;MicroProse;0verflow;1st Playable Productions;2K Czech;2XL Games;343 Studios;3DO;38 Studios;3G Studios;42 Entertainment;4A Games;5pb. Inc.;5th Cell;989 Studios;Acclaim Entertainment;Accolade;Access Games;ACE Team;Acheron Design;Acquire;Active Gaming Media;Activision;Activision Blizzard;Adventure Soft;Akella;Aki Corporation;Alfa System;Ancient;Anino Games;Appmania;AQ Interactive;Arc System Works;Arkane Studios;Arkedo Studio;ArenaNet;Arika;Artdink;ArtePiazza;Artificial Mind and Movement;A2M;Artificial Studios;Artoon;Asobo Studio;Ascaron;Aspect;Aspyr Media;Atari;Atlus;Atomic Planet Entertainment;Attic Entertainment Software;Avalanche Studios;Avalanche Software;Aventurine SA;Babaroga;Backbone Entertainment;BattleGoat Studios;Banpresto;Bauhaus Entertainment;Beenox;Behemoth, The;Bethesda Softworks;Big Blue Bubble;Big Huge Games;Binary Hammer;BioWare;Bioware;The Bitmap Brothers;Bizarre Creations;Black Rock Studio;Blitz Games Studios;Blizzard Entertainment;Blue Byte Software;Blue Fang Games;Bohemia Interactive;BreakAway Games;Br\u00f8derbund;Brownie Brown;BSure Interactive;Bullfrog Productions;Bullfrog;Buka Entertainment;Bugbear Entertainment;Bungie Studios;Capcom;Cave;Cavia;Cazap;CCP Games;CD Projekt RED;Centuri;Chunsoft;Cinemaware;Cing;Clap Hanz;Climax Entertainment;Climax Studios;Coded Illusions;Codemasters;Coktel Vision;ColdWood Interactive;Compile Heart;Core Design;Crafts & Meister;Creat Studios;Creative Assembly;Criterion Games;Cryptic Studios;Crystal Dynamics;Crytek;Cyberlore Studios;Cyanide;CyberConnect2;Day 1 Studios;Deadline Games;Deck13;Deep Silver;Demiurge Studios;Digital Illusions;Dimps;Disney Interactive Studios;Double Fine Productions;Double Helix Games;Dynamite Idea;Egosoft;Eidos Interactive;Electronic Arts;EA Games;Engine Software;Epic Games;Epicenter Studios;Epyx;Etranges Libellules;Eugen Systems;Eurocom;Evolution Studios;F4;FarSight Studios;Fatshark;feelplus;Firaxis Games;Firaxis;Firefly Studios;First Star Software;Flagship Games;Flying Lab Software;Foundation 9 Entertainment;Free Radical Design;Frictional Games;From Software;Frozenbyte;Frontier Developments;FUN Labs;Funcom;Futuremark;Game Arts;GameHouse;Gameloft;Games2win;Game Freak;Gearbox Software;Genki;Giants Software;Gogii Games;Good-Feel;Grasshopper Manufacture;Gravity;Griptonite Games;GSC Game World;Guerrilla Games;GungHo Online Entertainment;Gust Corporation;Haemimont Games;HAL Laboratory;Hanaho;Harmonix Music Systems;Hasbro Interactive;HB Studios;HeroCraft;High Moon Studios;High Voltage Software;Hoplon Infotainment;Hothead Games;Housemarque;Hudson Soft;Human Head Studios;Humongous Entertainment;Hyperion Entertainment;id Software;Idea Factory;Ignition Entertainment;IguanaBee;Imageepoch;Infinity Ward;Introversion Software;Incredible Technologies;indieszero;Infogrames;Insomniac Games;Intelligent Systems;Interplay Entertainment;Interplay;IO Interactive;Irem;Irrational Games;Transmission Games;Jadestone Group;Jagex;Jaleco;Javaground;Juice Games;Jupiter;JV Games;Klei Entertainment;Koei;Konami;Krome Studios;Kuju Entertainment;Kush Games;Kuma Reality Games;Ludia;Larian Studios;Legacy Interactive;Legendo Entertainment;Level-5;Lionhead Studios;Llamasoft;Looking Glass Studios;LucasArts;Lucas Arts;Luma Arcade;Luxoflux;Majesco Entertainment;Marvelous Entertainment;Massive Entertainment;Masthead Studios;Mattel;Maxis Software;Mean Hamster Software;Media Molecule;Media.Vision;Microsoft Game Studios;Milestone;Milestone S.r.l.;M-Inverse;Mistwalker;Mitchell Corporation;Mojang AB;Monolith Productions;Monolith Soft;Monumental Games;Mythic Entertainment;Namco Bandai;Natsume;Naughty Dog;NCsoft;Ndoors;Neowiz;Nerve Software;NetDevil;Neverland;Neversoft;Nexon;Next Level Games;NGD Studios;Nihon Bussan;Nihon Falcom;Ninjabee;Nintendo;Nippon Ichi Software;Nokia;NHN;Novalogic;Novarama;n-Space;Oddworld Inhabitants;Obsidian Entertainment;Oxygen Studios;Page 44 Studios;Paon;Papaya Studio;Paradox Interactive;Pandemic Studios;Pax Softnica;Pendulo Studios;Penguin Software;People Can Fly;Petroglyph;Phantagram;Piranha Bytes;Pi Studios;Pivotal Games;Playdead;Playdom;Playfish;Playlogic Entertainment;PlayFirst;Platinum Games;Polyphony Digital;PopCap Games;Punch Entertainment;Pyro Studios;Q Entertainment;Q-Games;Quantic Dream;Radical Entertainment;Rainbow Studios;Rare Limited;Raven Software;Reality Pump Studios;Realtime Associates;Realtime Worlds;RedLynx;Red Storm Entertainment;Redtribe;Reflexive Entertainment;Relic Entertainment;Remedy Entertainment;Retro Studios;Revolution Software;Rising Star Games;Rockstar North;Rockstar Games;Rocksteady Studios;Ruffian Games;Runic Games;Running with Scissors;Sarbakan;Sega;SCE Studio Liverpool;Sidhe;Silicon Knights;Silicon Sisters;Silicon Studio;SNK Playmore;Sobee Studios;Snowblind Studios;Software 2000;Sonic Team;Sony Computer Entertainment;Sony Computer Entertainment America;Sony Computer Entertainment Europe;Sora Ltd.;Spectrum HoloByte;Spellborn International;Splash Damage;Square Enix;Starbreeze Studios;Stardock;Star Vault;Strawdog Studios;Sting Entertainment;Straylight Studios;Streamline Studios;Sucker Punch Productions;Sumo Digital;Sunflowers;SuperVillain Studios;Swingin' Ape Studios;Taito Corporation;Tag Games;Take-Two Interactive;Tale of Tales;TaleWorlds;Tamsoft;Tantrumedia;Tantalus Media;Team17;Techland;Tecmo Koei;Telltale Games;Terminal Reality;THQ;Three Rings Design;TimeGate Studios;Torpex Games;Torus Games;Tose;Trapdoor;Traveller's Tales;Treyarch;Tri-Ace;Tripwire Interactive;Triumph Studios;Turn 10 Studios;Two Tribes;Tygron;Ubisoft;Ultimate Play The Game;United Front Games;Universomo;Vivendi Games;Vanillaware;Venan Entertainment;Vertigo Games;Vicarious Visions;Viwawa;Virtual Playground;Visceral Games;W!Games;Wahoo Studios;Wanako Games;Wangame Studios;WB Games;Webfoot Technologies;Wideload Games;Wildfire Studios;Wolfire Games;World Forge;Xseed Games;YoYo Games;Yuke's;ZapSpot;ZeniMax;Zipper Interactive;Zylom;Zynga;2.0 Studios;2D Boy;3G Studios;4D Rulers Software;ACE Team;Aldorlea Games;Alec Holowka;Almost Human;Amanita Design;Amaranth Games;Ambrosia Software;Artix Entertainment;Babaroga;Basilisk Games;The Behemoth;Benjamin Rivers;Big Finish Games;Bit Blot;Blitz Games Studios;Blossomsoft;Blue Fang Games;Bohemia Interactive Studio;Boomzap Entertainment;Bplus;Bubble Gum Interactive;Broken Rules;Capybara Games;Caravel Games;Castle Thorn;Chedburn Networks Limited;Christopher Howard Wolf;Chronic Logic;Cing;Cit\u00e9r\u00e9mis;ClockStone Software;cly5m;Coffee Stain Studios;ColdWood Interactive;Crytek Black Sea;Dark Water Studios;Daniel Benmergui;Dejobaan Games;Derek Yu;Digital Eel;Dovogame;Dreadlocks Ltd;Edmund McMillen;Elite Gudz;Elixir Studios;Erik Sved\u00e4ng;Ethereal Darkness Interactive;Eurocom;Evony;Exotypos;Facepunch Studios;Ferry Halim;Firefly Studios;Flashbang Studios;Flying Lab Software;Freebird Games;Frictional Games;Frogwares;Frontier Developments;GameLab;Gaijin Games;GarageGames;Gogii Games;Grasshopper Manufacture;Grey Alien Games;Guild Software;Haemimont Games;Hanako Games;Hemisphere Games;Himalaya Studios;IguanaBee;Insomniac Games;Introversion Software;InvisibleInkStudios;Iron Tower Studio;Irrgheist;Jagex;Jason Rohrer;Jonas Kyratzes;Jph Wacheski;KatGames;Klei Entertainment;Kloonigames;Krillbite;Laminar Research;Level-5;Lexaloffle;Little Green Men Games;Llamasoft;Longbow Digital Arts;M-Inverse;Mad Genius Software;Mangled Eye Studios;Metanet Software;mif2000;Mind Control Software;Mojang;Moonpod;Mousechief;New Star Games;Nicalis;Nifflas;Nival Interactive;Number None;The Odd Gentlemen;OmniSystems;OTS Software;Paladin Studios;Parallax Studio;Pieces Interactive;PixelJAM Games;Playdead;Playtechtonics;Pocketwatch Games;Positech Games;Private Moon Studios;Pronto Games;Prorattafactor;Provox games;PST Team;Psyonix Studios;Punch Entertainment;Q-Games;Queasy Games;Re-logic;realtech VR;Reflexive Entertainment;Relentless Software;Renegade Kid;Reverge Labs;Ronimo Games;Rovio Entertainment;S2 Games;Saber Interactive;Sandlot Games;Santa Cruz Games;Santa Cruz Games;Scientifically Proven;Secret Exit;Seed Studios;Silver Creek Entertainment;Ska Studios;Snowstep Development;Soldak Entertainment;Source Studio;Spiderweb Software;Stoic Studio;Star Vault;Storm Impact;Studio Pixel;Subatomic Studios;Supergiant Games;SuperVillain Studios;Swedish Game Development;Swing Swing Submarine;Tale of Tales;TaleWorlds;Team Shanghai Alice;TeamTNT;thatgamecompany;TheorySpark;Three Rings Design;Torpex Games;Trade Games International;Trendy Entertainment;Tribetoy;Tyler Glaiel;uCool;Unreal Software;Ville M\u00f6nkk\u00f6nen;Vlambeer;WayForward Technologies;Wolfire Games;XMG Studio;Zachary Barth;Zoetrope Interactive;Zoonami;ZootFly;Tale of Tales;TaleWorlds;Tamsoft;Tantrumedia;Tantalus Media;Team17;Techland;Tecmo Koei;Telltale Games;Terminal Reality;THQ;Three Rings Design;TimeGate Studios;Torpex Games;Torus Games;Tose;Trapdoor;Traveller's Tales;Treyarch;Tri-Ace;Tripwire Interactive;Triumph Studios;Turn 10 Studios;Two Tribes;Tygron;Ubisoft;Ultimate Play The Game;United Front Games;Universomo;Vivendi Games;Vanillaware;Venan Entertainment;Vertigo Games;Vicarious Visions;Viwawa;Virtual Heroes;Virtual Playground;Visceral Games;Volition;W!Games;Wahoo Studios;Wanako Games;Wangame Studios;WB Games;Webfoot Technologies;Wideload Games;Wildfire Studios;Wolfire Games;World Forge;Xseed Games;YoYo Games;Yuke's;ZapSpot;Zipper Interactive;Zylom".split(";");
 
 /**
  * SettingsGameplay — cài đặt gameplay: chế độ tutorial + chất lượng animation.
@@ -9070,7 +8599,6 @@ var UI = {};
   UI.isTransitionVisible; // QUIRK gốc: câu lệnh đọc thuộc tính vô tác dụng (chỉ mang tính "khai báo") — GIỮ
   // Overlay đen mờ dần VÀO (800ms) — dùng khi chuyển level/màn; gọi onComplete sau khi xong.
   UI.fadeInTransitionOverlay = function(onComplete) {
-    UI.hideMainMenuBanner();
     UI.isTransitionVisible = !0;
     $("#transitionOverlay").show().css({ opacity: 0 }).transition({ opacity: 1 },
       800).delay(800).queue(function() { onComplete && onComplete();
@@ -9345,7 +8873,6 @@ var UI = {};
     if (PlatformShim.ISWIN8 || (!PlatformShim.hasNode || !PlatformShim.hasNode()) && !PlatformShim.IS_MOBILE_WEBVIEW) return;
     UI.populateModsPanel();
     GameManager.pause(!0, !0);
-    UI._prepareGreenworks && UI._prepareGreenworks();
     $("#modsPanel").dialog({
       width: 800,
       draggable: !1,
@@ -9364,10 +8891,7 @@ var UI = {};
         $(this).parents(".ui-dialog:first").addClass("tallWindow");
         $(this).parents(".ui-dialog:first").addClass("windowBorder");
         $(this).parents(".ui-dialog:first").removeClass("ui-widget-content");
-        UI.maxFont(void 0, $("#modsPanelButtonMods"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonWorkshop"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonUpload"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonUpdate"), 18)
+        UI.maxFont(void 0, $("#modsPanelButtonMods"), 18)
       },
       close: function() { $(this).dialog("destroy");
         this.style.cssText = "display:none;";
@@ -9381,16 +8905,10 @@ var UI = {};
     element.find(".modName").text(mod.name);
     element.find(".author").text(mod.author);
     element.find(".description").addClass("modDescription").text(mod.description);
-    mod.url ? (element.find(".website").append('<a href="{0}">{1}</a>'.format(mod.url, "Mod Website".localize())), element.find(".website").clickExcl(function(event) { PlatformShim.openUrlExternal(mod.url) })) : element.find(".website").append("No Website".localize());
     mod.active && element.addClass("activeMod");
     mod.unresolvedDependency && element.addClass("dependencyWrong");
     element.find(".modVersion").text("v" + mod.version);
     "" !== mod.image && element.find(".modImage").css({ backgroundImage: "url('" + mod.image + "')" });
-    if (!0 === mod.isWorkshop) {
-      var steamIcon = $(document.createElement("img")).addClass("unsubscribe-" +
-        mod.id).attr({ src: "./images/greenworks/steam-16x64.png" });
-      element.find(".modopts").append(steamIcon)
-    }
     element.enableActiveClassOnClick();
     return element
   };
@@ -9514,8 +9032,6 @@ var UI = {};
       Languages[language + "_topContributors"] && (container.append($("<h3></h3>").text("Top Contributors".localize("localization"))), container.append($("<small></small>").text(Languages[language +
         "_topContributors"])), hasCredits = !0);
       Languages[language + "_qualityAssurance"] && (container.append($("<h3></h3>").text("Quality Assurance".localize("localization"))), container.append($("<small></small>").text(Languages[language + "_qualityAssurance"])));
-      Languages[language + "_html"] && container.append($(Languages[language + "_html"]));
-      discussionContainer && 1 == discussionContainer.length && Languages[language + "_discussionLink"] && (discussionContainer.append($('<a href="{0}"></a>'.format(Languages[language + "_discussionLink"])).text("Discuss translation".localize())), hasCredits = !0);
       hasCredits && (container.append($("<br />")), container.append($("<small></small>").text("Thanks to the many unnamed contributors who greatly helped translating the game!".localize())),
         container.append($("<br />")))
     }
@@ -9582,7 +9098,6 @@ var UI = {};
         menu.find(".newButton").clickExclOnce(function() { Sound.click();
           GameManager.resume(!0, !0);
           SplashScreen.isVisible() || UI.hideAboutBadge();
-          UI.hideMainMenuBanner();
           GameManager.startNewGame() });
         button = menu.find(".saveButton");
         GameManager.company ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
@@ -9622,12 +9137,11 @@ var UI = {};
           onClose: function() {
             GameManager.resume(!0,
               !0);
-            // Ở splash: hiện lại banner; trong game: ẩn about badge
-            SplashScreen.isVisible() ? UI.showMainMenuBanner() : UI.hideAboutBadge();
+            SplashScreen.isVisible() || UI.hideAboutBadge();
             isOpen = !1
           },
           onOpen: function() { UI.showAboutBadge();
-            UI.hideMainMenuBanner() }
+          }
         });
         isOpen = !0
       }
@@ -10355,7 +9869,7 @@ var UI = {};
 (function() {
   UI._isModalContentOpen = !1;
   // Có dialog/modal nào đang mở không (gdDialog đang mở, simplemodal, hoặc các dialog cố định)
-  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#createShareCodeWindow").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
+  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
   // Căn giữa lại các dialog jQuery UI đang mở (gọi khi resize cửa sổ)
   UI.realignOpenDialogs = function() { var dialogs = $(document).find(".ui-dialog"),
       body = $(document.body);
@@ -10434,7 +9948,6 @@ var UI = {};
     $("#newGameView").dialog("close");
     $("#loadView").dialog("close");
     $("#saveView").dialog("close");
-    $("#createShareCodeWindow").dialog("close");
     $("#overwriteGameDialog").dialog("close");
     $("#gameHistoryDialog").dialog("close");
     $("#platformReleaseNewsContent").dialog("close");
@@ -10588,9 +10101,6 @@ var UI = {};
         UI.showDevelopConsoleMenu(notification,
           onDone);
         break;
-      case "{TrialEnd}":
-        UI.showTrialEnd(notification, onDone);
-        break;
       case "{GameEnd}":
         UI.showGameEnd(notification, onDone);
         break;
@@ -10602,9 +10112,6 @@ var UI = {};
         break;
       case "{HireStaff}":
         UI.showHireStaff(notification, onDone);
-        break;
-      case "{SupportGreenheartGames}":
-        UI.showSupportUsOptionsWindow(notification, onDone);
         break;
       case "{PostMortemComplete}":
         UI.showPostMortemComplete(notification, onDone);
@@ -12193,295 +11700,6 @@ var UI = {};
 })();
 
 /**
- * Cloud save sharing — upload save lên Greenheart backend và import bằng share code.
- *
- * Luồng upload đóng gói header/save/backup L1-L4 vào zip mobile-format. Luồng download
- * lấy zip theo mã GDT-xxxx, convert ngược sang desktop save rồi ghi vào slot đã chọn.
- */
-(function() {
-  if (!PlatformShim.ISWIN8 && PlatformShim.hasNode && PlatformShim.hasNode()) { var bluebirdPromise = require("./libs/bluebird");
-    JSZip.external.Promise = bluebirdPromise }
-  var getApiUrl = function(endpoint) { return "https://greenback.azurewebsites.net/api/{0}?code=aXxCQxF1HOwaElXscdr9hJ1/hTRfSPJaaQn5cexlXSjLOO71bGlFhQ==".format(endpoint) };
-  // Dialog upload save hiện tại lên server để nhận share code.
-  UI.uploadToCloud = function(slotId) {
-    var dialog = $("#createShareCodeWindow").clone();
-    appendLegalLabel(dialog);
-    var hasAcceptedPolicy = !1,
-      legalCheckbox = dialog.find(".checkbox.legal");
-    legalCheckbox.clickExcl(function(event) {
-      Sound.click();
-      hasAcceptedPolicy = !hasAcceptedPolicy;
-      legalCheckbox.toggleClass("icon-check-empty", !hasAcceptedPolicy);
-      legalCheckbox.toggleClass("icon-check", hasAcceptedPolicy);
-      dialog.find(".uploadToCloudButton").toggleClass("disabled",
-        !hasAcceptedPolicy)
-    });
-    dialog.find(".description").text("Upload your game to our servers and receive a short save-code which you can then use to continue playing on a different device.".localize());
-    dialog.find(".page1").show();
-    dialog.find(".legalCheck").show();
-    dialog.find(".page2").hide();
-    dialog.find(".page3").hide();
-    dialog.find(".uploadToCloudButton").clickExcl(function() {
-      Sound.click();
-      $(this).hasClass("disabled") ? legalCheckbox.parent().effect("shake", { times: 2, distance: 5 }, 50) : ($(this).unbind("click"), dialog.find(".page1").hide(), dialog.find(".legalCheck").hide(),
-        dialog.find(".uploadToCloudButton").toggleClass("disabled", !0), dialog.find(".page2").show(), dialog.find(".description").text(""), dialog.find(".topPart").height("160px"), uploadSlot(slotId, function(shareCode) {
-          shareCode = shareCode.substring(4);
-          dialog.find(".page2").hide();
-          dialog.find(".page3").show();
-          dialog.find(".topPart").height("auto");
-          dialog.find(".description").text("Hooray! The servers have generated this beautiful save-code for you.".localize());
-          shareCode = "GDT-" + shareCode;
-          dialog.find(".sharecodeInput").val(shareCode).focus().select();
-          var copied = !1;
-          try {
-            if (PlatformShim.ISWIN8) {
-              var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage;
-              dataPackage.setText(shareCode);
-              Windows.ApplicationModel.DataTransfer.Clipboard.setContent(dataPackage);
-              copied = !0
-            } else document.execCommand("copy") && (copied = !0)
-          } catch (copyError) {} copied ? dialog.find(".copiedNotice").text("The save-code was copied to your clipboard.".localize()) : dialog.find(".copiedNotice").text("Please copy the save-code to your clipboard.".localize());
-          dialog.find(".sharecodeInput").width("290px");
-          dialog.find(".prefix").hide();
-          dialog.find(".uploadToCloudButton").toggleClass("disabled", !1).text("Close".localize()).clickExclOnce(function() {
-            Sound.click();
-            dialog.dialog("close");
-            UI.closeContextMenu()
-          })
-        }, function(error) { var message = error;
-          error.errorStatus && (message = error.errorStatus);
-          PlatformShim.alert(message, "Error".localize());
-          UI.closeAllLoadSaveViews() }))
-    }).addClass("disabled");
-    dialog.find(".externalLink").clickExcl(function() { Sound.click(); var href = $(this).attr("href");
-      href.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(href) });
-    var saveContainer = dialog.find(".saveContainer"),
-      saveHeader = GameManager.getSaveGames().first(function(saveGame) { return null != saveGame && saveGame.slot == slotId }),
-      saveHeader = UI._getElementForSaveGame(saveHeader, new Company("X"));
-    saveHeader.find(".saveSlotOptions").hide();
-    saveHeader.addClass("disabled");
-    saveContainer.append(saveHeader);
-    dialog.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
-  };
-  var loadBackupSaves = function(slotId, companyUid, mismatchStrategy, onSuccess, onError) {
-      var backups = {};
-      if ("auto" == slotId) DataStore.loadSlotAsync(slotId, function(saveData) { saveData = JSON.parse(saveData).slot; "auto" == saveData ? onError("not supported") : loadBackupSaves(saveData, companyUid, mismatchStrategy, onSuccess, onError) }, onError);
-      else {
-        var strategy = mismatchStrategy;
-        strategy || (strategy = SaveMismatchStrategy.UseLocal);
-        var loadNextBackup = function(backupIndex) { 5 <= backupIndex ? onSuccess(backups) : loadBackup(slotId + "L" + backupIndex, backupIndex, strategy) },
-          loadBackup = function(backupSlotId, backupIndex, strategy) {
-            DataStore.loadSlotAsync(backupSlotId, function(saveData) {
-              if (saveData) { var parsedSave = JSON.parse(saveData); if (!parsedSave || !parsedSave.company || parsedSave.company.uid != companyUid) { loadNextBackup(++backupIndex); return } } saveData && "" != saveData && (backups["L" + backupIndex.toString()] =
-                saveData);
-              loadNextBackup(++backupIndex)
-            }, function() { loadNextBackup(++backupIndex) }, { mismatchStrategy: strategy })
-          };
-        loadNextBackup(1)
-      }
-    },
-    uploadSlot = function(slotId, onSuccess, onError) {
-      var loadOptions = {};
-      DataStore.loadSlotAsync(slotId, function(saveData) {
-        var parsedSave = JSON.parse(saveData),
-          companyUid = null;
-        parsedSave ? (parsedSave.company && parsedSave.company.uid && (companyUid = parsedSave.company.uid), loadBackupSaves(slotId, companyUid, loadOptions.chosenMismatchStrategy, function(backups) {
-          var zip = new JSZip,
-            headerJson = toCloudHeaderJson(DataStore.getValue(slotId), saveData);
-          zip.file("saveHeader", headerJson);
-          zip.file("saveFile", toMobileSaveJson(saveData));
-          for (var backupKey in backups) zip.file(backupKey, toMobileSaveJson(backups[backupKey]));
-          zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 9 } }).then(function(zipBytes) {
-            zipBytes = new Blob([zipBytes], { type: "application/octet-stream" });
-            var formData = new FormData;
-            formData.append("saveFile", zipBytes);
-            $.ajax({ type: "POST", url: getApiUrl("saves/share/gdt"), data: formData, processData: !1, contentType: !1, success: onSuccess, error: onError })
-          }, onError)
-        }, onError)) : onError("save not found")
-      }, function(error) { onError("failed to load save file:\n" + error) }, loadOptions)
-    };
-  UI.showSaveSlotContextMenu = function(event, slotId, saveHeader) {
-    var items = [];
-    saveHeader && items.push({ label: "Upload".localize("menu item"), icon: "./images/context menu icons/icon_cloud_up.svg", action: function() { Sound.click();
-        UI.uploadToCloud(slotId) } });
-    "auto" != slotId && items.push({
-      label: "Download".localize("menu item"),
-      icon: "./images/context menu icons/icon_cloud_down.svg",
-      action: function() { Sound.click();
-        UI.downloadFromCloud(slotId) }
-    });
-    saveHeader && "auto" != slotId && items.push({ label: "Delete".localize("menu item"), icon: "./images/context menu icons/icon_save_delete.svg", action: function() { Sound.click();
-        UI.deleteSaveSlot(slotId) } });
-    UI.showContextMenu(items, { x: event.clientX, y: event.clientY }, { position: "rightStack" })
-  };
-  var appendLegalLabel = function(dialog) {
-    var labelHtml = "<span>I agree to the {0}</span>".localize("where parameter is save sharing policy").format('<a class="externalLink" href="https://www.greenheartgames.com/legal/game-data-policy">Game Data Policy</a>');
-    dialog.find(".legal.label").append($(labelHtml))
-  };
-  // Dialog nhập share code và import save vào slot đã chọn.
-  UI.downloadFromCloud = function(slotId, onImported) {
-    var dialog = $("#createShareCodeWindow").clone();
-    appendLegalLabel(dialog);
-    var codeInput = dialog.find(".sharecodeInput");
-    codeInput.attr("maxlength", 12);
-    var hasValidCode, updateDownloadButton = function() { var canDownload = hasAcceptedPolicy && hasValidCode;
-      dialog.find(".uploadToCloudButton").toggleClass("disabled", !canDownload) };
-    codeInput.on("input", function() { var value = codeInput.val().trim();
-      value ? (value.startsWith("GDT-") && (value = value.substring(4), codeInput.val(value)), hasValidCode = 8 == value.length ? !0 : !1) : hasValidCode = !1;
-      updateDownloadButton() });
-    var hasAcceptedPolicy = !1,
-      legalCheckbox = dialog.find(".checkbox");
-    legalCheckbox.clickExcl(function(event) {
-      Sound.click();
-      hasAcceptedPolicy = !hasAcceptedPolicy;
-      legalCheckbox.toggleClass("icon-check-empty", !hasAcceptedPolicy);
-      legalCheckbox.toggleClass("icon-check", hasAcceptedPolicy);
-      updateDownloadButton()
-    });
-    dialog.find(".description").text("Enter a save-code to download the corresponding game into the selected save slot.".localize());
-    dialog.find(".page1").hide();
-    dialog.find(".legalCheck").show();
-    dialog.find(".page2").hide();
-    dialog.find(".page3").show();
-    dialog.find(".copiedNotice").hide();
-    dialog.find(".uploadToCloudButton").text("Download".localize());
-    dialog.find(".windowTitle").text("Download".localize());
-    var showError = function(error) {
-      error && error.responseText && (error = error.responseText);
-      PlatformShim.alert(error.toString(), "Error".localize());
-      dialog.dialog("close");
-      UI.closeContextMenu()
-    };
-    dialog.find(".uploadToCloudButton").clickExcl(function() {
-      Sound.click();
-      if ($(this).hasClass("disabled")) hasAcceptedPolicy ? codeInput.parent().effect("shake", { times: 2, distance: 5 }, 50) : legalCheckbox.parent().effect("shake", { times: 2, distance: 5 }, 50);
-      else {
-        $(this).unbind("click");
-        dialog.find(".page3").hide();
-        dialog.find(".page2").show();
-        dialog.find(".legalCheck").hide();
-        dialog.find(".description").text("");
-        dialog.find(".uploadToCloudButton").toggleClass("disabled", !0);
-        var shareCode = "GDT-" + codeInput.val().trim(),
-          achievementCheckbox = dialog.find(".checkbox.achievement"),
-          keepAchievements = !0;
-        achievementCheckbox.clickExcl(function() { keepAchievements = !keepAchievements;
-          legalCheckbox.toggleClass("icon-check-empty", !keepAchievements);
-          legalCheckbox.toggleClass("icon-check", keepAchievements) });
-        downloadShareCode(shareCode, function(saveJson, headerJson, backups) {
-          try {
-            headerJson = fromCloudHeaderJson(headerJson);
-            dialog.find(".page2").hide();
-            dialog.find(".legalCheck").hide();
-            dialog.find(".topPart").height("50px");
-            achievementCheckbox.parent().show();
-            dialog.find(".uploadToCloudButton").removeClass("disabled").text("Import and load game".localize()).clickExclOnce(function() { Sound.click();
-              importDownloadedSave(slotId, saveJson, headerJson, backups, !keepAchievements, function() { GameManager.reload(slotId, function() { Sound.playBackgroundMusic() }) }, showError) });
-            var saveContainer = dialog.find(".saveContainer");
-            dialog.find(".flipContainer").height("130px");
-            var existingHeader = DataStore.getValue(slotId);
-            null != existingHeader && (existingHeader = SaveGameData.parseFromHeaderData(slotId, existingHeader), null != existingHeader && (dialog.find(".uploadToCloudButton").text("Replace and load game".localize()), saveContainer.append('<div class="saveReplaceLabel">{0}</div>'.format("Existing".localize())), s = UI._getElementForSaveGame(existingHeader, new Company("X")), s.addClass("disabled"), s.find(".saveSlotOptions").hide(), saveContainer.append(s), dialog.find(".flipContainer").height("300px"), saveContainer.append('<div class="saveReplaceLabel">{0}</div>'.format("New".localize()))));
-            var newHeader = SaveGameData.parseFromHeaderData(slotId,
-                headerJson),
-              s = UI._getElementForSaveGame(newHeader, new Company("X"));
-            s.addClass("disabled");
-            s.find(".saveSlotOptions").hide();
-            saveContainer.append(s);
-            dialog.find(".page1").show()
-          } catch (error) { showError(error) }
-        }, showError)
-      }
-    }).addClass("disabled");
-    dialog.find(".externalLink").clickExcl(function() { Sound.click(); var href = $(this).attr("href");
-      href.startsWith("https://www.greenheartgames.com") && PlatformShim.openUrlExternal(href) });
-    dialog.gdDialog({ zIndex: 3E4, disableOverlayFix: !0, close: !0, popout: !0 })
-  };
-  var downloadShareCode = function(shareCode, onSuccess, onError) {
-      var formData = new FormData;
-      formData.append("id", shareCode);
-      $.ajax({
-        type: "POST",
-        url: getApiUrl("saves/load/gdt"),
-        data: formData,
-        processData: !1,
-        contentType: !1,
-        success: function(downloadUrl) {
-          PlatformShim.ISWIN8 || (downloadUrl = downloadUrl.replace("https://", "http://"));
-          var xhr = new XMLHttpRequest;
-          xhr.open("GET", downloadUrl, !0);
-          xhr.responseType = "arraybuffer";
-          xhr.onload = function(event) {
-            event = new Uint8Array(xhr.response);
-            (new JSZip).loadAsync(event).then(function(zip) {
-              zip.file("saveFile").async("string").then(function(saveJson) {
-                zip.file("saveHeader").async("string").then(function(headerJson) {
-                  var backups = {},
-                    readBackup = function(backupIndex) {
-                      if (5 == backupIndex) onSuccess(saveJson, headerJson, backups);
-                      else {
-                        var backupKey = "L" + backupIndex.toString(),
-                          backupFile = zip.file(backupKey);
-                        backupFile ? backupFile.async("string").then(function(backupJson) {
-                          backups[backupKey] =
-                            backupJson;
-                          readBackup(++backupIndex)
-                        }, function() { readBackup(++backupIndex) }) : readBackup(++backupIndex)
-                      }
-                    };
-                  readBackup(1)
-                }, onError)
-              })
-            }, onError)
-          };
-          xhr.onerror = function(event) { onError(event) };
-          xhr.send()
-        },
-        error: onError
-      })
-    },
-    importDownloadedSave = function(slotId, saveJson, headerJson, backups, disableAchievements, onSuccess, onError) { try { var header = JSON.parse(headerJson);
-        header.slot = slotId;
-        saveJson = fromMobileSaveJson(saveJson, slotId, disableAchievements); for (var backupKey in backups) backups[backupKey] = fromMobileSaveJson(backups[backupKey], slotId, disableAchievements); var saveBackup = function(backupIndex) { if (5 == backupIndex) DataStore.commit && DataStore.commit(), onSuccess();
-          else { var backupKey = "L" + backupIndex.toString(),
-              backupJson = "";
-            backups[backupKey] && (backupJson = backups[backupKey]);
-            DataStore.saveToSlotAsync(slotId + backupKey, backupJson, function() { saveBackup(++backupIndex) }, onError) } };
-        DataStore.setValue(slotId, JSON.stringify(header));
-        DataStore.saveToSlotAsync(slotId, saveJson, function() { saveBackup(1) }, onError) } catch (error) { onError(error) } },
-    toCloudHeaderJson = function(headerJson, saveJson) {
-      var header =
-        JSON.parse(headerJson);
-      header.companyName = header.name;
-      delete header.name;
-      header.saveTime = header.date;
-      header.saveTimeIso = header.date;
-      delete header.date;
-      var save = JSON.parse(saveJson);
-      header.level = save.company.currentLevel;
-      return JSON.stringify(header)
-    },
-    fromCloudHeaderJson = function(headerJson) { headerJson = JSON.parse(headerJson);
-      headerJson.name = headerJson.companyName;
-      delete headerJson.companyName;
-      headerJson.date = headerJson.saveTimeIso;
-      delete headerJson.saveTime;
-      delete headerJson.saveTimeIso;
-      delete headerJson.level; return JSON.stringify(headerJson) },
-    fromMobileSaveJson = function(saveJson, slotId, disableAchievements) {
-      saveJson = JSON.parse(saveJson);
-      SavegameConverter.fromMobileFormat(saveJson);
-      saveJson.slot = slotId;
-      saveJson.company.slot = slotId;
-      saveJson.flags || (saveJson.flags = {});
-      saveJson.flags.achievementsDisabled =
-        disableAchievements;
-      return JSON.stringify(saveJson)
-    },
-    toMobileSaveJson = function(saveJson) { saveJson = JSON.parse(saveJson);
-      saveJson = SavegameConverter.toMobileFormat(saveJson); return JSON.stringify(saveJson) }
-})();
-
-/**
  * New-game/load/save UI — màn tạo nhân vật, chọn slot load/save và context menu slot.
  *
  * Global mở rộng: UI.showNewGameView, UI.showLoadView, UI.showSaveView và các helper
@@ -12658,7 +11876,6 @@ var UI = {};
     $("#saveView").dialog("close");
     $("#newGameView").dialog("close");
     $("#overwriteGameDialog").dialog("close");
-    $("#createShareCodeWindow").dialog("close");
     UI.closeContextMenu()
   };
   // Danh sách save hiện có; mỗi thẻ có thể load hoặc mở context menu upload/download/delete.
@@ -12678,7 +11895,8 @@ var UI = {};
         saveElement.find(".saveSlotOptions").clickExcl(function(event) {
           Sound.click();
           event.stopPropagation();
-          UI.showSaveSlotContextMenu(event, slotId, saveHeader)
+          UI.showContextMenu([{ label: "Delete".localize("menu item"), icon: "./images/context menu icons/icon_save_delete.svg", action: function() { Sound.click();
+              UI.deleteSaveSlot(slotId) } }], { x: event.screenX, y: event.screenY })
         })
       })(saveGame, saveElementNode.saveGame)
     }
@@ -13340,10 +12558,9 @@ var UI = {};
 })();
 
 /**
- * Game end & trial dialogs — thống kê cuối game, điểm tổng kết và luồng mua bản full.
+ * Game end dialog — thống kê cuối game và điểm tổng kết.
  *
  * Màn end-game dùng createjs tween + tick listener riêng để chạy counter/label. Các
- * API public cũ như `purchaseGame` và `UI.showgameTrialDialog` giữ nguyên tên.
  */
 (function() {
   UI.showGameEnd = function(notification, onClose) { var dialog = $("#gameEndDialog");
@@ -13529,60 +12746,6 @@ var UI = {};
       });
       return rows
     };
-  UI.getThanksForPurchasingNotification = function(playerName) {
-    (playerName = playerName ? playerName : PlatformShim.getUserName()) && 0 != playerName.length && playerName != "Player".localize() || (playerName = "you".localize());
-    playerName = "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.".localize().format(playerName) +
-      "\n\nPatrick & Daniel Klug\nGreenheart Games\nwww.greenheartgames.com";
-    playerName = new Notification({ header: "Thank you".localize("heading"), text: playerName, image: "./images/greenheart.png", weeksUntilFired: 1, previewImage: "./images/notificationIcons/icon_notification_thank_you.png", type: NotificationType.CompanyMilestones });
-    playerName.adjustFans(2);
-    return playerName
-  };
-  purchaseGame = function(unusedAction, onSuccess) {
-    ghg4.ghg5("purchased-clicked");
-    GameManager.ghg3().requestAppPurchaseAsync(!0).done(function(result) {
-      result ? GameManager.ghg2() ? (PlatformShim.alert("It seems that something went wrong when purchasing the app.\nPlease close the app and try again later.\n If the issue persists please contact\n\n{0}".localize().format("support@greenheartgames.com"),
-        "Store Confirmation Error".localize("heading")), ghg4.ghg5("purchased but still trial")) : GameManager.ghg2() || (ghg4.ghg5("purchased"), Achievements.activate(Achievements.supporter), GameManager.checkAchievements(), GameManager.company.notifications.push(UI.getThanksForPurchasingNotification()), DataStore.setValue("thankYouMessageShown", !0), onSuccess && onSuccess()) : ghg4.ghg5("purchase cancelled")
-    }, function(error) {
-      ghg4.ghg5("purchase unsuccessful", { error: error.message, "error-number": error.number });
-      PlatformShim.alert("It seems that something went wrong when trying to purchase the app.\nThis usually indicates a problem with the Store. Please try again later and if the issue persists please contact\n\n{0}".localize().format("support@greenheartgames.com"),
-        "Store Error".localize("heading"))
-    })
-  };
-  var openFullGameOrPurchase = function(dialog, notification) {
-    Sound.click();
-    if (GameManager.ghg0()) {
-      var fullGameUrl = DataStore.getValue("full-game-uri");
-      if (PlatformShim.ISWIN8) {
-        fullGameUrl || (fullGameUrl = "http://www.greenheartgames.com/game-dev-tycoon-status");
-        var uri = new Windows.Foundation.Uri(fullGameUrl);
-        Windows.System.Launcher.launchUriAsync(uri).then(function(result) {
-          result ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUrl, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUrl, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.".localize().format("support@greenheartgames.com"),
-            "Store Error".localize("heading")).showAsync())
-        })
-      } else fullGameUrl || (fullGameUrl = "http://www.greenheartgames.com/game-dev-tycoon-downloads"), PlatformShim.openUrlExternal(fullGameUrl)
-    } else purchaseGame(notification, function() { GameManager.ghg2() || dialog.dialog("close") })
-  };
-  UI.showTrialEnd = function(notification, onClose) {
-    if (GameManager.ghg2()) {
-      var dialog = $("#gameEndTrialDialog"),
-        editionName = GameManager.ghg0() ? "lite".localize("as in lite edition of the game") : "trial".localize(),
-        blurb = "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.".localize();
-      GameManager.ghg0() || (blurb += "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>".localize());
-      dialog.find(".endOfGameBlurb").html(blurb.replaceAll("\n", "<br/>").format(editionName));
-      editionName = $("#fullGameFeatureTeaser").clone();
-      editionName.removeAttr("id");
-      dialog.find(".featureTeaserContainer").empty().append(editionName);
-      var purchaseButton = dialog.find(".purchaseButton");
-      purchaseButton.text(GameManager.ghg0() ? "Go to full game ...".localize() : " Unlock full game ...".localize()).clickExcl(function() { openFullGameOrPurchase(dialog, notification) });
-      dialog.gdDialog({
-        popout: !0,
-        close: !1,
-        onOpen: function() { populateEndStatistics(dialog);
-          UI.maxFont(void 0, purchaseButton, 18) },
-        onClose: function() { GameManager.ghg2() || (GameManager.removeFromActiveNotifications(notification), GameManager.resume(!0), onClose && onClose()) }
-      })
-    } else GameManager.removeFromActiveNotifications(notification), GameManager.resume(!0), onClose && onClose()
-  };
   var getMostUsedValues = function(values) {
       for (var uniqueValues = [], valueIndex = 0; valueIndex < values.length; valueIndex++) - 1 == uniqueValues.indexOf(values[valueIndex]) && uniqueValues.push(values[valueIndex]);
       for (var countsByIndex = {}, maxCount = 0, valueIndex = 0; valueIndex < uniqueValues.length; valueIndex++) { var count = values.count(function(value) { return value == uniqueValues[valueIndex] });
@@ -13641,26 +12804,7 @@ var UI = {};
         statElement.removeAttr("id");
         statElement.text("{0}: {1}".format(stat.name, stat.value));
         dialog.append(statElement) }
-    };
-  UI.showgameTrialDialog = function() {
-    GameManager.pause(!0);
-    Sound.click();
-    var dialog = $("#gameTrialDialog"),
-      editionName = GameManager.ghg0() ? "lite" : "trial",
-      blurb = "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.".localize();
-    GameManager.ghg0() ||
-      (blurb += "\n\n<strong>" + "If you unlock the full game you can continue playing the game you've already started.".localize() + "</strong>");
-    dialog.find(".gameTrialBlurb").html(PlatformShim.toStaticHtml(blurb.replaceAll("\n", "<br/>").format(editionName)));
-    editionName = $("#fullGameFeatureTeaser").clone();
-    editionName.removeAttr("id");
-    dialog.find(".featureTeaserContainer").empty().append(editionName);
-    dialog.find(".purchaseButton").text(GameManager.ghg0() ? "Go to full game ...".localize() : " Unlock full game ...".localize()).clickExcl(function() { openFullGameOrPurchase(dialog) });
-    $("#gameTrialDialog").gdDialog({
-      popout: !0,
-      close: !0,
-      onClose: function() { GameManager.resume(!0) }
-    })
-  }
+    }
 })();
 
 /**
@@ -14557,56 +13701,6 @@ var UI = {};
     menu && animateMenuItems(menu, !1, function() { menu.remove() }) }
 })();
 
-/**
- * UI.showSupportUsOptionsWindow — dialog "ủng hộ chúng tôi" (chủ yếu Win8):
- * nút đánh giá trên Store, gửi feedback qua mail, và 2 gói supporter pack
- * (mua in-app qua SupportPacks; chỉ hiện khi remoteSettings cho phép).
- */
-(function() {
-  UI.showSupportUsOptionsWindow = function(notification, onClosed) {
-    var dialog = $("#supporterDialog");
-    dialog.find(".rateAndReview").clickExcl(function() { Sound.click();
-      ghg4.ghg5("supporter:rate/review clicked");
-      PlatformShim.goToReviewPage() });
-    dialog.find(".sendFeedback").clickExcl(function() { Sound.click();
-      ghg4.ghg5("supporter:send feedback clicked");
-      PlatformShim.openUrlExternal("mailto:support@greenheartgames.com?Subject=Game%20Dev%20Tycoon") });
-    dialog.find(".okButton").clickExclOnce(function() {
-      Sound.click();
-      dialog.dialog("close")
-    });
-    dialog.find(".packOptions").hide();
-    // Nạp 2 gói supporter từ Store; đủ 2 gói (hoặc đang debug) mới hiện khu packOptions
-    PlatformShim.ISWIN8 && DataStore.remoteSettings.supporterPacksEnabled && SupportPacks.getPacks(function(listing) {
-      listing = listing.productListings;
-      var packCount = 0;
-      if (listing.hasOwnProperty("1")) {
-        var pack = listing["1"];
-        (function(pack) { var button = dialog.find(".pack1");
-          button.text(pack.name + " ({0})".format(pack.formattedPrice)).clickExcl(function() { Sound.click();
-            ghg4.ghg5("supporter:pack 1 clicked");
-            SupportPacks.buy(pack.name, function() { button.text(pack.name + " ({0}) - purchased!".localize().format(pack.formattedPrice)).effect("pulsate", { times: 2 }) }) }) })(pack);
-        packCount++
-      }
-      listing.hasOwnProperty("2") && (pack = listing["2"], function(pack) { var button = dialog.find(".pack2");
-        button.text(pack.name + " ({0})".format(pack.formattedPrice));
-        button.clickExcl(function() { Sound.click();
-          ghg4.ghg5("supporter:pack 2 clicked");
-          SupportPacks.buy(pack.name, function() { button.text(pack.name + " ({0}) - purchased!".localize().format(pack.formattedPrice)).effect("pulsate", { times: 2 }) }) }) }(pack), packCount++);
-      (2 == packCount || GameFlags.ghg6) && dialog.find(".packOptions").fadeIn()
-    });
-    dialog.gdDialog({
-      popout: !0,
-      close: !0,
-      onClose: function() {
-        notification && GameManager.removeFromActiveNotifications(notification);
-        GameManager.resume(!0);
-        onClosed && onClosed()
-      }
-    })
-  }
-})();
-
 /* ============================================================
  * UI/WIDGETS — JQUERY TYPEWRITE (plugin máy đánh chữ) + POST-MORTEM REPORT
  * ------------------------------------------------------------
@@ -14853,91 +13947,6 @@ var UI = {};
 })();
 
 /**
- * Banner quảng bá ở main menu — tải cấu hình từ
- * cloudfiles.greenheartgames.com/gdt-banner.json (id, ảnh theo ngôn ngữ, link).
- * Click banner → mở link ngoài; nút X → dialog xác nhận rồi ghi nhớ đã tắt
- * (key "banner-dismissed:<id>" trong DataStore). Không hiện với ngôn ngữ RTL.
- * LƯU Ý: showConfirmDismissBanner là implicit global từ bản gốc — giữ nguyên.
- */
-(function() {
-  // Gắn ảnh + sự kiện click/đóng cho phần tử #mainMenuBanner rồi fade in
-  function showBanner(bannerId, imageUrl, targetUrl) {
-    var banner = $("#mainMenuBanner");
-    bannerElement = banner;
-    var image = banner.find(".bannerImage");
-    image.off("load error");
-    image.on("load", function() { isShowing && banner.css({ visibility: "visible", opacity: 0 }).show().transit({ opacity: 1 }, 300) });
-    image.on("error", function() { isShowing = !1;
-      banner.hide() });
-    image.attr("src", imageUrl);
-    banner.clickExclOnce(function() { Sound.click();
-      wasClicked = !0;
-      PlatformShim.openUrlExternal(targetUrl);
-      banner.transit({ opacity: 0 }, 200, function() { isShowing = !1;
-        banner.hide() }) });
-    banner.find(".bannerClose").off("click").clickExcl(function(event) {
-      event.stopPropagation();
-      Sound.click();
-      showConfirmDismissBanner(function() {
-        DataStore.setValue("banner-dismissed:" +
-          bannerId, !0);
-        banner.transit({ opacity: 0 }, 200, function() { isShowing = !1;
-          banner.hide() })
-      })
-    })
-  }
-  var bannerElement, isShowing = !1,
-    wasClicked = !1,
-    bannerData = null,
-    isFetched = !1,
-    showRequested = !1;
-  // Tải gdt-banner.json ngay khi load file; nếu UI đã yêu cầu hiện trước khi
-  // tải xong (showRequested) thì hiện luôn sau khi có dữ liệu
-  (function(deliver) { isFetched ? deliver(bannerData) : $.ajax({ type: "GET", url: "http://cloudfiles.greenheartgames.com/gdt-banner.json", dataType: "json", cache: !0, timeout: 7E3 }).done(function(response) { deliver(response) }).fail(function() { deliver(null) }) })(function(fetchedData) { isFetched = !0;
-    bannerData = fetchedData;
-    showRequested && UI.showMainMenuBanner() });
-  UI.showMainMenuBanner = function() {
-    if (!isShowing && !wasClicked && !Localization.isRTLLanguage())
-      if (bannerData) {
-        showRequested = !1;
-        isShowing = !0;
-        var bannerId = bannerData["banner-id"];
-        if (DataStore.getValue("banner-dismissed:" + bannerId)) isShowing = !1;
-        else {
-          // Chọn ảnh theo ngôn ngữ: thử "banner-image-url-<lang>" đầy đủ,
-          // rồi phần gốc trước dấu "-" (vd "pt-br" → "pt"), cuối cùng là ảnh mặc định
-          var imageSource;
-          resolveImage: { imageSource = bannerData; var lang = (GameManager.getPreferredLanguage() || "").toLowerCase(); if (lang) { var langKey = "banner-image-url-" + lang; if (imageSource[langKey]) { imageSource = imageSource[langKey]; break resolveImage } langKey = "banner-image-url-" + lang.split("-")[0]; if (imageSource[langKey]) { imageSource = imageSource[langKey]; break resolveImage } } imageSource = imageSource["banner-image-url"] } showBanner(bannerId, imageSource, bannerData["target-url"])
-        }
-      } else showRequested = !0
-  };
-  UI.hideMainMenuBanner = function() { bannerElement && bannerElement.hide();
-    isShowing = showRequested = !1 };
-  // Dialog xác nhận tắt banner (implicit global — file khác có thể gọi)
-  showConfirmDismissBanner = function(onConfirm) {
-    $("#dismissBannerDialog").dialog({
-      draggable: !1,
-      modal: !0,
-      resizable: !1,
-      show: "fade",
-      zIndex: 7E3,
-      title: "Attention".localize(),
-      open: function() {
-        $(this).siblings(".ui-dialog-titlebar").remove();
-        var dialog = $(this);
-        dialog.find(".cancelActionButton").clickExclOnce(function() { Sound.click();
-          dialog.dialog("close") });
-        dialog.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
-          dialog.dialog("close");
-          onConfirm && onConfirm() })
-      },
-      close: function() { $(this).dialog("destroy");
-        this.style.cssText = "display:none;" }
-    })
-  }
-})();
-
-/**
  * UI.showModMismatchDialog — cảnh báo khi load save có bộ mod khác hiện tại:
  * liệt kê mod thiếu (save cần nhưng chưa bật) và mod thừa (đang bật nhưng save
  * không có). Confirm → tiếp tục load; Cancel → quay về splash screen.
@@ -14990,204 +13999,10 @@ var UI = {};
 })();
 
 /**
- * Steam Workshop panel — upload mod mới hoặc update item đã publish từ Mods dialog.
- *
- * File chỉ nối UI form với Greenworks API; mọi tên field/package.json giữ nguyên vì là
- * hợp đồng với mod package và Steam Workshop metadata.
- */
-(function() {
-  UI._prepareGreenworks = function() {
-    if (GameFlags.IS_STEAM && "undefined" != typeof Greenworks && Greenworks && Greenworks.available) {
-      var modsPanel = $("#modsPanel");
-      modsPanel.find("#modsPanelActions").show();
-      var modsTabButton = modsPanel.find("#modsPanelButtonMods"),
-        workshopButton = modsPanel.find("#modsPanelButtonWorkshop"),
-        uploadTabButton = modsPanel.find("#modsPanelButtonUpload"),
-        publishButton = modsPanel.find("#modsPanelButtonPublishNow"),
-        updateTabButton = modsPanel.find("#modsPanelButtonUpdate"),
-        updateButton = modsPanel.find("#modsPanelButtonUpdateNow"),
-        uploadFolderInput = modsPanel.find("#ugcModFolder"),
-        uploadFolderNameInput = modsPanel.find("#ugcModFolderName"),
-        uploadTitleInput = modsPanel.find("#ugcModTitle"),
-        uploadDescInput = modsPanel.find("#ugcModDesc"),
-        uploadImageNameInput = modsPanel.find("#ugcModImageName"),
-        uploadImageInput = modsPanel.find("#ugcModImage"),
-        uploadImagePreview = modsPanel.find("#ugcModImagePreview"),
-        updateFolderInput = modsPanel.find("#ugcModFolderUpd"),
-        updateFolderNameInput = modsPanel.find("#ugcModFolderNameUpd"),
-        updateTitleInput = modsPanel.find("#ugcModTitleUpd"),
-        updateDescInput = modsPanel.find("#ugcModDescUpd"),
-        updateImageNameInput = modsPanel.find("#ugcModImageNameUpd"),
-        updateImageInput = modsPanel.find("#ugcModImageUpd"),
-        updateImagePreview = modsPanel.find("#ugcModImagePreviewUpd"),
-        updateInputFields = modsPanel.find("#modsPanelWorkshopUpdateInputFields"),
-        workshopList = modsPanel.find("#ugcMods"),
-        browseFolderUploadButton = modsPanel.find("#browseForButtonUpload"),
-        browseImageUploadButton = modsPanel.find("#browseForImageButtonUpload"),
-        browseFolderUpdateButton = modsPanel.find("#browseForButtonUpdate"),
-        browseImageUpdateButton = modsPanel.find("#browseForImageButtonUpdate"),
-        uploadRequiredInputs = modsPanel.find(".ugcModUploadInputFieldR"),
-        updateRequiredInputs = modsPanel.find(".ugcModUpdateInputFieldR"),
-        uploadStatus = modsPanel.find("#modsPanelUploadStatus"),
-        updateStatus = modsPanel.find("#modsPanelUploadStatusUpd"),
-        panelItems = modsPanel.find(".modsPanelItem"),
-        modsPanelPage = modsPanel.find("#modsPanelMods"),
-        uploadPanelPage = modsPanel.find("#modsPanelUpload"),
-        updatePanelPage = modsPanel.find("#modsPanelUpdate"),
-        workshopAgreementLink = modsPanel.find(".workshoplegalagreement"),
-        moddingAgreementLink = modsPanel.find(".moddinglegalagreement"),
-        uploadPackageValid = !1,
-        updatePackageValid = !1;
-      modsTabButton.clickExcl(function() { Sound.click();
-        panelItems.hide();
-        modsPanelPage.show() });
-      workshopButton.clickExcl(function() { Sound.click();
-        Greenworks.showOverlay() });
-      uploadTabButton.clickExcl(function() { Sound.click();
-        panelItems.hide();
-        uploadPanelPage.show() });
-      updateTabButton.clickExcl(function() {
-        Sound.click();
-        panelItems.hide();
-        updatePanelPage.show();
-        clearChildren(workshopList);
-        resetForm(!1);
-        resetForm(!0);
-        workshopList.append($(document.createElement("li")).text("Please wait...".localize()));
-        loadPublishedItems()
-      });
-      browseFolderUploadButton.clickExcl(function() { Sound.click();
-        uploadFolderInput.click() });
-      browseImageUploadButton.clickExcl(function() { Sound.click();
-        uploadImageInput.click() });
-      browseFolderUpdateButton.clickExcl(function() { Sound.click();
-        updateFolderInput.click() });
-      browseImageUpdateButton.clickExcl(function() { Sound.click();
-        updateImageInput.click() });
-      uploadRequiredInputs.bind("change focus input click", function(event) { updateSubmitAvailability(!1) });
-      updateRequiredInputs.bind("change focus input click", function(event) { updateSubmitAvailability(!0) });
-      workshopAgreementLink.clickExcl(function() { PlatformShim.openUrlExternal("http://steamcommunity.com/sharedfiles/workshoplegalagreement") });
-      moddingAgreementLink.clickExcl(function() { PlatformShim.openUrlExternal("http://www.greenheartgames.com/legal/game-dev-tycoon-modding-agreement/") });
-      uploadFolderInput.bind("change focus input click", function(event) { var folderPath = $(this).val();
-        uploadFolderNameInput.val(folderPath); "change" === event.type && (uploadStatus.text("Reading package.json...".localize()), (event = Greenworks.readPackageJsonAsObject(folderPath)) ? (uploadPackageValid = !0, uploadTitleInput.val(event.name), uploadDescInput.val(event.description), uploadStatus.text("Idle".localize())) : (uploadPackageValid = !1, uploadStatus.text("Error. Invalid Game Dev Tycoon Mod!".localize())), updateSubmitAvailability(!1)) });
-      updateFolderInput.bind("change input focus click", function(event) {
-        var folderPath =
-          $(this).val();
-        updateFolderNameInput.val(folderPath);
-        "change" === event.type && (updateStatus.text("Reading package.json...".localize()), Greenworks.readPackageJsonAsObject(folderPath) ? (updatePackageValid = !0, updateStatus.text("Idle".localize())) : (updatePackageValid = !1, updateStatus.text("Error. Invalid Game Dev Tycoon Mod!".localize())), updateSubmitAvailability(!0))
-      });
-      uploadImageInput.bind("change input focus click", function() { uploadImageNameInput.val($(this).val());
-        uploadImagePreview.attr("src", $(this).val()) });
-      updateImageInput.bind("change input focus click", function() { updateImageNameInput.val($(this).val());
-        updateImagePreview.attr("src", $(this).val()) });
-      var clearChildren = function(element) { element.children().each(function(index) { 0 <= index && $(this).remove() }) },
-        clearSelection = function(element) {
-          element.children().each(function(index) {
-            0 <=
-              index && $(this).removeClass("selected")
-          })
-        },
-        resetForm = function(isUpdate) { isUpdate ? (updateTitleInput.val(""), updateDescInput.val(""), updateFolderInput.val(""), updateFolderNameInput.val(""), updateImageInput.val(""), updateImageNameInput.val(""), updateImagePreview.attr("src", ""), updatePackageValid = !1, updateSubmitAvailability(!0)) : (uploadTitleInput.val(""), uploadDescInput.val(""), uploadFolderInput.val(""), uploadFolderNameInput.val(""), uploadImageInput.val(""), uploadImageNameInput.val(""), uploadImagePreview.attr("src", ""), uploadPackageValid = !1, updateSubmitAvailability(!1)) },
-        setSubmitEnabled = function(enabled, isUpdate) {
-          enabled ? !0 === isUpdate ? updateButton.hasClass("modsPanelWorkshopButtoDisabled") && updateButton.removeClass("modsPanelWorkshopButtoDisabled").addClass("modsPanelWorkshopButton") : publishButton.hasClass("modsPanelWorkshopButtoDisabled") && publishButton.removeClass("modsPanelWorkshopButtoDisabled").addClass("modsPanelWorkshopButton") :
-            !0 === isUpdate ? updateButton.hasClass("modsPanelWorkshopButton") && updateButton.removeClass("modsPanelWorkshopButton").addClass("modsPanelWorkshopButtoDisabled") : publishButton.hasClass("modsPanelWorkshopButton") && publishButton.removeClass("modsPanelWorkshopButton").addClass("modsPanelWorkshopButtoDisabled")
-        },
-        setFieldsEnabled = function(enabled, isUpdate) {
-          isUpdate ? enabled ? (updateTitleInput.is(":disabled") && updateTitleInput.removeAttr("disabled"), updateDescInput.is(":disabled") && updateDescInput.removeAttr("disabled"), updateImageInput.is(":disabled") && updateImageInput.removeAttr("disabled"), updateFolderInput.is(":disabled") && updateFolderInput.removeAttr("disabled"), workshopList.find("li").each(function() { $(this).text($(this).attr("wstitle")) }),
-            workshopList.find("#wsModPleaseWait").remove()) : (updateTitleInput.attr("disabled", !0), updateDescInput.attr("disabled", !0), updateImageInput.attr("disabled", !0), updateFolderInput.attr("disabled", !0), workshopList.find("li").each(function() { $(this).text("") }), workshopList.append($(document.createElement("li")).text("Please wait...".localize()).attr("id", "wsModPleaseWait"))) : enabled ? (uploadTitleInput.is(":disabled") && uploadTitleInput.removeAttr("disabled"), uploadDescInput.is(":disabled") && uploadDescInput.removeAttr("disabled"), uploadImageInput.is(":disabled") && uploadImageInput.removeAttr("disabled"), uploadFolderInput.is(":disabled") && uploadFolderInput.removeAttr("disabled")) : (uploadTitleInput.attr("disabled", !0), uploadDescInput.attr("disabled",
-            !0), uploadImageInput.attr("disabled", !0), uploadFolderInput.attr("disabled", !0))
-        },
-        updateSubmitAvailability = function(isUpdate) { var canSubmit = !1;
-          isUpdate ? canSubmit = updatePackageValid : (canSubmit = "" != uploadTitleInput.val().trim() && uploadPackageValid, canSubmit &= "" != uploadFolderInput.val().trim());
-          setSubmitEnabled(canSubmit, isUpdate) };
-      clearChildren(workshopList);
-      resetForm(!1);
-      resetForm(!0);
-      workshopList.append($(document.createElement("li")).text("Please wait...".localize()));
-      updateInputFields.css("opacity", "0");
-      var loadPublishedItems = function() {
-          setSubmitEnabled(!1, !0);
-          Greenworks.getPublishedItems(function(items) {
-            if (items) {
-              clearChildren(workshopList);
-              for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
-                var item = items[itemIndex],
-                  item = $(document.createElement("li")).text(item.title).attr({
-                    wsTitle: item.title,
-                    wsDesc: item.description,
-                    wsId: item.publishedFileId,
-                    wsFile: Greenworks.extractFilename(item.fileName,
-                      !1)
-                  }).addClass("workshopItem active").css({ display: "block" });
-                item.clickExcl(function() { resetForm(!0); var publishedFileId = $(this).attr("wsId"),
-                    title = $(this).attr("wsTitle"),
-                    description = $(this).attr("wsDesc");
-                  $(this).attr("wsFile");
-                  clearSelection(workshopList);
-                  $(this).addClass("selected");
-                  updateTitleInput.val(title);
-                  updateDescInput.val(description);
-                  updateInputFields.css("opacity", 0 < publishedFileId.length ? "1" : "0") });
-                workshopList.append(item)
-              }
-              1 > items.length ? workshopList.append($(document.createElement("li")).text("No Mods found.".localize())) : workshopList.children().first().click()
-            }
-            updateSubmitAvailability(!0)
-          })
-        },
-        publishOrUpdate = function(trigger, isUpdate) {
-          if (!0 !== publishInProgress) {
-            publishInProgress = !0;
-            setSubmitEnabled(!1, isUpdate);
-            setFieldsEnabled(!1, isUpdate);
-            var missingFields = [],
-              statusText = "";
-            isUpdate || ("" == uploadFolderInput.val().trim() &&
-              missingFields.push("Folder".localize()), "" == uploadTitleInput.val().trim() && missingFields.push("Title".localize()));
-            var statusElement = isUpdate ? updateStatus : uploadStatus;
-            if (0 >= missingFields.length)
-              if (statusText = isUpdate ? "Updating...".localize() : "Publishing...".localize(), statusElement.text(statusText), isUpdate) { var publishedFileId = workshopList.find("li.selected").attr("wsId");
-                Greenworks.createArchiveAndPublishUpdate({ name: updateTitleInput.val(), desc: updateDescInput.val(), image: updateImageInput.val(), folder: updateFolderInput.val(), pid: publishedFileId, createImage: !0, updateJson: !0 }, function(message) { statusElement.text(message) }, function() { statusElement.text("Update done".localize());
-                  updateSubmitAvailability(!0);
-                  setFieldsEnabled(!0, !0);
-                  publishInProgress = !1;
-                  setTimeout(function() { statusElement.text("Idle".localize()) }, 2500);
-                  Greenworks.showOverlay(publishedFileId) }) } else Greenworks.createArchiveAndPublish({
-                name: uploadTitleInput.val(),
-                desc: uploadDescInput.val(),
-                image: uploadImageInput.val(),
-                folder: uploadFolderInput.val(),
-                createImage: !0,
-                updateJson: !0
-              }, function(message) { statusElement.text(message) }, function(result) { statusElement.text("Publish done".localize());
-                updateSubmitAvailability(!1);
-                setFieldsEnabled(!0, !1);
-                publishInProgress = !1;
-                resetForm(!1);
-                setTimeout(function() { statusElement.text("Idle".localize()) }, 2500);
-                Greenworks.showOverlay(result.id) });
-            else statusText = "Error. Missing {0}".localize().format(missingFields.join(", ")), statusElement.text(statusText), updateSubmitAvailability(isUpdate), setFieldsEnabled(!0, isUpdate), publishInProgress = !1, setTimeout(function() { statusElement.text("Idle".localize()) }, 2500)
-          }
-        },
-        publishInProgress = !1;
-      publishButton.clickExcl(function() {
-        $(this).hasClass("modsPanelWorkshopButtoDisabled") || (Sound.click(), publishOrUpdate(this,
-          !1))
-      });
-      updateButton.clickExcl(function() { $(this).hasClass("modsPanelWorkshopButtoDisabled") || (Sound.click(), publishOrUpdate(this, !0)) });
-      panelItems.hide();
-      modsPanelPage.show();
-      updateSubmitAvailability(!1);
-      updateSubmitAvailability(!0)
-    }
-  }
-})();
-
-/**
  * Media.TriggerNotifications — thông báo mốc tiến trình (trigger theo điều kiện):
  * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ E3,
- * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, thư cảm ơn mua game,
- * mở khóa publisher, mở khóa nghiên cứu tối ưu đa nền tảng.
+ * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, mở khóa publisher,
+ * mở khóa nghiên cứu tối ưu đa nền tảng.
  * Gắn vào Media (load sau media.js theo build/parts.json).
  */
 (function() {
@@ -15213,14 +14028,6 @@ var UI = {};
         7, 2)
     }
   }, { id: "engineHint", trigger: function(company) { return company.isLaterOrEqualThan(3, 1, 2) && 0 === company.engines.length }, notification: new Notification("Engine Reminder".localize("heading"), "Don't forget creating custom game engines. This will improve your games a lot! You can create your custom engine through the action menu once you have researched the Custom Engine.".localize(), { type: NotificationType.AutoPopup }) }, {
-    id: "thankYou",
-    // Thư cảm ơn (1 lần duy nhất, không hiện trên Win8/bản ghg2)
-    trigger: function(company) {
-      return !PlatformShim.ISWIN8 && !GameManager.ghg2() && company.isLaterOrEqualThan(1,
-        12, 3) && !DataStore.getValue("thankYouMessageShown")
-    },
-    getNotification: function(company) { DataStore.setValue("thankYouMessageShown", !0); return UI.getThanksForPurchasingNotification(company.staff[0].name) }
-  }, {
     id: "publisherUnlock",
     trigger: function(company) { return company.canDevelopMediumGames() },
     getNotification: function(company) {
@@ -15550,7 +14357,10 @@ var DESIGN_POINTS_COLOR = "orange",
             if (company && 4 == company.currentLevel || tmpC < canvasWidth) diff = tmpC - canvasWidth, tmpC = $("#innerCanvasContainer").offset().left - visuals.globalOffsetX, tmpC += touch.dX, CanvasManager.zone0Activ = tmpC > -canvasWidth, CanvasManager.zone1Activ = tmpC > -2 * canvasWidth && tmpC <= diff, CanvasManager.zone2Activ = tmpC > -3 * canvasWidth && tmpC <= diff - canvasWidth, $("#innerCanvasContainer").css("left", tmpC + "px")
           }
         }
-      }), $("a").live("touchend", function(event) { location.href = $(this).attr("href") })) // QUIRK gốc: jQuery .live() (API cổ) — GIỮ
+      }), $("a").live("touchend", function(event) {
+        var href = $(this).attr("href");
+        href && "#" != href.charAt(0) && event.preventDefault()
+      })) // QUIRK gốc: jQuery .live() (API cổ) — GIỮ
     };
   // Vuốt sang zone kế (direction = ±1); level < 4 luôn kẹt ở zone 1 (văn phòng),
   // lab chưa mở khoá thì clamp bỏ zone tương ứng.
@@ -15948,169 +14758,6 @@ var DESIGN_POINTS_COLOR = "orange",
 })();
 
 /**
- * platform/windows-integration.js — Tích hợp Windows 8 / WinRT (chỉ chạy khi PlatformShim.ISWIN8).
- * Định nghĩa global: WindowsIntegration.
- * Chức năng: badge pause/resume trên tile, live tile (text + ảnh vẽ bằng canvas),
- * tên người dùng Windows, mở trang review Store, đổi receipt Windows Store lấy Steam key.
- * Trên NW.js desktop, ISWIN8 = undefined nên toàn bộ thân IIFE này không chạy.
- */
-var WindowsIntegration = {};
-(function() {
-  if (PlatformShim.ISWIN8) {
-    var integration = WindowsIntegration,
-      badgeUpdater = Windows.UI.Notifications.BadgeUpdateManager.createBadgeUpdaterForApplication(),
-      userName = "Player".localize();
-    // Lấy tên hiển thị thật của user (bất đồng bộ; trước khi xong dùng tạm "Player")
-    Windows.System.UserProfile.UserInformation.getDisplayNameAsync().then(function(displayName) { userName = displayName });
-    integration.goToReviewPage = function() { var storeUri = new Windows.Foundation.Uri("ms-windows-store:REVIEW?PFN={0}".format(Windows.ApplicationModel.Package.current.id.familyName));
-      Windows.System.Launcher.launchUriAsync(storeUri).done() };
-    integration.getUserName = function() { return userName };
-    $(document).ready(function() {
-      $(document).find("#resumeCommandButton").hide();
-      $(document).find("#gamePausedOverlay").hide()
-    });
-    // Khi pause: hiện badge "paused" trên tile + overlay tạm dừng trong game
-    integration.onPause = function() { badgeUpdater.clear(); var badgeXml = new Windows.Data.Xml.Dom.XmlDocument;
-      badgeXml.loadXml('<badge version="1" value="paused"/>');
-      badgeUpdater.update(new Windows.UI.Notifications.BadgeNotification(badgeXml));
-      $(document).find("#pauseCommandButton").hide();
-      $(document).find("#gamePausedOverlay").css({ opacity: 0 }).show().transit({ opacity: 1 });
-      $(document).find("#resumeCommandButton").show() };
-    // Khi resume: xoá badge + ẩn overlay
-    integration.onResume = function() {
-      var badgeXml = new Windows.Data.Xml.Dom.XmlDocument;
-      badgeXml.loadXml('<badge version="1" value="none"/>');
-      badgeUpdater.update(new Windows.UI.Notifications.BadgeNotification(badgeXml));
-      $(document).find("#pauseCommandButton").show();
-      $(document).find("#gamePausedOverlay").transit({ opacity: 0 });
-      $(document).find("#resumeCommandButton").hide()
-    };
-    var touchCapabilities = new Windows.Devices.Input.TouchCapabilities;
-    integration.isTouchCapable = touchCapabilities.touchPresent;
-    var tileUpdater = Windows.UI.Notifications.TileUpdateManager.createTileUpdaterForApplication();
-    // Cập nhật live tile dạng TEXT: tên công ty, cash, fans, bestseller.
-    integration.updateTile = function() {
-      var tileXml = Windows.UI.Notifications.TileUpdateManager.getTemplateContent(Windows.UI.Notifications.TileTemplateType.tileWideText01);
-      if (!GameManager.company || 0 >= GameManager.company.gameLog.length) tileUpdater.clear();
-      else { var company = GameManager.company,
-          bestSeller = company.getBestSeller();
-        // Bug gốc (giữ nguyên): bestSeller bị gán thành CHUỖI title, nhưng dòng dưới
-        // lại đọc .title lần nữa => dòng tile luôn là "Bestseller: undefined"
-        bestSeller && (bestSeller = bestSeller.title); for (var textNodes = tileXml.getElementsByTagName("text"), lines = [company.name, UI.getShortNumberString(company.cash) + " cash", UI.getShortNumberString(company.fans) + " fans", "Bestseller: " + bestSeller.title], i = 0; i < textNodes.length; i++) textNodes[i].appendChild(tileXml.createTextNode(lines[i]));
-        tileXml = new Windows.UI.Notifications.TileNotification(tileXml); // tái sử dụng biến: XML -> notification
-        tileUpdater.update(tileXml) }
-    };
-    // Giảm dần cỡ chữ đến khi text vừa maxWidth (đo bằng createjs.Text), không nhỏ hơn minSize (mặc định 10).
-    // Lưu ý: luôn giảm thêm 1 sau lần đo cuối (quirk gốc do c-- nằm trong vòng do/while).
-    var fitFontSize = function(text, fontTemplate, fontSize, maxWidth, minSize) {
-        minSize || (minSize = 10);
-        do {
-          // Quirk gốc: `measured` khai báo var 2 lần (chuỗi font -> đối tượng Text)
-          var measured = fontTemplate.format(fontSize),
-            measured = new createjs.Text(text, measured, "black");
-          fontSize--
-        } while (measured.getMeasuredWidth() > maxWidth && fontSize > minSize);
-        return fontSize
-      },
-      cachedTileImage, imageTileBusy, renderTileImage = function(onSaved) {
-        // Vẽ tile 558x270: nền active-tile.png + tên công ty, bestseller, fans, cash, achievements
-        var company = GameManager.company;
-        if (company && 0 !== company.gameLog.length) {
-          var canvas = document.createElement("canvas");
-          canvas.width = 558;
-          canvas.height = 270;
-          cachedTileImage || (cachedTileImage = $('<img src="/images/active-tile.png" />'));
-          var drawAndSave = function() {
-            var ctx = canvas.getContext("2d");
-            ctx.drawImage(cachedTileImage[0], 0, 0);
-            ctx.textAlign = "center";
-            var fontTemplate = UI.IS_SEGOE_UI_INSTALLED ? "bold {0}pt Segoe UI" : "bold {0}pt Open Sans",
-              fittedSize = fitFontSize(company.name, fontTemplate, 40, 300);
-            ctx.fillStyle = "black";
-            ctx.font = fontTemplate.format(fittedSize);
-            ctx.fillText(company.name, 370, 50);
-            // lineText được tái sử dụng cho từng dòng: bestseller -> fans -> cash -> achievements
-            var lineText = company.gameLog.slice().sort(function(gameA,
-                gameB) { return gameB.unitsSold - gameA.unitsSold }).first().title,
-              fittedSize = fitFontSize(lineText, fontTemplate, 22, 250);
-            ctx.font = fontTemplate.format(fittedSize);
-            ctx.fillText(lineText, 370, 90);
-            lineText = UI.getShortNumberString(company.fans) + " fans";
-            fittedSize = fitFontSize(lineText, fontTemplate, 40, 290);
-            ctx.font = fontTemplate.format(fittedSize);
-            ctx.fillText(lineText, 370, 160);
-            lineText = UI.getShortNumberString(company.cash) + " cash";
-            fittedSize = fitFontSize(lineText, fontTemplate, 32, 250);
-            ctx.font = fontTemplate.format(fittedSize);
-            ctx.fillText(lineText, 370, 210);
-            lineText = "{0} Achievements unlocked!".format(Achievements.getAllItems().count(function(item) { return Achievements.hasAchieved(item) }));
-            fittedSize = fitFontSize(lineText, fontTemplate, 17, 250);
-            ctx.font = fontTemplate.format(fittedSize);
-            ctx.fillText(lineText, 370, 250);
-            DataStore.saveCanvasToFile(canvas,
-              "active-tile.png", onSaved)
-          };
-          cachedTileImage.complete ? drawAndSave() : cachedTileImage.load(function() { cachedTileImage.complete = !0;
-            drawAndSave() })
-        }
-      };
-    // Cập nhật live tile dạng ẢNH: vẽ canvas -> lưu file -> đẩy 2 notification (logo + ảnh active).
-    // imageTileBusy chống chạy chồng lần cập nhật.
-    integration.updateImageTile = function() {
-      if (!imageTileBusy) {
-        imageTileBusy = !0;
-        try {
-          renderTileImage(function() {
-            try {
-              var tileXml = Windows.UI.Notifications.TileUpdateManager.getTemplateContent(Windows.UI.Notifications.TileTemplateType.tileWideImage),
-                imageNodes = tileXml.getElementsByTagName("image");
-              imageNodes[0].setAttribute("src", "ms-appdata:///images/logo-wide.png");
-              var notification = new Windows.UI.Notifications.TileNotification(tileXml);
-              imageTileUpdater.update(notification);
-              imageNodes[0].setAttribute("src", "ms-appdata:///local/active-tile.png");
-              notification = new Windows.UI.Notifications.TileNotification(tileXml);
-              imageTileUpdater.update(notification)
-            } catch (err) { Logger.LogInfo("game tile update failed", err) } imageTileBusy = !1
-          })
-        } catch (err) { Logger.LogInfo("game tile update failed", err) }
-      }
-    };
-    var imageTileUpdater = Windows.UI.Notifications.TileUpdateManager.createTileUpdaterForApplication();
-    // Bật lại nút "Get Steam Key" (gọi sau khi request xong hoặc lỗi)
-    integration.showGetSteamKey = function() { var buttonElement = document.getElementById("steamkey");
-      buttonElement.lastElementChild.innerText = "Get Steam Key".localize();
-      buttonElement.disabled = !1 };
-    // Gửi receipt Windows Store lên server Greenheart để đổi Steam key.
-    // Server trả về URI steam:// (mở launcher) hoặc "INVALID"/text lỗi.
-    integration.getSteamkey = function() {
-      Windows.ApplicationModel.Store.CurrentApp.getAppReceiptAsync().done(function(receipt) {
-        receipt = encodeURIComponent(receipt);
-        PlatformShim.xhr({
-          type: "POST",
-          url: "http://customers.greenheartgames.com/winstore",
-          headers: { "Content-type": "application/x-www-form-urlencoded" },
-          data: "data=" + receipt
-        }, function(response) {
-          if (response && response.responseText)
-            if ("INVALID" == response.responseText) WindowsIntegration.showGetSteamKey(), Logger.LogError("Could not verify app receipt", null, "Could not verify app receipt from Windows Store.".localize());
-            else try {
-              // Response không phải URI hợp lệ -> hiện nguyên văn cho người dùng
-              try { var steamKeyUri = new Windows.Foundation.Uri(response.responseText) } catch (uriErr) { WindowsIntegration.showGetSteamKey();
-                PlatformShim.alert(response.responseText, "Response"); return } Windows.System.Launcher.launchUriAsync(steamKeyUri).done();
-              WindowsIntegration.showGetSteamKey()
-            } catch (err) { WindowsIntegration.showGetSteamKey(), Logger.LogError("Invalid response: " + response.responseText, err, "Could not verify app receipt from Windows Store.".localize()) } else WindowsIntegration.showGetSteamKey(), Logger.LogError("No response from server.", null, "No response from server. Please try again later.".localize())
-        }, function(xhrError) {
-          WindowsIntegration.showGetSteamKey();
-          Logger.LogError("Could not verify app receipt", null, "Could not verify app receipt from Windows Store.".localize() +
-            "\n" + xhrError.statusText)
-        })
-      }, function(receiptError) { WindowsIntegration.showGetSteamKey();
-        Logger.LogError("Could not get app receipt", null, "Could not get app receipt from Windows Store.".localize() + "\n" + receiptError.statusText) })
-    }
-  }
-})();
-
-/**
  * domain/simulation/tutorial.js — Hệ thống tutorial trong game.
  * Định nghĩa global: Tutorial (Tutorial.messages chứa toàn bộ nội dung hướng dẫn).
  * Mỗi tutorial hiện dưới dạng Notification AutoPopup và chỉ hiện 1 lần:
@@ -16465,7 +15112,6 @@ var Research = {};
     categoryDisplayName: categoryName,
     consolePart: !0
   };
-  research.saveToCloud = { id: "Save to cloud", name: "Save to cloud".localize(), v: 2, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Engine") && company.isLaterOrEqualThan(13) }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.MMOSupport = { id: "mmoSupport", name: "MMO Support".localize(), v: 10, canResearch: function(company) { return company.canDevelopMMOGames() }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !1, canUse: function(game) { return !1 } };
   research.sdk = {
     id: "SDK",
@@ -16491,7 +15137,7 @@ var Research = {};
     categoryDisplayName: categoryName,
     canUse: function(game) { return !1 }
   };
-  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.saveToCloud, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
+  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
   research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
@@ -17261,12 +15907,10 @@ var Training = {};
  * - isAchieved: kiểm tra điều kiện mỗi lần checkForNew chạy (mỗi tuần/sự kiện).
  * - Không có isAchieved: trao thủ công qua Achievements.activate(...) ở nơi khác
  *   (vd: hireSomeoneFamous, cake, fanBoy, finishedGame...).
- * - Trạng thái đạt được lưu trong DataStore settings (xuyên save), đồng bộ Steam
- *   qua Steam.activateAchievement (cờ .s trên entry = đã sync Steam).
+ * - Trạng thái đạt được lưu trong DataStore settings (xuyên save).
  *
  * QUIRK gốc (giữ nguyên, KHÔNG sửa):
- * - Tên hàm public sai chính tả: getWidthId (đúng ra getWithId) và
- *   checkForAchievmentsNotCompletedOnSteam (thiếu 'e') — là API public, giữ nguyên.
+ * - Tên hàm public sai chính tả: getWidthId (đúng ra getWithId).
  * - Nhiều isAchieved tái sử dụng tham số company làm "game mới nhất":
  *   (company = company.gameLog.last()) — pattern minifier, gặp ở nhiều nơi.
  * - lvl3Poster2 / lvl4Poster3: do ưu tiên toán tử, nhánh "|| ... === company.title"
@@ -17275,7 +15919,6 @@ var Training = {};
  * - perfectGame/perfectGame11: isAchieved CÓ SIDE-EFFECT (tự gán flags.pGAEarned)
  *   và 2 achievement dùng CHUNG cờ pGAEarned -> mỗi game chỉ nhận 1 trong 2.
  * - Key "fanBoy" nhưng id là "fanboy" (chữ thường) — giữ nguyên.
- * - ghg4.ghg5(...) trong activate là mã anti-piracy/analytics đã obfuscate.
  */
 var Achievements = {};
 (function() {
@@ -17283,45 +15926,21 @@ var Achievements = {};
     // (gốc: var b) Danh sách id đã được activate() trong phiên này nhưng chưa
     // hiển thị — checkForNew sẽ nhặt ra để show popup.
     activatedIds = [];
-  // Xoá toàn bộ achievement đã đạt (giữ lại "supporter" nếu đã có).
-  achievements.resetAchievements = function() { var hadSupporter = achievements.hasAchieved(achievements.supporter);
+  // Xoá toàn bộ achievement đã đạt.
+  achievements.resetAchievements = function() {
     DataStore.getAchievements().achieved = [];
-    hadSupporter && achievements.activate(achievements.supporter);
     activatedIds = [] };
-  // Ghi nhận đã đạt: lưu vào DataStore (kèm timestamp), chạy callback completed,
-  // báo Steam rồi lưu settings.
-  achievements.complete = function(achievement) { achievements.areAchievementsDisabled() || (DataStore.getAchievements().achieved.push({ id: achievement.id, time: Date.now() }), achievement.completed && achievement.completed(), Steam && Steam.activateAchievement(achievement.id, function() { Achievements.achievedOnSteam(achievement.id) }), DataStore.saveSettings()) };
-  // Kích hoạt achievement (trao thủ công): đưa id vào hàng đợi để checkForNew
-  // hiển thị. ghg4.ghg5 = analytics/anti-piracy obfuscated (quirk gốc).
+  // Ghi nhận đã đạt: lưu vào DataStore (kèm timestamp), chạy callback completed rồi lưu settings.
+  achievements.complete = function(achievement) { achievements.areAchievementsDisabled() || (DataStore.getAchievements().achieved.push({ id: achievement.id, time: Date.now() }), achievement.completed && achievement.completed(), DataStore.saveSettings()) };
+  // Kích hoạt achievement (trao thủ công): đưa id vào hàng đợi để checkForNew hiển thị.
   achievements.activate = function(achievement) {
     if (!achievements.areAchievementsDisabled() && -1 == activatedIds.indexOf(achievement.id)) {
-      try {
-        ghg4.ghg5("achievement activated", { id: achievement.id })
-      } catch (error) { Logger.LogInfo("tagEvent failed", error) } activatedIds.push(achievement.id)
+      activatedIds.push(achievement.id)
     }
   };
   // Đã đạt achievement này chưa? (đọc từ DataStore settings)
   achievements.hasAchieved = function(achievement) { return void 0 != DataStore.getAchievements().achieved.first(function(entry) { return entry.id === achievement.id }) };
-  // Steam xác nhận đã nhận achievement -> đánh dấu entry.s = true rồi lưu.
-  achievements.achievedOnSteam = function(achievementId) { var entry = DataStore.getAchievements().achieved.first(function(item) { return item.id == achievementId });
-    void 0 != entry && (entry.s = !0);
-    DataStore.saveSettings() };
   achievements.areAchievementsDisabled = function() { return GameManager.flags.achievementsDisabled };
-  // Gửi lại lên Steam các achievement đã đạt local nhưng chưa sync (entry thiếu
-  // cờ .s). Lần chạy đầu tiên (chưa có "steamAchievementResent") gửi lại TẤT CẢ.
-  // QUIRK gốc: tên hàm sai chính tả (Achievments); tham số chỉ được dùng làm
-  // biến đếm vòng lặp; .map(function(e){return e}) là identity vô nghĩa; callback
-  // Steam đóng over biến `entry` khai báo bằng var — khi callback chạy muộn có
-  // thể trỏ sang entry của vòng lặp sau; chỉ return [] trong nhánh Steam.
-  achievements.checkForAchievmentsNotCompletedOnSteam = function(index) {
-    if (!achievements.areAchievementsDisabled()) try {
-      if (GameFlags.IS_STEAM &&
-        Steam && Steam.isAvailable()) { var resendAll = !DataStore.getValue("steamAchievementResent");
-        resendAll && DataStore.setValue("steamAchievementResent", !0); var items = achievements.getAllItems(),
-          achievedIds = DataStore.getAchievements().achieved.map(function(entry) { return entry.id }); for (index = 0; index < items.length; index++) { var item = items[index]; if (-1 != achievedIds.indexOf(item.id)) { var entry = DataStore.getAchievements().achieved.map(function(e) { return e })[achievedIds.indexOf(item.id)];
-            entry.s && !resendAll || Steam.activateAchievement(entry.id, function() { Achievements.achievedOnSteam(entry.id) }) } } return [] }
-    } catch (error) {}
-  };
   // Quét tìm achievement mới đạt được: chưa có trong DataStore và (điều kiện
   // isAchieved thoả mãn hoặc đã được activate thủ công trong phiên này).
   achievements.checkForNew = function(company) {
@@ -17581,17 +16200,6 @@ var Achievements = {};
     value: value
   };
   achievements.cake = { id: "cake", title: "Eat Cake".localize("achievement title"), description: "Show them red barrels some action.".localize("achievement"), tint: tint, value: 100 };
-  // ghg2() = check bản quyền (anti-piracy) — mua game thật là "đạt".
-  achievements.supporter = { id: "supporter", title: "Supporter".localize("achievement title"), description: "Support a young start-up. Buy the game.".localize("achievement"), tint: "green", value: 1E3, isAchieved: function() { return !GameManager.ghg2() } };
-  achievements.supporter2 = {
-    id: "supporter2",
-    title: "Greenheart",
-    description: "Support Greenheart Games by buying an optional supporter pack.".localize("achievement"),
-    tint: "green",
-    value: 1E3,
-    hidden: !0,
-    canEarnMultiple: !0
-  };
   tint = "#FF981D";
   value = 100;
   achievements.admirer = { id: "admirer", title: "Admirer".localize("achievement title"), description: "Fun fact: We almost named our company Megaflop Productions!".localize("achievement, leave 'Megaflop Productions'"), tint: "green", hidden: !0, value: value };
@@ -20153,8 +18761,7 @@ var CharacterOverlay = function(character) {
         },
         playPongSound = function() { startGameId == GameManager.gameId && 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("pong", 0.5) };
       createjs.Tween.get(this).wait(500).call(playPing).wait(720).call(playPongSound).wait(650).call(playPing).wait(1100).call(playPongSound).wait(300).call(playPing).wait(850).call(playPing).wait(500).call(playPongSound).wait(650).call(playPing).wait(1100).call(playPongSound).wait(200).call(playPing).wait(2E3).call(function() { Achievements.activate(Achievements.lvl1EasterEgg);
-        GameManager.checkAchievements() });
-      ghg4.ghg5("pong played")
+        GameManager.checkAchievements() })
     }
   };
   // Gói trạng thái mọi animation để lưu vào character.visualData (đi vào save game).
@@ -20719,58 +19326,13 @@ var LevelCalculator = {};
 })();
 
 /**
- * UpdateNotifications — dialog vòng đời ứng dụng:
- * - showFullGameIsAvailable: mời mua bản đầy đủ (bản trial/lite), mở Store.
- * - checkAndShowNotifications: thông báo "app đã cập nhật" một lần duy nhất
- *   (cờ "shown-udate-notification-v1" trong DataStore — typo "udate" là key gốc).
- * Quirk gốc: `if (!Steam)` luôn false vì Steam là object — nhánh này thực tế
- * không bao giờ chạy trong build hiện tại. Giữ nguyên hành vi.
- */
-var UpdateNotifications = {};
-(function() {
-  var notifications = UpdateNotifications;
-  // Dialog "bản đầy đủ đã có" — nút OK mở trang Store (Win8 dùng launcher hệ thống)
-  notifications.showFullGameIsAvailable = function() {
-    var dialog = $("#fullGameAvailable");
-    dialog.find(".okButton").clickExcl(function() {
-      var fullGameUri = DataStore.getValue("full-game-uri");
-      if (PlatformShim.ISWIN8) {
-        var windowsUri = new Windows.Foundation.Uri(fullGameUri);
-        Windows.System.Launcher.launchUriAsync(windowsUri).then(function(launched) {
-          launched ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUri, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.".localize(),
-            "Store Error".localize()).showAsync())
-        })
-      } else PlatformShim.openUrlExternal(fullGameUri)
-    });
-    ghg4.ghg5("showing full game available message");
-    dialog.gdDialog({ zIndex: 7500, popout: !0, close: !0 })
-  };
-  // Hiện thông báo cập nhật 1 lần cho người chơi cũ (có save sẵn)
-  notifications.checkAndShowNotifications = function() {
-    if (!Steam) {
-      var saveGames = GameManager.getSaveGames();
-      if (!saveGames || !saveGames.length) DataStore.setValue("shown-udate-notification-v1", !0);
-      else if (!DataStore.getValue("shown-udate-notification-v1")) {
-        var updateDialog = $("#appUpdateNotificationV1");
-        updateDialog.find(".okButton").clickExclOnce(function() {
-          DataStore.setValue("shown-udate-notification-v1",
-            !0);
-          updateDialog.dialog("close")
-        });
-        updateDialog.gdDialog({ zIndex: 7500 })
-      }
-    }
-  }
-})();
-
-/**
  * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v8) từng bước:
  *   v1→2: vá save bản preview (merge company mặc định, đổi mission "finishing"
  *          thành "BugFixing", reset bug game đang dev, cảnh báo người chơi).
  *   v2→3: hoàn tiền console project bị kẹt do bug; dọn notification
  *          Training/Research treo; chuyển notification airCon thành cờ flags.
  *   v3→4: flags.gameLengthModifier = 1 (giữ nhịp cũ cho save cũ).
- *   v4→5: bỏ notification "{SupportGreenheartGames}" (bản ngoài Win8).
+ *   v4→5: bỏ notification ngoài đã nghỉ.
  *   v5→6: đổi platform "XboxSeriesX"→"XboxOne"; game.platform (đơn) →
  *          game.platforms (mảng); tặng research mới; topic "Startups"→"Business".
  *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
@@ -20818,8 +19380,8 @@ var SavegameMigrator = {};
     }
     2 == data.version && (data = migrateV2toV3(data));
     3 == data.version && (data.flags.gameLengthModifier = 1, recordUpgrade(data, 3, 4), data.version = 4);
-    4 == data.version && (!PlatformShim.ISWIN8 && data.company && (tmpB = data.company.activeNotifications) &&
-      0 < tmpB.length && "{SupportGreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
+    4 == data.version && (data.company && (tmpB = data.company.activeNotifications) &&
+      0 < tmpB.length && "{Support" + "GreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
     if (5 == data.version) {
       renamePlatform(data, "XboxSeriesX", "XboxOne");
       if (tmpB = data.company.scheduledStoriesShown)
@@ -21096,405 +19658,6 @@ var SavegameConverter = {};
     // buttonText mảng <=1 phần tử -> chuỗi; bảo đảm notification có id (GUID).
     convertNotificationFromMobile = function(notification) { notification && (notification.buttonText && 1 >= notification.buttonText.length && (notification.buttonText = notification.buttonText[0]), notification.id || (notification.id = GameManager.getGUID())); return notification }
 })();
-
-/**
- * SupportPacks — gói ủng hộ (in-app purchase) CHỈ trên Windows 8 Store.
- * getPacks: lấy danh sách sản phẩm (có cache). hasBought: đã mua chưa.
- * buy: mua + mở achievement "supporter2"; lỗi thì hiện MessageDialog của Windows.
- * GameManager.ghg3() = CurrentApp của Windows Store (tên obfuscate gốc — giữ nguyên).
- */
-var SupportPacks = {};
-(function() {
-  var packs = SupportPacks,
-    cachedListing;
-  // Lấy listing sản phẩm từ Windows Store, cache cho các lần gọi sau
-  packs.getPacks = function(callback) { if (!PlatformShim.ISWIN8 || "undefined" == typeof Windows) { callback && callback({ productListings: {} }); return } cachedListing ? callback(cachedListing) : GameManager.ghg3().loadListingInformationAsync().done(function(listing) { cachedListing = listing;
-      callback(cachedListing) }, function(error) {}) };
-  // Người chơi đã sở hữu gói này chưa (tra theo productId)
-  packs.hasBought = function(productId) { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameManager.ghg3().licenseInformation.productLicenses.lookup(productId) : !1 };
-  // Mua gói: thành công → log + achievement; thất bại → dialog lỗi của Windows
-  packs.buy = function(productId, onPurchased) {
-    if (!PlatformShim.ISWIN8 || "undefined" == typeof Windows) return;
-    GameManager.ghg3().requestProductPurchaseAsync(productId, !0).done(function(purchaseResult) {
-      purchaseResult && (packs.hasBought(productId) ? (ghg4.ghg5("feature purchased", { id: productId }), Achievements.activate(Achievements.supporter2), GameManager.checkAchievements(), onPurchased && onPurchased()) : (ghg4.ghg5("feature purchase unsuccessful"),
-        Windows.UI.Popups.MessageDialog("It seems that something went wrong when purchasing this feature pack.\nPlease close the app and try again later.\n If the issue persists please contact\n\nsupport@greenheartgames.com", "purchase not validated").showAsync()))
-    }, function(error) { Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to purchase this feature pack.\nPlease close the app and try again later.\n If the issue persists please contact\n\nsupport@greenheartgames.com", "Store Error").showAsync() })
-  }
-})();
-
-/**
- * ghg4 — telemetry Localytics (tên obfuscate gốc của GDT, KHÔNG đổi: ghg4/ghg5).
- * Đã tắt vĩnh viễn qua ANALYTICS_ENABLED = false; mọi lời gọi ghg4.ghg5(...) là no-op.
- * ghg5(eventName, data) = "tag event". ANALYTICS_ENABLED là implicit global (giữ nguyên).
- */
-var ghg4 = {};
-ANALYTICS_ENABLED = !1;
-(function() {
-  var analytics = ghg4,
-    localyticsSession;
-  analytics.init = function() {
-    if (ANALYTICS_ENABLED) {
-      PlatformShim.ISWIN8 && GameManager.ghg3().licenseInformation.addEventListener("licensechanged", function() {});
-      try {
-        // Chọn app-key Localytics theo nền tảng: Win8 / bản trial (ghg7) / bản G782 / bản đầy đủ
-        localyticsSession = LocalyticsSession(PlatformShim.ISWIN8 ? "a81d66cf7ac434d5db026f5-02cfbbe2-3c4e-11e2-685f-00ef75f32667" : GameFlags.ghg7 ? "41c2fa766702efda9d050cf-4cbeae62-ac6f-11e2-8796-005cf8cbabd8" : GameFlags.G782 ? "9c7a8f4b73c5b371e62dd52-6f5ec11e-ac6f-11e2-8798-005cf8cbabd8" : "81926045ae9a704f220ff42-cadd95fa-d7af-11e2-0f20-004a77f8b47f", { polling: !1 }),
-          localyticsSession.open(), localyticsSession.upload(), analytics.ghg5("system-info", { platform: navigator.platform, cpuClass: navigator.cpuClass, userLanguage: navigator.userLanguage, "is-steam": GameFlags.IS_STEAM }), document.addEventListener("visibilitychange", function(event) { try { var visibility = document.visibilityState; "visible" == visibility ? (localyticsSession.open(), localyticsSession.upload()) : "hidden" == visibility && (localyticsSession.close(), localyticsSession.upload()) } catch (e) {} }, !1)
-      } catch (e) {} $(document).on("click", "a", function(clickEvent) {
-        // Chặn click vào thẻ <a>: mở link bằng trình duyệt ngoài (trừ Win8) + log
-        try {
-          if (clickEvent && clickEvent.srcElement) {
-            var href = $(clickEvent.srcElement).attr("href");
-            "#" != href && (PlatformShim.ISWIN8 || (PlatformShim.openUrlExternal(href),
-              clickEvent.preventDefault()), ghg4.ghg5("clicked link", { href: href }))
-          }
-        } catch (e) {}
-      })
-    }
-  };
-  // Gửi một sự kiện telemetry (no-op khi ANALYTICS_ENABLED = false)
-  analytics.ghg5 = function(eventName, eventData) { if (ANALYTICS_ENABLED) try { localyticsSession.tagEvent(eventName, eventData) } catch (e) {} }
-})();
-
-/**
- * UpdateChecker — kiểm tra bản cập nhật cho bản non-Steam (NW.js).
- * Gọi HTTP về greenheartgames.com, so sánh version "major.minor.patch",
- * nếu có bản mới thì hiện dialog với nút tải về. Tự chạy ngay khi load file.
- * LƯU Ý quirk gốc: VERSION = "1.7.9" nhưng chuỗi đem so sánh là "1.7.8" — giữ nguyên.
- */
-var UpdateChecker = {};
-(function() {
-  // Parse "1.7.9" → { major, minor, patch }; trả null nếu không hợp lệ
-  function parseVersion(versionString) { if ("string" != typeof versionString) return null; var segments = versionString.split(".");
-    var major = parseInt(segments[0]); var minor = parseInt(segments[1]),
-      patch = parseInt(segments[2]); return isNaN(major) || isNaN(minor) || isNaN(patch) ? null : { major: major, minor: minor, patch: patch } }
-  var checker = UpdateChecker;
-  checker.VERSION = "1.7.9";
-  checker.checkForUpdate = function() {
-    if (!GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode()) {
-      try { var currentVersion = parseVersion("1.7.8") } catch (e) { currentVersion = null }
-      if (currentVersion) {
-        try { require("nw.gui").App.clearCache() } catch (e) {}
-        var platformKey = navigator.platform;
-        if (platformKey = platformKey.startsWith("Win") ? "win" : platformKey.startsWith("Mac") ? "mac" : platformKey.startsWith("linux") ? "linux" : null) {
-          // Bản lite (trial, ghg7) và bản đầy đủ có kênh release khác nhau
-          var releaseUrl =
-            "http://www.greenheartgames.com/utils/releases/gdt/lite/" + platformKey;
-          GameFlags.ghg7 || (releaseUrl = "http://www.greenheartgames.com/utils/releases/gdt/" + platformKey);
-          // Server trả về "x.y.z;url-tải-về" — có bản mới hơn thì hiện dialog
-          $.get(releaseUrl, function(response) { if (-1 != response.indexOf(";")) { response = response.split(";"); try { var remoteVersion = parseVersion(response[0]) } catch (e) { remoteVersion = null } remoteVersion && remoteVersion && currentVersion && (remoteVersion.major > currentVersion.major || remoteVersion.major == currentVersion.major && (remoteVersion.minor > currentVersion.minor || remoteVersion.minor == currentVersion.minor && remoteVersion.patch > currentVersion.patch)) && showUpdateDialog(response[1]) } })
-        } else ghg4.ghg5("check-update-error", { msg: "unknown platform" })
-      } else PlatformShim.alert("version not valid: 1.7.8")
-    }
-  };
-  // Dialog "có bản cập nhật" với nút mở link tải về
-  var showUpdateDialog = function(downloadUrl) {
-    var dialog = $("#upateNotificationWindow");
-    dialog.find(".updateButton").clickExclOnce(function() { Sound.click();
-      PlatformShim.openUrlExternal(downloadUrl);
-      dialog.dialog("close") });
-    dialog.gdDialog({ zIndex: 15E3, popout: !0, close: !0 })
-  };
-  checker.checkForUpdate()
-})();
-
-/**
- * Greenworks — đồng bộ, cài đặt và publish Steam Workshop mod qua raw Steam.api.
- *
- * Chỉ tồn tại trong bản Steam desktop. Module này thao tác trực tiếp filesystem
- * của NW.js: tải archive workshop vào `ugc`, giải nén tạm, chuyển sang `mods_ws`,
- * tạo thumbnail và gọi API UGC publish/update. API public: Greenworks.*.
- */
-if (GameFlags.IS_STEAM && PlatformShim.hasNode && PlatformShim.hasNode() && Steam && Steam.isAvailable()) {
-  var Greenworks = {};
-  (function() {
-    function updateLoadingProgress(message, delayMs) { delayMs ? setTimeout(function() { $("#greenworksLoadingProgress").html(message) }, delayMs) : $("#greenworksLoadingProgress").html(message) }
-
-    function reportError(message, shouldFinishSync) { updateLoadingProgress(message);
-      console.log(message);!0 === shouldFinishSync && finishSynchronization() }
-
-    function getSubFolders(folderPath) {
-      var folders = [];
-      if ("undefined" == typeof fsModule) return folders;
-      for (var entries = fsModule.readdirSync(folderPath), entryIndex = 0; entryIndex < entries.length; entryIndex++) {
-        var entryPath = entries[entryIndex];
-        0 <= entryPath.lastIndexOf("/") && entryPath.substring(entryPath.lastIndexOf("/") + 1);
-        entryPath = pathModule ? pathModule.resolve(folderPath + "/" + entryPath) : folderPath + "/" + entryPath;
-        try { fsModule.statSync(entryPath).isFile() || folders.push(entryPath) } catch (error) {
-          reportError(error,
-            !1)
-        }
-      }
-      return folders
-    }
-
-    function writePackageJson(folderPath, packageJson) { if (packageJson) { var packagePath = pathModule ? pathModule.resolve(folderPath + "/package.json") : folderPath + "/package.json"; return fsModule.writeFileSync(packagePath, JSON.stringify(packageJson, null, 4)) } }
-
-    function getBaseName(filePath) { filePath = filePath.replaceAll("\\", "/"); return filePath.substr(filePath.lastIndexOf("/") + 1) }
-
-    function getNameWithoutExtension(filePath) { filePath = getBaseName(filePath); return 0 <= filePath.lastIndexOf(".") ? filePath.substr(0, filePath.lastIndexOf(".")) : filePath }
-
-    function getFolderName(folderPath) { var resolvedPath = pathModule ? pathModule.resolve(folderPath) : folderPath; return 0 <= resolvedPath.lastIndexOf("/") ? folderPath.substr(resolvedPath.lastIndexOf("/") + 1) : folderPath.substr(resolvedPath.lastIndexOf("\\") + 1) }
-
-    function toFileUri(filePath) { "file:///" != filePath.substring(0, 8) && (filePath = "file:///" + filePath); return filePath }
-
-    function deleteFolderRecursive(folderPath) {
-      greenworks.onGoing = !0;
-      if (fsModule.existsSync(folderPath)) {
-        fsModule.readdirSync(folderPath).forEach(function(entryName, unusedIndex) { greenworks.onGoing = !0; var entryPath = folderPath + "/" + entryName;
-          fsModule.lstatSync(entryPath).isDirectory() ? deleteFolderRecursive(entryPath) : fsModule.unlinkSync(entryPath, function(error) { error && reportError(error, !1) }) });
-        var retryCount = 0,
-          removeFolder = function(pathToRemove) {
-            try { greenworks.onGoing = !0, fsModule.rmdirSync(pathToRemove) } catch (syncError) {
-              greenworks.onGoing = !0, fsModule.rmdir(pathToRemove, function(asyncError) {
-                if (asyncError) {
-                  if (("EBUSY" === asyncError.code || "ENOTEMPTY" === asyncError.code) && retryCount < MAX_DELETE_RETRIES) return retryCount++, setTimeout(function() { removeFolder(folderPath) }, 1E3);
-                  "EBUSY" === asyncError.code || "ENOTEMPTY" === asyncError.code ? console.log("Warning: Could not remove the folder " + pathToRemove + ", because it is currently locked by GDT. Don't worry, this folder will be deleted on the next start. You can ignore this warning.") :
-                    reportError(asyncError, !1)
-                }
-              })
-            }
-          };
-        folderPath !== tempFolder && removeFolder(folderPath)
-      }
-    }
-
-    function deleteFile(filePath) { fsModule.existsSync(filePath) && fsModule.unlink(filePath, function(error) { error && reportError(error, !1) }) }
-
-    function extractDownloadedItems(workshopItems, itemIndex) { if (itemIndex >= workshopItems.length) finishSynchronization();
-      else { greenworks.onGoing = !0; var item = workshopItems[itemIndex],
-          archivePath = ugcFolder + "/" + getBaseName(item.fileName);
-        fsModule.existsSync(archivePath) || (missingItems.push(item), extractDownloadedItems(itemIndex + 1)); var archiveBaseName = getNameWithoutExtension(archivePath),
-          extractFolder = pathModule ? pathModule.join(tempFolder, archiveBaseName) : tempFolder + "/" + archiveBaseName;
-        fsModule.existsSync(extractFolder) || mkdirP.sync(extractFolder);
-        updateLoadingProgress("Preparing " + workshopItems[itemIndex].title + " " + Math.round((itemIndex + 1) / workshopItems.length / 2 * 100 + 50) + "%");
-        steamApi.Utils.extractArchive(archivePath, extractFolder, "", function() { greenworks.onGoing = !0;
-          installExtractedArchive(archivePath, modsFolder, extractFolder, workshopItems, itemIndex) }, function(error) { greenworks.onGoing = !0;
-          missingItems.push(item);
-          extractDownloadedItems(workshopItems, itemIndex + 1) }) } }
-
-    function installExtractedArchive(archivePath, targetModsFolder, extractFolder, workshopItems, itemIndex) {
-      greenworks.onGoing = !0;
-      var extractedFolders = getSubFolders(extractFolder),
-        extractedFolderName = getFolderName(extractedFolders[0]);
-      extractFolder = pathModule ? pathModule.join(extractFolder, extractedFolderName) : extractFolder + "/" + extractedFolderName;
-      var targetFolder = pathModule ? pathModule.join(targetModsFolder, extractedFolderName) : targetModsFolder + "/" + extractedFolderName;
-      archivePath = getNameWithoutExtension(archivePath);
-      archivePath = archivePath.substr(0, archivePath.indexOf("_"));
-      targetFolder = extractedFolderName.substr(0, archivePath.length + 1) != archivePath + "_" ? pathModule ? pathModule.join(targetModsFolder, archivePath + "_" + extractedFolderName) : targetModsFolder + "/" + archivePath + "_" + extractedFolderName : pathModule ? pathModule.join(targetModsFolder, extractedFolderName) : targetModsFolder + "/" + extractedFolderName;
-      (workshopItems[itemIndex].hasChanged || workshopItems[itemIndex].isNew) && deleteFolderRecursive(targetFolder);
-      null == steamApi.Utils.move && (steamApi.Utils.move = function(sourcePath, targetPath, onSuccess, onError) { fsModule.rename(sourcePath, targetPath, function(error) { error ? onError && onError(error) : onSuccess && onSuccess() }) });
-      steamApi.Utils.move(extractFolder, targetFolder);
-      extractDownloadedItems(workshopItems, itemIndex + 1)
-    }
-
-    function synchronizeItems(response) {
-      var workshopItems = [];
-      response && (workshopItems = response.items ? response.items : response);
-      if (response = workshopItems) {
-        for (var installedFolders = getSubFolders(modsFolder + "/"), staleFolders = [], folderName = "", folderIndex = 0; folderIndex < installedFolders.length; folderIndex++) {
-          folderName = getFolderName(installedFolders[folderIndex]);
-          if (0 < response.length)
-            for (var itemIndex = 0; itemIndex <
-              response.length; itemIndex++)
-              if (getNameWithoutExtension(response[itemIndex].fileName).toLowerCase() == folderName.toLowerCase()) { folderName = ""; break } 0 < folderName.length && staleFolders.push(getBaseName(folderName))
-        }
-        response = staleFolders
-      } else response = [];
-      if (0 < response.length)
-        for (staleFolders = staleFolders = "", installedFolders = 0; installedFolders < response.length; installedFolders++) { greenworks.onGoing = !0;
-          staleFolders = ugcFolder + "/" + response[installedFolders] + ".zip";
-          deleteFile(staleFolders); if (staleFolders = greenworks.readPackageJsonAsObject(modsFolder + "/" + response[installedFolders])) ModSupport.disableMod({ id: staleFolders.id, active: !0 }), DataStore.commit && DataStore.commit();
-          staleFolders = modsFolder + "/" + response[installedFolders];
-          staleFolders = pathModule ? pathModule.resolve(staleFolders) : staleFolders;
-          deleteFolderRecursive(staleFolders) } 0 < workshopItems.length ? extractDownloadedItems(workshopItems, 0) : finishSynchronization()
-    }
-
-    function finishWithError(message) { reportError(message, !0) }
-
-    function updateSynchronizeProgress(progress) {
-      var percentText = "";
-      progress && (progress.reason && (percentText += "(" + progress.reason + ") "), percentText += progress.value && "undefined" != progress.value ? Math.round(progress.value /
-        2) + "%" : "0%");
-      updateLoadingProgress(percentText);
-      greenworks.onGoing = !0
-    }
-
-    function finishSynchronization() { if (!greenworks.skipped && !greenworks.finished) { ModSupport.init();
-        greenworks.onGoing = !0; if (0 < missingItems.length) { for (var message = "The following workshop mods could not be found, extracted or loaded:".localize() + "<br><br>", itemIndex = 0; itemIndex < missingItems.length; itemIndex++) message += missingItems[itemIndex].title + "<br>" + missingItems[itemIndex].fileName + "<br><br>";
-          CustomAlert.warn(message) } greenworks.finished = !0;
-        $("#greenworksLoading").remove();
-        deleteFolderRecursive(tempFolder) } }
-
-    function ensureFolders() { try { greenworks.onGoing = !0, fsModule.existsSync(ugcFolder) || mkdirP.sync(ugcFolder), fsModule.existsSync(modsFolder) || mkdirP.sync(modsFolder), fsModule.existsSync(tempFolder) || mkdirP.sync(tempFolder) } catch (error) { reportError(error, !1) } }
-
-    function createThumbnail(imagePath, outputFolder, onSuccess, onError) {
-      var imageUri = toFileUri(imagePath),
-        imageBaseName = getNameWithoutExtension(imagePath),
-        imageElement = new Image;
-      imageElement.onload = function() {
-        var thumbCanvas = document.createElement("canvas"),
-          thumbContext = thumbCanvas.getContext("2d");
-        thumbCanvas.width = 120;
-        thumbCanvas.height = 120;
-        thumbContext.fillStyle = "#000000";
-        thumbContext.globalAlpha = 0;
-        thumbContext.fillRect(0, 0, 120, 120);
-        thumbContext.globalAlpha = 1;
-        var sourceCanvas = document.createElement("canvas"),
-          sourceContext = sourceCanvas.getContext("2d");
-        sourceCanvas.width = this.width;
-        sourceCanvas.height = this.height;
-        var scaledHeight = this.height / this.width * 120;
-        sourceContext.drawImage(imageElement, 0, 0);
-        resizeCanvasHermite(sourceCanvas, this.width, this.height, 120, scaledHeight);
-        thumbContext.drawImage(sourceCanvas, 0.5 * thumbCanvas.width - 0.5 * sourceCanvas.width, 0.5 * thumbCanvas.height - 0.5 * sourceCanvas.height);
-        var pngData = thumbCanvas.toDataURL("image/png"),
-          pngData = pngData.replace("data:image/png;base64,", ""),
-          pngData = new Buffer(pngData, "base64"),
-          thumbnailPath = outputFolder + "/" + imageBaseName + "-Thumbnail.png";
-        fsModule.writeFile(thumbnailPath, pngData, function(error) { error ? onError && onError(error) : onSuccess && onSuccess(thumbnailPath) })
-      };
-      imageElement.src = imageUri
-    }
-
-    function resizeCanvasHermite(canvas, sourceWidth, sourceHeight, targetWidth, targetHeight) {
-      Date.now();
-      for (var sourceImage = canvas.getContext("2d").getImageData(0, 0, sourceWidth, sourceHeight), targetImage = canvas.getContext("2d").getImageData(0, 0, targetWidth, targetHeight), sourceData = sourceImage.data, targetData = targetImage.data, scaleX = sourceWidth / targetWidth, scaleY = sourceHeight / targetHeight, radiusX = Math.ceil(scaleX / 2), radiusY = Math.ceil(scaleY / 2), targetY = 0; targetY < targetHeight; targetY++)
-        for (var targetX = 0; targetX < targetWidth; targetX++) {
-          for (var targetOffset = 4 * (targetX + targetY * targetWidth), sampleWeight = 0, colorWeight = 0, alphaWeight = 0, red = 0, green = 0, blue = 0, alpha = 0, centerY = (targetY + 0.5) * scaleY, sourceY = Math.floor(targetY * scaleY); sourceY < (targetY + 1) * scaleY; sourceY++)
-            for (var centerX = (targetX + 0.5) * scaleX, distanceY = Math.abs(centerY - (sourceY +
-                0.5)) / radiusY, distanceY = distanceY * distanceY, sourceX = Math.floor(targetX * scaleX); sourceX < (targetX + 1) * scaleX; sourceX++) { var distanceX = Math.abs(centerX - (sourceX + 0.5)) / radiusX,
-                sampleWeight = Math.sqrt(distanceY + distanceX * distanceX); - 1 <= sampleWeight && 1 >= sampleWeight && (sampleWeight = 2 * sampleWeight * sampleWeight * sampleWeight - 3 * sampleWeight * sampleWeight + 1, 0 < sampleWeight && (distanceX = 4 * (sourceX + sourceY * sourceWidth), alpha += sampleWeight * sourceData[distanceX + 3], alphaWeight += sampleWeight, 255 > sourceData[distanceX + 3] && (sampleWeight = sampleWeight * sourceData[distanceX + 3] / 250), red += sampleWeight * sourceData[distanceX], green += sampleWeight * sourceData[distanceX + 1], blue += sampleWeight * sourceData[distanceX + 2], colorWeight += sampleWeight)) } targetData[targetOffset] = red / colorWeight;
-          targetData[targetOffset + 1] = green / colorWeight;
-          targetData[targetOffset + 2] = blue / colorWeight;
-          targetData[targetOffset + 3] = alpha / alphaWeight
-        }
-      canvas.getContext("2d").clearRect(0, 0, Math.max(sourceWidth, targetWidth), Math.max(sourceHeight, targetHeight));
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      canvas.getContext("2d").putImageData(targetImage, 0, 0)
-    }
-
-    function createArchiveAndPublish(options, onProgress, onSuccess) {
-      options = $.extend({ outputFile: "", folder: "", name: "", image: "", desc: "" }, options);
-      steamApi.Utils.createArchive(options.outputFile,
-        options.folder, "", 9,
-        function() { steamApi.ugcPublish(options.outputFile, options.name, options.desc, options.image, function(result) { onSuccess && onSuccess(result) }, function(message) { onProgress && onProgress(message) }, function(message) { onProgress && onProgress("Please wait...".localize()) }) },
-        function(error) { onProgress && onProgress(e);
-          reportError(error, !1) })
-    }
-
-    function createArchiveAndPublishUpdate(options, onProgress, onSuccess) {
-      options = $.extend({ name: "", desc: "", image: "", folder: "", publishedFileId: 0, outputFile: "" }, options);
-      var publishUpdate = function(archivePath) { steamApi.ugcPublishUpdate(options.publishedFileId, archivePath, options.name, options.desc, options.image, function(result) { onSuccess && onSuccess() }, function(message) { onProgress && onProgress(message) }, function(message) { onProgress && onProgress("Please wait...".localize()) }) };
-      "" != options.folder.trim() ? steamApi.Utils.createArchive(options.outputFile,
-        options.folder, "", 9,
-        function() { publishUpdate(options.outputFile) },
-        function(error) { onProgress && onProgress(error);
-          reportError(error, !1) }) : publishUpdate("")
-    }
-    var MAX_DELETE_RETRIES = 10,
-      greenworks = Greenworks,
-      pathModule = require("path"),
-      appRoot = pathModule ? pathModule.dirname(process.execPath) : "",
-      osxFrameworkSuffix = "/Contents/Frameworks/node-webkit"; - 1 < appRoot.lastIndexOf(osxFrameworkSuffix) ? appRoot = appRoot.substr(0, appRoot.lastIndexOf(osxFrameworkSuffix)) + "/Contents/Resources/app.nw" : (osxFrameworkSuffix = "/Contents/Frameworks/nwjs Framework.framework", -1 < appRoot.lastIndexOf(osxFrameworkSuffix) && (appRoot = appRoot.substr(0, appRoot.lastIndexOf(osxFrameworkSuffix)) + "/Contents/Resources/app.nw"));
-    var ugcFolder = pathModule ? pathModule.resolve(appRoot + "/ugc/") : "./ugc/",
-      modsFolder = pathModule ? pathModule.resolve(appRoot + "/mods_ws/") : "./mods_ws/",
-      tempFolder = pathModule ? pathModule.resolve(appRoot +
-        "/temp/") : "./temp/",
-      fsModule = require("fs"),
-      steamApi = Steam.api,
-      missingItems = [];
-    // Lấy tên file workshop; `stripExtension` trả tên không có đuôi.
-    greenworks.extractFilename = function(filePath, stripExtension) { return stripExtension ? getNameWithoutExtension(filePath) : getBaseName(filePath) };
-    // Mở overlay Steam Workshop, có thể truyền publishedFileId để mở item cụ thể.
-    greenworks.showOverlay = function() { greenworks.available && (0 < arguments.length ? steamApi.ugcShowOverlay(arguments[0]) : steamApi.ugcShowOverlay()) };
-    // Đóng gói folder mod và publish item Workshop mới.
-    greenworks.createArchiveAndPublish = function(options, onProgress, onSuccess) {
-      if (greenworks.available) {
-        options = $.extend({ name: "", desc: "", image: "", folder: "", createImage: !0, updateJson: !0 }, options);
-        var steamId = steamApi.getSteamId(),
-          folderName = getFolderName(options.folder),
-          accountId = "" + steamId.accountId,
-          archivePath = steamId.isValid ? folderName.substr(0, accountId.length + 1) != accountId + "_" ? pathModule.join(tempFolder, (steamId.isValid ? accountId + "_" : "") + getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder,
-            getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, +getFolderName(options.folder) + ".zip"),
-          outputFile = pathModule ? pathModule.resolve(archivePath) : archivePath,
-          sourceFolder = pathModule ? pathModule.resolve(options.folder) : options.folder,
-          packageJson = "undefined" !== typeof greenworks.readPackageJsonAsObject(sourceFolder) ? greenworks.readPackageJsonAsObject(sourceFolder) : void 0;
-        options.updateJson = options.updateJson && "undefined" !== typeof packageJson;
-        !0 === options.updateJson && (packageJson.name = options.name, packageJson.description = options.desc);
-        ensureFolders();
-        !0 === options.createImage && options.image && "" != options.image.trim() ? createThumbnail(options.image, sourceFolder, function(thumbnailPath) {!0 === options.updateJson && (packageJson.image = getBaseName(thumbnailPath), writePackageJson(sourceFolder, packageJson));
-          createArchiveAndPublish({ outputFile: outputFile, folder: sourceFolder, name: options.name, desc: options.desc, image: options.image }, onProgress, onSuccess) }, function(error) {
-          onProgress && onProgress(e);
-          reportError(error, !1)
-        }) : (!0 === options.updateJson && writePackageJson(sourceFolder, packageJson), createArchiveAndPublish({ outputFile: outputFile, folder: sourceFolder, name: options.name, desc: options.desc, image: options.image }, onProgress, onSuccess))
-      }
-    };
-    // Đóng gói folder mod và cập nhật item Workshop đã publish.
-    greenworks.createArchiveAndPublishUpdate = function(options, onProgress, onSuccess) {
-      if (greenworks.available) {
-        options = $.extend({ name: "", desc: "", image: "", pid: "", folder: "", createImage: !0, updateJson: !0 }, options);
-        var steamId = steamApi.getSteamId(),
-          accountId = "" + steamId.accountId,
-          archivePath = "",
-          outputFile = "",
-          sourceFolder = "";
-        "" != options.folder.trim() && (archivePath = getFolderName(options.folder), archivePath = steamId.isValid ? archivePath.substr(0, accountId.length + 1) != accountId + "_" ? pathModule.join(tempFolder, (steamId.isValid ? accountId + "_" : "") + getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, getFolderName(options.folder) + ".zip") : pathModule.join(tempFolder, +getFolderName(options.folder) + ".zip"), outputFile =
-          pathModule ? pathModule.resolve(archivePath) : archivePath, sourceFolder = pathModule ? pathModule.resolve(options.folder) : options.folder);
-        var packageJson = "undefined" !== typeof greenworks.readPackageJsonAsObject(sourceFolder) ? greenworks.readPackageJsonAsObject(sourceFolder) : void 0;
-        options.updateJson = options.updateJson && "undefined" !== typeof packageJson;
-        !0 === options.updateJson && (packageJson.name = options.name, packageJson.description = options.desc);
-        ensureFolders();
-        !0 === options.createImage && "" != options.image.trim() && "" != options.folder.trim() ? createThumbnail(options.image, sourceFolder, function(thumbnailPath) {!0 === options.updateJson && (packageJson.image = getBaseName(thumbnailPath), writePackageJson(sourceFolder, packageJson));
-          createArchiveAndPublishUpdate({ name: options.name, desc: options.desc, image: options.image, folder: sourceFolder, publishedFileId: options.pid, outputFile: outputFile }, onProgress, onSuccess) }, function(error) { onProgress && onProgress(e);
-          reportError(error, !1) }) : (!0 ===
-          options.updateJson && writePackageJson(sourceFolder, packageJson), createArchiveAndPublishUpdate({ name: options.name, desc: options.desc, image: options.image, folder: sourceFolder, publishedFileId: options.pid, outputFile: outputFile }, onProgress, onSuccess))
-      }
-    };
-    // Danh sách item Workshop đã publish bởi user hiện tại.
-    greenworks.getPublishedItems = function(onSuccess) { greenworks.available && steamApi.ugcGetUserItems(0, 0, 3, function(result) { onSuccess && onSuccess(result.items) }, function(error) {}, function(progress) {}) };
-    greenworks.onGoing = !1;
-    greenworks.finished = !1;
-    greenworks.skipped = !1;
-    greenworks.skipVisible = !1;
-    // Bỏ qua đồng bộ Workshop và khởi tạo ModSupport ngay.
-    greenworks.skipSync = function() { finishSynchronization();
-      greenworks.skipped = !0 };
-    // Watchdog hiển thị nút skip nếu đồng bộ không còn báo tiến độ.
-    greenworks.checkIfOngoing = function() {
-      if (!greenworks.finished) {
-        if (greenworks.onGoing) greenworks.onGoing = !1;
-        else if (!greenworks.skipVisible) {
-          var skipButton = $("#skipSyncButton");
-          skipButton && (skipButton.show().removeClass("hidden").addClass("show"),
-            greenworks.skipVisible = !0)
-        }
-        setTimeout(greenworks.checkIfOngoing, 2E3)
-      }
-    };
-    // Điểm vào lúc splash: xoá temp, tạo folder và gọi Steam sync UGC.
-    greenworks.synchronize = function() { try { setTimeout(greenworks.checkIfOngoing, 2E3), missingItems = [], deleteFolderRecursive(tempFolder), ensureFolders(), greenworks.available ? steamApi.ugcSynchronizeItems(ugcFolder, synchronizeItems, finishWithError, updateSynchronizeProgress) : finishSynchronization() } catch (error) { reportError(error, !0) } };
-    // Hủy subscribe Workshop item.
-    greenworks.unsubscribe = function(itemId, onSuccess, onError) { greenworks.available && steamApi.ugcUnsubscribe(itemId, function(result) { onSuccess(result) }, function(error) { onError(error) }) };
-    // Đọc package.json của mod; thử UTF-8, UTF-16LE rồi ASCII để chịu các file user tạo thủ công.
-    greenworks.readPackageJsonAsObject = function(folderPath) {
-      folderPath = pathModule ? pathModule.resolve(folderPath + "/package.json") : folderPath + "/package.json";
-      if (fsModule.existsSync(folderPath)) {
-        var packageText = fsModule.readFileSync(folderPath, "utf8"),
-          packageText = packageText.replace(/^\uFEFF/, "");
-        try { return JSON.parse(packageText) } catch (utf8Error) {
-          packageText = fsModule.readFileSync(folderPath,
-            "utf16le"), packageText = packageText.replace(/^\uFEFF/, "")
-        }
-        try { return JSON.parse(packageText) } catch (utf16Error) { packageText = fsModule.readFileSync(folderPath, "ascii") }
-        try { return JSON.parse(packageText) } catch (asciiError) { console.log("Could not parse JSON at " + folderPath + ". The system reported: " + asciiError) }
-      }
-    };
-    greenworks.available = !1;
-    pathModule && fsModule && mkdirP && steamApi ? greenworks.available = steamApi.initAPI() : reportError("Greenworks requirements missing!".localize(), !0)
-  })()
-};
 
 /**
  * FeatureRegistry — điểm mở rộng cho tính năng mới (research, platform, mission…).

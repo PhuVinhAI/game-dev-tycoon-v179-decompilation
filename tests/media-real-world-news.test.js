@@ -15,22 +15,6 @@ describe('Tin tức timeline theo tên thật', () => {
     expect(notifications[0].text).not.toContain('Dinkey King');
   });
 
-  it('có mốc tin Steam/phân phối số trên timeline PC', () => {
-    const ctx = loadMediaRuntime();
-    const company = createCompany(ctx, '15/2/1');
-
-    const notifications = ctx.Media.getScheduledNotifications(company);
-
-    expect(notifications).toHaveLength(1);
-    expect(notifications[0]).toMatchObject({
-      header: 'Industry News',
-      type: 'IndustryNews',
-      image: './images/platforms/superb/PC-3.png',
-    });
-    expect(notifications[0].text).toContain('Steam');
-    expect(notifications[0].text).toContain('digital distribution');
-  });
-
   it('không còn helper vá tên thật ở runtime', () => {
     const ctx = loadMediaRuntime();
 

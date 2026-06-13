@@ -353,8 +353,7 @@ var CharacterOverlay = function(character) {
         },
         playPongSound = function() { startGameId == GameManager.gameId && 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("pong", 0.5) };
       createjs.Tween.get(this).wait(500).call(playPing).wait(720).call(playPongSound).wait(650).call(playPing).wait(1100).call(playPongSound).wait(300).call(playPing).wait(850).call(playPing).wait(500).call(playPongSound).wait(650).call(playPing).wait(1100).call(playPongSound).wait(200).call(playPing).wait(2E3).call(function() { Achievements.activate(Achievements.lvl1EasterEgg);
-        GameManager.checkAchievements() });
-      ghg4.ghg5("pong played")
+        GameManager.checkAchievements() })
     }
   };
   // Gói trạng thái mọi animation để lưu vào character.visualData (đi vào save game).

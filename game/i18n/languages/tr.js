@@ -296,11 +296,6 @@ Languages["tr"] = {
       "translation": "Yeni bir oyun firmasını destekle. Oyunu satın al."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Greenheart Games'i opsiyonel destekçi paketini satın alarak destekle."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Hayran"
@@ -452,11 +447,6 @@ Languages["tr"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Atlamayın"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "{0} üzerinde nakit elde ettin!\nGenellikle daha büyük bir ofise hareket ederek şirketi büyütmemiz gerektiğini önerebilirdim ama ne yazık ki lite sürümünde kullanılabilir herhangi bir büyük ofis bulunmuyor.{n}Oyuna 4 yıl daha devam edebilirsin ve bittiğinde ne kadar para ile fan kazandığını görebilirsin."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["tr"] = {
       "translation": "Gizlilik Politikası (çevrimiçi)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Kısıtlı Sürüm <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Deneme <<"
     },
@@ -1630,11 +1616,6 @@ Languages["tr"] = {
     {
       "value": "trial",
       "translation": "deneme"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} sürüm"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["tr"] = {
     {
       "value": "Online play",
       "translation": "Çevrimiçi oyna"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Buluta kaydet"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["tr"] = {
       "translation": "Mağaza Hatası"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Görünüşe göre tam sürüm uygulama için mağaza sayfasına gitmeyi denerken bir şeyler ters gitti.\nLütfen tekrar deneyin ve sorun devam ederse lütfen bizimle iletişime geçin {0} ya da Windows Mağazasında manüel olarak Game Dev Tycoon'ı arayın."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "{0} versiyonunun sonuna ulaştın.\nEğer bu zamana kadar gördüklerini beğendiysen kesinlikle tam sürüme göz atmalısın. Aşağıda tam sürümde seni neler beklediğini görebilirsin."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Eğer tam oyun kilidini açarsanız var olan oyunu oynamaya devam edebilirsiniz.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Tam sürüm oyuna git .."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Tam oyunun kilidini aç ..."
-    },
-    {
       "value": "Cash",
       "translation": "Nakit"
     },
@@ -4559,14 +4516,6 @@ Languages["tr"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "En fazla kullanılan tarz ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "{0} versiyonunu oynadığınız için teşekkür ederiz.\nŞuana kadar gördüğünüzden memnun kaldıysanız ozaman kesinlikle tam sürümü denemelisiniz."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Eğer oyunu satın alırsanız daha önceden başlamış olduğunuz oyunu oynamaya devam edebilirsiniz."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["tr"] = {
       "translation": "Gerçekten bu oyun üzerine yazmak istiyor musunuz?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Tam oyunda olan özelliklerden bazıları"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Şirketinizi daha büyük bir ofise taşıyın."
     },
@@ -5084,10 +5029,6 @@ Languages["tr"] = {
       "translation": "Ve çok daha fazlası!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Tam Oyun kilidini kaldır ..."
-    },
-    {
       "value": "Final Score",
       "translation": "Final Skoru"
     },
@@ -5100,10 +5041,6 @@ Languages["tr"] = {
       "translation": "Bize geri bildirim gönder"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Geri bildirim yapmak ya da bazı sorunları bildirmek mi istiyorsun? Bize support@greenheartgames.com adresinden elektronik posta gönderebilirsin - Her elektronik postayı cevaplayamayabiliriz ama bize gönderdiğiniz herşeyi okuyoruz ve dikkate alıyoruz."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Geri bildirim gönder ..."
     },
@@ -5112,20 +5049,12 @@ Languages["tr"] = {
       "translation": "Oylama ve İnceleme"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Eğer oyunu sevdiysen lütfen mağazada bize puan ver. Eğer bir sorunu bildirmek istersen bunu lütfen mağaza puanı olarak yapma. Çünkü bunlara cevap veremeyiz."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Oylama ve İnceleme ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Paranla oy ver"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Eğer oyun için biraz daha para ödemek veya gelecekte oyun çıkarmaya devam etmemize yardımcı olmak istersen aşağıdaki destek paketlerinden birini alabilirsin. Böylece bağımsız çalışmamıza ufak bir katkı yapmış olursun. Bu oyun içinde herhangi bir yetenek açmanı sağlamaz ve tamamen opsiyoneldir. Gerçi bir başarım kazanacaksın :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["tr"] = {
     {
       "value": "Save failed",
       "translation": "Kayıt başarısız oldu"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Steam buluttan ayarlar yüklenemedi"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Steam buluta kaydedilemedi"
     },
     {
       "value": "Could not save settings",
@@ -5620,10 +5541,6 @@ Languages["tr"] = {
       "translation": "Genel olarak, bunun satışlar üzerinde olumsuz bir etkisi oldu."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Steam yükleme başarısız oldu"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombiler"
@@ -5661,14 +5578,6 @@ Languages["tr"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Oyun Rapoları"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Steam Anahtarı Edinin"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Windows Store'dan uygulamayı aldığını doğrulanamadı."
     },
     {
       "value": "Generate game report...",
@@ -5809,14 +5718,6 @@ Languages["tr"] = {
       "translation": "Yükleme başarısız"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Steam cloud'a bu ayarları kaydedemiyor"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Steam buluttan yüklenemedi"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Uzaktan ayarlar yüklenemedi"
     },
@@ -5923,10 +5824,6 @@ Languages["tr"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Sunucudan yanıt yok. Lütfen sonra tekrar deneyin."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Windows Store'dan uygulama makbuzu alınamadı."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["tr"] = {
       "translation": "Eğer öğretici mesajları gözden geçirmek isterseniz, o zaman Yardım menüsünden bunu yapabilirsiniz.Yardım menüsüne ve diğer seçeneklere örneğin kaydetme, kayıtlı bir oyun yüklemek veya yeni bir oyun oluşturma gibi özelliklere erişmek için sadece ESC tuşuna basın."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Mevcut kaydettiğiniz oyun ile Steam Bulutta saklanan birbirinden farklı gibi görünüyor. Hangisini yüklemek ister misiniz?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Bulut"
@@ -6205,10 +6098,6 @@ Languages["tr"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Yerel"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Not: Eğer Steam üzerinden oynuyorsanız, oyunu bir kez kaydettiğinizde Steam Bulutu devre dışı olmadığı sürece, yeni dosyalar hem yerel hem de Bulut içinde saklanır."
     },
     {
       "value": "Moderators",
@@ -6309,14 +6198,6 @@ Languages["tr"] = {
     {
       "value": "There is a mismatch between the mods used in this save game and the mods you currently have active:",
       "translation": "Bu kayıtlı oyunda kullandığınız modlarla şu anda aktif olan modlar arasında bir uyumsuzluk var:"
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Bu kayıt yuvası bozulmuş, buna başarısız bir bulut eşitlemesi sebep olmuş olabilir. Oyununuzu Steam cloud ile eşitleyin ve tekrar deneyin."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Bu kayıt yuvası bozulmuş, buna başarısız bir bulut eşitlemesi sebep olmuş olabilir. Lütfen bu sorunu Microsoft Support'a bildirin."
     },
     {
       "value": "This save slot is corrupt, please try restarting your game.",
@@ -6528,14 +6409,6 @@ Languages["tr"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Kendi oyun konsolunuz artık piyasada. Oyun konsolları karmaşık makinelerdir ve onlardan çokça satarsanız bazılarının onarım gerektirmesi çok normaldir.{n}Konsolunuz satıştayken donanım ekibinizin bakım noktalarıyla ilgilenmesi gerekecektir. Konsolun kalitesine ve kaç konsol sattığınıza bağlı olarak bu noktalar her hafta değişir.{n}Bakım işlemleriyle ilgilenebilmeleri için donanım laboratuvarınıza yeterince bütçe ayırdığınızdan emin olun, aksi takdirde konsolların onarımı çok uzun süreceğinden müşterileriniz mutsuz olacaklardır. Ekranın sağ tarafındaki konsol satışları grafiğinden ekibinizin nasıl bir iş çıkardığını görebilirsiniz."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Cihazınızda kayıtlı oyununuz ile bulutta kayıtlı oyununuz farklı gibi görünüyor. Hangisini yüklemek istiyorsunuz?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Not: Oyunu kaydettiğinizde, kaydedilen yeni dosya hem cihazınızda hem de bulutta saklanacaktır."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7289,7 +7162,6 @@ Languages["tr"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo Hesabın için kimlik doğrulaması yapılamadı. Lütfen tekrar dene."
     }
-
   ]
 };
 Languages["tr_topContributors"] = "Baha Acur, Cenk Korkmaz, Fırat Dönmezer, Mehmet Ali Yeşildağ, Umut Cilak, Yiğit Tatlıpınar";

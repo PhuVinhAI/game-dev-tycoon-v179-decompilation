@@ -48,7 +48,6 @@
     if ("gameTitle" == id || hasClass(target, "releaseGameNameInput")) return "Tên game";
     if (hasClass(target, "engineTitleInput")) return "Tên engine";
     if (hasClass(target, "consoleName")) return "Tên console";
-    if (hasClass(target, "sharecodeInput")) return "Mã chia sẻ";
     if (target.placeholder) return target.placeholder;
     if (target.title) return target.title;
     return "Nhập nội dung"

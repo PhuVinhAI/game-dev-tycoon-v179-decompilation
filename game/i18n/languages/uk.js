@@ -296,11 +296,6 @@ Languages["uk"] = {
       "translation": "Підтримай ранню роботу. Придбай гру."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Підтримайте Greenheart Games купивши допоміжний контент."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Фанат"
@@ -452,11 +447,6 @@ Languages["uk"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Не пропускати"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Ви накопичили понад {0} готівкою!\nЯ б порадив вам переїхати до більш просторого офісу для росту компанії, однак в демо-версії така можливість не передбачається.{n}Ви можете продовжити гру до настання 4-го року, щоб побачити скільки вам вдасться накопичити грошей і скільки фанів ви набудете."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["uk"] = {
       "translation": "Політика конфіденційності (онлайн)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Демо-версія <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Демо <<"
     },
@@ -1630,11 +1616,6 @@ Languages["uk"] = {
     {
       "value": "trial",
       "translation": "демо"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} версія"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["uk"] = {
     {
       "value": "Online play",
       "translation": "Онлайнова гра"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Збереження в хмарі"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["uk"] = {
       "translation": "Помилка магазину"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Схоже, щось пішло не так під час спроби відвідати сторінку повної версії додатку у магазині.\nБудь ласка, спробуйте ще раз і в разі, якщо проблема не вирішиться, зв'яжіться з нами ({0}) або знайдіть Game Dev Tycoon в Windows Store власноруч."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Ви дійшли до кінця {0} версії.\nЯкщо те, що ви побачили, вам сподобалося, обов'язково спробуйте повну версію гри. Нижче ви можете коротко ознайомитись з тим, що чекає на вас далі."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>При розблокуванні повної версії Game Dev Tycoon вам не доведеться починати все спочатку - ви зможете продовжити поточну гру</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Перейти до повної версії гри..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Розблокувати повну версію гри ..."
-    },
-    {
       "value": "Cash",
       "translation": "Готівка"
     },
@@ -4559,14 +4516,6 @@ Languages["uk"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Улюблений жанр ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Дякуємо вам за гру в {0} версію.\nЯкщо вам сподобалась гра, то точно варто спробувати повну версію."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Після розблокування повної версії ви зможете продовжити розпочату ігрову сесію."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["uk"] = {
       "translation": "Ви справді хочете перезаписати цю гру?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Деякі можливості повної версії гри"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Переїдьте до більшого офісу."
     },
@@ -5084,10 +5029,6 @@ Languages["uk"] = {
       "translation": "І багато чого іншого!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Розблокувати повну версію гри..."
-    },
-    {
       "value": "Final Score",
       "translation": "Підсумковий рахунок"
     },
@@ -5100,10 +5041,6 @@ Languages["uk"] = {
       "translation": "Надішліть нам повідомлення"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Хочете повідомити про помилку чи просто зв'язатись з нами? Надішліть нам листа на адресу: support@greenheartgames.com. Хоча ми не в змозі відповідати на кожне повідомлення, ми завжди читаємо та обговорюємо все, що нам пишуть."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Надіслати повідомлення..."
     },
@@ -5112,20 +5049,12 @@ Languages["uk"] = {
       "translation": "Оцінка та відгуки"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Якщо вам сподобалась гра, залиште, будь ласка, відгук про неї в магазині. Якщо ви хочете задати нам питання, не робіть цього через систему відгуків в магазині, інакше ми не зможемо відповісти вам."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Залишити оцінку та відгук..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Голосуйте вашим гаманцем"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Якщо ви маєте бажання заплатити трохи більше за цю гру або ж просто хочете допомогти нам у нашій справі, щоб ми могли і надалі випускати ігри для вас, придбайте один із наведених нижче пакетів підтримки. Тим самим ви підтримаєте невелику команду незалежних розробників. Це не розблокує ніякі додаткові ігрові можливості і є цілковито добровільною справою. Хоча досягнення ви все ж таки отримаєте :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["uk"] = {
     {
       "value": "Save failed",
       "translation": "Не вдалося зберегти"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Не вдалось вивантажити налаштування із Steam Cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Не вдалось зберегти гру в Steam Cloud"
     },
     {
       "value": "Could not save settings",
@@ -5620,10 +5541,6 @@ Languages["uk"] = {
       "translation": "Загалом це негативно позначилось на продажах."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Помилка ініціалізації Steam"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Зомбі"
@@ -5661,14 +5578,6 @@ Languages["uk"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Ігрові звіти"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Здобудь ключ Steam"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Неможливо підтвердити чек додатку з Windows Store."
     },
     {
       "value": "Generate game report...",
@@ -5809,14 +5718,6 @@ Languages["uk"] = {
       "translation": "Завантаження не вдалося"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Неможливо зберегти налаштування на Steam Cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Неможливо завантажити зі Steam Cloud"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Неможливо завантажити віддалені налаштування"
     },
@@ -5923,10 +5824,6 @@ Languages["uk"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Немає відповіді від сервера. Будь ласка, спробуйте пізніше."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Неможливо отримати чек додатку від Windows Store."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["uk"] = {
       "translation": "Ви можете в будь-який момент переглянути навчальні повідомлення в розділі 'Допомога' основного меню. Щоб отримати доступ до довідкового розділу та інших функцій, таких як збереження, завантаження та створення гри, натисніть ESC для виклику головного меню."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Ваше локальне збереження, здається, відрізняється від того, що зберігається в хмарі Steam Cloud. Яке б ви хотіли завантажити?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "З хмари"
@@ -6205,10 +6098,6 @@ Languages["uk"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "З комп'ютера"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Примітка: при збереженні гри новий файл збереження розміщується не тільки на вашому локальному диску, але і в хмарі Steam Cloud, поки ви не вимкнете цю функцію в Steam."
     },
     {
       "value": "Moderators",
@@ -6311,14 +6200,6 @@ Languages["uk"] = {
       "translation": "Існує невідповідність між модами, що використовуються у цій збереженій грі, та модами, які наразі є активними:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Цей слот збереження пошкоджено - ймовірно, через проблему синхронізації з хмарою (Steam Cloud). Будь ласка, оновіть синхронізацію із хмарою Steam і спробуйте завантажитись знову."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Цей слот для збережень пошкоджений через проблему з синхронізацією з хмарою. Будь ласка, повідомте про цю помилку в підтримку Microsoft."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "Слот для збереження пошкоджено! Будь ласка, перезапустіть гру."
     },
@@ -6329,14 +6210,6 @@ Languages["uk"] = {
     {
       "value": "Please wait...",
       "translation": "Зачекайте, будь ласка..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "Не відповідає вимогам Greenworks!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Майстерня Steam"
     },
     {
       "value": "Publish Mod",
@@ -6437,14 +6310,6 @@ Languages["uk"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "Помилка. Відсутній {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "Надавши це Steam, ви погоджуєтеся з"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "умовами використання майстерні Steam (Steam Workshop)"
     },
     {
       "value": "Tutorials",
@@ -6648,14 +6513,6 @@ Languages["uk"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Ваша ігрова консоль вийшла на ринок. Консолі — складні технічні прилади, і цілком природно, що іноді деякі з них виходять з ладу.{n}Поки тривають продажі, ваш апаратний відділ займається консолями, що потребують ремонту. Їх кількість змінюється щотижня, залежно від якості консолі та об'єму продажів.{n}Виділяйте апаратній лабораторії достатньо коштів, щоб вони могли впоратися з потоком несправних консолей, інакше клієнти будуть незадоволені занадто довгим очікуванням своїх консолей із ремонту. Графік у правій частині екрана показує стан справ із продажами консолей."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Версія, збережена на пристрої, відрізняється від версії, що збережена в хмарному сховищі. Яку з них завантажити?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Увага! Під час збереження гри її файл буде збережено і на пристрої, і в хмарному сховищі."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7409,7 +7266,6 @@ Languages["uk"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Не вдається автентифікувати ваш обліковий запис Nintendo. Повторіть спробу."
     }
-
   ]
 };
 Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavorskyi 'Virake', Oleksandr Velychko 'Xray_StyleZ'";

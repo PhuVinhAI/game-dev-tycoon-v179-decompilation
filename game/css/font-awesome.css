@@ -1,24 +1,6 @@
 ﻿/*!
  *  Font Awesome 3.0.2
- *  the iconic font designed for use with Twitter Bootstrap
- *  -------------------------------------------------------
- *  The full suite of pictographic icons, examples, and documentation
- *  can be found at: http://fortawesome.github.com/Font-Awesome/
- *
- *  License
- *  -------------------------------------------------------
- *  - The Font Awesome font is licensed under the SIL Open Font License - http://scripts.sil.org/OFL
- *  - Font Awesome CSS, LESS, and SASS files are licensed under the MIT License -
- *    http://opensource.org/licenses/mit-license.html
- *  - The Font Awesome pictograms are licensed under the CC BY 3.0 License - http://creativecommons.org/licenses/by/3.0/
- *  - Attribution is no longer required in Font Awesome 3.0, but much appreciated:
- *    "Font Awesome by Dave Gandy - http://fortawesome.github.com/Font-Awesome"
-
- *  Contact
- *  -------------------------------------------------------
- *  Email: dave@davegandy.com
- *  Twitter: http://twitter.com/fortaweso_me
- *  Work: Lead Product Designer @ http://kyruus.com
+ *  Runtime icon font subset used by the local game UI.
  */
 @font-face {
   font-family: 'FontAwesome';
@@ -401,8 +383,6 @@ ul.icons li [class*=" icon-"] {
 .icon-resize-horizontal:before    { content: "\f07e"; }
 
 .icon-bar-chart:before            { content: "\f080"; }
-.icon-twitter-sign:before         { content: "\f081"; }
-.icon-facebook-sign:before        { content: "\f082"; }
 .icon-camera-retro:before         { content: "\f083"; }
 .icon-key:before                  { content: "\f084"; }
 .icon-cogs:before                 { content: "\f085"; }
@@ -425,8 +405,6 @@ ul.icons li [class*=" icon-"] {
 .icon-check-empty:before          { content: "\f096"; }
 .icon-bookmark-empty:before       { content: "\f097"; }
 .icon-phone-sign:before           { content: "\f098"; }
-.icon-twitter:before              { content: "\f099"; }
-.icon-facebook:before             { content: "\f09a"; }
 .icon-github:before               { content: "\f09b"; }
 .icon-unlock:before               { content: "\f09c"; }
 .icon-credit-card:before          { content: "\f09d"; }
@@ -454,7 +432,6 @@ ul.icons li [class*=" icon-"] {
 
 .icon-group:before                { content: "\f0c0"; }
 .icon-link:before                 { content: "\f0c1"; }
-.icon-cloud:before                { content: "\f0c2"; }
 .icon-beaker:before               { content: "\f0c3"; }
 .icon-cut:before                  { content: "\f0c4"; }
 .icon-copy:before                 { content: "\f0c5"; }
@@ -497,9 +474,6 @@ ul.icons li [class*=" icon-"] {
 .icon-paste:before                { content: "\f0ea"; }
 .icon-lightbulb:before            { content: "\f0eb"; }
 .icon-exchange:before             { content: "\f0ec"; }
-.icon-cloud-download:before       { content: "\f0ed"; }
-.icon-cloud-upload:before         { content: "\f0ee"; }
-
 .icon-user-md:before              { content: "\f0f0"; }
 .icon-stethoscope:before          { content: "\f0f1"; }
 .icon-suitcase:before             { content: "\f0f2"; }

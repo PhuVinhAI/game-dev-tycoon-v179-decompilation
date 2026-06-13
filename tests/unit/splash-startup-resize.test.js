@@ -140,14 +140,11 @@ function createStartupSandbox() {
       },
     },
     UI: {
-      showMainMenuBanner() {},
       isPanelOpen() {
         return false;
       },
       hideAboutBadge() {},
     },
-    Greenworks: null,
-    ghg4: { init() {} },
     require() {
       throw new Error('require must not be called in WebView startup test');
     },

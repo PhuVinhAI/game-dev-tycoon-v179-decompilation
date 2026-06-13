@@ -2,10 +2,8 @@
  * GameFlags — cờ tính năng + hằng số cân bằng gameplay toàn cục (đóng băng).
  * Phải load TRƯỚC polyfills (String.log dùng ghg6).
  * - ghg6: chế độ debug/dev (phím tắt: ` pause, 1-5 tốc độ, S/L save-load)
- * - ghg7: bản trial/lite; IS_STEAM: bản phân phối Steam
+ * - ghg7/IS_STEAM: cờ phân phối cũ, bản local luôn tắt
  * - *_DURATION_FACTOR / *_POINTS_FACTOR: hệ số thời gian & điểm theo cỡ game
- * Các key trùng lặp phía dưới là override của bản Steam (quirk gốc — giữ nguyên,
- * key sau đè key trước trong object literal).
  */
 var GameFlags = {
   ghg6: !0,
@@ -41,13 +39,5 @@ var GameFlags = {
   SLOWDOWN_BASEIMAGE: !1,
   IS_STEAM: !1,
   G782: !1,
-  // ----- Override bản Steam (key trùng cố ý — bản fork bật ghg6 để debug) -----
-  ghg6: !0,
-  TUTORIAL_DISABLED: !1,
-  CONFERENCE_DISABLED: !1,
-  GAME_OVER_DISABLED: !1,
-  SHOW_FPS: !1,
-  ESC_MENU: !0,
-  IS_STEAM: !0,
 };
 GameFlags = Object.freeze(GameFlags);

@@ -136,11 +136,6 @@ Languages["zhcn"] = {
       "translation": "不要跳过"
     },
     {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "您的现金已经超过{0}！\n通常我会建议你应该搬到更大的办公室来扩大你的公司，但不幸的是精简版里没有空余的大办公室。{n}你仍然可以继续你的游戏直到第四年，看看到时候你会赢得多少现金和支持者。"
-    },
-    {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
       "translation": "恭喜你！你为自己制造了相当大的名气，而且存储了大量的现金。搬到一个新的办公室是壮大你的公司的下一步。我已经找到了一个位于科技园的完美的办公室。你希望将你的公司提升到下一个级别吗？"
     },
@@ -742,10 +737,6 @@ Languages["zhcn"] = {
       "translation": "版权政策（联机）"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">>试玩版<<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">>体验版<<"
     },
@@ -1312,11 +1303,6 @@ Languages["zhcn"] = {
     {
       "value": "trial",
       "translation": "试用版"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0}"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2042,10 +2028,6 @@ Languages["zhcn"] = {
     {
       "value": "Online play",
       "translation": "在线游戏"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "云端储存"
     },
     {
       "value": "MMO Support",
@@ -4167,26 +4149,6 @@ Languages["zhcn"] = {
       "translation": "应用商店错误"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "似乎运行错误,请尝试到应用商店页来支付完整应用.\n请重新尝试,如果问题仍存在请联系{0}或者在微软应用商店手动搜索游戏发展大亨."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "你完成了{0}版本.\n如果你喜欢你现在玩到的内容，那么无疑你将对完整的游戏敢兴趣.你能在下面发现一些简单的说明."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n\n<strong>如果你解锁的完整版，你能继续你已经开始的游戏.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "解锁完整版..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " 解锁完整的游戏..."
-    },
-    {
       "value": "Cash",
       "translation": "现金"
     },
@@ -4241,14 +4203,6 @@ Languages["zhcn"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "使用最多的类型({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "谢谢你游玩了{0}版本.\n如果你喜欢现在的内容请购买完整版."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "如果你解锁的完整的游戏你可以继续你开始了的游戏内容."
     },
     {
       "value": "coming soon",
@@ -4742,10 +4696,6 @@ Languages["zhcn"] = {
       "translation": "你真的想要重写这个游戏吗？"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "完整版游戏中的一些功能"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "将你的公司搬到更大的办公室."
     },
@@ -4766,10 +4716,6 @@ Languages["zhcn"] = {
       "translation": "还有更多！"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "解锁完整游戏..."
-    },
-    {
       "value": "Final Score",
       "translation": "最后得分"
     },
@@ -4782,10 +4728,6 @@ Languages["zhcn"] = {
       "translation": "给我们反馈"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "想给我们发送反馈和建议? 给我们发邮件吧 support@greenheartgames.com - 当然我们没法回复每份发给我们的邮件但是我们会阅读和考虑发给我们的所有内容."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "发送反馈..."
     },
@@ -4794,20 +4736,12 @@ Languages["zhcn"] = {
       "translation": "打分并评论"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "如果你喜欢这个游戏，请考虑在应用商店里给她打分。如果你想报告问题，请不要通过商店评价，因为我们无法回复您的问题。"
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "打分和评论 ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "用钱包来投票"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "如果你乐意多为这游戏多支付一些钱或者你想确保我们能在未来继续带给你新作，你可以购买下面的支持包。你会帮助一个小型的独立工作室开个好头。这些并不会带来游戏内的好处并且是完全自愿的。不过你会得到一个成就:)"
     },
     {
       "value": "Thank you for playing!",
@@ -5251,11 +5185,6 @@ Languages["zhcn"] = {
       "translation": "支持一个新兴公司。买这款游戏。"
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "通过购买可选支持包支持Greanheart Games。"
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "仰慕者"
@@ -5297,14 +5226,6 @@ Languages["zhcn"] = {
     {
       "value": "Save failed",
       "translation": "保存失败"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "无法从Steam云端读取数据"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "无法储存到Steam云端"
     },
     {
       "value": "Could not save settings",
@@ -5620,10 +5541,6 @@ Languages["zhcn"] = {
       "translation": "总的来说，这对销售有负面影响。"
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Steam初始化失败"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "僵尸"
@@ -5661,14 +5578,6 @@ Languages["zhcn"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "游戏报告"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "获取Steam Key"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "无法验证Windows应用商店的应用程序收据。"
     },
     {
       "value": "Generate game report...",
@@ -5809,14 +5718,6 @@ Languages["zhcn"] = {
       "translation": "读取失败"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "无法在steam cloud保存设置"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "无法从steam cloud读取"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "无法读取远程设置"
     },
@@ -5923,10 +5824,6 @@ Languages["zhcn"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "服务器没有响应。请稍后再试。"
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "无法从Windows商店获得应用回执。"
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",

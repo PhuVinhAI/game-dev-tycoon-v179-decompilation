@@ -175,7 +175,6 @@
     $("#saveView").dialog("close");
     $("#newGameView").dialog("close");
     $("#overwriteGameDialog").dialog("close");
-    $("#createShareCodeWindow").dialog("close");
     UI.closeContextMenu()
   };
   // Danh sách save hiện có; mỗi thẻ có thể load hoặc mở context menu upload/download/delete.
@@ -195,7 +194,8 @@
         saveElement.find(".saveSlotOptions").clickExcl(function(event) {
           Sound.click();
           event.stopPropagation();
-          UI.showSaveSlotContextMenu(event, slotId, saveHeader)
+          UI.showContextMenu([{ label: "Delete".localize("menu item"), icon: "./images/context menu icons/icon_save_delete.svg", action: function() { Sound.click();
+              UI.deleteSaveSlot(slotId) } }], { x: event.screenX, y: event.screenY })
         })
       })(saveGame, saveElementNode.saveGame)
     }

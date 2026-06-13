@@ -931,7 +931,7 @@ body {
 }
 
 .featureDurationPreviewWrapper {
-	/*word spacing to counteract inline-block margin issue: http://stackoverflow.com/questions/1833734/display-inline-block-extra-margin*/
+	/*word spacing to counteract inline-block margin issue*/
 	word-spacing: -1em;
 	text-align: center;
 }
@@ -1498,7 +1498,7 @@ body {
 		-webkit-transform: scale(0.95);
 	}
 
-	.selectableGameFeatureItem:not(.disabled).active { /*custom active state to enable proper animation with complex contents: http://stackoverflow.com/questions/10827534/make-a-whole-div-clickable-with-working-active-css-rule-in-ie10 */
+	.selectableGameFeatureItem:not(.disabled).active { /*custom active state to enable proper animation with complex contents*/
 		-ms-transition-duration: 0.2s;
 		-ms-transform: scale(0.95);
 		-webkit-transition-duration: 0.2s;
@@ -1786,18 +1786,6 @@ body {
 	margin-left: -300px;
 	position: absolute;
 	top: 45%;
-}
-
-#gamePreviewLabel {
-	position: absolute;
-	margin-left: 20px;
-	margin-top: 10px;
-	font-size: 15pt;
-	width: 180px;
-	background-color: orange;
-	padding: 5px;
-	z-index: 5810;
-	cursor: pointer;
 }
 
 #aboutBadge {
@@ -3096,7 +3084,7 @@ body {
 		width: 100%;
 		word-spacing: -2em;
 	}
-/*hack to get good result on webkit - source: http://stackoverflow.com/a/1832578/10779*/
+/*hack to get good result on webkit*/
 @media screen and (-webkit-min-device-pixel-ratio:0) {
 	.staffListItem .pointsDisplayContainer {
 		word-spacing: -0.2em;
@@ -3313,42 +3301,6 @@ body {
 	z-index: 6500; /*above splashscreen*/
 }
 
-.supporterOptionsContainer {
-	width: 760px;
-	margin-left: 40px;
-	height: 560px;
-	overflow: scroll;
-	overflow-x: hidden;
-	overflow-y: scroll;
-}
-
-.supporterOption {
-	width: 700px;
-	font-family: 'Segoe UI', 'Open Sans';
-	margin-top: 20px;
-	padding: 10px;
-}
-
-	.supporterOption .title {
-		text-align: center;
-		width: 100%;
-		font-size: 20pt;
-		border-width: 1px;
-		border-bottom-style: solid;
-		border-bottom-color: #004E8D;
-	}
-
-	.supporterOption .description {
-		width: 100%;
-		font-size: 14pt;
-		margin-top: 10px;
-	}
-
-	.supporterOption .actionButton {
-		width: 400px;
-		display: inline-block;
-	}
-
 .smallScreenPopup {
 	-webkit-transform: scale(0.8);
 	-webkit-transform-origin: 50% 50%;
@@ -3451,7 +3403,7 @@ body {
 		-webkit-transform: scale(0.95);
 	}
 
-	.modsSelectionButton:not(.disabled).active { /*custom active state to enable proper animation with complex contents: http://stackoverflow.com/questions/10827534/make-a-whole-div-clickable-with-working-active-css-rule-in-ie10 */
+	.modsSelectionButton:not(.disabled).active { /*custom active state to enable proper animation with complex contents*/
 		-ms-transition-duration: 0.2s;
 		-ms-transform: scale(0.95);
 		-webkit-transition-duration: 0.2s;
@@ -3497,10 +3449,6 @@ body {
 		height: 120px;
 		background-image: url('../images/mod-image.png');
 		background-repeat: no-repeat;
-	}
-
-	.modsSelectionButton .website {
-		display: inline-block;
 	}
 
 	.modsSelectionButton .author {
@@ -3699,60 +3647,6 @@ p.errorMessage {
 
 ::-webkit-scrollbar-thumb {
 	background: #ffa401;
-}
-
-#mainMenuBanner{
-	position:absolute;
-	top:20px; left:20px;
-	z-index:6000;
-	display:none;
-	visibility:visible !important;
-	background:transparent;
-	border:0; box-shadow:none; padding:0; margin:0;
-}
-
-#mainMenuBanner .bannerImage{
-	display:block;
-	border-radius:10px;
-	box-shadow:0 6px 18px rgba(0,0,0,.25);
-	cursor:pointer;
-	max-width: 900px;
-	max-height: 520px;
-	width:auto; height:auto;
-}
-
-#mainMenuBanner .bannerTitle {
-	margin: 4px 0;
-	font-size: 18px;
-	padding-left:5px;
-	color: #333;
-	text-align: left;
-}
-
-#mainMenuBanner .bannerHeader {
-	display:flex;
-	justify-content:space-between;
-	align-items:center;
-	margin-bottom:4px;
-	font-size:14px;
-	font-weight:600;
-	color:#fff;
-}
-
-#mainMenuBanner .bannerClose {
-	display:flex;
-	justify-content:center;
-	align-items:center;
-	width:20px;
-	height:20px;
-	border-radius:4px;
-	background:rgba(0,0,0,0.6);
-	color:#fff;
-	font-size:14px;
-	font-weight:700;
-	cursor:pointer;
-	user-select:none;
-	margin-left:8px;
 }
 
 .modMismatchModItem {
@@ -3969,62 +3863,6 @@ p.errorMessage {
 		color: darkblue;
 	}
 
-#createShareCodeWindow {
-	max-width: 620px;
-	min-width: 620px;
-}
-
-	#createShareCodeWindow .description {
-		font-size: 16pt;
-		margin: 20px;
-	}
-
-	#createShareCodeWindow .checkbox {
-		font-size: 24pt;
-		line-height: 24pt;
-		vertical-align: middle;
-	}
-
-	#createShareCodeWindow .label {
-		font-size: 14pt;
-		line-height: 24pt;
-		vertical-align: middle;
-	}
-
-	#createShareCodeWindow .topPart {
-		height: 160px;
-	}
-
-	#createShareCodeWindow .page {
-		height: 100px;
-		margin-left: 25px;
-		margin-right: 25px;
-		font-size: 12pt;
-	}
-
-	#createShareCodeWindow .page3 {
-		font-size: 24pt;
-	}
-
-	#createShareCodeWindow .copiedNotice {
-		font-size: 12pt;
-	}
-
-	#createShareCodeWindow .uploadToCloudButton {
-		padding: 5px 20px 5px 20px;
-		width: auto;
-	}
-
-	#createShareCodeWindow .saveReplaceLabel {
-		font-size: 14pt;
-		font-weight: bold;
-	}
-
-	#createShareCodeWindow .uploadToCloudButton.disabled {
-		background: lightgray;
-		color: gray;
-	}
-
 @keyframes rotate360 {
 	to {
 		transform: rotate(360deg);
@@ -4047,13 +3885,4 @@ p.errorMessage {
 	border-bottom-color: #FF6A00;
 	-webkit-animation: rotate .7s ease-in-out infinite;
 	animation: rotate360 .7s ease-in-out infinite;
-}
-
-.sharecodeInput {
-	font-size: 22pt;
-	font-family: "Segoe UI", "Open Sans";
-	-webkit-user-select: text !important;
-	-moz-user-select: text !important;
-	user-select: text !important;
-	-ms-user-select: text !important;
 }

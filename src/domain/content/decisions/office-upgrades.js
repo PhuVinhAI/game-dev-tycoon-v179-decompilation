@@ -45,8 +45,8 @@
     // Lắp: -200k, +good, đẩy tin tốt; từ chối: +evil
     complete: function(choice) {
       // Tái sử dụng biến (quirk gốc): choice -> company ở cả hai nhánh
-      0 === choice ? (choice = GameManager.company, choice.flags.good++, ghg4.ghg5("good"), choice.flags.solarPowerInstalled = !0, choice.adjustCash(-2E5, "solar panels".localize("heading")), choice.activeNotifications.insertAt(0, new Notification(EPA_HEADER, "Great, it was a wise decision installing a solar collector!".localize(), ":-)")), choice.notifications.push(new Notification("Industry News".localize("heading"),
-        "{0} has recently installed solar panels in their offices. While the video game and software industries are one of the cleanest industries on earth they do eat up a lot of electricity so installing solar panels can really make an impact.".localize("{0} company name").format(choice.name), "OK".localize(), 4, { type: NotificationType.IndustryNews, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))) : (choice = GameManager.company, choice.flags.evil++, ghg4.ghg5("evil"), choice.activeNotifications.insertAt(0,
+      0 === choice ? (choice = GameManager.company, choice.flags.good++, choice.flags.solarPowerInstalled = !0, choice.adjustCash(-2E5, "solar panels".localize("heading")), choice.activeNotifications.insertAt(0, new Notification(EPA_HEADER, "Great, it was a wise decision installing a solar collector!".localize(), ":-)")), choice.notifications.push(new Notification("Industry News".localize("heading"),
+        "{0} has recently installed solar panels in their offices. While the video game and software industries are one of the cleanest industries on earth they do eat up a lot of electricity so installing solar panels can really make an impact.".localize("{0} company name").format(choice.name), "OK".localize(), 4, { type: NotificationType.IndustryNews, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))) : (choice = GameManager.company, choice.flags.evil++, choice.activeNotifications.insertAt(0,
         new Notification(EPA_HEADER, "Sorry to hear that you are declining our offer".localize(), "OK".localize())))
     }
   };
@@ -67,8 +67,7 @@
     },
     // Mua: -90k + hiệu ứng hình điều hoà; từ chối: cả team -0.3 hiệu suất + hẹn callback đắt gấp đôi
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? (company.adjustCash(-9E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.3) }), company.flags.airCon1Declined = 15 + 15 * company.getRandom() + company.currentWeek);
-      ghg4.ghg5("aircon1?", { decision: 0 === choice }) }
+      0 === choice ? (company.adjustCash(-9E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.3) }), company.flags.airCon1Declined = 15 + 15 * company.getRandom() + company.currentWeek) }
   };
   decisions.airCon1Callback = {
     id: "airCon1Callback",
@@ -89,8 +88,7 @@
       })
     },
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? (company.adjustCash(-18E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) }), company.flags.airCon2 = !0, company.flags.airCon2Declined = 15 + 15 * company.getRandom() + company.currentWeek);
-      ghg4.ghg5("aircon2?", { decision: 0 === choice }) }
+      0 === choice ? (company.adjustCash(-18E4, "air conditioner".localize("heading")), company.flags.airConInstalled = !0, VisualsManager.installAirCon()) : (company.staff.forEach(function(member) { member.adjustEfficiency(-0.4) }), company.flags.airCon2 = !0, company.flags.airCon2Declined = 15 + 15 * company.getRandom() + company.currentWeek) }
   };
   decisions.airCon2Callback = {
     id: "airCon2Callback",
@@ -102,10 +100,8 @@
       // Tái sử dụng biến (quirk gốc): choice -> company
       choice = GameManager.company;
       choice.flags.evil -= 2;
-      ghg4.ghg5("evil");
       choice.flags.airConInstalled = !0;
-      VisualsManager.installAirCon();
-      ghg4.ghg5("aircon3")
+      VisualsManager.installAirCon()
     }
   };
   decisions.productPlacement = {
@@ -122,8 +118,7 @@
     complete: function(choice) {
       var company = GameManager.company;
       0 === choice && (company.adjustCash(2E5, "Departure Science".localize("see Portal 2 reference hint")), company.activeNotifications.push(new Notification("Message".localize("heading"), "Excellent! Good to hear you have some spirit in you. One more thing: Don't feel like you have to go and rush those barrels into your next game. I'd rather have you place them in a game where they fit well.\nJohnson out.".localize("see Portal 2 reference hint"))),
-        company.flags.productPlacement1Active = !0, company.specialItems.push(Research.ProductPlacement1));
-      ghg4.ghg5("productPlacement?", { decision: 0 === choice })
+        company.flags.productPlacement1Active = !0, company.specialItems.push(Research.ProductPlacement1))
     }
   };
   decisions.productPlacement1Finished = {
@@ -143,7 +138,6 @@
       // Tái sử dụng biến (quirk gốc): company -> notification kết quả
       company = new Notification("Message".localize("heading"), messageText, "OK".localize(), 4);
       isActionGame && (company.image = "./images/misc/cake.png", company.activateAchievement(Achievements.cake));
-      ghg4.ghg5("product placement finished", { success: isActionGame });
       return company
     }
   };

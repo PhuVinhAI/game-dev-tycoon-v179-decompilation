@@ -1,8 +1,8 @@
 /**
  * Media.TriggerNotifications — thông báo mốc tiến trình (trigger theo điều kiện):
  * đạt mốc fan để tự phát hành game medium/large, thư mời hội chợ E3,
- * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, thư cảm ơn mua game,
- * mở khóa publisher, mở khóa nghiên cứu tối ưu đa nền tảng.
+ * gợi ý mục tiêu 1M (level 2), nhắc tạo engine, mở khóa publisher,
+ * mở khóa nghiên cứu tối ưu đa nền tảng.
  * Gắn vào Media (load sau media.js theo build/parts.json).
  */
 (function() {
@@ -28,14 +28,6 @@
         7, 2)
     }
   }, { id: "engineHint", trigger: function(company) { return company.isLaterOrEqualThan(3, 1, 2) && 0 === company.engines.length }, notification: new Notification("Engine Reminder".localize("heading"), "Don't forget creating custom game engines. This will improve your games a lot! You can create your custom engine through the action menu once you have researched the Custom Engine.".localize(), { type: NotificationType.AutoPopup }) }, {
-    id: "thankYou",
-    // Thư cảm ơn (1 lần duy nhất, không hiện trên Win8/bản ghg2)
-    trigger: function(company) {
-      return !PlatformShim.ISWIN8 && !GameManager.ghg2() && company.isLaterOrEqualThan(1,
-        12, 3) && !DataStore.getValue("thankYouMessageShown")
-    },
-    getNotification: function(company) { DataStore.setValue("thankYouMessageShown", !0); return UI.getThanksForPurchasingNotification(company.staff[0].name) }
-  }, {
     id: "publisherUnlock",
     trigger: function(company) { return company.canDevelopMediumGames() },
     getNotification: function(company) {

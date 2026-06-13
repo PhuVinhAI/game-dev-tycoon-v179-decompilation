@@ -14,7 +14,6 @@ var UI = {};
   UI.isTransitionVisible; // QUIRK gốc: câu lệnh đọc thuộc tính vô tác dụng (chỉ mang tính "khai báo") — GIỮ
   // Overlay đen mờ dần VÀO (800ms) — dùng khi chuyển level/màn; gọi onComplete sau khi xong.
   UI.fadeInTransitionOverlay = function(onComplete) {
-    UI.hideMainMenuBanner();
     UI.isTransitionVisible = !0;
     $("#transitionOverlay").show().css({ opacity: 0 }).transition({ opacity: 1 },
       800).delay(800).queue(function() { onComplete && onComplete();
@@ -289,7 +288,6 @@ var UI = {};
     if (PlatformShim.ISWIN8 || (!PlatformShim.hasNode || !PlatformShim.hasNode()) && !PlatformShim.IS_MOBILE_WEBVIEW) return;
     UI.populateModsPanel();
     GameManager.pause(!0, !0);
-    UI._prepareGreenworks && UI._prepareGreenworks();
     $("#modsPanel").dialog({
       width: 800,
       draggable: !1,
@@ -308,10 +306,7 @@ var UI = {};
         $(this).parents(".ui-dialog:first").addClass("tallWindow");
         $(this).parents(".ui-dialog:first").addClass("windowBorder");
         $(this).parents(".ui-dialog:first").removeClass("ui-widget-content");
-        UI.maxFont(void 0, $("#modsPanelButtonMods"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonWorkshop"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonUpload"), 18);
-        UI.maxFont(void 0, $("#modsPanelButtonUpdate"), 18)
+        UI.maxFont(void 0, $("#modsPanelButtonMods"), 18)
       },
       close: function() { $(this).dialog("destroy");
         this.style.cssText = "display:none;";
@@ -325,16 +320,10 @@ var UI = {};
     element.find(".modName").text(mod.name);
     element.find(".author").text(mod.author);
     element.find(".description").addClass("modDescription").text(mod.description);
-    mod.url ? (element.find(".website").append('<a href="{0}">{1}</a>'.format(mod.url, "Mod Website".localize())), element.find(".website").clickExcl(function(event) { PlatformShim.openUrlExternal(mod.url) })) : element.find(".website").append("No Website".localize());
     mod.active && element.addClass("activeMod");
     mod.unresolvedDependency && element.addClass("dependencyWrong");
     element.find(".modVersion").text("v" + mod.version);
     "" !== mod.image && element.find(".modImage").css({ backgroundImage: "url('" + mod.image + "')" });
-    if (!0 === mod.isWorkshop) {
-      var steamIcon = $(document.createElement("img")).addClass("unsubscribe-" +
-        mod.id).attr({ src: "./images/greenworks/steam-16x64.png" });
-      element.find(".modopts").append(steamIcon)
-    }
     element.enableActiveClassOnClick();
     return element
   };
@@ -458,8 +447,6 @@ var UI = {};
       Languages[language + "_topContributors"] && (container.append($("<h3></h3>").text("Top Contributors".localize("localization"))), container.append($("<small></small>").text(Languages[language +
         "_topContributors"])), hasCredits = !0);
       Languages[language + "_qualityAssurance"] && (container.append($("<h3></h3>").text("Quality Assurance".localize("localization"))), container.append($("<small></small>").text(Languages[language + "_qualityAssurance"])));
-      Languages[language + "_html"] && container.append($(Languages[language + "_html"]));
-      discussionContainer && 1 == discussionContainer.length && Languages[language + "_discussionLink"] && (discussionContainer.append($('<a href="{0}"></a>'.format(Languages[language + "_discussionLink"])).text("Discuss translation".localize())), hasCredits = !0);
       hasCredits && (container.append($("<br />")), container.append($("<small></small>").text("Thanks to the many unnamed contributors who greatly helped translating the game!".localize())),
         container.append($("<br />")))
     }

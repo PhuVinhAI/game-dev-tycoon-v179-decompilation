@@ -26,7 +26,6 @@
         menu.find(".newButton").clickExclOnce(function() { Sound.click();
           GameManager.resume(!0, !0);
           SplashScreen.isVisible() || UI.hideAboutBadge();
-          UI.hideMainMenuBanner();
           GameManager.startNewGame() });
         button = menu.find(".saveButton");
         GameManager.company ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
@@ -66,12 +65,11 @@
           onClose: function() {
             GameManager.resume(!0,
               !0);
-            // Ở splash: hiện lại banner; trong game: ẩn about badge
-            SplashScreen.isVisible() ? UI.showMainMenuBanner() : UI.hideAboutBadge();
+            SplashScreen.isVisible() || UI.hideAboutBadge();
             isOpen = !1
           },
           onOpen: function() { UI.showAboutBadge();
-            UI.hideMainMenuBanner() }
+          }
         });
         isOpen = !0
       }

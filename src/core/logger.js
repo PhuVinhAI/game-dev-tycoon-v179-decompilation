@@ -91,13 +91,6 @@ var Logger = {};
     if (err) {
       msg += '\n' + err + '\n';
     }
-    if (!GameManager.areModsEnabled()) {
-      msg +=
-        '\n\n' +
-        'If the issue persists please report this error to {0}'
-          .localize()
-          .format('support@greenheartgames.com');
-    }
     PlatformShim.alert(msg, 'Error'.localize());
   };
 

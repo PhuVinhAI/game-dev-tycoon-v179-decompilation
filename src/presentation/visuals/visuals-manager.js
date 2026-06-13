@@ -295,7 +295,10 @@
             if (company && 4 == company.currentLevel || tmpC < canvasWidth) diff = tmpC - canvasWidth, tmpC = $("#innerCanvasContainer").offset().left - visuals.globalOffsetX, tmpC += touch.dX, CanvasManager.zone0Activ = tmpC > -canvasWidth, CanvasManager.zone1Activ = tmpC > -2 * canvasWidth && tmpC <= diff, CanvasManager.zone2Activ = tmpC > -3 * canvasWidth && tmpC <= diff - canvasWidth, $("#innerCanvasContainer").css("left", tmpC + "px")
           }
         }
-      }), $("a").live("touchend", function(event) { location.href = $(this).attr("href") })) // QUIRK gốc: jQuery .live() (API cổ) — GIỮ
+      }), $("a").live("touchend", function(event) {
+        var href = $(this).attr("href");
+        href && "#" != href.charAt(0) && event.preventDefault()
+      })) // QUIRK gốc: jQuery .live() (API cổ) — GIỮ
     };
   // Vuốt sang zone kế (direction = ±1); level < 4 luôn kẹt ở zone 1 (văn phòng),
   // lab chưa mở khoá thì clamp bỏ zone tương ứng.

@@ -73,7 +73,6 @@ var SplashScreen = {},
     $("#splashProgress").fadeOut(400);
     var readyLabel = $("#gameReadyLabel"),
       saveGames = GameManager.getSaveGames();
-    UI.showMainMenuBanner();
     if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
       // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
       saveGames = "Tap to continue ...";
@@ -104,8 +103,6 @@ var SplashScreen = {},
       CanvasManager.initRightScreen(document.getElementById("canvasContainerRight"));
       startupInitialized = !0;
       updateSplashPosition();
-      // ghg0/ghg1: chế độ Lite/trial (tên nội bộ GDT — giữ nguyên)
-      GameManager.ghg0() ? ($("#gamePreviewLabel").text(">> Lite Version <<".localize()), GameManager.ghg1()) : $("#gamePreviewLabel").hide();
       $("#gameSavedOverlay").css({ opacity: 0 });
       $("#gamePausedOverlay").css({ opacity: 0 });
       $("#gameErrorOverlay").css({ opacity: 0 });
@@ -124,7 +121,7 @@ var SplashScreen = {},
       });
       lastWindowWidth = $(window).width();
       lastWindowHeight = $(window).height();
-      ghg4.init()
+      return
     },
     // Đặt text cho nhãn (mặc định #gameReadyLabel) và cho nhấp nháy "pulsate"
     pulseLabel = function(text, labelElement) { labelElement || (labelElement = $("#gameReadyLabel"));
@@ -144,8 +141,7 @@ var SplashScreen = {},
         gameManager.playerPause ? gameManager.pause(!1) : gameManager.resume(!1);
         gameManager.loadInProgress = !1
       });
-      UI.showAboutBadge();
-      UI.showMainMenuBanner()
+      UI.showAboutBadge()
     }, 300)
   };
   // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
@@ -185,9 +181,9 @@ var SplashScreen = {},
     applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào: chỉ desktop/WebView thường (Win8 có luồng riêng). Có Greenworks thì đồng bộ workshop trước.
-  PlatformShim.ISWIN8 || $(document).ready(function() { initGame();
-    "undefined" != typeof Greenworks && Greenworks ? Greenworks.synchronize() : ($("#greenworksLoading").remove(), ModSupport.init()) });
+  // Điểm vào local: khởi tạo game và nạp mod nội bộ trực tiếp.
+  $(document).ready(function() { initGame();
+    ModSupport.init() });
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {

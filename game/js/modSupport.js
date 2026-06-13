@@ -242,7 +242,6 @@ ModSupport.init = function () {
 		var fs = require('fs');
 
 		var modFolder = cwd + '/mods/';
-		var modWsFolder = cwd + '/mods_ws/';
 
 		var folders = fs.readdirSync(modFolder);
 		for (var i = 0; i < folders.length; i++) {
@@ -287,84 +286,7 @@ ModSupport.init = function () {
 			} catch (e) {
 			}
 		}
-
-		// Load WS Mods if appliable
-		if (GameFlags.IS_STEAM) {
-			folders = fs.readdirSync(modWsFolder);
-			for (var i = 0; i < folders.length; i++) {
-				try {
-					var files = fs.readdirSync(modWsFolder + folders[i]);
-					for (var j = 0; j < files.length; j++) {
-						if (files[j] == 'package.json') {
-							try {
-								var isNew = true;
-								var folder = modWsFolder + folders[i];
-								var packageDescription = require(modWsFolder + folders[i] + '/' + files[j]);
-
-								packageDescription.folder = folder;
-
-								var im = '';
-								if (packageDescription.image && packageDescription.image.trim() !== '') {
-									im = packageDescription.image.substr(0, 1) === '.' ? packageDescription.image.substr(1) : packageDescription.image;
-									im = (folder + '/' + im).replaceAll('//', '/');
-									var ff = path.resolve(im);
-									if (!fs.existsSync(ff)) {
-										im = packageDescription.folder + '/image.png';
-									}
-								}
-								else {
-									im = packageDescription.folder + '/image.png';
-								}
-
-								var fp = path.resolve(im);
-
-								if (!fs.existsSync(fp)) {
-									packageDescription.image = './images/mod-image.png';
-								} else {
-									packageDescription.image = im;
-								}
-
-								// Check if already available, and if so, compare versions and handle accordingly
-								for (var q = 0; q < ModSupport.availableMods.length; q++) {
-									if (ModSupport.availableMods[q].id == packageDescription.id) {
-										isNew = false;
-										if (compareVersions(packageDescription.version, ModSupport.availableMods[q].version) >= 0) {
-											// WS Version is newer or equals manually installed MOD -> WS has priority
-											packageDescription.isWorkshop = true;
-
-											ModSupport.availableMods[q] = packageDescription;
-										}
-										break;
-									}
-								}
-
-								// WS Mod has not been made avail so far, make it if isNew
-								if (isNew) {
-									packageDescription.isWorkshop = true;
-									ModSupport.availableMods.push(packageDescription);
-								}
-							} catch (e) {
-								Logger.LogModError('Could not parse package.json: {0}'.format(cwd + '/mods_ws/' + folders[i] + '/' + files[j]), e, 'Could not parse package.json: {0}'.format(cwd + '/mods_ws/' + folders[i] + '/' + files[j]));
-							}
-						}
-					}
-				} catch (e) {
-				}
-			}
-		}
-
 		ModSupport.loadMods();
-	}
-
-	function compareVersions(a, b) {
-		var v1 = a.split('.');
-		var v2 = b.split('.');
-		for (var i = 0; i < Math.min(v1.length, v2.length) ; i++) {
-			var res = v1[i] - v2[i];
-			if (res != 0)
-				return res;
-		}
-		return 0;
 	}
 	GDT.on(GDT.eventKeys.saves.saving, setActiveModsInfo);
 };

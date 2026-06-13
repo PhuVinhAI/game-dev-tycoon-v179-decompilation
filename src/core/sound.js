@@ -127,9 +127,8 @@ var Sound = {},
     if (!SOUND_DISABLED) {
       DataStore.setValue("fxAllowed", allowed);
       fxAllowedCache = allowed;
-      for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed);
-      ghg4.ghg5("change soundfx settings", { setting: allowed ? "on" : "off" })
+      for (var i = 0; i < Sound._fxTracks.length; i++) Sound[Sound._fxTracks[i]] && Sound[Sound._fxTracks[i]].setMute(!allowed)
     }
   };
-  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed), ghg4.ghg5("change music settings", { setting: allowed ? "on" : "off" })) }
+  Sound.allowMusic = function(allowed) { SOUND_DISABLED || (DataStore.setValue("allowBackgroundMusic", allowed), musicAllowedCache = allowed, Sound._currentBackgroundMusic ? Sound[Sound._currentBackgroundMusic] && Sound[Sound._currentBackgroundMusic].setMute(!allowed) : Sound.GameDevTycoonTitle.setMute(!allowed)) }
 })();

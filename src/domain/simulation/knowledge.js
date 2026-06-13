@@ -237,7 +237,7 @@ var Knowledge = {};
   // Có tri thức xuyên-save nào không? (để hỏi "dùng lại tri thức?" khi tạo game mới)
   // QUIRK gốc: không kiểm tra trainingKnowledge.
   Knowledge.isPlayerKnowledgeAvailable = function() { return [playerKnowledge.combos, playerKnowledge.missionWeightings, playerKnowledge.platformKnowledge, playerKnowledge.topicKnowledge].some(function(list) { return list && 0 < list.length }) };
-  // Gộp 2 chuỗi JSON tri thức (dùng khi sync save cloud/local): lấy hợp của
+  // Gộp 2 chuỗi JSON tri thức local: lấy hợp của
   // combos/missionWeightings/trainingKnowledge, còn platform/topicKnowledge
   // thì điền các ô trọng số còn 0 bằng giá trị từ bản kia. Trả về chuỗi JSON.
   Knowledge.merge = function(jsonA, jsonB) {

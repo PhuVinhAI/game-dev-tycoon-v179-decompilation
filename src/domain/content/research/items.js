@@ -199,7 +199,6 @@ var Research = {};
     categoryDisplayName: categoryName,
     consolePart: !0
   };
-  research.saveToCloud = { id: "Save to cloud", name: "Save to cloud".localize(), v: 2, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Engine") && company.isLaterOrEqualThan(13) }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.MMOSupport = { id: "mmoSupport", name: "MMO Support".localize(), v: 10, canResearch: function(company) { return company.canDevelopMMOGames() }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !1, canUse: function(game) { return !1 } };
   research.sdk = {
     id: "SDK",
@@ -225,7 +224,7 @@ var Research = {};
     categoryDisplayName: categoryName,
     canUse: function(game) { return !1 }
   };
-  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.saveToCloud, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
+  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
   research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };

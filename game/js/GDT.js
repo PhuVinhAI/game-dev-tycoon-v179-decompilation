@@ -155,8 +155,7 @@
 		var nwGuiShim = {
 			Shell: {
 				openExternal: function (url) {
-					if (bridge.openExternalUrl) bridge.openExternalUrl(url);
-					else PlatformShim.openUrlExternal(url);
+					return !1;
 				}
 			},
 			Window: {
@@ -432,26 +431,17 @@
 					curScript = curScript.substring(2);
 				}
 
-				curPath = b + '/mods_ws/' + curScript;
+				curPath = b + '/mods/' + curScript;
 
 				if (!fs.existsSync(curPath)) {
-					curPath = b + '/mods/' + curScript;
+					curPath = b + '/' + curScript;
 
 					if (!fs.existsSync(curPath)) {
+						curScript = f.replace('/./', '/');
+						curScript = curScript.replace(/^((.\/mods\/)|(\/mods\/)|(mods\/))(.*?)\//mg, "");
+
 						curPath = b + '/' + curScript;
-
-						if (!fs.existsSync(curPath)) {
-							curScript = f.replace('/./', '/');
-							curScript = curScript.replace(/^((.\/mods\/)|(\/mods\/)|(mods\/))(.*?)\//mg, "");
-
-							curPath = b + '/' + curScript;
-						}
 					}
-				}
-
-				if (!fs.existsSync(curPath)) {
-					curPath = curPath.replace('/mods_ws/', '/mods/');
-					return curPath;
 				}
 
 				return curPath;
@@ -462,11 +452,6 @@
 					curPath = curScript;
 				} else {
 					curPath = b + '/' + curScript;
-
-					if (!fs.existsSync(curPath)) {
-						curPath = curPath.replace('/mods/', '/mods_ws/');
-						return curPath;
-					}
 				}
 				return curPath;
 			}

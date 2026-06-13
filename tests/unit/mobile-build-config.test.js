@@ -229,9 +229,6 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       hideAboutBadge() {
         events.push('hideAboutBadge');
       },
-      hideMainMenuBanner() {
-        events.push('hideMainMenuBanner');
-      },
       toggleHighScorePanel() {
         events.push('toggleHighScorePanel');
       },
@@ -249,9 +246,6 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       },
       showAboutBadge() {
         events.push('showAboutBadge');
-      },
-      showMainMenuBanner() {
-        events.push('showMainMenuBanner');
       },
     },
     $(selector) {

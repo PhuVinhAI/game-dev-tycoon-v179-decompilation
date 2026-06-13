@@ -1,8 +1,7 @@
 /**
- * Game end & trial dialogs — thống kê cuối game, điểm tổng kết và luồng mua bản full.
+ * Game end dialog — thống kê cuối game và điểm tổng kết.
  *
  * Màn end-game dùng createjs tween + tick listener riêng để chạy counter/label. Các
- * API public cũ như `purchaseGame` và `UI.showgameTrialDialog` giữ nguyên tên.
  */
 (function() {
   UI.showGameEnd = function(notification, onClose) { var dialog = $("#gameEndDialog");
@@ -188,60 +187,6 @@
       });
       return rows
     };
-  UI.getThanksForPurchasingNotification = function(playerName) {
-    (playerName = playerName ? playerName : PlatformShim.getUserName()) && 0 != playerName.length && playerName != "Player".localize() || (playerName = "you".localize());
-    playerName = "To: {0}\nFrom: Patrick & Daniel Klug (Greenheart Games).\nHi {0}, we are the creators of Game Dev Tycoon and would like to thank you very much for purchasing the game and supporting us.{n}Game Dev Tycoon is our very first game and it means a lot to us that you are enjoying it. With your purchase you support our little start-up and this will hopefully make sure that we can bring you more games in the future.{n}Seriously, you rock! Thank you very much and have fun with Game Dev Tycoon.".localize().format(playerName) +
-      "\n\nPatrick & Daniel Klug\nGreenheart Games\nwww.greenheartgames.com";
-    playerName = new Notification({ header: "Thank you".localize("heading"), text: playerName, image: "./images/greenheart.png", weeksUntilFired: 1, previewImage: "./images/notificationIcons/icon_notification_thank_you.png", type: NotificationType.CompanyMilestones });
-    playerName.adjustFans(2);
-    return playerName
-  };
-  purchaseGame = function(unusedAction, onSuccess) {
-    ghg4.ghg5("purchased-clicked");
-    GameManager.ghg3().requestAppPurchaseAsync(!0).done(function(result) {
-      result ? GameManager.ghg2() ? (PlatformShim.alert("It seems that something went wrong when purchasing the app.\nPlease close the app and try again later.\n If the issue persists please contact\n\n{0}".localize().format("support@greenheartgames.com"),
-        "Store Confirmation Error".localize("heading")), ghg4.ghg5("purchased but still trial")) : GameManager.ghg2() || (ghg4.ghg5("purchased"), Achievements.activate(Achievements.supporter), GameManager.checkAchievements(), GameManager.company.notifications.push(UI.getThanksForPurchasingNotification()), DataStore.setValue("thankYouMessageShown", !0), onSuccess && onSuccess()) : ghg4.ghg5("purchase cancelled")
-    }, function(error) {
-      ghg4.ghg5("purchase unsuccessful", { error: error.message, "error-number": error.number });
-      PlatformShim.alert("It seems that something went wrong when trying to purchase the app.\nThis usually indicates a problem with the Store. Please try again later and if the issue persists please contact\n\n{0}".localize().format("support@greenheartgames.com"),
-        "Store Error".localize("heading"))
-    })
-  };
-  var openFullGameOrPurchase = function(dialog, notification) {
-    Sound.click();
-    if (GameManager.ghg0()) {
-      var fullGameUrl = DataStore.getValue("full-game-uri");
-      if (PlatformShim.ISWIN8) {
-        fullGameUrl || (fullGameUrl = "http://www.greenheartgames.com/game-dev-tycoon-status");
-        var uri = new Windows.Foundation.Uri(fullGameUrl);
-        Windows.System.Launcher.launchUriAsync(uri).then(function(result) {
-          result ? ghg4.ghg5("navigate-to-full-game", { url: fullGameUrl, success: !0 }) : (ghg4.ghg5("navigate-to-full-game", { url: fullGameUrl, success: !1 }), Windows.UI.Popups.MessageDialog("It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.".localize().format("support@greenheartgames.com"),
-            "Store Error".localize("heading")).showAsync())
-        })
-      } else fullGameUrl || (fullGameUrl = "http://www.greenheartgames.com/game-dev-tycoon-downloads"), PlatformShim.openUrlExternal(fullGameUrl)
-    } else purchaseGame(notification, function() { GameManager.ghg2() || dialog.dialog("close") })
-  };
-  UI.showTrialEnd = function(notification, onClose) {
-    if (GameManager.ghg2()) {
-      var dialog = $("#gameEndTrialDialog"),
-        editionName = GameManager.ghg0() ? "lite".localize("as in lite edition of the game") : "trial".localize(),
-        blurb = "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.".localize();
-      GameManager.ghg0() || (blurb += "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>".localize());
-      dialog.find(".endOfGameBlurb").html(blurb.replaceAll("\n", "<br/>").format(editionName));
-      editionName = $("#fullGameFeatureTeaser").clone();
-      editionName.removeAttr("id");
-      dialog.find(".featureTeaserContainer").empty().append(editionName);
-      var purchaseButton = dialog.find(".purchaseButton");
-      purchaseButton.text(GameManager.ghg0() ? "Go to full game ...".localize() : " Unlock full game ...".localize()).clickExcl(function() { openFullGameOrPurchase(dialog, notification) });
-      dialog.gdDialog({
-        popout: !0,
-        close: !1,
-        onOpen: function() { populateEndStatistics(dialog);
-          UI.maxFont(void 0, purchaseButton, 18) },
-        onClose: function() { GameManager.ghg2() || (GameManager.removeFromActiveNotifications(notification), GameManager.resume(!0), onClose && onClose()) }
-      })
-    } else GameManager.removeFromActiveNotifications(notification), GameManager.resume(!0), onClose && onClose()
-  };
   var getMostUsedValues = function(values) {
       for (var uniqueValues = [], valueIndex = 0; valueIndex < values.length; valueIndex++) - 1 == uniqueValues.indexOf(values[valueIndex]) && uniqueValues.push(values[valueIndex]);
       for (var countsByIndex = {}, maxCount = 0, valueIndex = 0; valueIndex < uniqueValues.length; valueIndex++) { var count = values.count(function(value) { return value == uniqueValues[valueIndex] });
@@ -300,24 +245,5 @@
         statElement.removeAttr("id");
         statElement.text("{0}: {1}".format(stat.name, stat.value));
         dialog.append(statElement) }
-    };
-  UI.showgameTrialDialog = function() {
-    GameManager.pause(!0);
-    Sound.click();
-    var dialog = $("#gameTrialDialog"),
-      editionName = GameManager.ghg0() ? "lite" : "trial",
-      blurb = "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.".localize();
-    GameManager.ghg0() ||
-      (blurb += "\n\n<strong>" + "If you unlock the full game you can continue playing the game you've already started.".localize() + "</strong>");
-    dialog.find(".gameTrialBlurb").html(PlatformShim.toStaticHtml(blurb.replaceAll("\n", "<br/>").format(editionName)));
-    editionName = $("#fullGameFeatureTeaser").clone();
-    editionName.removeAttr("id");
-    dialog.find(".featureTeaserContainer").empty().append(editionName);
-    dialog.find(".purchaseButton").text(GameManager.ghg0() ? "Go to full game ...".localize() : " Unlock full game ...".localize()).clickExcl(function() { openFullGameOrPurchase(dialog) });
-    $("#gameTrialDialog").gdDialog({
-      popout: !0,
-      close: !0,
-      onClose: function() { GameManager.resume(!0) }
-    })
-  }
+    }
 })();

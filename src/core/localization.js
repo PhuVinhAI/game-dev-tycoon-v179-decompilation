@@ -77,7 +77,6 @@ var Localization = {};
     } catch (err) {
       var errNum = err ? err.number : null;
       active = !1;
-      ghg4 && ghg4.ghg5('invalidateLanguage failed', { 'error-nr': errNum });
       Logger.LogInfo('invalidateLanguage failed', err);
     }
   };

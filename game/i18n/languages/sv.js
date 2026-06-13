@@ -296,11 +296,6 @@ Languages["sv"] = {
       "translation": "Stöd ett nystartat företag. Köp spelet."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Stöd Greenheart Games genom att köpa ett frivilligt sponsorpaket."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Beundrare"
@@ -452,11 +447,6 @@ Languages["sv"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Hoppa inte över"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Du har samlat över {0} i kontanter! \nVanligtvis skulle jag föreslå att du ska växa ert företaget genom att flytta in i ett större kontor, men tyvärr verkar det inte finnas några större kontor i Demo-versionen. {N} Du kan fortsätta ditt spel förrän år 4 för att se hur mycket pengar du kommer att sluta med och hur många fans du kommer att ha."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["sv"] = {
       "translation": "Sekretess (online)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">>> Lite Version <<<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Demo <<"
     },
@@ -1630,11 +1616,6 @@ Languages["sv"] = {
     {
       "value": "trial",
       "translation": "demo"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "Version {0}"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["sv"] = {
     {
       "value": "Online play",
       "translation": "Spela online"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Spara till molnet"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["sv"] = {
       "translation": "Butiksfel"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Det verkar som att något gick fel när du försökte gå till butikssidan för hela appen. \nFörsök igen och om problemet kvarstår kontakta {0} eller sök efter Game Dev Tycoon manuellt på Windows Store."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Du har kommit till slutet av {0} versionen.\nOm du gillar vad du har sett hittills så borde du definitivt kolla in hela spelet. Här hittar du en kort beskrivning av vad som väntar dig nedan."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Om du låser upp hela spelet kan du fortsätta spela det spel du redan har påbörjat.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Gå till hela spelet ..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Lås upp hela spelet ..."
-    },
-    {
       "value": "Cash",
       "translation": "Kostnad"
     },
@@ -4559,14 +4516,6 @@ Languages["sv"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Mest använda genre ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Tack för att du spelade {0} versionen.\nOm du gillar vad du har sett hittills så borde du definitivt testa hela spelet."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Om du låser upp det fulla spelet kan du fortsätta och spela på du redan har börjat."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["sv"] = {
       "translation": "Vill du verkligen skriva över det här spelet?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Några av funktionerna i hela spelet"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Flytta ditt företag till större kontor."
     },
@@ -5084,10 +5029,6 @@ Languages["sv"] = {
       "translation": "Och mycket mer!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Lås upp det fulla spelet ..."
-    },
-    {
       "value": "Final Score",
       "translation": "Slutresultat"
     },
@@ -5100,10 +5041,6 @@ Languages["sv"] = {
       "translation": "Skicka feedback till oss"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Vill du ge oss lite feedback eller rapportera några problem? Skicka email till support@greenheartgames.com - Medan vi kanske inte svarar på varje mail så läser allt som skickas till oss."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Skicka feedback ..."
     },
@@ -5112,20 +5049,12 @@ Languages["sv"] = {
       "translation": "Betygsättning och recensering"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Om du gillar spelet fundera på om du vill betygsätta det på Affär. Om du vill ha hjälp med något problem snälla gör inte det via Affärens betygsättning eftersom vi inte kan svara."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Betygsätta och recensera ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Rösta med din plånbok"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Om du gärna betalar lite mer för spelet eller om du bara vill hjälpa till att se till att vi kan fortsätta att göra spel till dig i framtiden så kan du köpa en av supporterpaketen nedan. Du kommer att hjälpa en liten oberoende uppstart. Detta låser inte upp något i spelet och är helt frivilligt. Du kommer att få en prestation om du gör det :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["sv"] = {
     {
       "value": "Save failed",
       "translation": "Sparandet misslyckades"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Kunde inte ladda inställningarna från Steam-molnet"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Kunde inte spara på steam-molnet"
     },
     {
       "value": "Could not save settings",
@@ -5620,10 +5541,6 @@ Languages["sv"] = {
       "translation": "Generellt hade detta en negativ effekt på försäljningen."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Steam-initieringen misslyckades"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombies"
@@ -5661,14 +5578,6 @@ Languages["sv"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Spelrapporter"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Skaffa Steam-nyckel"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Kunde inte verifiera applikationskvittot från Windows-butiken."
     },
     {
       "value": "Generate game report...",
@@ -5809,14 +5718,6 @@ Languages["sv"] = {
       "translation": "Laddning misslyckades"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Kunde inte spara inställningarna till steam-molnet"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Kunde inte ladda ifrån steam-molnet"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Kunde inte ladda fjärrinställningar"
     },
@@ -5923,10 +5824,6 @@ Languages["sv"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Inget svar från servern. Försök igen senare."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Kunde inte hämta applikationskvittot från Windows Affär."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["sv"] = {
       "translation": "Om du någonsin vill visa handledningsmeddelanderna så kan du göra det i hjälpmenyn. För att komma åt hjälpmenyn och andra saker som att spara, ladda och skapa ett spel helt enkelt klicka på ESC för att komma åt hjälpmenyn."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Ditt lokalt sparade spel ser ut att vara olik den som är sparad i Steam-molnet. Vilken skulle du vilja ladda?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Molnet"
@@ -6205,10 +6098,6 @@ Languages["sv"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Lokalt"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Tips: När du har sparat spelet, så kommer sparfilen att bli sparad både lokalt och på Molnet såvida du inaktiverar Steam-molnet genom Steam."
     },
     {
       "value": "Moderators",
@@ -6316,14 +6205,6 @@ Languages["sv"] = {
       "translation": "Det har förekommit en missanpassning mellan modifikationerna i detta sparade spelet och modifikationerna som för tillfället aktiverade är:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Det sparade spelet är korrupt, detta kan bero på att Molnet misslyckades att synkronisera. Var vänlig att omsynkronisera spelet med Steam Molnet och försök igen."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Det sparade spelet är korrupt, detta kan bero på att Molnet misslyckades att synkronisera. Var vänlig att rapportera problemet till Microsoft Support."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "Det sparade spelet är korrupt, var vänlig och starta om spelet."
     },
@@ -6334,14 +6215,6 @@ Languages["sv"] = {
     {
       "value": "Please wait...",
       "translation": "Var god vänta..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "Greenworks krav saknas!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Steam Workshop"
     },
     {
       "value": "Publish Mod",
@@ -6446,14 +6319,6 @@ Languages["sv"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "Fel. Saknar {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "Genom att lägga in detta föremålet på Steam godkänner du"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "användarvillkoren för Steam Workshop"
     },
     {
       "value": "Tutorials",
@@ -6673,14 +6538,6 @@ Languages["sv"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Din alldeles egna spelkonsol finns nu ute på marknaden. Spelkonsoler är komplexa maskiner, och när du säljer många av dem är det inte konstigt att vissa behöver repareras.{n}Under tiden din konsol säljs måste ditt hårdvaruteam arbeta med underhållsjobb. Hur mycket varierar från vecka till vecka beroende på konsolens kvalitet och antalet som säljs.{n}Försök ge ditt hårdvarulabb tillräckligt stor budget för att hinna med underhållet, annars blir kunderna missnöjda över att behöva vänta för länga på att få sina konsoler reparerade. Du kan se hur bra ditt team sköter sig i diagrammet över konsolförsäljningen på skärmens högra sida."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Det lokalt sparade spelet verkar skilja sig från det som finns lagrat i molnet. Vilket vill du ladda?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Observera: när du sparar spelet nästa gång kommer den nya versionen att sparas både lokalt och i molnet."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7434,9 +7291,7 @@ Languages["sv"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Det gick inte att autentisera ditt Nintendo-konto. Försök igen."
     }
-
   ]
 };
 Languages["sv_moderators"] = "Viktor Bengtsson, Samuel Hjorth";
 Languages["sv_topContributors"] = "Christopher Vaks, Elin Lundbäck";
-Languages["sv_discussionLink"] = "http://forum.greenheartgames.com/t/swedish-translation-feedback-svensk-oversattnings-feedback/11594";

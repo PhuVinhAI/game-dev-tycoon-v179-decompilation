@@ -52,7 +52,7 @@ describe('Android mod support', () => {
     expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Game Dev Tycoon/mods/CheatMod/source');
   });
 
-  it('provides Android WebView shims for common Node/NW calls used by mods', () => {
+  it('provides Android WebView shims for common Node/NW calls used by mods without opening external URLs', () => {
     const sandbox = createAndroidModSandbox({
       enabledMods: [],
       mods: [],
@@ -61,7 +61,7 @@ describe('Android mod support', () => {
           'var fs = require("fs");',
           'var nw = require("nw.gui");',
           'window.__modText = fs.readFileSync("/sdcard/Game Dev Tycoon/mods/TAG_Mod/translations/tagmod-translations.json");',
-          'nw.Shell.openExternal("https://example.test/tag");',
+          'window.__openExternalResult = nw.Shell.openExternal("ignored");',
         ].join('\n'),
         '/sdcard/Game Dev Tycoon/mods/TAG_Mod/translations/tagmod-translations.json': '{"ok":true}',
       },
@@ -71,7 +71,8 @@ describe('Android mod support', () => {
     sandbox.GDT.loadJs(['/sdcard/Game Dev Tycoon/mods/TAG_Mod/Main.js']);
 
     expect(sandbox.window.__modText).toBe('{"ok":true}');
-    expect(sandbox.__openedUrls).toEqual(['https://example.test/tag']);
+    expect(sandbox.window.__openExternalResult).toBe(false);
+    expect(sandbox.__openedUrls).toEqual([]);
   });
 
   it('reports Android all-files permission before scanning public mods', () => {
@@ -144,9 +145,6 @@ function createAndroidModSandbox({ enabledMods, mods, needsPermission = false, s
         readTextFile(path) {
           readFiles.push(path);
           return scriptSources[path] || 'console.log("android test mod loaded");';
-        },
-        openExternalUrl(url) {
-          openedUrls.push(url);
         },
       },
     },

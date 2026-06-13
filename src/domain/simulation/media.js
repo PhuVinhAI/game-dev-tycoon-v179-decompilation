@@ -119,7 +119,6 @@ var Media = {};
   xbox360Story.notification.image = "./images/platforms/superb/Xbox360.png";
   var wiiStory = { id: "Wii", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
   wiiStory.notification.image = "./images/platforms/superb/Wii.png";
-  var steamDistributionStory = { id: "SteamDistribution", date: "15/2/1", notification: new Notification(Media.industryNewsHeadline, "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.".localize(), { type: NotificationType.IndustryNews, image: "./images/platforms/superb/PC-3.png" }) };
   var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.".localize()) };
   iPadStory.notification.image = "./images/platforms/superb/iPad.png";
   var SurfaceReportStory = { id: "SurfaceReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.".localize()) };
@@ -270,7 +269,7 @@ var Media = {};
         })
       }
     },
-    steamDistributionStory, gen7RumoursStory, xbox360Story, {
+    gen7RumoursStory, xbox360Story, {
       id: "Surface",
       date: "20/6/4",
       getNotification: function() {
@@ -450,19 +449,11 @@ var Media = {};
     game.flags.sequelsTooClose && (originalGame = Math.floor(game.releaseWeek - originalGame.releaseWeek), text += "{n}A major negative reaction came from fans who felt that with the main game coming out just {0} weeks before, the company is trying to milk the franchise for more money without delivering much new for players to enjoy.".localize().format(originalGame));
     company.notifications.push(new Notification("Expansion Pack".localize(), text, "OK".localize(), 2 + 2 * company.getRandom(), { type: NotificationType.SalesReports }))
   };
-  // Thông báo chào mừng khi bắt đầu game mới (+ cảnh báo bản lite/trial).
+  // Thông báo chào mừng khi bắt đầu game mới.
   // QUIRK gốc: biến edition bị tái sử dụng làm nội dung chào mừng.
   media.createWelcomeNotifications = function() {
     var company = GameManager.company;
-    if (GameManager.ghg2()) {
-      var edition = GameManager.ghg0() ? "lite".localize("as in lite edition of the game") : "trial".localize();
-      company.notifications.push(new Notification({
-        header: "{0} version".localize("could either be lite version or trial version").format(edition),
-        text: "This is the {0} version of Game Dev Tycoon in which you can play until year five.".localize("{0} is either lite or trial").format(edition),
-        type: NotificationType.AutoPopup
-      }))
-    }
-    edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
+    var edition = "Welcome to Game Dev Tycoon!\nIn this business simulation you have been transported back in time to start your very own game development company right at the beginning of the PC revolution. In the next {0} years you can build your dream company, create best selling games, gain fans and become the leader of the market.{n}Before you can start your adventure you have to give your upcoming company a name.".localize().format(35);
     company.notifications.push(new Notification("Welcome".localize("heading to greet the player"),
       edition, { type: NotificationType.AutoPopup }));
     company.notifications.push(new Notification("{enterCompanyName}"))

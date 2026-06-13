@@ -10,7 +10,7 @@
 (function() {
   UI._isModalContentOpen = !1;
   // Có dialog/modal nào đang mở không (gdDialog đang mở, simplemodal, hoặc các dialog cố định)
-  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#createShareCodeWindow").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
+  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
   // Căn giữa lại các dialog jQuery UI đang mở (gọi khi resize cửa sổ)
   UI.realignOpenDialogs = function() { var dialogs = $(document).find(".ui-dialog"),
       body = $(document.body);
@@ -89,7 +89,6 @@
     $("#newGameView").dialog("close");
     $("#loadView").dialog("close");
     $("#saveView").dialog("close");
-    $("#createShareCodeWindow").dialog("close");
     $("#overwriteGameDialog").dialog("close");
     $("#gameHistoryDialog").dialog("close");
     $("#platformReleaseNewsContent").dialog("close");

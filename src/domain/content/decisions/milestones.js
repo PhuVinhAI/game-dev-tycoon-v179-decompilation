@@ -13,8 +13,7 @@
     // Đủ điều kiện chuyển (idle, level 1, >= 1M); bản Lite chỉ hiện thông báo giới hạn rồi chặn
     trigger: function(company) {
       var canMove = GameManager.isIdle() && 1 === company.currentLevel && 0 < company.gameLog.length && 1E6 <= company.cash && (!company.flags.lastMoveUpLevelQ || company.flags.lastMoveUpLevelQ <= GameManager.gameTime - 2E4 * GameManager.SECONDS_PER_WEEK);
-      return canMove && GameManager.ghg0() ? (company.flags.shownLvl2Move || (company.notifications.push(new Notification("Lite version",
-        "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.".localize("{0} cash amount").format(UI.getShortNumberString(company.cash)))), company.flags.shownLvl2Move = !0), !1) : canMove
+      return canMove
     },
     getNotification: function(company) {
       company.flags.lastMoveUpLevelQ = GameManager.gameTime;
@@ -31,8 +30,7 @@
     },
     // Chuyển: -150k, lên level 2, tự lưu save mốc "L2"
     complete: function(choice) { var company = GameManager.company;
-      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2"));
-      ghg4.ghg5("move to level 2?", { decision: 0 === choice }) }
+      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
   };
   decisions.bailout = {
     id: "bailout",
@@ -77,7 +75,6 @@
         company.notifications.push(paybackNotification)
       }
       company.flags.bailoutOffered = !0;
-      ghg4.ghg5("bailout?", { decision: 0 === choice, year: company.getCurrentDate().year });
       0 !== choice && GameManager.checkGameOver()
     }
   };
@@ -146,8 +143,7 @@
     getNotification: function(company) { return new Notification({ sourceId: "gameOver", header: "Game Over".localize("heading"), text: "This is the end of your journey.\n\nYou can either load a saved game, restart this level or start a new game.".localize(), options: ["Restart level".localize("decision action button"), "Start over".localize("decision action button")], image: "./images/notificationIcons/icon_notification_bancruptcy.png", type: NotificationType.AutoPopup }) },
     // Restart level: nạp save mốc "L<level>" được lưu lúc chuyển văn phòng
     complete: function(choice) { var company = GameManager.company;
-      0 === choice ? GameManager.reload(company.slot + "L" + company.currentLevel) : GameManager.startNewGame();
-      ghg4.ghg5("Restart level?", { decision: 0 === choice }) }
+      0 === choice ? GameManager.reload(company.slot + "L" + company.currentLevel) : GameManager.startNewGame() }
   };
   decisions.moveToLevel3 = {
     id: "moveToLevel3",
@@ -172,7 +168,6 @@
         company.notifications.push(g3Notification);
         GameManager.save(GameManager.company.slot + "L3")
       }
-      ghg4.ghg5("move to level 3?", { decision: 0 === choice })
     }
   };
   decisions.moveToLevel4 = {
@@ -191,8 +186,7 @@
     // Chuyển: -8M, level 4, tối đa 7 nhân viên, lưu save mốc "L4"
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"));
-      ghg4.ghg5("move to level 4?", { decision: 0 === choice })
+      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
     }
   };
   decisions.unlockHwLab = {
@@ -213,8 +207,7 @@
         "Our hardware lab is ready.".localize(), { type: NotificationType.AutoPopup })), Tutorial.hwLabReady(), GameManager.pause(!0), UI.fadeInTransitionOverlay(function() { VisualsManager.loadStage(!0);
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
-        UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) }) }));
-      ghg4.ghg5("unlocked hardware lab?", { decision: 0 === choice })
+        UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) }) }))
     }
   };
   decisions.unlockrnDLab = {
@@ -246,8 +239,7 @@
         VisualsManager.refreshLabCrew();
         VisualsManager.updateProjectStatusCards();
         UI.fadeOutTransitionOverlay(function() { GameManager.resume(!0) })
-      }));
-      ghg4.ghg5("unlocked r&d lab?", { decision: 0 === choice })
+      }))
     }
   };
 })();

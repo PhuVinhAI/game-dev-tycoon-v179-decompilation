@@ -296,11 +296,6 @@ Languages["arsa"] = {
       "translation": "أدعم الشباب المبتدئ. أشتري اللعبة."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "أدعم أستديو القلب الأخضر \"Greenheart\" بشراء حزمة الداعم الاختيارية."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "المحب"
@@ -452,11 +447,6 @@ Languages["arsa"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "لا تتخطى"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "لقد جمعت أكثر من {0} نقدا!↵\nبالعادة اقترح عليك أن تنقل شركتك إلى مكتب أكبر ولكن للأسف يبدو أن ليس هناك مكاتب أكبر متوفرة في النسخة التجريبية.{n} تستطيع أن تكمل اللعب حتى السنة الرابعة حتى ترى ما يمكنك جنيه من الأموال والمُعجبين."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["arsa"] = {
       "translation": "سياسة الخصوصية (على الانترنت)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> نسخة التجربة <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> تجربة <<"
     },
@@ -1630,11 +1616,6 @@ Languages["arsa"] = {
     {
       "value": "trial",
       "translation": "تجربة"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} النسخة"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["arsa"] = {
     {
       "value": "Online play",
       "translation": "اللعب على الأنترنت"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "التخزين على السحاب"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["arsa"] = {
       "translation": "خطأ في المتجر"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "يبدو أنه حدث خطأ ما عند محاولة الانتقال إلى صفحة المتجر لعرض الإصدار الكامل.↵\nالرجاء المحاولة مرة أخرى لاحقا و إذا تكرر الخطأ الرجاء الاتصال ب {0} أو البحث عن Game Dev Tycoon في المتجر."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "لقد وصلت إلى نهاية النسخة {0}.\nإذا كنت قد أعجبت بما رأيته حتى الآن فعليك أن تتفقد اللعبة الكاملة. بإمكانك إيجاد وصف مختصر لما ينتظرك في الأسفل."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n↵\n↵\n<strong>إذا قمت بشراء الإصدار الكامل من اللعبة يمكنك الاستمرار في اللعب من حيث توقفت.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "الذهاب إلى اللعبة الكاملة..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " أفتح اللعبة الكاملة..."
-    },
-    {
       "value": "Cash",
       "translation": "المال"
     },
@@ -4559,14 +4516,6 @@ Languages["arsa"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "النوع الأكثر استخداما ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "شكرا لك للعب في الإصدار {0}.↵\nإذا أعجبتك اللعبة حتى الآن لما لا تشاهد الإصدار الكامل من اللعبة."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "إذا فتحت اللعبة كاملة يمكنك الاستمرار في اللعبة التي بدأتها."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["arsa"] = {
       "translation": "هل تريد حقا أعادة بناء هذه اللعبة؟"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "بعض الخيارات و المميزات ستجدها عند شرائك للعبة كاملة"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "انقل شركتك إلي مكاتب أكبر."
     },
@@ -5084,10 +5029,6 @@ Languages["arsa"] = {
       "translation": "و أكثر من ذلك بكثير!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "فتح اللعبة الكاملة..."
-    },
-    {
       "value": "Final Score",
       "translation": "النتيجة النهائية"
     },
@@ -5100,10 +5041,6 @@ Languages["arsa"] = {
       "translation": "راسلنا بالملاحظات"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "تود مراسلتنا أو إخبارنا عن وجود بعض الأخطاء في اللعبة؟ راسلنا عن طريق البريد الإلكتروني وذلك عبر العنوان التالي support@greenheartgames.com - ملاحظة : عند مراسلتنا لا نقوم بالرد على الجميع و لكن نقرأ كل ما يتم إرساله إلينا."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "إرسال ملاحظات ..."
     },
@@ -5112,20 +5049,12 @@ Languages["arsa"] = {
       "translation": "تقييم و مراجعة"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "إذا أعجبتك اللعبة الرجاء تقييمها في المتجر. إذا واجهتك أي مشكلة نرجو منك مراسلتنا لا تقم بعرض مشكلتك في التقييم لأنه لا يمكننا الرد عليها."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "تقييم و مراجعة ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "صوت لنا بدعمك لنا بالمال"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "إذا كنت ترغب بدفع المزيد من أجل اللعبة، أو تريد المساعدة بجعلنا نضمن متابعة إصدار المزيد من الألعاب في المستقبل، فيمكنك شراء أحد حزم الدعم أدناه . ستقوم بدعم مبتدئين مستقلين . هذا لن يفتح لك أية إضافات في اللعبة، و هو اختياري بالكامل . لكنك ستحصل على إنجاز على أية حال :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["arsa"] = {
     {
       "value": "Save failed",
       "translation": "فشل في التخزين"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "لا يمكن جلب الإعدادات من steam cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "لا يمكن التخزين في steam cloud"
     },
     {
       "value": "Could not save settings",
@@ -5615,10 +5536,6 @@ Languages["arsa"] = {
       "translation": "عموما، كان هذا له تأثير سلبي على المبيعات."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "فشلت تهيئة Steam"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "زومبي"
@@ -5656,14 +5573,6 @@ Languages["arsa"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "تقارير اللعبة"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "الحصول على مفتاح Steam"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "تعذر التحقق من استلام التطبيق من متجر Windows."
     },
     {
       "value": "Generate game report...",
@@ -5804,14 +5713,6 @@ Languages["arsa"] = {
       "translation": "خطأ في التحميل"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "لم يتم حفظ الإعدادات إلى steam cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "لم يتم التحميل من steam cloud"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "لم يتم تحميل الإعدادات البعيدة"
     },
@@ -5923,10 +5824,6 @@ Languages["arsa"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "لا توجد استجابة من الخادم. يرجى المحاولة في وقت لاحق."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "لم يتم الحصول على إيصال من متجر ويندوز."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["arsa"] = {
       "translation": "لو رغبت بمراجعة رسائل التعليمات، فيمكنك فعل ذلك من قائمة المساعدة . للولوج إلى قائمة المساعدة و إلى الميزات الأخرى، مثل الحفظ و التحميل و إنشاء لعبة جديدة، فاضغط ESC للولوج إلى القائمة الرئيسية."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "يبدو أن ملف الحفظ المحلي لديك مختلف عن الملف المحفوظ في سحاب ستيم. أيهما تريد أن تقوم بتحميله؟"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "السحابة"
@@ -6205,10 +6098,6 @@ Languages["arsa"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "على القرص"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "ملاحظة : حالما تحفظ لعبتك، فإن الملف الجديد سيخزن على القرص و على السحابة، ما لم تقوم بإلغاء سحابة ستيم من خلال ستيم."
     },
     {
       "value": "Moderators",
@@ -6311,14 +6200,6 @@ Languages["arsa"] = {
       "translation": "هنالك تعارض ما بين المودات المستخدمة في الحفظ مع المودات المفعلة:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "خانة الحفظ متعطلة، قد يكون هذا بسبب فشل في التزامن السحابي. قم بإعادة التزامن من فضلك باستخدام خدمة ستيم السحابية، و حاول مجدداً."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "خانة الحفظ هذه متعطلة، قد يكون هذا بسبب فشل في التزامن السحابي. قم بإبلاغ دعم مايكروسوفت بالمشكلة."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "خانة الحفظ هذه متعطلة، حاول إعادة لعبتك."
     },
@@ -6329,14 +6210,6 @@ Languages["arsa"] = {
     {
       "value": "Please wait...",
       "translation": "فضلاً إنتظر..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "متطلبات Greenworks مفقودة!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Steam Workshop"
     },
     {
       "value": "Publish Mod",
@@ -6437,14 +6310,6 @@ Languages["arsa"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "خطأ. المفقود {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "من خلال تقديم هذا العنصر إلى Steam، فإنك توافق على"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "شروط خدمة Steam Workshop"
     },
     {
       "value": "Tutorials",
@@ -6648,14 +6513,6 @@ Languages["arsa"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "وحدة الألعاب الخاصة بك متواجدة الآن في السوق. أن وحدات الألعاب هي آلات معقدة وعندما تبيع الكثير منها فمن الطبيعي أن يحتاج بعضهم إلى إصلاح.{n}عندما تكون وحدة الألعاب الخاصة بك مطروحة للبيع يقوم فريق الأجهزة الخاص بك بإزالة نقاط الصيانة. واعتماداً على جودة وحدة الألعاب وعدد الوحدات التي تبيعها فإن هذه النقاط تختلف من أسبوع لآخر.{n}لذا حاول إعطاء مختبر الأجهزة الخاص بك ميزانية كافية ليواظبوا على الصيانة، وإلا فلن يكون العملاء سعداء عند اضطرارهم للانتظار لمدة طويلة حتى يتم إصلاح وحدتهم. ويمكنك رؤية مدى كفاءة فريقك في الرسم البياني لمبيعات الوحدات في الجانب الأيمن من الشاشة."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "يبدو أن لعبتك المحفوظة محلياً مختلفة عن المحفوظة في السحابة. أي منهما تريد تحميلها؟"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "ملاحظة: بمجرد حفظ اللعبة، سيتم حفظ ملف الحفظ الجديد محلياً وعلى السحابة."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7333,6 +7190,5 @@ Languages["arsa"] = {
       "value": "Message Queue",
       "translation": "قائمة انتظار الرسائل"
     }
-
   ]
 };

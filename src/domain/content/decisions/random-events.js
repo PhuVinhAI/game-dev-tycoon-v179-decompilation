@@ -36,7 +36,6 @@
     complete: function(choice) {
       var company = GameManager.company;
       0 === choice && (company.adjustCash(-12E4, "Gullibility Tax".localize("name of expense when player falls into the scam trap.")), company.staff.skip(1).forEach(function(member) { member.adjustEfficiency(-0.3) }));
-      ghg4.ghg5("scam", { decision: 0 === choice });
       company.notifications.push(new Notification("News".localize("heading"), "It appears that recently a few companies have fallen victim to Nigerian scammers.\nThe scammers often claimed to invest large sums of money into companies but required a sizable up-front payment to make the deal.{n}Those who were unwise enough to pay will not see their money again.\nPolice are investigating but seem helpless to stop these international scammers.".localize(),
         "OK".localize(), 5 + 4 * company.getRandom(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png" }))
     }
@@ -100,9 +99,7 @@
         var replyText = "OLvsz3uLP6QeZEeL0XuUDw===={n}" + "Thank you for your business.".localize() + "\n\n" + "You have successfully researched {0}.".localize("{0} topic name").format(topic.name);
         company.activeNotifications.addRangeAt(0, (new Notification({ header: "Transaction complete".localize("heading"), text: replyText, buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()] })).split());
         company.flags.evil++;
-        ghg4.ghg5("evil")
-      } else company.flags.secrecy && company.flags.secrecy++, company.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("accepted spy?", { decision: 0 === choice })
+      } else company.flags.secrecy && company.flags.secrecy++, company.flags.good++
     }
   };
   decisions.industrialSabotage = {
@@ -137,7 +134,6 @@
           buttonText: ["Decrypt Message".localize("decision action button"), "OK".localize()]
         })).split());
         company.flags.evil++;
-        ghg4.ghg5("evil");
         company.getRandom(); // quirk gốc: roll RNG rồi bỏ kết quả — vẫn phải giữ để không lệch chuỗi random
         company.notifications.push(new Notification({
           header: "News".localize("heading"),
@@ -146,8 +142,7 @@
           type: NotificationType.Others,
           previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png"
         }))
-      } else company.flags.good++, ghg4.ghg5("good");
-      ghg4.ghg5("sabotaged?", { decision: 0 === choice })
+      } else company.flags.good++
     }
   };
 })();

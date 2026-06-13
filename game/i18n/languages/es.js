@@ -136,11 +136,6 @@ Languages["es"] = {
       "translation": "No omitir"
     },
     {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "¡Has acumulado un capital de {0}!\nSugeriría que te mudaras a una oficina más grande para que tu compañía crezca, pero por desgracia las oficinas más grandes no están disponibles en la versión lite.{n}De todas maneras, puedes continuar hasta el año 4 para averiguar cuánto dinero y fans conseguirás."
-    },
-    {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
       "translation": "¡Felicidades! Te has labrado cierta reputación y has ahorrado bastante capital. Si quieres que la compañía siga creciendo, el siguiente paso ideal es trasladarte a otra oficina. He encontrado una perfecta en un parque tecnológico. ¿Te gustaría pasar al siguiente nivel?"
     },
@@ -738,10 +733,6 @@ Languages["es"] = {
       "translation": "Política de privacidad (online)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": "Versión lite"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Prueba <<"
     },
@@ -1299,11 +1290,6 @@ Languages["es"] = {
     {
       "value": "trial",
       "translation": "de prueba"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "versión {0}"
     },
     {
       "value": "Welcome",
@@ -2020,10 +2006,6 @@ Languages["es"] = {
     {
       "value": "Online play",
       "translation": "Juego online"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Guardar en nube"
     },
     {
       "value": "MMO Support",
@@ -4123,26 +4105,6 @@ Languages["es"] = {
       "translation": "Error de Tienda"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Al parecer algo salió mal al intentar acceder a la página de la Tienda para obtener la aplicación completa.\nPor favor intenta de nuevo y si el problema persiste por favor contacta a {0} o busca manualmente Game Dev Tycoon en la Tienda de Windows."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Has alcanzado el final de la versión {0}.\nSi te gusta lo que has visto hasta ahora, sin duda deberías echarle un ojo al juego completo. Debajo encontrarás una breve descripción de lo que te espera."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n↵\n↵\n<strong>Si desbloqueas el juego completo podrás seguir jugando la partida que ya empezaste.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Ir al juego completo..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Desbloquear juego completo..."
-    },
-    {
       "value": "Cash",
       "translation": "Efectivo"
     },
@@ -4197,14 +4159,6 @@ Languages["es"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "El género más usado ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Gracias por jugar la {0} versión.\nSi te gusta lo que has visto hasta ahora, definitivamente deberías echarle un vistazo a la versión completa."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Si desbloqueas el juego completo podrás segur jugando la partida que ya empezaste."
     },
     {
       "value": "coming soon",
@@ -4686,10 +4640,6 @@ Languages["es"] = {
       "translation": "¿Realmente quiere sobrescribir esta partida?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Algunas características en el juego completo"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Traslada tu compañía a una oficina más grandes."
     },
@@ -4710,10 +4660,6 @@ Languages["es"] = {
       "translation": "¡Y mucho más!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Desbloquear Juego Completo..."
-    },
-    {
       "value": "Final Score",
       "translation": "Puntuación Final"
     },
@@ -4726,10 +4672,6 @@ Languages["es"] = {
       "translation": "Envíanos tus impresiones"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "¿Quieres proporcionar tus impresiones o informar de algún problema? Envíanos un e-mail a support@greenheartgames.com. Quizá no podamos responder a todos los mails, pero sí leemos y consideramos todo lo que recibimos."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Enviar impresiones..."
     },
@@ -4738,20 +4680,12 @@ Languages["es"] = {
       "translation": "Valora y Critica"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Por favor, si te gusta el juego, considera valorarlo en la Tienda. Si quieres informar de un error te rogamos no lo hagas a través de la Tienda, ya que quizá no podamos responder."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Valora y Critica..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Vota con tu billetera"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Si quisieras pagar un poco más por el juego o simplemente contribuir a que podamos seguir brindándo juegos en el futuro, puedes comprar uno de los packs de aficionado de abajo. Ayudarás a una pequeña compañía independiente. Esto no desbloqueará ninguna característica del juego y es puramente opcional, aunque sí te llevarás un logro :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5183,11 +5117,6 @@ Languages["es"] = {
       "translation": "Apoya a una empresa joven. Compra el juego."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Apoya a Greenheart Games comprando un pack opcional."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Admirador"
@@ -5241,14 +5170,6 @@ Languages["es"] = {
     {
       "value": "Save failed",
       "translation": "Error al guardar"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "No se pudo cargar las opciones desde Steam Cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "No se pudo guardar en Steam Cloud"
     },
     {
       "value": "Could not save settings",
@@ -5582,10 +5503,6 @@ Languages["es"] = {
       "translation": "Al final esto tuvo un efecto negativo en las ventas."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Falló el inicio de Steam"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombies"
@@ -5628,14 +5545,6 @@ Languages["es"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Reportes de juegos"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Obtener clave de Steam"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "No se pudo verificar el recibo de la aplicación desde Windows Store."
     },
     {
       "value": "Generate game report...",
@@ -5784,14 +5693,6 @@ Languages["es"] = {
       "translation": "Carga fallida"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "No se pudo guardar la configuración en Steam Cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "No se pudo cargar desde Steam Cloud"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "No se pudo cargar la configuración remota"
     },
@@ -5914,10 +5815,6 @@ Languages["es"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "No hay respuesta del servidor. Por favor, inténtelo de nuevo más tarde."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "No se pudo obtener el recibo de la aplicación desde Windows Store."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6192,10 +6089,6 @@ Languages["es"] = {
       "translation": "Si alguna vez quieres revisar los mensajes del tutorial, puedes hacerlo en el menú de Ayuda. Para acceder al menú de ayuda y otras características como guardar, cargar y crear un juego, simplemente presiona la tecla ESC para acceder al menú principal"
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Tu partida guardada local parece ser diferente a la guardada en Steam Cloud. ¿Cual prefieres cargar?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Cloud"
@@ -6204,10 +6097,6 @@ Languages["es"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Local"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Nota: Una vez guardes la partida, el nuevo archivo será guardado a la vez en Steam Cloud y en local a menos que deshabilites la Steam Cloud desde Steam."
     },
     {
       "value": "Moderators",
@@ -6308,14 +6197,6 @@ Languages["es"] = {
     {
       "value": "There is a mismatch between the mods used in this save game and the mods you currently have active:",
       "translation": "No hay correspondencia entre los mods usados en esta partida y los mods que tienes activos ahora:"
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Esta partida está corrupta; quizás se deba a un fallo de sincronización. Sincroniza el juego de nuevo con Steam Cloud y vuelve a intentarlo."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Esta partida está corrupta, quizás se deba a un fallo de sincronización. Reporta el fallo a Microsoft Support para intentar arreglarlo."
     },
     {
       "value": "This save slot is corrupt, please try restarting your game.",
@@ -6527,14 +6408,6 @@ Languages["es"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Tu consola ya está en el mercado. Las consolas de videojuegos son máquinas complejas y cuando vendes muchas es normal que algunas necesiten reparación.{n}Mientras que la consola esté a la venta, el equipo de hardware deberá ocuparse de los puntos de mantenimiento. Dependiendo de la calidad de la consola y de cuántas vendas, estos puntos cambiaran de una semana para otra.{n}Trata de proporcionarle al laboratorio de hardware el presupuesto necesario para que el mantenimiento sea óptimo, si no, los clientes podrían sentirse insatisfechos si tienen que esperar mucho tiempo para que arreglen sus consolas. Puedes ver el rendimiento de tu equipo en el gráfico de consolas en la parte derecha de la pantalla."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "La partida guardada en el almacenamiento local difiere de la guardada en la nube. ¿Cuál te gustaría cargar?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Nota: Una vez que guardes la partida, el archivo se guardará tanto en el almacenamiento local como en la nube."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7288,7 +7161,6 @@ Languages["es"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "No se ha podido autenticar tu cuenta de Nintendo. Inténtalo de nuevo."
     }
-
   ]
 };
 Languages["es_moderators"] = "Fernando Belaza, Julián Cárdenas";

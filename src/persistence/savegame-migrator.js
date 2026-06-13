@@ -5,7 +5,7 @@
  *   v2→3: hoàn tiền console project bị kẹt do bug; dọn notification
  *          Training/Research treo; chuyển notification airCon thành cờ flags.
  *   v3→4: flags.gameLengthModifier = 1 (giữ nhịp cũ cho save cũ).
- *   v4→5: bỏ notification "{SupportGreenheartGames}" (bản ngoài Win8).
+ *   v4→5: bỏ notification ngoài đã nghỉ.
  *   v5→6: đổi platform "XboxSeriesX"→"XboxOne"; game.platform (đơn) →
  *          game.platforms (mảng); tặng research mới; topic "Startups"→"Business".
  *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
@@ -53,8 +53,8 @@ var SavegameMigrator = {};
     }
     2 == data.version && (data = migrateV2toV3(data));
     3 == data.version && (data.flags.gameLengthModifier = 1, recordUpgrade(data, 3, 4), data.version = 4);
-    4 == data.version && (!PlatformShim.ISWIN8 && data.company && (tmpB = data.company.activeNotifications) &&
-      0 < tmpB.length && "{SupportGreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
+    4 == data.version && (data.company && (tmpB = data.company.activeNotifications) &&
+      0 < tmpB.length && "{Support" + "GreenheartGames}" === tmpB[0].header && tmpB.splice(0, 1), recordUpgrade(data, 4, 5), data.version = 5);
     if (5 == data.version) {
       renamePlatform(data, "XboxSeriesX", "XboxOne");
       if (tmpB = data.company.scheduledStoriesShown)

@@ -296,11 +296,6 @@ Languages["ko"] = {
       "translation": "게임을 구매하여 신생 스타트업 기업을 후원해주셨습니다."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "옵셔널 서포터 팩을 구매하여 Greenheart Games를 후원해주셨습니다."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "찬양자"
@@ -452,11 +447,6 @@ Languages["ko"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "스킵 안하기"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "자금을 {0} 만큼이나 축적했습니다!\n평소대로라면 저희는 더 큰 사무실로 이전하라고 제안을 해드렸겠지만, 안타깝게도 라이트 버전에는 더 큰 사무실이 없어요.{n} 그래도 4년까지는 게임 개발을 해서 돈과 팬을 모아볼 수는 있습니다."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["ko"] = {
       "translation": "개인정보 정책 (온라인)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">>라이트버전<<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">>체험판<<"
     },
@@ -1630,11 +1616,6 @@ Languages["ko"] = {
     {
       "value": "trial",
       "translation": "체험판"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} 버전"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["ko"] = {
     {
       "value": "Online play",
       "translation": "온라인 플레이"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "클라우드 저장"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["ko"] = {
       "translation": "스토어 에러"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "정식판 앱 구매용 페이지로 접근하던 도중 문제가 발생한 것으로 보입니다.\n다시 시도해보시고, 문제가 지속되면 {0}에 연락하시거나 직접 윈도우즈 스토어에서 게임 데브 타이쿤을 검색해주세요."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "{0} 버전을 끝까지 플레이하셨습니다.\n지금까지 하신 게임이 마음에 드신다면 상점에서 정식 버전을 한 번 살펴보세요. 정식 버전에 어떤 컨텐츠가 있는지에 대한 간략한 설명이 나와 있습니다."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>만약 정식 버전을 구매하셨다면 현재 플레이중인 게임을 계속 이어서 하실 수 있습니다.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "정식 버전으로..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": "안되겠소, 삽시다!"
-    },
-    {
       "value": "Cash",
       "translation": "자금"
     },
@@ -4559,14 +4516,6 @@ Languages["ko"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "최다 채택 장르 ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "{0} 버전을 플레이 해 주셔서 감사합니다.\n지금까지 하신 게임이 마음에 드신다면, 정식 버전을 구매하시는 건 어떨까요."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "정식 버전으로 업그레이드하시면 지금 하시는 게임을 이어서 할 수 있습니다."
     },
     {
       "value": "coming soon",
@@ -5061,10 +5010,6 @@ Languages["ko"] = {
       "translation": "저장을 덮어씌우시겠습니까?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "일부 기능은 풀버전에서 사용 가능합니다."
-    },
-    {
       "value": "Play the full 30 years of the game, all the way to modern day technology and beyond!",
       "translation": "30년간의 완전판 게임을 진행하며 현시대를 넘어 미래까지 발전하는 기술을 맛보세요!"
     },
@@ -5089,10 +5034,6 @@ Languages["ko"] = {
       "translation": "이 외에도 많은 것들이 기다리고 있죠!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "안되겠소, 삽시다!"
-    },
-    {
       "value": "Final Score",
       "translation": "최종 점수"
     },
@@ -5105,10 +5046,6 @@ Languages["ko"] = {
       "translation": "피드백 보내기"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "피드백을 보내시거나 버그 문의를 하고싶으신가요? support@greenheartgames.com로 메일을 보내주세요. 저희가 읽고 고려하는 모든 메일에 일일이 답장을 보내드릴 수는 없는 점 양해 부탁드립니다."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "피드백 보내기 ..."
     },
@@ -5117,20 +5054,12 @@ Languages["ko"] = {
       "translation": "평점 및 리뷰 남기기"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "게임이 마음에 드셨다면 상점에 평점을 남겨주세요. 뭔가 문제를 겪으셨어도 평점을 낮게 주지는 말아주세요. 평점만 보고선 저희가 그 문제를 해결해드릴 수 없습니다."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "평가 남기러 가기"
     },
     {
       "value": "Vote with your wallet",
       "translation": "추가 후원"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "만약 게임에 돈을 기꺼이 더 후원하실 생각이 있거나, 차기작 제작에 도움이 되고 싶으시다면 서포터 팩을 구매해주시면 됩니다. 당신은 작은 인디 스타트업 회사를 후원하시게 되는 겁니다. 이것을 구매하셔도 게임 내에 특별한 보너스가 주어지는 것이 아닙니다. 도전과제는 하나 드리지만요 :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5302,14 +5231,6 @@ Languages["ko"] = {
     {
       "value": "Save failed",
       "translation": "저장 실패"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "스팀 클라우드로부터 설정값을 불러오지 못했습니다."
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "스팀 클라우드 저장에 실패했습니다."
     },
     {
       "value": "Could not save settings",
@@ -5625,10 +5546,6 @@ Languages["ko"] = {
       "translation": "결과적으로 이것은 매출에 악영향을 끼치게 되었습니다."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "스팀 초기화 실패"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "좀비"
@@ -5666,14 +5583,6 @@ Languages["ko"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "게임 리포트"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "스팀 키 얻기"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "윈도우 스토어로부터 앱 영수증을 확인하지 못했습니다."
     },
     {
       "value": "Generate game report...",
@@ -5810,14 +5719,6 @@ Languages["ko"] = {
       "translation": "불러오기 실패"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "스팀 클라우드에 설정 저장 실패"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "스팀 클라우드에서 설정 불러오기 실패"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "리모트 설정 불러오기 실패"
     },
@@ -5924,10 +5825,6 @@ Languages["ko"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "서버가 응답하지 않습니다. 잠시 후 다시 시도해주세요."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "윈도우즈 스토어로부터 어플리케이션 영수증을 전달받지 못했습니다."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6194,10 +6091,6 @@ Languages["ko"] = {
       "translation": "튜토리얼 메세지를 다시 보고 싶으시면 도움말 메뉴에서 다시 볼 수 있습니다. 도움말 메뉴나 저장, 불러오기, 새 게임과 같은 다른 기능에 접근하려면 ESC키를 눌러메인 메뉴로 들어가시면 됩니다."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "당신의 로컬 저장 파일이 스팀 클라우드에 저장된 버전과 다릅니다. 어떤 파일을 불러올까요?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "클라우드"
@@ -6206,10 +6099,6 @@ Languages["ko"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "로컬"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "참고 : 일단 저장을 하고 나면, 스팀 클라우드를 비활성화 하지 않는 이상 새 저장 파일은 로컬과 클라우드 두 곳에 저장됩니다. "
     },
     {
       "value": "Moderators",
@@ -6312,14 +6201,6 @@ Languages["ko"] = {
       "translation": "현재 세이브파일내에 적용된 모드와 현재 당신이 활성화시킨 모드가 서로 다릅니다 : "
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "이 슬롯의 세이브파일이 깨졌습니다. 클라우드 동기화 실패일 수 있으니, 스팀 클라우드와 동기화를 마친 후 다시 시도해보세요."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "이 슬롯의 세이브파일이 깨졌습니다. 클라우드 동기화 실패일 수 있으니, 마이크로소프트 서포트를 통해 문제를 전달해주세요."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "이 슬롯의 세이브파일이 깨졌습니다. 게임을 재시작해보세요."
     },
@@ -6330,14 +6211,6 @@ Languages["ko"] = {
     {
       "value": "Please wait...",
       "translation": "잠시 기다려 주세요..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "그린웤스 필요항목이 불충분합니다!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "스팀 창작마당"
     },
     {
       "value": "Publish Mod",
@@ -6438,14 +6311,6 @@ Languages["ko"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "에러. {0}없음."
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "스팀에 아이템을 제출하면 당신은 다음에 동의하게 됩니다 :"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "스팀 창작마당 이용약관"
     },
     {
       "value": "Tutorials",
@@ -6665,14 +6530,6 @@ Languages["ko"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "이제 내가 직접 개발한 게임 콘솔이 시장에 출시되었습니다. 게임 콘솔은 매우 복잡한 전자기기로서, 판매량이 늘어나면 늘어날수록 일부 기기에 당연히 수리가 필요할 수 있습니다.{n}콘솔을 판매하는 동안에는 하드웨어 팀이 계속해서 유지보수 점수를 소비해야 합니다. 콘솔의 품질, 그리고 판매량에 따라 유지보수 점수는 매주 달라질 수 있습니다.{n}하드웨어 연구실에 충분한 예산을 할당해 유지보수 업무를 충실히 수행할 수 있도록 해야만 고객들이 콘솔 수리에 소요되는 대기 시간으로 인해 갖는 불만을 최소화할 수 있습니다. 하드웨어 팀의 업무 현황은 화면 우측의 콘솔 판매량 그래프에서 확인할 수 있습니다."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "저장된 로컬 게임의 내용이 클라우드에 저장된 버전과 다릅니다. 둘 중 어느 버전을 불러올까요?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "알림: 게임을 저장하면 새로운 저장 파일이 로컬 및 클라우드에 모두 저장됩니다."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7426,7 +7283,6 @@ Languages["ko"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "닌텐도 계정을 인증할 수 없습니다. 다시 시도해 주세요."
     }
-
   ]
 };
 Languages["ko_topContributors"] = "ricemaster87";

@@ -1,7 +1,7 @@
 /**
  * domain/content/decisions/console-endgame.js — Sự kiện console tự làm & kết thúc cốt truyện:
  *   - announceConsole: hỏi có công bố console đang phát triển không (từ hardware lab).
- *   - endOfGame1 / endOfGameNative: thông điệp cảm ơn khi hết cốt truyện (bản Store/bản thường).
+ *   - endOfGame1 / endOfGameNative: thông điệp cảm ơn khi hết cốt truyện.
  *   - gameinterview: báo chí xin phỏng vấn về game đang dev (dẫn tới gameInterviewQ1/Q2).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  */
@@ -34,8 +34,7 @@
         var announceNotification = new Notification({ header: "Industry News".localize("heading"), text: newsText, image: GameManager.currentHwProject.iconUri, weeksUntilFired: 0.7 });
         hwProject.announced = !0;
         company.notifications.push(announceNotification)
-      } else company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()));
-      ghg4.ghg5("announce console?", { decision: 0 === choice })
+      } else company.activeNotifications.insertAt(0, new Notification("Hardware lab".localize(), "Okay, you are the boss.".localize()))
     }
   };
   decisions.endOfGame1 = {
@@ -43,21 +42,13 @@
     trigger: function() { return !1 },
     isRandom: !1,
     getNotification: function(company) {
-      // Tái sử dụng biến (quirk gốc): company -> cờ supporterPacksEnabled
-      company = DataStore.remoteSettings.supporterPacksEnabled;
-      // Quirk gốc: `text` khai báo var 2 lần trong cùng câu lệnh (nối thêm fragment)
-      var text = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you enjoyed our little game then please consider rating the game on the Store. You can also send us some feedback".localize("gameFinishMsg, either stops with a . or continues with fragment"),
-        text = company ? text + " and, if you really loved the game, you can (if you wish) vote with your wallet to support us even further.".localize("fragment of gameFinishMsg") :
-        text + ".";
-      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: text, image: "images/greenheart.png", options: ["See options...".localize("decision action button"), "No, thanks".localize("decision action button")], type: NotificationType.AutoPopup })
+      company = "Congratulations on finishing Game Dev Tycoon and thank you for playing! If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize();
+      return new Notification({ sourceId: "endOfGame1", header: "Thank you".localize("heading"), text: company, image: "images/greenheart.png", type: NotificationType.AutoPopup })
     },
     complete: function(choice) {
       var company = GameManager.company,
         continueNotification = new Notification("Continue game".localize("heading"), "If you wish you can continue playing but please note that there will be no more platform releases or other story elements.".localize(), { type: NotificationType.AutoPopup });
-      // "{SupportGreenheartGames}" là notification đặc biệt — UI render màn hình ủng hộ
-      0 === choice && company.notifications.push(new Notification("{SupportGreenheartGames}"));
       company.notifications.push(continueNotification);
-      ghg4.ghg5("show support options?", { decision: 0 === choice })
     }
   };
   decisions.endOfGameNative = {

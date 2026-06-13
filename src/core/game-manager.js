@@ -22,7 +22,6 @@ var GameManager = { VERSION: 8 };
   function initializeLoadedGame(data, onSuccess, onError) {
     try {
       $("#splashScreen").remove();
-      UpdateNotifications.checkAndShowNotifications();
       GDT.fire(manager, GDT.eventKeys.saves.loading, { data: data });
       Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
       Research.getAllItems().forEach(function(item) { item.experience = 0 });
@@ -63,7 +62,6 @@ var GameManager = { VERSION: 8 };
       manager.plannedFeatures = null;
       data.plannedFeatures && (manager.plannedFeatures = data.plannedFeatures.map(function(item) { return CompanyFeatureSerializer.load(item) }));
       manager.gameId = Math.random();
-      GameFlags.IS_STEAM && Achievements.checkForAchievmentsNotCompletedOnSteam();
       GDT.fire(manager, GDT.eventKeys.saves.loaded);
       onSuccess && onSuccess()
     } catch (error) { Logger.LogError("Could not initialize loaded game! ", error, "Could not initialize loaded game".localize()), onError && onError(error) }
@@ -72,31 +70,12 @@ var GameManager = { VERSION: 8 };
   manager.gameId = Math.random(); // đổi mỗi lần load/new game — chặn callback của ván cũ
   manager.company = void 0;
   manager.init = function() { manager._initKeyboardShortcuts() };
-  // ghg* = tên nội bộ GDT (store/trial/anti-crack) — GIỮ NGUYÊN tên.
-  manager.ghg3 = function() { return PlatformShim.ISWIN8 && "undefined" != typeof Windows ? GameFlags.ghg6 ? Windows.ApplicationModel.Store.CurrentAppSimulator : Windows.ApplicationModel.Store.CurrentApp : null };
-  manager.ghg0 = function() { return GameFlags.ghg7 };
-  // Bản trial: lấy URI mua bản đầy đủ từ server Greenheart; lần đầu lấy được thì hiện thông báo.
-  manager.ghg1 = function() {
-    if (!manager.ghg0()) return !1;
-    PlatformShim.ISWIN8 ? WinJS.xhr({ url: "http://www.greenheartgames.com/utils/gamedevtycoonappuri" }).done(function(response) { if (response && response.responseText) { response = response.responseText; try { new Windows.Foundation.Uri(response) } catch (error) { Logger.LogInfo("Could not check latest game version", error) } var isFirstStore = !1;
-        DataStore.getValue("full-game-uri") || (isFirstStore = !0);
-        DataStore.setValue("full-game-uri", response);
-        isFirstStore && UpdateNotifications.showFullGameIsAvailable() } }, function(error) {}) : $.get("http://www.greenheartgames.com/utils/gamedevtycoonwinnativeeappuri",
-      function(response) { if (response && response.startsWith("http")) { var isFirstStore = !1;
-          DataStore.getValue("full-game-uri") || (isFirstStore = !0);
-          DataStore.setValue("full-game-uri", response);
-          isFirstStore && UpdateNotifications.showFullGameIsAvailable() } })
-  };
+  // ghg* giữ tên public cũ, nhưng bản local luôn là bản đầy đủ và không gọi Store/remote.
+  manager.ghg3 = function() { return null };
+  manager.ghg0 = function() { return !1 };
+  manager.ghg1 = function() { return !1 };
   manager.isSupporter = function() { return !manager.ghg2() };
-  // "Đang là bản trial?" — Win8 dựa vào licenseInformation; lỗi thì coi như trial.
-  manager.ghg2 = function() {
-    if (!PlatformShim.ISWIN8) return manager.ghg0();
-    if (!0 === GameFlags.ghg6) return !1;
-    try { if (manager.ghg0()) return !0; var storeApp = manager.ghg3(); return storeApp && storeApp.licenseInformation.isActive ? storeApp.licenseInformation.isTrial : !0 } catch (error) {
-      return ghg4.ghg5("isTrial error"), Logger.LogInfo("isTrial failed",
-        error), !0
-    }
-  };
+  manager.ghg2 = function() { return !1 };
   // Phím tắt: ←/→ cuộn zone; `(192) pause; 1/2/3 tốc độ (cần cheat ghg141 hoặc
   // debug); 4/5 tốc độ siêu nhanh, R test save/load, S save, L load (chỉ debug ghg6).
   manager._initKeyboardShortcuts = function() {
@@ -432,7 +411,7 @@ var GameManager = { VERSION: 8 };
           notification.type = NotificationType.Others;
           manager.company.notifications.push(notification) } manager.company.topics.push(tmpL)
       } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
-        1 == manager.company.researchCompleted.length && ghg4.ghg5("first research", { id: tmpL.id }), 1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
+        1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
           notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
       GDT.fire(manager, GDT.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
@@ -610,16 +589,14 @@ var GameManager = { VERSION: 8 };
     system && showOverlay && ($(document).find("#gamePausedOverlay").css("top",
       CanvasManager.backgroundCanvas.height / 2 - 150), $(document).find("#gamePausedOverlay").css("opacity", 0).show().transit({ opacity: 1 }));
     system ? manager.systemPause = !0 : manager.playerPause = !0;
-    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0);
-    if (!system && PlatformShim.ISWIN8) WindowsIntegration.onPause()
+    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0)
   };
   // Resume: chỉ chạy lại thời gian khi không còn modal + cả 2 loại pause đều tắt.
   manager.resume = function(system, hideOverlay) {
     var panelOpen = UI.isPanelOpen();
     !manager.playerPause && system && hideOverlay && !panelOpen && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
     system && !panelOpen ? manager.systemPause = !1 : manager.playerPause = !1;
-    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier);
-    if (!manager.playerPause && !system && PlatformShim.ISWIN8) WindowsIntegration.onResume()
+    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier)
   };
   // Save vào slot hiện tại của company, kèm overlay "game saved" mờ dần.
   manager.saveActualGame = function() { manager.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), manager.save(manager.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };
@@ -668,7 +645,8 @@ var GameManager = { VERSION: 8 };
           header.date = new Date;
           header.pirateMode = company.flags.pirateMode;
           DataStore.setValue(slot, JSON.stringify(header));
-          DataStore.commit && DataStore.commit(); if (PlatformShim.ISWIN8) try { WindowsIntegration.updateImageTile() } catch (error) { Logger.LogInfo("game tile update failed", error) } onSuccess && onSuccess() },
+          DataStore.commit && DataStore.commit();
+          onSuccess && onSuccess() },
         function(error) { onError ? onError() : (Logger.LogError("Could not save game", error, "Could not save game".localize()), onSuccess && onSuccess()) })
     }
   };
@@ -678,15 +656,12 @@ var GameManager = { VERSION: 8 };
   manager.load = function(slot, onSuccess, onError) {
     DataStore.loadSlotAsync(slot, function(raw) {
       try { var data = JSON.parse(raw) } catch (error) {
-        Steam && Steam.isAvailable && Steam.isAvailable() ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.".localize()) :
-          PlatformShim.ISWIN8 ? Logger.LogError("This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support.", error, "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.".localize()) : Logger.LogError("This save slot is corrupt, please try restarting your game.", error, "This save slot is corrupt, please try restarting your game.".localize());
+        Logger.LogError("This save slot is corrupt, please try restarting your game.", error, "This save slot is corrupt, please try restarting your game.".localize());
         SplashScreen.reshow();
         return
       }
-      if (PlatformShim.ISWIN8) initializeLoadedGame(data,
-        onSuccess, onError);
-      else { raw = data.company.mods; var currentMods = ModSupport.currentMods;
-        raw && currentMods ? UI.showModMismatchDialog(function() { initializeLoadedGame(data, onSuccess, onError) }, ModSupport.checkMissingMods(raw, currentMods), ModSupport.checkAdditionalMods(raw, currentMods)) : initializeLoadedGame(data, onSuccess, onError) }
+      raw = data.company.mods; var currentMods = ModSupport.currentMods;
+      raw && currentMods ? UI.showModMismatchDialog(function() { initializeLoadedGame(data, onSuccess, onError) }, ModSupport.checkMissingMods(raw, currentMods), ModSupport.checkAdditionalMods(raw, currentMods)) : initializeLoadedGame(data, onSuccess, onError)
     }, function(error) { Logger.LogError("Could not load game", error, "Could not load game".localize());
       onError && onError(error) })
   };
@@ -708,7 +683,7 @@ var GameManager = { VERSION: 8 };
     return !0
   };
   // Autosave vào slot "auto". Cờ G782: từ năm 11 trở đi KHÔNG autosave nữa (chế độ thử thách).
-  manager.autoSave = function(callback) { GameFlags.G782 && 11 <= (void 0 == manager.company ? 0 : manager.company.getCurrentDate().year) ? callback && callback() : manager.save("auto", callback, function(error) { ghg4.ghg5("auto-save failed") }) };
+  manager.autoSave = function(callback) { GameFlags.G782 && 11 <= (void 0 == manager.company ? 0 : manager.company.getCurrentDate().year) ? callback && callback() : manager.save("auto", callback) };
   // Đọc header các slot: "auto" + slot 1..5 (slot trống = null); cắt bớt null
   // thừa ở cuối, giữ lại 1 ô trống. Thanh ghi: tmpB = header "auto" -> chỉ số
   // slot -> phần tử null cuối; tmpG = SaveGameData -> chuỗi header -> SaveGameData.
@@ -750,7 +725,6 @@ var GameManager = { VERSION: 8 };
           if (tmpA.currentGame && 0.6 < manager.getCurrentGameProgress() && DecisionNotifications.inDevBailout.canUse(tmpA)) { tmpG = DecisionNotifications.inDevBailout.getNotification(tmpA);
             tmpA.notifications.push(tmpG);
             manager.showPendingNotifications(); return } tmpA = manager.company.getCurrentDate();
-          ghg4.ghg5("game over (bankrupt)", { year: tmpA.year });
           manager.company.notifications.push(new Notification("Game Over".localize("heading"), "Unfortunately you are bankrupt.".localize(), ":-(", { type: NotificationType.AutoPopup }));
           tmpA = 15 > tmpA.year ? "Electronic Mass Productions" : "Stynga";
           tmpG = "We have just got confirmation that {0}, which has been in financial trouble lately, has gone bankrupt.\nIt appears that {1}, a behemoth in the gaming industry, has purchased the remains of the company.".localize().format(manager.company.name,
@@ -856,10 +830,7 @@ var GameManager = { VERSION: 8 };
   manager.getMaxHwBudget = function() { var specialists = manager.company.staff.filter(function(item) { return item.flags.technologySpecialist }).count(); return Math.max(5E5, manager.MAX_HW_COST - (specialists - 1).clamp(0, 7) * manager.HW_DECREASE_PER_SPECIALIST) };
   manager.checkAchievements = function() { var newAchievements = Achievements.checkForNew(manager.company);
     0 < newAchievements.length && UI.showAchievements(newAchievements) };
-  manager.pauseAppBarShown = function(area) {
-    ("string" == typeof area || area instanceof String) && ghg4.ghg5("fragment activated", { area: area });
-    manager.pause(!0, !0)
-  };
+  manager.pauseAppBarShown = function(area) { manager.pause(!0, !0) };
   manager.resumeAppBarShown = function() { GameManager.loadScreenOpened ? (GameManager.loadScreenOpened = !1, manager.resume(!1, !0)) : manager.resume(!0, !0) };
   // Danh sách tick listener: isGameTime=true nhận delta đã nhân tốc độ game,
   // false nhận delta thời gian thực.
@@ -930,8 +901,7 @@ var GameManager = { VERSION: 8 };
       var tmpA = Date.now(),
         tmpG = (tmpA - lastDrawTime).clamp(0, 500);
       lastDrawTime = tmpA;
-      0 >= tmpG || (tmpG *= manager._timeModifier, createjs.Tween.tick(tmpG, !1), manager._skipFrameCount++, 0 != manager._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != manager._skipFrameCount || manager.update(), 0 !== manager._timeModifier && CanvasManager ? CanvasManager.update() : GameFlags.IS_STEAM && Steam && CanvasManager && CanvasManager.backgroundStage && Steam.isAvailable() && 2 == manager._skipFrameCount &&
-        CanvasManager.backgroundStage.update(), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0), GameFlags.SHOW_FPS && (tmpG = 1E3 / ((tmpA = new Date) - lastFpsTime), isNaN(fpsAverage) && (fpsAverage = 0), fpsAverage += (tmpG - fpsAverage) / 1, lastFpsTime = tmpA), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0))
+      0 >= tmpG || (tmpG *= manager._timeModifier, createjs.Tween.tick(tmpG, !1), manager._skipFrameCount++, 0 != manager._timeModifier && SettingsGameplay.isFrameSkipEnabled() && 1 != manager._skipFrameCount || manager.update(), 0 !== manager._timeModifier && CanvasManager && CanvasManager.update(), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0), GameFlags.SHOW_FPS && (tmpG = 1E3 / ((tmpA = new Date) - lastFpsTime), isNaN(fpsAverage) && (fpsAverage = 0), fpsAverage += (tmpG - fpsAverage) / 1, lastFpsTime = tmpA), 2 == manager._skipFrameCount && (manager._skipFrameCount = 0))
     } else lastDrawTime = Date.now();
     requestAnimFrame(drawLoop)
   };

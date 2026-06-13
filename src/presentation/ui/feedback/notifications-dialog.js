@@ -70,9 +70,6 @@
         UI.showDevelopConsoleMenu(notification,
           onDone);
         break;
-      case "{TrialEnd}":
-        UI.showTrialEnd(notification, onDone);
-        break;
       case "{GameEnd}":
         UI.showGameEnd(notification, onDone);
         break;
@@ -84,9 +81,6 @@
         break;
       case "{HireStaff}":
         UI.showHireStaff(notification, onDone);
-        break;
-      case "{SupportGreenheartGames}":
-        UI.showSupportUsOptionsWindow(notification, onDone);
         break;
       case "{PostMortemComplete}":
         UI.showPostMortemComplete(notification, onDone);

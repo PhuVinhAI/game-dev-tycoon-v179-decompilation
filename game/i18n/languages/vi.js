@@ -296,11 +296,6 @@ Languages["vi"] = {
       "translation": "Ủng hộ một startup trẻ. Mua game."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Ủng hộ Greenheart Games bằng cách mua gói ủng hộ tùy chọn."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Người hâm mộ"
@@ -452,11 +447,6 @@ Languages["vi"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Không bỏ qua"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Bạn đã tích lũy được hơn {0} tiền mặt! Thông thường tôi sẽ đề nghị bạn mở rộng công ty bằng cách chuyển đến văn phòng lớn hơn, nhưng không may trong phiên bản miễn phí dường như không có văn phòng lớn hơn nào khả dụng.{n}Bạn vẫn có thể tiếp tục chơi đến năm thứ 4 để xem bạn sẽ kiếm được bao nhiêu tiền và có bao nhiêu người hâm mộ."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["vi"] = {
       "translation": "Chính sách quyền riêng tư (trực tuyến)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Phiên bản Lite <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Bản dùng thử <<"
     },
@@ -1630,11 +1616,6 @@ Languages["vi"] = {
     {
       "value": "trial",
       "translation": "bản dùng thử"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "phiên bản {0}"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["vi"] = {
     {
       "value": "Online play",
       "translation": "Chơi trực tuyến"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Lưu vào đám mây"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["vi"] = {
       "translation": "Lỗi Cửa hàng"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Có vẻ như đã xảy ra lỗi khi cố gắng truy cập trang Cửa hàng của phiên bản đầy đủ. Vui lòng thử lại và nếu vấn đề vẫn tiếp diễn, vui lòng liên hệ {0} hoặc tự tìm kiếm Game Dev Tycoon trên Windows Store."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Bạn đã đến cuối phiên bản {0}. Nếu bạn thích những gì đã xem cho đến nay, bạn chắc chắn nên dùng thử phiên bản đầy đủ. Bạn có thể tìm thấy mô tả ngắn gọn về những gì đang chờ đợi bạn bên dưới."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "<strong>Nếu bạn mở khóa phiên bản đầy đủ của game, bạn có thể tiếp tục chơi tựa game bạn đã bắt đầu.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Chuyển đến phiên bản đầy đủ ..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": "Mở khóa phiên bản đầy đủ ..."
-    },
-    {
       "value": "Cash",
       "translation": "Tiền mặt"
     },
@@ -4559,14 +4516,6 @@ Languages["vi"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Thể loại được sử dụng nhiều nhất ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Cảm ơn bạn đã chơi phiên bản {0}. Nếu bạn thích những gì đã thấy cho đến nay, bạn chắc chắn nên trải nghiệm phiên bản đầy đủ của game."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Nếu bạn mở khóa phiên bản đầy đủ của game, bạn có thể tiếp tục chơi tựa game bạn đã bắt đầu."
     },
     {
       "value": "coming soon",
@@ -5061,10 +5010,6 @@ Languages["vi"] = {
       "translation": "Bạn có thực sự muốn ghi đè lên game này không?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Một số tính năng trong phiên bản đầy đủ của game"
-    },
-    {
       "value": "Play the full 30 years of the game, all the way to modern day technology and beyond!",
       "translation": "Chơi trọn vẹn 30 năm của game, từ đầu cho đến công nghệ hiện đại và xa hơn nữa!"
     },
@@ -5089,10 +5034,6 @@ Languages["vi"] = {
       "translation": "Và còn rất nhiều điều khác!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Mở khóa phiên bản đầy đủ ..."
-    },
-    {
       "value": "Final Score",
       "translation": "Điểm cuối cùng"
     },
@@ -5105,10 +5046,6 @@ Languages["vi"] = {
       "translation": "Gửi phản hồi cho chúng tôi"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Bạn muốn gửi phản hồi hoặc báo cáo lỗi? Hãy gửi email cho chúng tôi đến địa chỉ support@greenheartgames.com - Mặc dù chúng tôi có thể không trả lời mọi email, nhưng chúng tôi sẽ đọc và xem xét tất cả nội dung được gửi đến."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Gửi phản hồi ..."
     },
@@ -5117,20 +5054,12 @@ Languages["vi"] = {
       "translation": "Đánh giá và nhận xét"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Nếu bạn thích trò chơi, hãy cân nhắc đánh giá nó trên Cửa hàng. Nếu bạn muốn hỗ trợ về một vấn đề, xin đừng làm điều này qua đánh giá trên Cửa hàng vì chúng tôi sẽ không thể trả lời."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Đánh giá và nhận xét ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Ủng hộ bằng ví của bạn"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Nếu bạn sẵn sàng trả thêm một chút cho trò chơi, hoặc bạn chỉ muốn giúp đảm bảo chúng tôi có thể tiếp tục mang đến các trò chơi trong tương lai, bạn có thể mua một trong các gói người ủng hộ bên dưới. Bạn sẽ hỗ trợ một startup độc lập nhỏ. Điều này không mở bất kỳ phần thưởng trong game nào và hoàn toàn không bắt buộc. Tuy nhiên bạn sẽ nhận được một thành tựu đấy :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5302,14 +5231,6 @@ Languages["vi"] = {
     {
       "value": "Save failed",
       "translation": "Lưu thất bại"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Không thể tải cài đặt từ Steam Cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Không thể lưu vào Steam Cloud"
     },
     {
       "value": "Could not save settings",
@@ -5625,10 +5546,6 @@ Languages["vi"] = {
       "translation": "Nhìn chung, điều này đã gây ảnh hưởng tiêu cực đến doanh số."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Khởi tạo Steam thất bại"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombies"
@@ -5666,14 +5583,6 @@ Languages["vi"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Báo cáo game"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Nhận khóa Steam"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Không thể xác minh biên lai ứng dụng từ Windows Store."
     },
     {
       "value": "Generate game report...",
@@ -5810,14 +5719,6 @@ Languages["vi"] = {
       "translation": "Tải thất bại"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Không thể lưu cài đặt lên Steam Cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Không thể tải dữ liệu từ Steam Cloud"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Không thể tải cài đặt từ xa"
     },
@@ -5924,10 +5825,6 @@ Languages["vi"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Không có phản hồi từ máy chủ. Vui lòng thử lại sau."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Không thể lấy hóa đơn ứng dụng từ Windows Store."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6194,10 +6091,6 @@ Languages["vi"] = {
       "translation": "Nếu bạn muốn xem lại các tin nhắn hướng dẫn, bạn có thể làm điều đó trong menu Trợ giúp. Để truy cập menu Trợ giúp và các tính năng khác như lưu game, tải game và tạo game mới, chỉ cần nhấn ESC để vào menu chính."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Tệp lưu game cục bộ của bạn có vẻ khác với tệp được lưu trên Steam Cloud. Bạn muốn tải tệp nào?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Đám mây"
@@ -6206,10 +6099,6 @@ Languages["vi"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Cục bộ"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Lưu ý: Sau khi bạn lưu game, tệp lưu mới sẽ được lưu cả cục bộ và trên Steam Cloud trừ khi bạn tắt Steam Cloud thông qua Steam."
     },
     {
       "value": "Moderators",
@@ -6312,14 +6201,6 @@ Languages["vi"] = {
       "translation": "Có sự không khớp giữa các mod dùng trong file lưu game này và các mod bạn đang kích hoạt hiện tại:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Ô lưu game này bị hỏng, có thể do đồng bộ đám mây thất bại. Vui lòng đồng bộ lại game với Steam cloud và thử lại."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Ô lưu game này bị hỏng, có thể do đồng bộ đám mây thất bại. Vui lòng báo cáo sự cố này cho Microsoft Support."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "Ô lưu game này bị hỏng, vui lòng thử khởi động lại game."
     },
@@ -6330,10 +6211,6 @@ Languages["vi"] = {
     {
       "value": "Please wait...",
       "translation": "Vui lòng chờ..."
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Steam Workshop"
     },
     {
       "value": "Publish Mod",
@@ -6430,14 +6307,6 @@ Languages["vi"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "Lỗi. Thiếu {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "Bằng cách gửi mục này lên Steam, bạn đồng ý với"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "Điều khoản dịch vụ Steam Workshop"
     },
     {
       "value": "Tutorials",
@@ -6657,14 +6526,6 @@ Languages["vi"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Máy console game của bạn hiện đã được bán trên thị trường. Máy console là thiết bị phức tạp, khi bạn bán được nhiều máy thì việc một số máy cần sửa chữa là hoàn toàn tự nhiên.{n}Trong thời gian console của bạn được bán, đội ngũ phần cứng của bạn sẽ phải xử lý các điểm bảo trì. Tùy thuộc vào chất lượng console và số lượng bạn bán, các điểm này sẽ thay đổi hàng tuần.{n}Hãy cố gắng cấp đủ ngân sách cho phòng thí nghiệm phần cứng của bạn để họ luôn xử lý kịp các công việc bảo trì, nếu không khách hàng sẽ không hài lòng khi phải chờ quá lâu để sửa chữa console của họ. Bạn có thể xem đội ngũ của bạn làm việc tốt như thế nào trên biểu đồ doanh số console ở bên phải màn hình."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Bản lưu game cục bộ của bạn có vẻ khác với bản lưu được lưu trữ trên đám mây. Bạn muốn tải bản lưu nào?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Lưu ý: Khi bạn lưu game, bản lưu mới sẽ được lưu cả cục bộ và trên đám mây."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7435,10 +7296,6 @@ Languages["vi"] = {
       "translation": "và"
     },
     {
-      "value": "workshop terms of service",
-      "translation": "điều khoản dịch vụ Workshop"
-    },
-    {
       "value": "Pack 1",
       "translation": "Gói 1"
     },
@@ -7455,32 +7312,12 @@ Languages["vi"] = {
       "translation": "Có vẻ như trước đây bạn đã chơi bản xem trước của Game Dev Tycoon."
     },
     {
-      "value": "We are in the process of completing the final game but before we can submit the full game to the Windows Store we had to rename our preview release to",
-      "translation": "Chúng tôi đang hoàn thiện bản game đầy đủ, nhưng trước khi có thể gửi game đầy đủ lên Windows Store, chúng tôi phải đổi tên bản xem trước thành"
-    },
-    {
       "value": "to prevent a naming conflict.",
       "translation": "để tránh xung đột tên."
     },
     {
-      "value": "In this new lite version you can experience the first three years of the full game. The game has changed a lot since our first preview and while most changes happened in the later stages of the game some of them are also visible in the first few years.",
-      "translation": "Trong bản lite mới này, bạn có thể trải nghiệm ba năm đầu của game đầy đủ. Game đã thay đổi rất nhiều kể từ bản xem trước đầu tiên, và dù phần lớn thay đổi nằm ở các giai đoạn sau, một số thay đổi cũng xuất hiện trong vài năm đầu."
-    },
-    {
-      "value": "We hope you like the changes and are looking forward to bringing you the full game soon.",
-      "translation": "Chúng tôi hy vọng bạn thích những thay đổi này và mong sớm mang bản game đầy đủ đến cho bạn."
-    },
-    {
       "value": "For more information please visit our website",
       "translation": "Để biết thêm thông tin, vui lòng truy cập trang web của chúng tôi"
-    },
-    {
-      "value": "Full Game available!",
-      "translation": "Đã có bản game đầy đủ!"
-    },
-    {
-      "value": "Good news, the full game of Game Dev Tycoon is now available!",
-      "translation": "Tin vui, bản đầy đủ của Game Dev Tycoon hiện đã có!"
     },
     {
       "value": "Find out more",
@@ -7548,22 +7385,6 @@ Languages["vi"] = {
       "translation": "Lỗi không mong muốn"
     },
     {
-      "value": "The following workshop mods could not be found, extracted or loaded:",
-      "translation": "Không thể tìm thấy, giải nén hoặc tải các mod Workshop sau:"
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "Thiếu yêu cầu của Greenworks!"
-    },
-    {
-      "value": "Mod Website",
-      "translation": "Trang web mod"
-    },
-    {
-      "value": "No Website",
-      "translation": "Không có trang web"
-    },
-    {
       "value": "Import and load game",
       "translation": "Nhập và tải game"
     },
@@ -7588,10 +7409,6 @@ Languages["vi"] = {
       "translation": "Bạn có muốn ẩn vĩnh viễn banner này không?"
     },
     {
-      "value": "Please wait. Synchronizing Steam Workshop subscriptions.",
-      "translation": "Vui lòng chờ. Đang đồng bộ các mục đăng ký Steam Workshop."
-    },
-    {
       "value": "Skip",
       "translation": "Bỏ qua"
     },
@@ -7599,14 +7416,6 @@ Languages["vi"] = {
       "value": "Attention",
       "comment": "heading",
       "translation": "Chú ý"
-    },
-    {
-      "value": "Share code",
-      "translation": "Mã chia sẻ"
-    },
-    {
-      "value": "Hooray! The servers have bestowed this shiny new share code upon you.",
-      "translation": "Hoan hô! Máy chủ đã trao cho bạn mã chia sẻ mới tinh này."
     },
     {
       "value": "Author",
@@ -7627,10 +7436,6 @@ Languages["vi"] = {
     {
       "value": "purchased!",
       "translation": "đã mua!"
-    },
-    {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact support@greenheartgames.com or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Có vẻ đã xảy ra lỗi khi mở trang Store của bản đầy đủ.\nVui lòng thử lại, và nếu lỗi vẫn tiếp diễn, hãy liên hệ support@greenheartgames.com hoặc tự tìm Game Dev Tycoon trên Windows Store."
     },
     {
       "value": "Download",
@@ -7819,11 +7624,6 @@ Languages["vi"] = {
     {
       "value": "Store Error",
       "translation": "Lỗi Cửa hàng"
-    },
-    {
-      "value": "Valve's digital storefront Steam is beginning to change how PC games are sold. After years of boxed retail, more players are now comfortable buying and updating games online.{n}Analysts expect digital distribution to give smaller studios a better path to players, while established publishers are watching the shift closely.",
-      "translation": "Cửa hàng số Steam của Valve đang bắt đầu thay đổi cách game PC được bán ra. Sau nhiều năm phụ thuộc vào hộp đĩa bán lẻ, ngày càng nhiều người chơi đã quen với việc mua và cập nhật game trực tuyến.{n}Giới phân tích dự đoán phân phối số sẽ mở ra con đường tốt hơn để các studio nhỏ tiếp cận người chơi, trong khi các nhà phát hành lớn đang theo dõi sát sự thay đổi này."
     }
-
   ]
 };

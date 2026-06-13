@@ -296,11 +296,6 @@ Languages["cs"] = {
       "translation": "Podpořte čerstvé vývojáře. Kupte si hru."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Podpořte Greenheart Games koupí volitelného balíčku."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Obdivovatel"
@@ -452,11 +447,6 @@ Languages["cs"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Nepřeskakovat"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Nashromáždili jste {0} v hotovosti!\nObvykle bych navrhl přestěhovat se do větší kanceláře, aby se mohla společnost dále rozrůstat, ale bohužel v lite verzi žádné větší kanceláře dostupné nejsou.{n}Stále můžete pokračovat ve hře až do konce 4. roku a pokusit se získat co nejvíce fanoušků."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["cs"] = {
       "translation": "Zásady ochrany (online)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">>Lite Verze<<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">>Trial<<"
     },
@@ -1630,11 +1616,6 @@ Languages["cs"] = {
     {
       "value": "trial",
       "translation": "trial"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} verze"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["cs"] = {
     {
       "value": "Online play",
       "translation": "Hra online"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Ukládání do cloudu"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["cs"] = {
       "translation": "Chyba Obchodu"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Zdá se, že se něco pokazilo během přístupu na stránky Obchodu s plnou aplikací.\nZkuste to prosím znovu později a pokud obtíže přetrvají, kontaktujte prosím {0} a nebo vyhledejte Game Dev Tycoon v Obchodě Windows ručně."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Dosáhli jste konce {0} verze.\nZkuste plnou verzi, pokud se vám ukázka líbila. Níže najdete stručný popis toho, co vás čeká."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Pokud si odemknete plnou verzi hry, budete moci pokračovat v již započaté hře.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Přejít k plné hře …"
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Zpřístupnit plnou hru ..."
-    },
-    {
       "value": "Cash",
       "translation": "Hotovost"
     },
@@ -4559,14 +4516,6 @@ Languages["cs"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Nejpoužívanější žánr ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Děkujeme za hraní verze: {0}\nPokud se vám hra líbí, určitě byste se měli podívat na její plnou verzi."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Pokud si pořídíte plnou hru, můžete pokračovat v hraní dál."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["cs"] = {
       "translation": "Opravdu chcete tuto hru přepsat?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Některé funkce plné hry"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Přestěhujte se do větší kanceláře."
     },
@@ -5084,10 +5029,6 @@ Languages["cs"] = {
       "translation": "A více!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Odemknout plnou verzi..."
-    },
-    {
       "value": "Final Score",
       "translation": "Finální skóre"
     },
@@ -5100,10 +5041,6 @@ Languages["cs"] = {
       "translation": "Pošlete nám zprávu"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Chcete nám poslat zpětnou vazbu nebo nahlásit problémy? Pošlete nám email na support@greenheartgames.com - Přesto že na každý email neodpovídáme, tak si přečteme a zvážíme vše, co nám zašlete."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Poslat zprávu..."
     },
@@ -5112,20 +5049,12 @@ Languages["cs"] = {
       "translation": "Hodnocení a Komentář"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Pokud se vám hra líbí, tak ji nezapomeňte ohodnotit. Pokud chcete nahlásit problém, tak ne přes hodnocení, neboť vám nebudeme schopni pomoci."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Hodnocení a komentáře..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Volte svoji peněženkou"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Pokud by vám nevadilo za hru zaplatit o něco málo více, nebo nám prostě jen chcete projevit podporu, abychom mohli tvořit hry další, můžete si koupit jeden z balíčků podpory níže. Tím podpoříte málé nezávislé studio. Tímto si nezpřístupníte žádný dodatečný obsah, ani výhody, je to zcela dobrovolné. Získáte však alespoň jeden achievment :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["cs"] = {
     {
       "value": "Save failed",
       "translation": "Ukládání selhalo"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Nelze nahrát nastavení ze steam cloudu"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Nelze uložit do steam cloudu"
     },
     {
       "value": "Could not save settings",
@@ -5615,10 +5536,6 @@ Languages["cs"] = {
       "translation": "Celkově se to na prodejích podepsalo negativně."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Selhala inicializace Steamu"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombie"
@@ -5656,14 +5573,6 @@ Languages["cs"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Zprávy o hrách"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Získat Steam klíč"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Nepodařilo se nám ověřit recept z Obchodu Windows."
     },
     {
       "value": "Generate game report...",
@@ -5804,14 +5713,6 @@ Languages["cs"] = {
       "translation": "Načítání selhalo"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Nepodařilo se uložit nastavení do steam cloudu"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Nepodařilo se načíst uložení ze steam cloudu"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Nepodařilo se načíst vzdálená nastavení"
     },
@@ -5923,10 +5824,6 @@ Languages["cs"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Žádná odpověď ze serveru. Prosím zkuste to později."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Nepodařilo se získat recept z Obchodu Windows."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["cs"] = {
       "translation": "Pokud si budete chtít někdy znovu přečíst výukové zprávy, můžete tak učinit v nabídce Nápověda. Chcete-li otevřít nabídku Nápověda a jiné funkce, jako je ukládání, načítání a nová hru, stačí stisknout klávesu ESC k přístupu do hlavního menu."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Hra uložená ve vašem počítači se zdá být jiná, než ta uložená na Steam Cloudu. Ve které chcete pokračovat dále?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Cloud"
@@ -6205,10 +6098,6 @@ Languages["cs"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Místní"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Poznámka: Jakmile si vyberete verzi, bude uložena na obě místa, tedy do počítače a Cloudu, pokud nezakážete Steam Cloud skrze Steam."
     },
     {
       "value": "Moderators",
@@ -6311,14 +6200,6 @@ Languages["cs"] = {
       "translation": "Je tu neshoda mezi módy, které uložená hra využívá a módy, které jsou právě aktivní:"
     },
     {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Tato uložená pozice je poškozená. Mohlo se tak stát díky špatné synchronizaci s cloudem. Opět synchronizujte vaši hru se Steam cloudem, prosím, zkuste to znovu."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Tato uložená pozice je poškozená. Zašlete prosím tento problém na podporu Microsoftu."
-    },
-    {
       "value": "This save slot is corrupt, please try restarting your game.",
       "translation": "Tato uložená pozice je poškozená. Restartujte prosím hru."
     },
@@ -6329,14 +6210,6 @@ Languages["cs"] = {
     {
       "value": "Please wait...",
       "translation": "Vyčkejte prosím..."
-    },
-    {
-      "value": "Greenworks requirements missing!",
-      "translation": "Chybí požadavky pro Greenworks!"
-    },
-    {
-      "value": "Steam Workshop",
-      "translation": "Steam Workshop"
     },
     {
       "value": "Publish Mod",
@@ -6437,14 +6310,6 @@ Languages["cs"] = {
     {
       "value": "Error. Missing {0}",
       "translation": "Chyba. Chybí {0}"
-    },
-    {
-      "value": "By submitting this item to Steam, you agree to the",
-      "translation": "Přidáním této položky na Steam souhlasíte s"
-    },
-    {
-      "value": "Steam Workshop terms of service",
-      "translation": "podmínkami užívání Steam Workshop"
     },
     {
       "value": "Tutorials",
@@ -6648,14 +6513,6 @@ Languages["cs"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Tvoje vlastní herní konzole je teď na trhu. Herní konzoly jsou složité stroje a když jich prodáte hodně, je přirozené, že některé z nich potřebují opravu. {n}Když se tvoje konzole prodává, tvůj hardwarový tým musí vypracovat body údržby. V závislosti na kvalitě konzole a počtu prodaných kusů se tyto body každý týden mění. {n}Zkus dát své harwarové laboratoři dostatečný rozpočet, aby měla údržbu pod kontrolou, jinak budou zákazníci nespokojení, když musejí na opravu své konzole čekat příliš dlouho. Výkon svého týmu můžeš sledovat v grafu prodeje konzolí na pravé straně obrazovky."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Tvoje místně uložená hra se zdá být jiná než verze uložená v cloudu. Kterou z nich chceš načíst?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Pozor: jakmile hru uložíš, nově uložený soubor bude uložen lokálně i v cloudu."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7409,7 +7266,6 @@ Languages["cs"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nelze ověřit váš účet Nintendo. Zkuste to znovu."
     }
-
   ]
 };
 Languages["cs_topContributors"] = "Ladislav Maksoud 'Aladalar',  Michal Kalaš 'Khalashnikovf'";

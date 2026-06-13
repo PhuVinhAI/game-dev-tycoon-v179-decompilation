@@ -296,11 +296,6 @@ Languages["hu"] = {
       "translation": "Támogass egy fiatal céget! Vásárold meg a játékot!"
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Támogasd a Greenheart Gamest egy opcionális támogatói csomag megvásárlásával."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Csodáló"
@@ -452,11 +447,6 @@ Languages["hu"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Ne hagyja ki"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Több mint {0} pénzt gyűjtöttél össze!\nÁltalában azt javasolnám, hogy a cég növekedése érdekében költözz nagyobb irodába, de sajnos nincs ennél nagyobb iroda ebben a játékverzióban.{n}Tovább folytathatod a játékot a negyedik évig, hogy megtudd, mennyi pénzt és rajongót tudsz összegyűjteni a végéig."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["hu"] = {
       "translation": "Adatvédelmi szerződés (internetes)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Kevesebb változat <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Próbaverzió <<"
     },
@@ -1630,11 +1616,6 @@ Languages["hu"] = {
     {
       "value": "trial",
       "translation": "próba"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} verzió"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["hu"] = {
     {
       "value": "Online play",
       "translation": "Internetes játék"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Mentés felhőbe"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["hu"] = {
       "translation": "Bolt hiba"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Úgy tűnik, hogy valami hiba történt a teljes alkalmazás bolti oldalának elérésekor.\nPróbáld meg később, és ha a hiba továbbra is fennáll, értesítsd a(z) {0}-t vagy a Windows Store felületén kézzel keresd meg a Game Dev Tycoon oldalát."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Elérted a {0} verzió végét.\nHa tetszett, amit eddig láttál, akkor talán meg kellene venned a teljes játékot. Rövid leírást erről lentebb találsz."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Ha feloldod a teljes játékot, akkor folytathatod a már megkezdett játékot.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Érdekel a teljes játék..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Teljes játék megnyitása..."
-    },
-    {
       "value": "Cash",
       "translation": "Pénz"
     },
@@ -4559,14 +4516,6 @@ Languages["hu"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Leggyakoribb műfaj ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Köszönjük, hogy játszottál a(z) {0} verzióval.\nHa tetszett, amit eddig láttál, ajánljuk a teljes játék beszerzését."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Ha megnyitod a teljes játékot, akkor folytathatod a játékot, amelyet már elkezdtél."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["hu"] = {
       "translation": "Biztosan felülírod ezt a játékot?"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Néhány tulajdonság a teljes játékban érhető el"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "A cég nagyobb irodába költöztetése."
     },
@@ -5084,10 +5029,6 @@ Languages["hu"] = {
       "translation": "És még sok más!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Teljes játék feloldása…"
-    },
-    {
       "value": "Final Score",
       "translation": "Végső pontszám"
     },
@@ -5100,10 +5041,6 @@ Languages["hu"] = {
       "translation": "Visszajelzés küldése"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Szeretnél visszajelzést küldeni a felmerült hibákról? Küldj egy e-mailt a support@greenheartgames.com címre - Bár lehet, hogy nem minden elküldött levelet olvasunk el."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Visszajelzés küldése..."
     },
@@ -5112,20 +5049,12 @@ Languages["hu"] = {
       "translation": "Értékelés és jellemzés"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Ha kedveled a játékot, kérjük értékeld azt a boltban. Ha támogatást kérnél egy hibára, ne a bolton keresztül tedd meg, mert nem tudunk reagálni rá."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Értékelés és jellemzés..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Szavazz a pénztárcáddal"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Ha volnál olyan kedves, hogy egy picivel többet fizetnél a játékért, vagy csak szimplán segíteni akarsz a további játékok létrejöttében, megvásárolhatod a lentebbi egyik támogató csomagunkat. Egy kicsi, független kezdeményezést támogatsz. Ez nem nyit meg játékbeli előnyöket, nem kötelező. Bár kapsz egy teljesítményt :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["hu"] = {
     {
       "value": "Save failed",
       "translation": "Sikertelen mentés"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Nem tölhető be a beállítás a Steam felhőből"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Nem menthető a Steam felhőbe"
     },
     {
       "value": "Could not save settings",
@@ -5615,10 +5536,6 @@ Languages["hu"] = {
       "translation": "Összeségében ez negatívan hatott az eladásokra."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Steam indítás nem sikerült"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombik"
@@ -5656,14 +5573,6 @@ Languages["hu"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Játék jelentések"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Steam kulcs beszerzése"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Nem lehetséges az alkalmazás elismervényének megerősítése a Windows Store-tól."
     },
     {
       "value": "Generate game report...",
@@ -5804,14 +5713,6 @@ Languages["hu"] = {
       "translation": "Sikertelen betöltés"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "A Steam felhőbe nem sikerült elmenteni a beállításokat"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "A Steam felhőböl nem sikerült betölteni"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Nem sikerült betölteni a távoli beállításokat"
     },
@@ -5923,10 +5824,6 @@ Languages["hu"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Nincs válasz a kiszolgálótól. Próbálkozz később."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Nem sikerült beszerezni a számlát a Windows Store-tól."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["hu"] = {
       "translation": "Ha bármikor meg szeretnéd tekinteni az oktató üzeneteket, megteheted a Segítség menüben. A Segítség menüt és további funkciókat, mint a játékállás mentése, betöltése és új játék indítása egyszerűen elérheted a főmenüből az ESC gomb megnyomásával."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Úgy tűnik a helyi mentett játékod különbözik a Steam felhőben találhatótól. Melyiket szeretnéd betölteni?"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Felhőt"
@@ -6205,10 +6098,6 @@ Languages["hu"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Helyit"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Megjegyzés: Miután elmented a játékod, az új mentett játék helyileg és a Felhőben is tárolásra kerül, hacsak nem tiltod le a Steam felhő szolgáltatást a Steamen."
     },
     {
       "value": "Moderators",
@@ -6435,14 +6324,6 @@ Languages["hu"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Piacra dobtad saját játékkonzolodat. A játékkonzolok bonyolult eszközök, és ha sokat eladsz belőlük, természetes, hogy párat javítani kell.{n}Miközben a játékkonzolodat árulod, a hardveres csapatnak meg kell oldania néhány karbantartási problémát. A konzol minőségétől és az értékesített darabszámtól függően ezek a problémák hétről hétre változnak.{n}Igyekezz elég forrást biztosítani a hardverlabornak, máskülönben a vásárlók elégedetlenek lesznek, mert túl sokáig kell várniuk a konzolok javítására. A csapatod teljesítményét a képernyő jobb oldalán megjelenő konzolértékesítési diagramon követheted nyomon."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Úgy tűnik, a helyi játékmentés eltér a felhőben tárolttól. Melyiket szeretnéd betölteni?"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Megjegyzés: a játék mentésekor az új fájlt helyben és a felhőben is menti a program."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7196,6 +7077,5 @@ Languages["hu"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Nintendo fiók hitelesítése nem lehetséges. Próbáld újra."
     }
-
   ]
 };

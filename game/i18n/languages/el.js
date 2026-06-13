@@ -296,11 +296,6 @@ Languages["el"] = {
       "translation": "Υποστηρίξτε ένα νέο ξεκίνημα. Αγοράστε το παιχνίδι."
     },
     {
-      "value": "Support Greenheart Games by buying an optional supporter pack.",
-      "comment": "achievement",
-      "translation": "Υποστηρίξτε την Greenheart Games αγοράζοντας ένα προαιρετικό πακέτο υποστηρικτή."
-    },
-    {
       "value": "Admirer",
       "comment": "achievement title",
       "translation": "Θαυμαστής"
@@ -452,11 +447,6 @@ Languages["el"] = {
       "value": "Don't skip",
       "comment": "decision action button",
       "translation": "Μην το παραλείψετε"
-    },
-    {
-      "value": "You have amassed over {0} in cash!\nUsually I would suggest that you should grow your company by moving into a larger office but unfortunately there don't seem to be any larger offices available in the lite version.{n}You can still continue your game until year 4 to see how much cash you will end up with and how many fans you will gain.",
-      "comment": "{0} cash amount",
-      "translation": "Έχετε συσσωρεύσει πάνω από {0} σε χρήματα!\nΣυνήθως θα πρότεινα να επεκτείνετε την εταιρία σας μετακομίζοντας σε ένα μεγαλύτερο γραφείο αλλά δεν φαίνεται να υπάρχουν καθόλου μεγαλύτερα γραφεία διαθέσιμα στην lite έκδοση.{n}Μπορείτε ακόμα να συνεχίσετε το παιχνίδι σας μέχρι το έτος 4 και να δείτε με πόσα ακόμα χρήματα θα καταλήξετε και πόσους οπαδούς θα αποκτήσετε."
     },
     {
       "value": "Congratulations! You have made quite a name for yourself and have saved up a lot of capital. If you want to grow the company further then moving into a new office is the next step. I've found the perfect office, situated in a technology park. Would you like to move your company to the next level?",
@@ -1060,10 +1050,6 @@ Languages["el"] = {
       "translation": "Πολιτική Απορρήτου (online)"
     },
     {
-      "value": ">> Lite Version <<",
-      "translation": ">> Lite Έκδοση <<"
-    },
-    {
       "value": ">> Trial <<",
       "translation": ">> Δοκιμαστική Έκδοση <<"
     },
@@ -1630,11 +1616,6 @@ Languages["el"] = {
     {
       "value": "trial",
       "translation": "δοκιμαστική"
-    },
-    {
-      "value": "{0} version",
-      "comment": "could either be lite version or trial version",
-      "translation": "{0} έκδοση"
     },
     {
       "value": "This is the {0} version of Game Dev Tycoon in which you can play until year five.",
@@ -2360,10 +2341,6 @@ Languages["el"] = {
     {
       "value": "Online play",
       "translation": "Διαδικτυακό παιχνίδι"
-    },
-    {
-      "value": "Save to cloud",
-      "translation": "Αποθήκευση στο cloud"
     },
     {
       "value": "MMO Support",
@@ -4485,26 +4462,6 @@ Languages["el"] = {
       "translation": "Σφάλμα Καταστήματος"
     },
     {
-      "value": "It seems that something went wrong when trying to go to the Store page for the full app.\nPlease try again and if the issue persists please contact {0} or search for Game Dev Tycoon manually on the Windows Store.",
-      "translation": "Φαίνεται ότι κάτι πήγε στραβά όταν προσπαθείτε να πάτε στη σελίδα του Καταστήματος για την πλήρη εφαρμογή.\nΠαρακαλούμε δοκιμάστε ξανά και εάν το πρόβλημα παραμένει παρακαλούμε επικοινωνήστε με την {0} ή αναζητήστε για Game Dev Tycoon στο Κατάστημα Windows."
-    },
-    {
-      "value": "You have reached the end of the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game. You can find a brief description of what awaits you below.",
-      "translation": "Η {0} έκδοση έχει φτάσει στο τέλος της.\nΑν σας άρεσε ο,τι έχετε δει μέχρι στιγμής θα πρέπει σίγουρα να τσεκάρετε το πλήρες παιχνίδι. Μπορείτε να βρείτε μια σύντομη περιγραφή του τι σας περιμένει παρακάτω."
-    },
-    {
-      "value": "\n\n<strong>If you unlock the full game you can continue playing the game you've already started.</strong>",
-      "translation": "\n\n<strong>Αν ξεκλειδώσετε το πλήρες παιχνίδι μπορείτε να συνεχίστε να παίζετε το παιχνίδι που έχετε ήδη ξεκινήσει.</strong>"
-    },
-    {
-      "value": "Go to full game ...",
-      "translation": "Πηγαίνετε στο πλήρες παιχνίδι ..."
-    },
-    {
-      "value": " Unlock full game ...",
-      "translation": " Ξεκλείδωμα πλήρους παιχνιδιού ..."
-    },
-    {
       "value": "Cash",
       "translation": "Μετρητά"
     },
@@ -4559,14 +4516,6 @@ Languages["el"] = {
     {
       "value": "Most used genre ({0})",
       "translation": "Πιο χρησιμοποιημένο είδος ({0})"
-    },
-    {
-      "value": "Thank you for playing the {0} version.\nIf you like what you've seen so far then you should definitely check out the full game.",
-      "translation": "Σας ευχαριστούμε που παίξατε τη {0} έκδοση.\nΑν σας αρέσει ο,τι έχετε ήδη μέχρι στιγμής πρέπει σίγουρα να τσεκάρετε το πλήρες παιχνίδι."
-    },
-    {
-      "value": "If you unlock the full game you can continue playing the game you've already started.",
-      "translation": "Αν ξεκλειδώσετε το πλήρες παιχνίδι μπορείτε να συνεχίσετε να παίζετε το παιχνίδι που έχετε ήδη ξεκινήσει."
     },
     {
       "value": "coming soon",
@@ -5060,10 +5009,6 @@ Languages["el"] = {
       "translation": "Θα θέλατε πραγματικά να αντικαταστήσετε αυτό το παιχνίδι;"
     },
     {
-      "value": "Some of the features in the full game",
-      "translation": "Μερικές από τις δυνατότητες στο πλήρες παιχνίδι"
-    },
-    {
       "value": "Move your company into bigger offices.",
       "translation": "Μεταφέρετε την εταιρία σας σε μεγαλύτερα γραφεία."
     },
@@ -5084,10 +5029,6 @@ Languages["el"] = {
       "translation": "Και πολλά περισσότερα!"
     },
     {
-      "value": "Unlock Full Game ...",
-      "translation": "Ξεκλείδωμα Πλήρους Παιχνιδιού ..."
-    },
-    {
       "value": "Final Score",
       "translation": "Τελική Βαθμολογία"
     },
@@ -5100,10 +5041,6 @@ Languages["el"] = {
       "translation": "Αποστολή σχολίων"
     },
     {
-      "value": "Want to provide some feedback or report some issues? Send us an email to support@greenheartgames.com - While we might not respond to every email we do read/consider everything that is sent to us.",
-      "translation": "Θα θέλατε να παρέχετε λίγα σχόλια ή να αναφέρετε ορισμένα προβλήματα; Στείλετε μας ένα email στο support@greenheartgames.com - Αν και μπορεί να μην απαντήσουμε σε κάθε email διαβάζουμε/σκεπτόμαστε όλα που στέλνονται σε εμάς."
-    },
-    {
       "value": "Send feedback ...",
       "translation": "Αποστολή σχολίων ..."
     },
@@ -5112,20 +5049,12 @@ Languages["el"] = {
       "translation": "Βαθμολόγηση και Αξιολόγηση"
     },
     {
-      "value": "If you like the game please consider rating it on the Store. If you want to support an issue please do not do this via a Store rating as we will be unable to reply.",
-      "translation": "Αν σας αρέσει το παιχνίδι παρακαλούμε σκεφτείτε να το βαθμολογήσετε στο Κατάστημα: Αν θέλετε να αναφέρετε κάποιο πρόβλημα παρακαλούμε μην το κάνετε μέσω μιας βαθμολόγησης Καταστήματος καθώς δεν θα είμαστε ικανοί να απαντήσουμε."
-    },
-    {
       "value": "Rate and Review ...",
       "translation": "Βαθμολόγηση και Αξιολόγηση ..."
     },
     {
       "value": "Vote with your wallet",
       "translation": "Ψηφίστε με το πορτοφόλι σας"
-    },
-    {
-      "value": "If you would've gladly paid a little more for the game or you just want to help make sure that we can continue bringing you games in the future then you can buy one of the supporter packs below. You will support a small independent start-up. This does not unlock any in-game perks and is entirely optional. You do get an achievement though :)",
-      "translation": "Αν θα πληρώνατε ευχαρίστως κάτι παραπάνω για το παιχνίδι ή απλά θέλετε να βοηθήσετε για να βεβαιώσετε ότι θα μπορούμε να συνεχίσουμε να σας φέρνουμε παιχνίδια στο μέλλον τότε μπορείτε να αγοράσετε ένα από τα παρακάτω πακέτα υποστηρικτών μας. Θα υποστηρίξετε μια νέα μικρή ανεξάρτητη εταιρία. Αυτό δεν ξεκλειδώνει κάποια προνόμια μέσα στο παιχνίδι και είναι εντελώς προαιρετικό. Θα πάρετε ένα achievement ωστόσο :)"
     },
     {
       "value": "Thank you for playing!",
@@ -5297,14 +5226,6 @@ Languages["el"] = {
     {
       "value": "Save failed",
       "translation": "Αποτυχία αποθήκευσης"
-    },
-    {
-      "value": "Could not load settings from steam cloud",
-      "translation": "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων από το steam cloud"
-    },
-    {
-      "value": "Could not save to steam cloud",
-      "translation": "Δεν ήταν δυνατή η αποθήκευση στο steam cloud"
     },
     {
       "value": "Could not save settings",
@@ -5620,10 +5541,6 @@ Languages["el"] = {
       "translation": "Σε γενικές γραμμές, αυτό είχε αρνητικό αντίκτυπο στις πωλήσεις."
     },
     {
-      "value": "Steam initialization failed",
-      "translation": "Η αρχικοποίηση του Steam απέτυχε"
-    },
-    {
       "value": "Zombies",
       "comment": "game topic",
       "translation": "Zombies"
@@ -5661,14 +5578,6 @@ Languages["el"] = {
       "value": "Game Reports",
       "comment": "heading",
       "translation": "Αναφορές Παιχνιδιών"
-    },
-    {
-      "value": "Get Steam Key",
-      "translation": "Πάρτε Κλειδί Steam"
-    },
-    {
-      "value": "Could not verify app receipt from Windows Store.",
-      "translation": "Δεν ήταν δυνατή η επιβεβαίωση της απόδειξης της εφαρμογής από το Κατάστημα Windows."
     },
     {
       "value": "Generate game report...",
@@ -5809,14 +5718,6 @@ Languages["el"] = {
       "translation": "Αποτυχία φόρτωσης"
     },
     {
-      "value": "Could not save settings to steam cloud",
-      "translation": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων στο steam cloud"
-    },
-    {
-      "value": "Could not load from steam cloud",
-      "translation": "Δεν ήταν δυνατή η φόρτωση από το steam cloud"
-    },
-    {
       "value": "Could not load remote settings",
       "translation": "Δεν ήταν δυνατή η φόρτωση απομακρυσμένων ρυθμίσεων"
     },
@@ -5923,10 +5824,6 @@ Languages["el"] = {
     {
       "value": "No response from server. Please try again later.",
       "translation": "Καμία ανταπόκριση από τον διακοσμητή. Παρακαλώ δοκιμάστε ξανά αργότερα."
-    },
-    {
-      "value": "Could not get app receipt from Windows Store.",
-      "translation": "Δεν ήταν η δυνατή η λήψη απόδειξης εφαρμογής από το Windows Store."
     },
     {
       "value": "Would you like to import all previously gained hints into this game?",
@@ -6193,10 +6090,6 @@ Languages["el"] = {
       "translation": "Αν ποτέ επιθυμήσεις να αναθεωρήσεις τα μηνύματα του tutorial μπορείς να το κάνεις στο μενού Βοηθειών. Για να αποκτήσεις πρόσβαση στο μενού Βοηθειών και σε άλλες λειτουργίες όπως η αποθήκευση, η φόρτωση και η δημιουργία παιχνιδιού απλά πάτησε ESC για να μπεις στο κύριο μενού."
     },
     {
-      "value": "Your local save game seems to be different from the one stored in the Steam Cloud. Which one would you like to load?",
-      "translation": "Το τοπικό αρχείο αποθηκευμένου παιχνιδιού σας φαίνεται να διαφέρει από αυτό που είναι εναποθηκευμένο στο Steam Cloud. Ποιο θα θέλατε να φορτώσετε;"
-    },
-    {
       "value": "Cloud",
       "comment": "savegame",
       "translation": "Cloud"
@@ -6205,10 +6098,6 @@ Languages["el"] = {
       "value": "Local",
       "comment": "savegame",
       "translation": "Τοπικό"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the Cloud unless you disable the Steam Cloud through Steam.",
-      "translation": "Σημείωση: Όταν σώσετε το παιχνίδι, το νέο αρχείο αποθηκευμένου παιχνιδιού θα εναποθηκευτεί τόσο τοπικά όσο και στο Cloud εκτός αν απενεργοποιήσετε το Steam Cloud μέσω του Steam."
     },
     {
       "value": "Moderators",
@@ -6309,14 +6198,6 @@ Languages["el"] = {
     {
       "value": "There is a mismatch between the mods used in this save game and the mods you currently have active:",
       "translation": "Υπάρχει μια ασυμφωνία μεταξύ των τροποποιήσεων που χρησιμοποιούνται σε αυτό το αποθηκευμένο παιχνίδι και τις τροποποιήσεις που είναι ενεργοποιημένες την παρούσα στιγμή:"
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please resync your game with the Steam cloud and try again.",
-      "translation": "Αυτή η θέση αποθηκευμένου παιχνιδιού είναι κατεστραμμένη, αυτό μπορεί να ευθύνεται σε αποτυχημένο συγχρονισμό με το cloud. Παρακαλώ κάντε ανασυγχρόνιση του παιχνιδιού σας με το Steam cloud και προσπαθήστε ξανά."
-    },
-    {
-      "value": "This save slot is corrupt, this could be due to a failed cloud sync. Please report this issue to Microsoft Support this issue.",
-      "translation": "Αυτή η θέση αποθηκευμένου παιχνιδιού είναι κατεστραμμένη, αυτό μπορεί να ευθύνεται σε αποτυχημένο συγχρονισμό με το cloud. Παρακαλούμε αναφέρετε αυτό το πρόβλημα στην Υποστήριξη Microsoft."
     },
     {
       "value": "This save slot is corrupt, please try restarting your game.",
@@ -6528,14 +6409,6 @@ Languages["el"] = {
     {
       "value": "Your very own game console is now on the market. Game consoles are complex machines and when you sell a lot of them it is only natural that some of them need to be repaired.{n}While your console is on sale your hardware team will have to work off maintenance points. Depending on the quality of the console and how many you sell these points vary from week to week.{n}Try to give your hardware lab enough budget so that they stay on top of the maintenance, otherwise customers will become unhappy when they have to wait too long for their consoles to be repaired. You can see how well your team is doing in the console sales graph at the right side of the screen.",
       "translation": "Η κονσόλα παιχνιδιών σας κυκλοφόρησε στην αγορά. Οι κονσόλες παιχνιδιών είναι σύνθετες συσκευές και όταν έχετε μεγάλες πωλήσεις, είναι λογικό κάποιες να χρειαστούν επισκευή.{n}Ενώ η κονσόλα σας είναι διαθέσιμη για πώληση, η ομάδα υλικού σας θα πρέπει να εργάζεται στα σημεία συντήρησης. Ανάλογα με την ποιότητα της κονσόλας και τα αντίτυπά της που πουλάτε, αυτά τα σημεία αλλάζουν ανά εβδομάδα.{n}Προσπαθήστε να δώσετε αρκετό προϋπολογισμό στο εργαστήριο υλικού σας, ώστε να ολοκληρώνει με επιτυχία τις εργασίες συντήρησης. Διαφορετικά, οι πελάτες θα δυσαρεστηθούν αν περιμένουν μεγάλο διάστημα για την επισκευή της κονσόλας τους. Μπορείτε να δείτε πώς τα πάει η ομάδα σας στο γράφημα πωλήσεων κονσόλας στη δεξιά πλευρά της οθόνης."
-    },
-    {
-      "value": "Your local save game seems to be different from the one stored in the cloud. Which one would you like to load?",
-      "translation": "Το τοπικό αρχείο του αποθηκευμένου παιχνιδιού σας φαίνεται να διαφέρει από αυτό που είναι αποθηκευμένο στο cloud. Ποιο θα θέλατε να φορτωθεί;"
-    },
-    {
-      "value": "Note: Once you save the game, the new save file will be stored both locally and on the cloud.",
-      "translation": "Σημείωση: Μετά την αποθήκευση του παιχνιδιού, το νέο αρχείο θα αποθηκευτεί τοπικά και στο cloud."
     },
     {
       "value": "Now that your game is on sale you will receive the income from the game every week.\nYou can see how well your game is doing by looking at the sales graph at the right hand side of the screen.",
@@ -7289,7 +7162,6 @@ Languages["el"] = {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Δεν είναι δυνατή η πιστοποίηση του λογαριασμού Nintendo. Δοκιμάστε ξανά."
     }
-
   ]
 };
 Languages["el_moderators"] = "Jim Iliadis";
