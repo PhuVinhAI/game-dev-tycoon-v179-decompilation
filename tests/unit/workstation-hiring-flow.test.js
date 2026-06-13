@@ -158,6 +158,128 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(calls).toContainEqual(['addComputer', 1]);
     expect(calls).toContainEqual(['refreshHiringButtons']);
   });
+
+  it('sa thải nhân viên giữ Workstation ở slot cũ và cho phép tái tuyển không gắn máy vào Character', () => {
+    const calls = [];
+    const ctx = loadCharacterWorkstationRuntime(calls);
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
+    const staffMember = new ctx.Character({
+      id: 7,
+      name: 'Dev',
+      dF: 0.5,
+      tF: 0.5,
+      speedF: 0.5,
+      qualityF: 0.5,
+      researchF: 0.5,
+      salary: 10000,
+      slot: 1,
+      working: false,
+      flags: {},
+    });
+    company.staff.push(staffMember);
+    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', true);
+    ctx.GameManager.company = company;
+
+    staffMember.fire();
+
+    expect(company.staff.map((staff) => staff.slot)).toEqual([0]);
+    expect(company.workstations[1]).toMatchObject({ slot: 1, occupied: false, state: 'vacant' });
+    expect(calls).toEqual([['removeStaff', 7, 1]]);
+
+    const newStaff = { id: 8, slot: 1 };
+    company.staff.push(newStaff);
+    company.workstations = ctx.WorkstationService.normalizeCompanyWorkstations(company);
+
+    expect(Object.keys(company.workstations).sort()).toEqual(['0', '1']);
+    expect(company.workstations[1]).toMatchObject({ slot: 1, occupied: true, state: 'occupied' });
+    expect(newStaff.workstation).toBeUndefined();
+    expect(newStaff.workstationId).toBeUndefined();
+  });
+
+  it('bán Workstation vacant hoàn tiền resale và đóng slot về trạng thái mua lại', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 50000 });
+    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+
+    const result = ctx.WorkstationService.sellWorkstation(company, 1);
+
+    expect(result).toMatchObject({ ok: true, slot: 1, resaleValue: 25000 });
+    expect(company.cash).toBe(75000);
+    expect(company.cashLog).toEqual([{ amount: 25000, label: 'Workstation resale' }]);
+    expect(company.workstations[1]).toBeUndefined();
+    expect(ctx.WorkstationService.getFirstOpenStaffSlot(company)).toBe(1);
+    expect(ctx.WorkstationService.canPurchasePresetForSlot(company, 1, 'starter-office-pc')).toMatchObject({ ok: true });
+  });
+
+  it('chặn bán Workstation của player, slot occupied và slot đang chạy staff search', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
+
+    expect(ctx.WorkstationService.canSellWorkstation(company, 0)).toMatchObject({
+      ok: false,
+      reason: 'player-workstation',
+    });
+
+    company.staff.push({ id: 7, slot: 1 });
+    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', true);
+    expect(ctx.WorkstationService.canSellWorkstation(company, 1)).toMatchObject({
+      ok: false,
+      reason: 'slot-occupied',
+    });
+
+    company.workstations[2] = ctx.WorkstationService.createWorkstationFromPreset(2, 'starter-office-pc', false);
+    ctx.GameManager.uiSettings.findStaffData = { slot: 2 };
+    expect(ctx.WorkstationService.canSellWorkstation(company, 2)).toMatchObject({
+      ok: false,
+      reason: 'staff-search-running',
+    });
+  });
+
+  it('smoke UI: trạng thái vacant có nút bán, occupied và searching không có nút bán', () => {
+    const dom = createDomHarness();
+    const calls = [];
+    const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/visuals/visuals-manager.js'], {
+      ...createVisualGlobals(dom, calls),
+    });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
+    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+
+    let button = ctx.VisualsManager.createHireButton(2, 1);
+    expect(button.find('.hireButtonLabel').text()).toBe('Fill Position');
+    expect(button.find('.sellWorkstationButton').length).toBe(1);
+
+    ctx.GameManager.company.staff.push({ id: 7, slot: 1 });
+    ctx.GameManager.company.workstations[1].occupied = true;
+    ctx.GameManager.company.workstations[1].state = 'occupied';
+    button = ctx.VisualsManager.createHireButton(2, 1);
+    expect(button.find('.sellWorkstationButton').length).toBe(0);
+
+    ctx.GameManager.company.staff = ctx.GameManager.company.staff.filter((staff) => staff.slot !== 1);
+    ctx.GameManager.company.workstations[2] = ctx.WorkstationService.createWorkstationFromPreset(2, 'starter-office-pc', false);
+    ctx.GameManager.uiSettings.findStaffData = { slot: 2, startWeek: 0, targetWeek: 2 };
+    button = ctx.VisualsManager.createHireButton(2, 2);
+    expect(button.find('.hireButtonLabel').text()).toBe('Searching...');
+    expect(button.find('.sellWorkstationButton').length).toBe(0);
+    expect(button[0].handlers.click).toBeUndefined();
+  });
+
+  it('smoke UI: bán Workstation vacant làm nút quay lại mua Workstation', () => {
+    const dom = createDomHarness();
+    const calls = [];
+    const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/visuals/visuals-manager.js'], {
+      ...createVisualGlobals(dom, calls),
+    });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
+    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+
+    ctx.VisualsManager.refreshHiringButtons();
+    dom.findOne('.sellWorkstationButton').handlers.click({ stopPropagation() {} });
+
+    expect(ctx.GameManager.company.cash).toBe(125000);
+    expect(ctx.GameManager.company.workstations[1]).toBeUndefined();
+    expect(dom.findOne('.hireButtonLabel').textValue).toBe('Buy Workstation');
+    expect(dom.findOne('.sellWorkstationButton')).toBeUndefined();
+  });
 });
 
 function loadWorkstationServiceRuntime() {
@@ -166,17 +288,55 @@ function loadWorkstationServiceRuntime() {
   });
 }
 
+function loadCharacterWorkstationRuntime(calls) {
+  return loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/domain/models/character.js'], {
+    GameManager: { uiSettings: {}, company: null },
+    LevelCalculator: {
+      getXpForLevel(level) {
+        return level * 100;
+      },
+    },
+    SpawnedPointsSerializer: {
+      load(item) {
+        return item;
+      },
+      save(item) {
+        return item;
+      },
+    },
+    VisualsManager: {
+      removeStaff(character) {
+        calls.push(['removeStaff', character.id, character.slot]);
+      },
+      getCharacterOverlay() {
+        return {
+          saveState() {
+            return {};
+          },
+        };
+      },
+    },
+  });
+}
+
 function createCompany(options) {
   const activeNotifications = [];
   activeNotifications.insertAt = function insertAt(index, item) {
     this.splice(index, 0, item);
+  };
+  const staff = [{ id: 0, slot: 0 }];
+  staff.remove = function remove(item) {
+    const index = this.indexOf(item);
+    if (index >= 0) this.splice(index, 1);
+    return this;
   };
   const company = {
     currentLevel: options.currentLevel,
     maxStaff: options.maxStaff,
     cash: options.cash,
     cashLog: [],
-    staff: [{ id: 0, slot: 0 }],
+    flags: {},
+    staff,
     workstations: {
       0: {
         slot: 0,
@@ -238,6 +398,7 @@ function createVisualGlobals(dom, calls) {
     },
     VisualsManager: {
       currentXOffset: 0,
+      computerImages: [],
     },
     CanvasManager: {
       globalScale: 1,

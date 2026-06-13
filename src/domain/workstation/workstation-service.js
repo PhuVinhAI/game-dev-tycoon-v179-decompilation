@@ -14,6 +14,7 @@ var WorkstationService = {};
       storage: "storage-basic-1"
     },
     PART_CATEGORIES = ["cpu", "ram", "gpu", "storage"],
+    RESALE_FACTOR = 0.5,
     PARTS = [
       { id: "cpu-basic-1", category: "cpu", name: "CPU cơ bản", tier: 1, cost: 0, maintenance: 0 },
       { id: "ram-basic-1", category: "ram", name: "RAM cơ bản", tier: 1, cost: 0, maintenance: 0 },
@@ -28,6 +29,7 @@ var WorkstationService = {};
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
   WorkstationService.DEFAULT_PARTS = DEFAULT_PARTS;
+  WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
 
   WorkstationService.getPart = function(partId, category) {
     var part = PARTS.first(function(item) { return item.id === partId });
@@ -96,6 +98,10 @@ var WorkstationService = {};
     var searchData = "undefined" != typeof GameManager && GameManager.uiSettings ? GameManager.uiSettings.findStaffData : null;
     return !!(searchData && searchData.slot == slot)
   };
+  WorkstationService.isSlotOccupied = function(company, slot) {
+    slot = parseInt(slot, 10);
+    return !!(company && company.staff && company.staff.some(function(member) { return member && member.slot == slot }))
+  };
   WorkstationService.canPurchasePresetForSlot = function(company, slot, presetId) {
     slot = parseInt(slot, 10);
     var preset = WorkstationService.getPresetById(presetId),
@@ -118,6 +124,40 @@ var WorkstationService = {};
     company.adjustCash(-result.preset.cost, "Workstation".localize("cash log"));
     company.workstations[result.slot] = WorkstationService.createWorkstationFromPreset(result.slot, result.preset.id, !1);
     result.workstation = company.workstations[result.slot];
+    return result
+  };
+  WorkstationService.markSlotVacant = function(company, slot) {
+    var workstation = WorkstationService.getWorkstation(company, slot);
+    workstation && (workstation.occupied = !1, workstation.state = "vacant");
+    return workstation
+  };
+  WorkstationService.getWorkstationResaleValue = function(workstation) {
+    if (!workstation) return 0;
+    var preset = WorkstationService.getPreset(workstation.presetId),
+      value = preset ? preset.cost : 0,
+      parts = workstation.parts || {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var part = WorkstationService.getPart(parts[PART_CATEGORIES[i]], PART_CATEGORIES[i]);
+      part && (value += part.cost || 0)
+    }
+    return Math.floor(value * RESALE_FACTOR)
+  };
+  WorkstationService.canSellWorkstation = function(company, slot) {
+    slot = parseInt(slot, 10);
+    var reason = null,
+      workstation = company && company.workstations ? company.workstations[slot] : null;
+    if (!company) reason = "no-company";
+    else if (0 === slot) reason = "player-workstation";
+    else if (!workstation) reason = "no-workstation";
+    else if (WorkstationService.isSlotOccupied(company, slot) || workstation.occupied) reason = "slot-occupied";
+    else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
+    return { ok: null === reason, reason: reason, slot: slot, workstation: workstation, resaleValue: WorkstationService.getWorkstationResaleValue(workstation) }
+  };
+  WorkstationService.sellWorkstation = function(company, slot) {
+    var result = WorkstationService.canSellWorkstation(company, slot);
+    if (!result.ok) return result;
+    company.adjustCash(result.resaleValue, "Workstation resale".localize("cash log"));
+    delete company.workstations[result.slot];
     return result
   };
   WorkstationService.getStaffSlots = function(company) {

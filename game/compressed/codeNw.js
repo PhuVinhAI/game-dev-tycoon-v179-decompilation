@@ -2797,6 +2797,7 @@ var WorkstationService = {};
       storage: "storage-basic-1"
     },
     PART_CATEGORIES = ["cpu", "ram", "gpu", "storage"],
+    RESALE_FACTOR = 0.5,
     PARTS = [
       { id: "cpu-basic-1", category: "cpu", name: "CPU cơ bản", tier: 1, cost: 0, maintenance: 0 },
       { id: "ram-basic-1", category: "ram", name: "RAM cơ bản", tier: 1, cost: 0, maintenance: 0 },
@@ -2811,6 +2812,7 @@ var WorkstationService = {};
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
   WorkstationService.DEFAULT_PARTS = DEFAULT_PARTS;
+  WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
 
   WorkstationService.getPart = function(partId, category) {
     var part = PARTS.first(function(item) { return item.id === partId });
@@ -2879,6 +2881,10 @@ var WorkstationService = {};
     var searchData = "undefined" != typeof GameManager && GameManager.uiSettings ? GameManager.uiSettings.findStaffData : null;
     return !!(searchData && searchData.slot == slot)
   };
+  WorkstationService.isSlotOccupied = function(company, slot) {
+    slot = parseInt(slot, 10);
+    return !!(company && company.staff && company.staff.some(function(member) { return member && member.slot == slot }))
+  };
   WorkstationService.canPurchasePresetForSlot = function(company, slot, presetId) {
     slot = parseInt(slot, 10);
     var preset = WorkstationService.getPresetById(presetId),
@@ -2901,6 +2907,40 @@ var WorkstationService = {};
     company.adjustCash(-result.preset.cost, "Workstation".localize("cash log"));
     company.workstations[result.slot] = WorkstationService.createWorkstationFromPreset(result.slot, result.preset.id, !1);
     result.workstation = company.workstations[result.slot];
+    return result
+  };
+  WorkstationService.markSlotVacant = function(company, slot) {
+    var workstation = WorkstationService.getWorkstation(company, slot);
+    workstation && (workstation.occupied = !1, workstation.state = "vacant");
+    return workstation
+  };
+  WorkstationService.getWorkstationResaleValue = function(workstation) {
+    if (!workstation) return 0;
+    var preset = WorkstationService.getPreset(workstation.presetId),
+      value = preset ? preset.cost : 0,
+      parts = workstation.parts || {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var part = WorkstationService.getPart(parts[PART_CATEGORIES[i]], PART_CATEGORIES[i]);
+      part && (value += part.cost || 0)
+    }
+    return Math.floor(value * RESALE_FACTOR)
+  };
+  WorkstationService.canSellWorkstation = function(company, slot) {
+    slot = parseInt(slot, 10);
+    var reason = null,
+      workstation = company && company.workstations ? company.workstations[slot] : null;
+    if (!company) reason = "no-company";
+    else if (0 === slot) reason = "player-workstation";
+    else if (!workstation) reason = "no-workstation";
+    else if (WorkstationService.isSlotOccupied(company, slot) || workstation.occupied) reason = "slot-occupied";
+    else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
+    return { ok: null === reason, reason: reason, slot: slot, workstation: workstation, resaleValue: WorkstationService.getWorkstationResaleValue(workstation) }
+  };
+  WorkstationService.sellWorkstation = function(company, slot) {
+    var result = WorkstationService.canSellWorkstation(company, slot);
+    if (!result.ok) return result;
+    company.adjustCash(result.resaleValue, "Workstation resale".localize("cash log"));
+    delete company.workstations[result.slot];
     return result
   };
   WorkstationService.getStaffSlots = function(company) {
@@ -4122,6 +4162,7 @@ var SPAWN_POINTS_DURATION = 1200,
     company.staff.remove(this);
     company.flags.usedNames || (company.flags.usedNames = []);
     company.flags.usedNames.push(this.name);
+    WorkstationService.markSlotVacant(company, this.slot);
     VisualsManager.removeStaff(this) }
 })();
 
@@ -14624,7 +14665,7 @@ var DESIGN_POINTS_COLOR = "orange",
     var overlay = visuals.characterOverlays.first(function(item) { return item.character === character });
     visuals.characterOverlays.remove(overlay);
     canvasMgr.characterStage.removeChild(overlay);
-    visuals.removeComputer(character);
+    WorkstationService.hasWorkstation(GameManager.company, character.slot) || visuals.removeComputer(character);
     visuals.refreshTrainingOverlays();
     visuals.refreshHiringButtons();
     UI._resetBoostUI()
@@ -15003,6 +15044,7 @@ var DESIGN_POINTS_COLOR = "orange",
       isSearching = WorkstationService.isStaffSearchLocked(slot),
       label = staffManagementLocked || isSearching ? isSearching ? "Searching...".localize("button") : "Fill Position".localize() : hasWorkstation ? "Fill Position".localize() : "Buy Workstation".localize("button"),
       button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + label + '</div><div class="hireStaffProgress"></div></div>')),
+      sellResult = hasWorkstation ? WorkstationService.canSellWorkstation(GameManager.company, slot) : null,
       x = 0,
       y = 0;
     if (2 === level || 3 === level) switch (slot) {
@@ -15039,6 +15081,7 @@ var DESIGN_POINTS_COLOR = "orange",
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
     button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    sellResult && sellResult.ok && button.append(createSellWorkstationButton(slot));
     isSearching && button.removeClass("hireStaffButton");
     if (isSearching) return button;
     button.clickExcl(function() {
@@ -15049,6 +15092,20 @@ var DESIGN_POINTS_COLOR = "orange",
     });
     return button
   };
+  function createSellWorkstationButton(slot) {
+    var sellButton = $(PlatformShim.toStaticHtml('<div class="sellWorkstationButton">' + "Sell".localize("button") + "</div>"));
+    sellButton.clickExcl(function(event) {
+      Sound.click();
+      if (WorkstationService.sellWorkstation(GameManager.company, slot).ok) {
+        visuals.removeComputer(slot);
+        visuals.refreshHiringButtons()
+      }
+      event && event.stopPropagation && event.stopPropagation();
+      window.event && (window.event.cancelBubble = !0);
+      return !1
+    });
+    return sellButton
+  }
   visuals.createCharacterOverlay = function(character) { var stage = canvasMgr.characterStage,
       overlay = new CharacterOverlay(character);
     visuals.positionCharacterOverlay(overlay, GameManager.company.currentLevel, character.slot);

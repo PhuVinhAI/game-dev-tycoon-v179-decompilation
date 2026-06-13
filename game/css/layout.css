@@ -2117,6 +2117,21 @@ body {
   background: #f6e4b4;
 }
 
+.sellWorkstationButton {
+  position: absolute;
+  right: -28px;
+  top: -8px;
+  width: 42px;
+  height: 20px;
+  line-height: 20px;
+  border-radius: 4px;
+  background: #b84b4b;
+  color: white;
+  font-size: 8pt;
+  font-weight: bold;
+  z-index: 2;
+}
+
 .hireStaffButton:hover {
   opacity: 0.6;
 }

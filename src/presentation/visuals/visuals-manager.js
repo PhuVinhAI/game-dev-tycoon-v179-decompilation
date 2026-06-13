@@ -71,7 +71,7 @@
     var overlay = visuals.characterOverlays.first(function(item) { return item.character === character });
     visuals.characterOverlays.remove(overlay);
     canvasMgr.characterStage.removeChild(overlay);
-    visuals.removeComputer(character);
+    WorkstationService.hasWorkstation(GameManager.company, character.slot) || visuals.removeComputer(character);
     visuals.refreshTrainingOverlays();
     visuals.refreshHiringButtons();
     UI._resetBoostUI()
@@ -450,6 +450,7 @@
       isSearching = WorkstationService.isStaffSearchLocked(slot),
       label = staffManagementLocked || isSearching ? isSearching ? "Searching...".localize("button") : "Fill Position".localize() : hasWorkstation ? "Fill Position".localize() : "Buy Workstation".localize("button"),
       button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + label + '</div><div class="hireStaffProgress"></div></div>')),
+      sellResult = hasWorkstation ? WorkstationService.canSellWorkstation(GameManager.company, slot) : null,
       x = 0,
       y = 0;
     if (2 === level || 3 === level) switch (slot) {
@@ -486,6 +487,7 @@
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
     button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    sellResult && sellResult.ok && button.append(createSellWorkstationButton(slot));
     isSearching && button.removeClass("hireStaffButton");
     if (isSearching) return button;
     button.clickExcl(function() {
@@ -496,6 +498,20 @@
     });
     return button
   };
+  function createSellWorkstationButton(slot) {
+    var sellButton = $(PlatformShim.toStaticHtml('<div class="sellWorkstationButton">' + "Sell".localize("button") + "</div>"));
+    sellButton.clickExcl(function(event) {
+      Sound.click();
+      if (WorkstationService.sellWorkstation(GameManager.company, slot).ok) {
+        visuals.removeComputer(slot);
+        visuals.refreshHiringButtons()
+      }
+      event && event.stopPropagation && event.stopPropagation();
+      window.event && (window.event.cancelBubble = !0);
+      return !1
+    });
+    return sellButton
+  }
   visuals.createCharacterOverlay = function(character) { var stage = canvasMgr.characterStage,
       overlay = new CharacterOverlay(character);
     visuals.positionCharacterOverlay(overlay, GameManager.company.currentLevel, character.slot);

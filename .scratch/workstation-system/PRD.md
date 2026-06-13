@@ -249,3 +249,25 @@ Files modified:
 Files deleted:
 
 - Không có.
+
+Issue 03 hoàn tất vòng đời Workstation trống sau sa thải, bán lại và tái sử dụng: Workstation được giữ theo slot khi nhân viên rời công ty, slot vacant có thể tuyển lại không tạo máy trùng hoặc chuyển ownership sang Character, và người chơi có thể bán Workstation vacant để nhận lại 50% giá trị hiện có. Guard bán chặn Workstation player slot `0`, Workstation occupied và slot đang có staff search.
+
+Files created:
+
+- Không có.
+
+Files modified:
+
+- `src/domain/workstation/workstation-service.js` - thêm helper occupancy, mark vacant, tính resale value, guard bán và thao tác bán Workstation theo slot.
+- `src/domain/models/character.js` - khi sa thải nhân viên, đánh dấu Workstation slot cũ là vacant trước khi cập nhật visual.
+- `src/presentation/visuals/visuals-manager.js` - giữ ảnh máy khi sa thải nếu slot còn Workstation, thêm nút bán cho Workstation vacant và refresh nút slot sau khi bán.
+- `game/css/layout.css` - thêm style cho nút bán Workstation nhỏ trên nút slot.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map sau khi thêm API Workstation mới.
+- `tests/unit/workstation-hiring-flow.test.js` - bổ sung test acceptance cho sa thải, tái tuyển, bán slot vacant, guard không bán được và UI smoke vacant/occupied/searching.
+- `.scratch/workstation-system/issues/03-vacant-workstation-resale-and-reuse.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 03.
+
+Files deleted:
+
+- Không có.

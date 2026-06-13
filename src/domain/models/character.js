@@ -515,5 +515,6 @@ var SPAWN_POINTS_DURATION = 1200,
     company.staff.remove(this);
     company.flags.usedNames || (company.flags.usedNames = []);
     company.flags.usedNames.push(this.name);
+    WorkstationService.markSlotVacant(company, this.slot);
     VisualsManager.removeStaff(this) }
 })();
