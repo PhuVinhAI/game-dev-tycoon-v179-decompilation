@@ -7,10 +7,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000 });
 
     const upgrades = [
-      ['cpu', 'cpu-486dx-66', 60000],
-      ['ram', 'ram-8mb-fastpage', 40000],
-      ['gpu', 'gpu-svga-1mb', 50000],
-      ['storage', 'storage-540mb-hdd', 35000],
+      ['cpu', 'cpu-286-12', 35000],
+      ['ram', 'ram-2mb-simm', 25000],
+      ['gpu', 'gpu-vga-256kb', 30000],
+      ['storage', 'storage-80mb-hdd', 22000],
     ];
 
     upgrades.forEach(([category, partId, netCost]) => {
@@ -28,10 +28,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
     });
 
     expect(company.cashLog.map((entry) => entry.label)).toEqual([
-      'Workstation upgrade: Intel 486DX-66',
-      'Workstation upgrade: 8 MB Fast Page RAM',
-      'Workstation upgrade: SVGA 1 MB',
-      'Workstation upgrade: 540 MB HDD',
+      'Workstation upgrade: Intel 80286 12 MHz',
+      'Workstation upgrade: 2 MB SIMM RAM',
+      'Workstation upgrade: VGA 256 KB',
+      'Workstation upgrade: 80 MB HDD',
     ]);
     expect(company.parts).toBeUndefined();
     expect(company.partInventory).toBeUndefined();
@@ -42,7 +42,8 @@ describe('Nâng cấp linh kiện Workstation', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000, currentWeek: weekFromDate(8, 1, 1) });
     company.workstations[1] = createSavedWorkstation(1, 'occupied', 'pro-office-chassis');
-    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0);
+    company.workstations[1].parts.cpu[0] = 'cpu-486dx-66';
+    company.workstations[1].partCostBasis = { cpu: [60000], ram: [0, 0], gpu: [0], storage: [0] };
 
     const preview = ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-pentium-100', 0);
     expect(preview).toMatchObject({
@@ -54,7 +55,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
     const result = ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-pentium-100', 0);
     expect(result).toMatchObject({ ok: true, netCost: 80000, resaleValue: 30000 });
-    expect(company.cash).toBe(860000);
+    expect(company.cash).toBe(920000);
     expect(company.workstations[1].parts.cpu[0]).toBe('cpu-pentium-100');
   });
 
@@ -109,15 +110,15 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
   it('chặn thiếu tiền, sai category, downgrade và same part', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 59999 });
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 34999 });
 
-    expect(ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0)).toMatchObject({
+    expect(ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-286-12', 0)).toMatchObject({
       ok: false,
       reason: 'not-enough-cash',
-      netCost: 60000,
+      netCost: 35000,
     });
     expect(company.workstations[1].parts.cpu[0]).toBe('cpu-basic-1');
-    expect(company.cash).toBe(59999);
+    expect(company.cash).toBe(34999);
     expect(company.cashLog).toEqual([]);
 
     company.cash = 1000000;
@@ -129,7 +130,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
       ok: false,
       reason: 'same-part',
     });
-    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0);
+    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-286-12', 0);
     expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1', 0)).toMatchObject({
       ok: false,
       reason: 'not-upgrade',
@@ -156,28 +157,28 @@ describe('Nâng cấp linh kiện Workstation', () => {
   it('đổi Chassis từng Workstation, trừ net cost sau resale khung và giữ part hợp lệ', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000, currentWeek: weekFromDate(8, 1, 1) });
-    company.workstations[1].chassisCostBasis = 160000;
-    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0);
+    company.workstations[1].chassisCostBasis = 120000;
+    company.workstations[1].parts.cpu[0] = 'cpu-286-12';
+    company.workstations[1].partCostBasis = { cpu: [35000], ram: [0], gpu: [0], storage: [0] };
 
     const preview = ctx.WorkstationService.canChangeChassis(company, 1, 'pro-office-chassis');
     expect(preview).toMatchObject({
       ok: true,
       newCost: 300000,
-      resaleValue: 80000,
-      netCost: 220000,
+      resaleValue: 60000,
+      netCost: 240000,
     });
 
     const result = ctx.WorkstationService.changeChassis(company, 1, 'pro-office-chassis');
-    expect(result).toMatchObject({ ok: true, netCost: 220000 });
-    expect(company.cash).toBe(720000);
+    expect(result).toMatchObject({ ok: true, netCost: 240000 });
+    expect(company.cash).toBe(760000);
     expect(company.cashLog.map((entry) => entry.label)).toEqual([
-      'Workstation upgrade: Intel 486DX-66',
       'Workstation chassis: Pro Office Chassis',
     ]);
     expect(company.workstations[1]).toMatchObject({
       chassisId: 'pro-office-chassis',
       parts: {
-        cpu: ['cpu-486dx-66'],
+        cpu: ['cpu-286-12'],
         ram: ['ram-basic-1', null],
         gpu: ['gpu-basic-1'],
         storage: ['storage-basic-1'],
@@ -187,8 +188,8 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
   it('chặn đổi Chassis khi thiếu tiền, cùng Chassis hoặc downgrade', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 219999, currentWeek: weekFromDate(8, 1, 1) });
-    company.workstations[1].chassisCostBasis = 160000;
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 239999, currentWeek: weekFromDate(8, 1, 1) });
+    company.workstations[1].chassisCostBasis = 120000;
 
     expect(ctx.WorkstationService.canChangeChassis(company, 1, 'balanced-office-chassis')).toMatchObject({
       ok: false,
@@ -197,7 +198,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
     expect(ctx.WorkstationService.changeChassis(company, 1, 'pro-office-chassis')).toMatchObject({
       ok: false,
       reason: 'not-enough-cash',
-      netCost: 220000,
+      netCost: 240000,
     });
 
     company.cash = 1000000;
@@ -214,7 +215,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
       ...createStaffUiGlobals(dom, calls),
     });
-    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 60000 });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 35000 });
 
     ctx.UI.showWorkstationWindow(1);
 
@@ -234,13 +235,13 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
     const cpuUpgrade = dom.findAll('.workstationUpgradeItem')[0];
     cpuUpgrade.handlers.click();
-    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 55K | No resale | Net: 55K');
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 35K | No resale | Net: 35K');
     dom.findOne('.okButton').handlers.click();
 
-    expect(ctx.GameManager.company.cash).toBe(5000);
-    expect(ctx.GameManager.company.workstations[1].parts.cpu[0]).toBe('cpu-am386dx-40');
+    expect(ctx.GameManager.company.cash).toBe(0);
+    expect(ctx.GameManager.company.workstations[1].parts.cpu[0]).toBe('cpu-286-12');
     expect(dom.findOne('.windowCostLabel').textValue).toBe('Upgraded');
-    expect(dom.findAll('.workstationCurrentPart')[0].textValue).toBe('CPU #1: AMD Am386DX-40');
+    expect(dom.findAll('.workstationCurrentPart')[0].textValue).toBe('CPU #1: Intel 80286 12 MHz');
   });
 
   it('smoke UI: nâng linh kiện dùng tab category/vendor và sắp theo tier tăng dần', () => {
@@ -283,7 +284,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
       ...createStaffUiGlobals(dom, calls),
     });
     ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 300000, currentWeek: weekFromDate(8, 1, 1) });
-    ctx.GameManager.company.workstations[1].chassisCostBasis = 160000;
+    ctx.GameManager.company.workstations[1].chassisCostBasis = 120000;
 
     ctx.UI.showWorkstationWindow(1);
 
@@ -295,11 +296,11 @@ describe('Nâng cấp linh kiện Workstation', () => {
     expect(calls).toContainEqual(['modal', '#buyWorkstationDialog']);
     expect(dom.findOne('.buyWindowTitle').textValue).toBe('Change Workstation Chassis');
     expect(dom.findAll('.workstationPresetItem').map((entry) => entry.data.chassisId)).toEqual(['pro-office-chassis']);
-    expect(dom.findOne('.buyWindowCostLabel').textValue).toBe('New: 300K | Resale: 80K | Net: 220K');
+    expect(dom.findOne('.buyWindowCostLabel').textValue).toBe('New: 300K | Resale: 60K | Net: 240K');
 
     dom.findOne('.buyOkButton').handlers.click();
 
-    expect(ctx.GameManager.company.cash).toBe(80000);
+    expect(ctx.GameManager.company.cash).toBe(60000);
     expect(ctx.GameManager.company.workstations[1].chassisId).toBe('pro-office-chassis');
     expect(calls).toContainEqual(['modal', '#workstationDialog']);
   });
@@ -310,19 +311,19 @@ describe('Nâng cấp linh kiện Workstation', () => {
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
       ...createStaffUiGlobals(dom, calls),
     });
-    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 54999 });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 34999 });
 
     ctx.UI.showWorkstationWindow(1);
     dom.findAll('.workstationUpgradeItem')[0].handlers.click();
     dom.findOne('.okButton').handlers.click();
 
-    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 55K | No resale | Net: 55K');
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 35K | No resale | Net: 35K');
     expect(dom.findOne('.windowCostLabel').classes.has('red')).toBe(true);
     expect(dom.findOne('.okButtonWrapper').effectLog).toEqual([
       ['shake', { times: 2, distance: 5 }, 50],
     ]);
     expect(ctx.GameManager.company.workstations[1].parts.cpu[0]).toBe('cpu-basic-1');
-    expect(ctx.GameManager.company.cash).toBe(54999);
+    expect(ctx.GameManager.company.cash).toBe(34999);
   });
 });
 
@@ -355,7 +356,7 @@ function createCompany(options) {
     if (index >= 0) this.splice(index, 1);
     return this;
   };
-  const currentWeek = options.currentWeek != null ? options.currentWeek : weekFromDate(5, 1, 1);
+  const currentWeek = options.currentWeek != null ? options.currentWeek : weekFromDate(2, 1, 1);
   return {
     currentLevel: options.currentLevel,
     maxStaff: options.maxStaff,

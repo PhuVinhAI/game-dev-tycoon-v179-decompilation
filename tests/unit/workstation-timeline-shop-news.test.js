@@ -5,9 +5,9 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
   it('catalog có đủ HardwarePart, Chassis và WorkstationPreset bundle rõ ràng', () => {
     const ctx = loadWorkstationServiceRuntime();
 
-    expect(ctx.WorkstationService.getAllParts()).toHaveLength(80);
-    expect(ctx.WorkstationService.getAllChassis()).toHaveLength(9);
-    expect(ctx.WorkstationService.getAllPresets()).toHaveLength(9);
+    expect(ctx.WorkstationService.getAllParts()).toHaveLength(108);
+    expect(ctx.WorkstationService.getAllChassis()).toHaveLength(12);
+    expect(ctx.WorkstationService.getAllPresets()).toHaveLength(12);
 
     expect(
       ctx.WorkstationService.getPartCategories().map((category) => [
@@ -15,10 +15,10 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
         ctx.WorkstationService.getAllParts().filter((part) => part.category === category).length,
       ])
     ).toEqual([
-      ['cpu', 20],
-      ['ram', 20],
-      ['gpu', 20],
-      ['storage', 20],
+      ['cpu', 28],
+      ['ram', 28],
+      ['gpu', 26],
+      ['storage', 26],
     ]);
 
     ctx.WorkstationService.getAllParts().forEach((part) => {
@@ -51,27 +51,39 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
   it('shop chỉ list part/Chassis active tại ngày hiện tại và không tạo historical catalog', () => {
     const ctx = loadWorkstationServiceRuntime();
     const year1 = createCompanyAtWeek(0);
+    const year2 = createCompanyAtDate(2, 1, 1);
     const year7 = createCompanyAtDate(7, 1, 1);
-    const year15 = createCompanyAtDate(15, 1, 1);
-    year15.currentLevel = 3;
+    const year12 = createCompanyAtDate(12, 1, 1);
+    year12.currentLevel = 3;
 
     expect(ctx.WorkstationService.getAvailableParts(year1, 'cpu').map((part) => part.id)).toEqual([
       'cpu-basic-1',
     ]);
+    expect(ctx.WorkstationService.getAvailableParts(year2, 'cpu').map((part) => part.id)).toEqual([
+      'cpu-286-12',
+      'cpu-am386dx-40',
+    ]);
+    expect(ctx.WorkstationService.getActiveChassis(year2).map((chassis) => chassis.id)).toEqual([
+      'balanced-office-chassis',
+    ]);
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).toEqual([
       'cpu-486dx-66',
-      'cpu-am386dx-40',
     ]);
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).not.toContain('cpu-basic-1');
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).not.toContain('cpu-pentium-100');
     expect(ctx.WorkstationService.getActiveChassis(year7).map((chassis) => chassis.id)).toEqual([
       'balanced-office-chassis',
     ]);
-    expect(ctx.WorkstationService.getAvailableParts(year15, 'cpu').map((part) => part.id)).toEqual([
+    expect(ctx.WorkstationService.getAvailableParts(year12, 'cpu').map((part) => part.id)).toEqual([
+      'cpu-pentium-ii-300',
+      'cpu-k6-2-400',
       'cpu-athlon-1ghz',
       'cpu-pentium-iii-600',
+      'cpu-pentium-4-24',
+      'cpu-athlon-xp-1800',
     ]);
-    expect(ctx.WorkstationService.getActiveChassis(year15).map((chassis) => chassis.id)).toEqual([
+    expect(ctx.WorkstationService.getActiveChassis(year12).map((chassis) => chassis.id)).toEqual([
+      'accelerated-3d-chassis',
       'internet-era-chassis',
     ]);
 
@@ -82,7 +94,7 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
 
   it('shop trả thông tin Chassis bị khóa bởi cấp văn phòng khi cheat năm vượt timeline hiện tại', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompanyAtDate(20, 1, 1);
+    const company = createCompanyAtDate(16, 1, 1);
     company.currentLevel = 2;
 
     expect(ctx.WorkstationService.getActiveChassis(company)).toEqual([]);
@@ -166,42 +178,42 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'cpu-pentium-iii-600',
       'cpu-athlon-1ghz',
-    ]);
+      ]);
 
     dom.findAll('.workstationCategoryTab')[1].handlers.click();
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'ram-256mb-pc100',
       'ram-512mb-kingston-pc133',
-    ]);
+      ]);
 
     dom.findAll('.workstationSlotTab')[1].handlers.click();
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'ram-256mb-pc100',
       'ram-512mb-kingston-pc133',
-    ]);
+      ]);
 
     dom.findAll('.workstationCategoryTab')[2].handlers.click();
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'gpu-radeon-7500',
       'gpu-radeon-9700-pro',
-    ]);
+      ]);
 
     dom.findAll('.workstationSlotTab')[1].handlers.click();
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'gpu-radeon-7500',
       'gpu-radeon-9700-pro',
-    ]);
+      ]);
 
     dom.findAll('.workstationCategoryTab')[3].handlers.click();
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'storage-wd-caviar-120gb',
       'storage-80gb-ide',
-    ]);
+      ]);
   });
 
   it('Media phát news khi thế hệ mới mở bán và cảnh báo hai tháng trước khi đồ quan trọng ngừng bán', () => {
     const ctx = loadMediaRuntime();
-    const releaseCompany = createCompanyAtDate(5, 1, 1);
+    const releaseCompany = createCompanyAtDate(2, 1, 1);
     const releaseNews = ctx.Media.getWorkstationTimelineNotifications(releaseCompany);
 
     expect(releaseNews).toHaveLength(2);
@@ -210,15 +222,15 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
       type: 'IndustryNews',
     });
     expect(releaseNews.some((news) => news.text.includes('Balanced Office Chassis'))).toBe(true);
-    const partNews = releaseNews.find((news) => news.text.includes('Intel 486DX-66'));
-    expect(partNews.text).toContain('8 MB Fast Page RAM');
-    expect(partNews.text).toContain('SVGA 1 MB');
-    expect(partNews.text).toContain('540 MB HDD');
+    const partNews = releaseNews.find((news) => news.text.includes('Intel 80286 12 MHz'));
+    expect(partNews.text).toContain('2 MB SIMM RAM');
+    expect(partNews.text).toContain('VGA 256 KB');
+    expect(partNews.text).toContain('80 MB HDD');
 
     const noDuplicate = ctx.Media.getWorkstationTimelineNotifications(releaseCompany);
     expect(noDuplicate).toEqual([]);
 
-    const warningCompany = createCompanyAtWeek(weekFromDate(9, 1, 1) - ctx.WorkstationService.TIMELINE_WARNING_WEEKS);
+    const warningCompany = createCompanyAtWeek(weekFromDate(8, 1, 1) - ctx.WorkstationService.TIMELINE_WARNING_WEEKS);
     const warningNews = ctx.Media.getWorkstationTimelineNotifications(warningCompany);
     expect(warningNews).toHaveLength(2);
     expect(warningNews.some((news) => news.text.includes('two months'))).toBe(true);
