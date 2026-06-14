@@ -326,3 +326,25 @@ Files modified:
 Files deleted:
 
 - Không có.
+
+Issue 06 hoàn tất chi phí duy trì Workstation theo tháng: mỗi máy tính maintenance từ preset Workstation và các HardwarePart đang gắn; slot occupied, gồm slot player `0`, tính full maintenance; slot vacant tính reduced maintenance 50%. Maintenance được cộng vào `General.getMonthlyCosts`, trừ trong luồng `General.payMonthlyCosts`, ghi cash log riêng `Workstation maintenance`, không tạo NaN và vẫn cộng vào `currentGame.costs` khi đang phát triển game. UI Workstation detail hiển thị maintenance dự kiến theo tháng cho máy đang xem.
+
+Files created:
+
+- `tests/unit/workstation-monthly-maintenance.test.js` - test acceptance cho full/reduced maintenance, player slot, bán máy trống, cash log, game costs và UI detail maintenance.
+
+Files modified:
+
+- `src/domain/workstation/workstation-service.js` - thêm maintenance nền cho preset, hệ số vacant 50%, helper tính maintenance theo slot và tổng maintenance tháng.
+- `src/domain/simulation/general.js` - tách base monthly cost, cộng Workstation maintenance vào monthly costs và ghi cash log maintenance riêng.
+- `src/presentation/ui/company/staff.js` - hiển thị maintenance dự kiến trong dialog Workstation detail.
+- `game/defaultBrowser.html` - thêm placeholder `workstationMaintenanceLabel` trong dialog Workstation.
+- `game/css/layout.css` - thêm style cho label maintenance trong Workstation detail.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map sau khi thêm API Workstation/General mới.
+- `.scratch/workstation-system/issues/06-monthly-workstation-maintenance.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 06.
+
+Files deleted:
+
+- Không có.

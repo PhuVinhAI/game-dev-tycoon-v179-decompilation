@@ -2813,6 +2813,7 @@ var WorkstationService = {};
       warning: "./images/workstation/icon_warning.svg"
     },
     RESALE_FACTOR = 0.5,
+    VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
     FAR_FUTURE_DATE = date(36, 1, 1),
     CATALOG_START_DATE = date(1, 1, 1);
@@ -2873,21 +2874,22 @@ var WorkstationService = {};
       { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 12, cost: 39E5, maintenance: 42E3, release: date(29, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ],
     PRESETS = [
-      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", description: "Máy cơ bản để mở một vị trí làm việc mới.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(3, 1, 1), important: !0 },
-      { id: "balanced-office-pc", name: "Máy văn phòng cân bằng", description: "Cấu hình ổn định cho nhân viên mới.", parts: { cpu: "cpu-486dx-66", ram: "ram-8mb-fastpage", gpu: "gpu-svga-1mb", storage: "storage-540mb-hdd" }, tier: 2, cost: 16E4, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
-      { id: "pro-office-pc", name: "Máy trạm mạnh", description: "Máy khởi điểm tốt hơn cho studio đang phát triển.", parts: { cpu: "cpu-pentium-100", ram: "ram-32mb-edo", gpu: "gpu-voodoo-1", storage: "storage-2gb-hdd" }, tier: 3, cost: 3E5, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
-      { id: "accelerated-3d-workstation", name: "Máy trạm tăng tốc 3D", description: "Cấu hình đầu tiên phù hợp với pipeline 3D nghiêm túc.", parts: { cpu: "cpu-pentium-ii-300", ram: "ram-128mb-sdram", gpu: "gpu-geforce-256", storage: "storage-20gb-ide" }, tier: 4, cost: 58E4, maintenance: 0, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
-      { id: "internet-era-workstation", name: "Máy trạm thời Internet", description: "Cấu hình cân bằng cho đội làm game và engine lớn hơn.", parts: { cpu: "cpu-athlon-1ghz", ram: "ram-256mb-pc100", gpu: "gpu-radeon-9700-pro", storage: "storage-80gb-ide" }, tier: 5, cost: 85E4, maintenance: 0, release: date(6, 1, 1), discontinue: date(10, 1, 1), important: !0 },
-      { id: "dual-core-dev-rig", name: "Máy trạm dual-core", description: "Máy trạm cho sản xuất nội dung và research song song.", parts: { cpu: "cpu-athlon-64-x2", ram: "ram-1gb-ddr2-533", gpu: "gpu-geforce-6800-ultra", storage: "storage-250gb-sata" }, tier: 6, cost: 14E5, maintenance: 0, release: date(10, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "hd-content-workstation", name: "Máy trạm nội dung HD", description: "Cấu hình mạnh cho dự án hình ảnh nặng và game quy mô lớn.", parts: { cpu: "cpu-core-2-duo-e6600", ram: "ram-4gb-ddr3-1333", gpu: "gpu-radeon-hd-5870", storage: "storage-120gb-ssd" }, tier: 7, cost: 22E5, maintenance: 0, release: date(15, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "indie-pro-workstation", name: "Máy trạm indie pro", description: "Máy trạm SSD nhanh cho đội nhiều feature và đa nền tảng.", parts: { cpu: "cpu-core-i7-920", ram: "ram-8gb-ddr3-1600", gpu: "gpu-geforce-gtx-680", storage: "storage-512gb-ssd" }, tier: 8, cost: 32E5, maintenance: 0, release: date(18, 4, 1), discontinue: date(25, 1, 1), important: !0 },
-      { id: "modern-studio-workstation", name: "Máy trạm studio hiện đại", description: "Cấu hình cuối timeline cho studio nhiều nhân sự và dự án AAA.", parts: { cpu: "cpu-ryzen-9-5900x", ram: "ram-32gb-ddr4-3600", gpu: "gpu-radeon-rx-6800-xt", storage: "storage-2tb-nvme" }, tier: 9, cost: 5E6, maintenance: 0, release: date(25, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
+      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", description: "Máy cơ bản để mở một vị trí làm việc mới.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 500, release: CATALOG_START_DATE, discontinue: date(3, 1, 1), important: !0 },
+      { id: "balanced-office-pc", name: "Máy văn phòng cân bằng", description: "Cấu hình ổn định cho nhân viên mới.", parts: { cpu: "cpu-486dx-66", ram: "ram-8mb-fastpage", gpu: "gpu-svga-1mb", storage: "storage-540mb-hdd" }, tier: 2, cost: 16E4, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
+      { id: "pro-office-pc", name: "Máy trạm mạnh", description: "Máy khởi điểm tốt hơn cho studio đang phát triển.", parts: { cpu: "cpu-pentium-100", ram: "ram-32mb-edo", gpu: "gpu-voodoo-1", storage: "storage-2gb-hdd" }, tier: 3, cost: 3E5, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
+      { id: "accelerated-3d-workstation", name: "Máy trạm tăng tốc 3D", description: "Cấu hình đầu tiên phù hợp với pipeline 3D nghiêm túc.", parts: { cpu: "cpu-pentium-ii-300", ram: "ram-128mb-sdram", gpu: "gpu-geforce-256", storage: "storage-20gb-ide" }, tier: 4, cost: 58E4, maintenance: 35E2, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
+      { id: "internet-era-workstation", name: "Máy trạm thời Internet", description: "Cấu hình cân bằng cho đội làm game và engine lớn hơn.", parts: { cpu: "cpu-athlon-1ghz", ram: "ram-256mb-pc100", gpu: "gpu-radeon-9700-pro", storage: "storage-80gb-ide" }, tier: 5, cost: 85E4, maintenance: 5E3, release: date(6, 1, 1), discontinue: date(10, 1, 1), important: !0 },
+      { id: "dual-core-dev-rig", name: "Máy trạm dual-core", description: "Máy trạm cho sản xuất nội dung và research song song.", parts: { cpu: "cpu-athlon-64-x2", ram: "ram-1gb-ddr2-533", gpu: "gpu-geforce-6800-ultra", storage: "storage-250gb-sata" }, tier: 6, cost: 14E5, maintenance: 8E3, release: date(10, 1, 1), discontinue: date(15, 1, 1), important: !0 },
+      { id: "hd-content-workstation", name: "Máy trạm nội dung HD", description: "Cấu hình mạnh cho dự án hình ảnh nặng và game quy mô lớn.", parts: { cpu: "cpu-core-2-duo-e6600", ram: "ram-4gb-ddr3-1333", gpu: "gpu-radeon-hd-5870", storage: "storage-120gb-ssd" }, tier: 7, cost: 22E5, maintenance: 12E3, release: date(15, 1, 1), discontinue: date(20, 1, 1), important: !0 },
+      { id: "indie-pro-workstation", name: "Máy trạm indie pro", description: "Máy trạm SSD nhanh cho đội nhiều feature và đa nền tảng.", parts: { cpu: "cpu-core-i7-920", ram: "ram-8gb-ddr3-1600", gpu: "gpu-geforce-gtx-680", storage: "storage-512gb-ssd" }, tier: 8, cost: 32E5, maintenance: 18E3, release: date(18, 4, 1), discontinue: date(25, 1, 1), important: !0 },
+      { id: "modern-studio-workstation", name: "Máy trạm studio hiện đại", description: "Cấu hình cuối timeline cho studio nhiều nhân sự và dự án AAA.", parts: { cpu: "cpu-ryzen-9-5900x", ram: "ram-32gb-ddr4-3600", gpu: "gpu-radeon-rx-6800-xt", storage: "storage-2tb-nvme" }, tier: 9, cost: 5E6, maintenance: 26E3, release: date(25, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ];
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
   WorkstationService.DEFAULT_PARTS = DEFAULT_PARTS;
   WorkstationService.PART_CATEGORIES = PART_CATEGORIES;
   WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
+  WorkstationService.VACANT_MAINTENANCE_FACTOR = VACANT_MAINTENANCE_FACTOR;
   WorkstationService.TIMELINE_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
 
   WorkstationService.getPartCategories = function() {
@@ -2963,6 +2965,38 @@ var WorkstationService = {};
       status: WorkstationService.getAvailabilityStatus(company, part),
       label: WorkstationService.getAvailabilityLabel(company, part, !0)
     }
+  };
+  WorkstationService.getWorkstationBaseMaintenance = function(workstation) {
+    if (!workstation) return 0;
+    var preset = WorkstationService.getPreset(workstation.presetId),
+      maintenance = getMaintenanceValue(preset),
+      parts = workstation.parts || {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        part = WorkstationService.getPart(parts[category], category);
+      maintenance += getMaintenanceValue(part)
+    }
+    return maintenance
+  };
+  WorkstationService.getMonthlyMaintenanceFactor = function(company, workstation) {
+    if (!workstation) return 0;
+    var slot = parseInt(workstation.slot, 10);
+    isNaN(slot) && (slot = 0);
+    if (0 === slot) return 1;
+    return WorkstationService.isSlotOccupied(company, slot) ? 1 : VACANT_MAINTENANCE_FACTOR
+  };
+  WorkstationService.getMonthlyMaintenanceForSlot = function(company, slot) {
+    var workstation = WorkstationService.getWorkstation(company, slot);
+    if (!workstation) return 0;
+    return Math.floor(WorkstationService.getWorkstationBaseMaintenance(workstation) * WorkstationService.getMonthlyMaintenanceFactor(company, workstation))
+  };
+  WorkstationService.getMonthlyMaintenance = function(company) {
+    if (!company) return 0;
+    company.workstations = WorkstationService.normalizeCompanyWorkstations(company);
+    var total = 0;
+    for (var slot in company.workstations)
+      if (company.workstations.hasOwnProperty(slot)) total += WorkstationService.getMonthlyMaintenanceForSlot(company, slot);
+    return isNaN(total) ? 0 : Math.floor(total)
   };
   WorkstationService.hasLegacyInstalledParts = function(company, slot) {
     var workstation = WorkstationService.getWorkstation(company, slot);
@@ -3272,6 +3306,11 @@ var WorkstationService = {};
       occupied: workstation.occupied,
       state: workstation.state
     }
+  }
+
+  function getMaintenanceValue(item) {
+    var value = item ? parseFloat(item.maintenance) : 0;
+    return isNaN(value) || 0 > value ? 0 : value
   }
 
   function getCompanyWeek(company) {
@@ -4746,8 +4785,12 @@ var LOGWEEKSALES = !1,
     company.notifications.push(new Notification("Game Conference".localize("heading"), tmpL, "OK".localize(), { type: NotificationType.SalesReports, previewImage: tmpG }))
   };
   // Chi phí tháng: nền 8k (x4 ở level 2-3, x8 ở level 4), giảm 20% nếu có điện
-  // mặt trời, cộng toàn bộ lương nhân viên.
+  // mặt trời, cộng toàn bộ lương nhân viên và maintenance Workstation.
   General.getMonthlyCosts = function(company) {
+    var costs = General.getBaseMonthlyCosts(company);
+    return costs + General.getWorkstationMonthlyMaintenance(company)
+  };
+  General.getBaseMonthlyCosts = function(company) {
     var costs = 8E3;
     2 === company.currentLevel ||
       3 === company.currentLevel ? costs *= 4 : 4 === company.currentLevel && (costs *= 8);
@@ -4755,12 +4798,18 @@ var LOGWEEKSALES = !1,
     for (var i = 0; i < company.staff.length; i++) company.staff[i].salary && (costs += company.staff[i].salary);
     return costs
   };
+  General.getWorkstationMonthlyMaintenance = function(company) {
+    return "undefined" != typeof WorkstationService && WorkstationService.getMonthlyMaintenance ? WorkstationService.getMonthlyMaintenance(company) : 0
+  };
   // Trừ chi phí tháng (tính vào chi phí game đang dev nếu có) + các khoản treo:
   // thẻ tín dụng bị trộm (nhãn thô "MSCDPN_88" — quirk gốc), chi phí lab lẻ.
   General.payMonthlyCosts = function(company) {
-    var costs = General.getMonthlyCosts(company);
+    var baseCosts = General.getBaseMonthlyCosts(company),
+      maintenanceCosts = General.getWorkstationMonthlyMaintenance(company),
+      costs = baseCosts + maintenanceCosts;
     company.cash -= costs;
-    company.cashLog.push({ amount: -costs, label: "monthly costs".localize("heading") });
+    company.cashLog.push({ amount: -baseCosts, label: "monthly costs".localize("heading") });
+    0 < maintenanceCosts && company.cashLog.push({ amount: -maintenanceCosts, label: "Workstation maintenance".localize("cash log") });
     company.currentGame && (company.currentGame.costs += costs);
     company.flags.creditCardStolen && !company.flags.creditCardSwitched && company.adjustCash(-Math.floor(company.flags.creditCardDamages / 3), "MSCDPN_88");
     4 <= company.currentLevel &&
@@ -13711,13 +13760,16 @@ var UI = {};
   }
   function renderWorkstationDetail(dialog) {
     var workstation = WorkstationService.getWorkstation(GameManager.company, selectedWorkstationDetailSlot),
-      container = dialog.find(".workstationPartList");
+      container = dialog.find(".workstationPartList"),
+      maintenanceLabel = dialog.find(".workstationMaintenanceLabel");
     container.empty();
     dialog.find(".workstationSlotLabel").text("Slot {0}".localize().format(selectedWorkstationDetailSlot));
     if (!workstation) {
+      maintenanceLabel.text("");
       container.append($('<div class="workstationEmptyMessage"></div>').text("No Workstation installed.".localize()));
       return
     }
+    maintenanceLabel.text("Expected maintenance: {0} per month".localize().format(UI.getShortNumberString(WorkstationService.getMonthlyMaintenanceForSlot(GameManager.company, selectedWorkstationDetailSlot))));
     var categories = WorkstationService.getPartCategories();
     for (var i = 0; i < categories.length; i++) container.append(createWorkstationPartCategory(workstation, categories[i]))
   }

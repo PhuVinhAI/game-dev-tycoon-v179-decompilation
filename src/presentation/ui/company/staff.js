@@ -173,13 +173,16 @@
   }
   function renderWorkstationDetail(dialog) {
     var workstation = WorkstationService.getWorkstation(GameManager.company, selectedWorkstationDetailSlot),
-      container = dialog.find(".workstationPartList");
+      container = dialog.find(".workstationPartList"),
+      maintenanceLabel = dialog.find(".workstationMaintenanceLabel");
     container.empty();
     dialog.find(".workstationSlotLabel").text("Slot {0}".localize().format(selectedWorkstationDetailSlot));
     if (!workstation) {
+      maintenanceLabel.text("");
       container.append($('<div class="workstationEmptyMessage"></div>').text("No Workstation installed.".localize()));
       return
     }
+    maintenanceLabel.text("Expected maintenance: {0} per month".localize().format(UI.getShortNumberString(WorkstationService.getMonthlyMaintenanceForSlot(GameManager.company, selectedWorkstationDetailSlot))));
     var categories = WorkstationService.getPartCategories();
     for (var i = 0; i < categories.length; i++) container.append(createWorkstationPartCategory(workstation, categories[i]))
   }

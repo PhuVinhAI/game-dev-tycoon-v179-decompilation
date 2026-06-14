@@ -131,8 +131,12 @@ var LOGWEEKSALES = !1,
     company.notifications.push(new Notification("Game Conference".localize("heading"), tmpL, "OK".localize(), { type: NotificationType.SalesReports, previewImage: tmpG }))
   };
   // Chi phí tháng: nền 8k (x4 ở level 2-3, x8 ở level 4), giảm 20% nếu có điện
-  // mặt trời, cộng toàn bộ lương nhân viên.
+  // mặt trời, cộng toàn bộ lương nhân viên và maintenance Workstation.
   General.getMonthlyCosts = function(company) {
+    var costs = General.getBaseMonthlyCosts(company);
+    return costs + General.getWorkstationMonthlyMaintenance(company)
+  };
+  General.getBaseMonthlyCosts = function(company) {
     var costs = 8E3;
     2 === company.currentLevel ||
       3 === company.currentLevel ? costs *= 4 : 4 === company.currentLevel && (costs *= 8);
@@ -140,12 +144,18 @@ var LOGWEEKSALES = !1,
     for (var i = 0; i < company.staff.length; i++) company.staff[i].salary && (costs += company.staff[i].salary);
     return costs
   };
+  General.getWorkstationMonthlyMaintenance = function(company) {
+    return "undefined" != typeof WorkstationService && WorkstationService.getMonthlyMaintenance ? WorkstationService.getMonthlyMaintenance(company) : 0
+  };
   // Trừ chi phí tháng (tính vào chi phí game đang dev nếu có) + các khoản treo:
   // thẻ tín dụng bị trộm (nhãn thô "MSCDPN_88" — quirk gốc), chi phí lab lẻ.
   General.payMonthlyCosts = function(company) {
-    var costs = General.getMonthlyCosts(company);
+    var baseCosts = General.getBaseMonthlyCosts(company),
+      maintenanceCosts = General.getWorkstationMonthlyMaintenance(company),
+      costs = baseCosts + maintenanceCosts;
     company.cash -= costs;
-    company.cashLog.push({ amount: -costs, label: "monthly costs".localize("heading") });
+    company.cashLog.push({ amount: -baseCosts, label: "monthly costs".localize("heading") });
+    0 < maintenanceCosts && company.cashLog.push({ amount: -maintenanceCosts, label: "Workstation maintenance".localize("cash log") });
     company.currentGame && (company.currentGame.costs += costs);
     company.flags.creditCardStolen && !company.flags.creditCardSwitched && company.adjustCash(-Math.floor(company.flags.creditCardDamages / 3), "MSCDPN_88");
     4 <= company.currentLevel &&

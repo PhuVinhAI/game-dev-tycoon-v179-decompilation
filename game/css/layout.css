@@ -2216,6 +2216,13 @@ body {
   color: #555;
 }
 
+.workstationMaintenanceLabel {
+  margin-top: 2px;
+  text-align: center;
+  font-size: 10pt;
+  color: #555;
+}
+
 .workstationPartList {
   margin: 10px 22px;
   max-height: 430px;
