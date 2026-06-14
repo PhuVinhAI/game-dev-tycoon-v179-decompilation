@@ -650,11 +650,11 @@
       if (GameManager.currentHwProject && "custom console" ===
         GameManager.currentHwProject.id) tmpC = { iconUri: GameManager.currentHwProject.iconUri };
       else if (tmpD = tmpB.licencedPlatforms.filter(function(platform) { return platform.isCustom }), tmpD.length) tmpC = tmpD.last();
-      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "C64" != tmpD.platforms[0].id && "GameBoy" != tmpD.platforms[0].id && "GameGear" != tmpD.platforms[0].id && "PSP" != tmpD.platforms[0].id && "NDS" != tmpD.platforms[0].id && "iPhone" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
+      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "C64" != tmpD.platforms[0].id && "GameBoy" != tmpD.platforms[0].id && "GameGear" != tmpD.platforms[0].id && "PSP" != tmpD.platforms[0].id && "NDS" != tmpD.platforms[0].id && "iOS" != tmpD.platforms[0].id && "Android" != tmpD.platforms[0].id && "VR" != tmpD.platforms[0].id && "SteamDeck" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
       else
         for (tmpD = tmpB.gameLog.length - 1; 0 < tmpD; tmpD--) {
           var platforms = tmpB.gameLog[tmpD].platforms;
-          if ("PC" != platforms[0].id && "C64" != platforms[0].id && "GameBoy" != platforms[0].id && "GameGear" != platforms[0].id && "PSP" != platforms[0].id && "NDS" != platforms[0].id && "iPhone" != platforms[0].id) { tmpC = platforms[0]; break }
+          if ("PC" != platforms[0].id && "C64" != platforms[0].id && "GameBoy" != platforms[0].id && "GameGear" != platforms[0].id && "PSP" != platforms[0].id && "NDS" != platforms[0].id && "iOS" != platforms[0].id && "Android" != platforms[0].id && "VR" != platforms[0].id && "SteamDeck" != platforms[0].id) { tmpC = platforms[0]; break }
         }
       // tmpD pha cuối: ảnh platform → scale; tmpB pha 2: Bitmap; tmpC pha 2: Container trưng bày.
       tmpC && (tmpD = Platforms.getPlatformImage(tmpC, tmpB.currentWeek), tmpB = new createjs.Bitmap(tmpD), tmpC = new createjs.Container, tmpD = CanvasManager.globalScale, tmpC.scaleX = 0.45 * tmpD, tmpC.scaleY = 0.45 * tmpD, tmpC.x = 2230 * tmpD, tmpC.y = 1104 * tmpD, tmpC.addChild(tmpB), visuals.consoleContainer = tmpC, CanvasManager.leftScreen.backgroundOverlayStage.addChild(visuals.consoleContainer))

@@ -136,10 +136,8 @@ var Media = {};
   xbox360Story.notification.image = "./images/platforms/superb/Xbox360.png";
   var wiiStory = { id: "Wii", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
   wiiStory.notification.image = "./images/platforms/superb/Wii.png";
-  var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.".localize()) };
+  var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company behind the iOS mobile platform, has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to expand the mobile games market further.".localize()) };
   iPadStory.notification.image = "./images/platforms/superb/iPad.png";
-  var SurfaceReportStory = { id: "SurfaceReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.".localize()) };
-  SurfaceReportStory.notification.image = "./images/platforms/superb/Surface.png";
   // Danh sách story theo lịch (thứ tự khai báo không quan trọng — so theo date).
   Media.allScheduledStories = [riseOf64Story, pcTakesOverStory, {
     id: "EndOfC64",
@@ -286,19 +284,7 @@ var Media = {};
         })
       }
     },
-    gen7RumoursStory, xbox360Story, {
-      id: "Surface",
-      date: "20/6/4",
-      getNotification: function() {
-        return new Notification({
-          header: Media.platformNewsHeadline,
-          text: "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/6/4",
-            "20/10/4")),
-          image: "./images/platforms/superb/Surface.png"
-        })
-      }
-    },
-    SurfaceReportStory, wiiStory, {
+    gen7RumoursStory, xbox360Story, wiiStory, {
       id: "PS3",
       date: "17/8/4",
       getNotification: function() {
@@ -310,14 +296,26 @@ var Media = {};
         })
       }
     }, {
-      id: "iPhone",
+      id: "iOS",
       date: "18/6/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
+          text: "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}With its own application delivery platform, Apple's iOS devices could become a major platform for mobile games. iOS development will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
             "18/9/1")),
           image: "./images/platforms/superb/iPhone.png"
+        })
+      }
+    },
+    {
+      id: "Android",
+      date: "18/11/4",
+      getNotification: function() {
+        return new Notification({
+          header: Media.platformNewsHeadline,
+          text: "Google has introduced Android, an open mobile platform that will run on phones from multiple manufacturers. Analysts expect the open approach and growing smartphone market to create a strong alternative ecosystem for mobile games. Android development will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/11/4",
+            "19/1/1")),
+          image: ""
         })
       }
     },
@@ -407,14 +405,6 @@ var Media = {};
       getNotification: function(company) {
         company = "Just as the industry seems to have silently accepted the slow demise of PC gaming as more and more games are primarily developed for consoles, there seems to be a resurgence of the PC market.{n}New powerful and affordable hardware, a growing indie-developer scene and the rise of crowd-funded financing has meant a slew of new exciting projects hitting the PC market.\nIt seems that the PC market will only grow stronger in the coming years.{n}For console lovers, this isn't bad news either as many PC games are also ported to the most successful consoles.".localize();
         return new Notification({ header: Media.industryNewsHeadline, text: company, image: ["./images/platforms/superb/PC-3.png"] })
-      }
-    }, {
-      id: "Ouya",
-      date: "22/1/4",
-      getNotification: function(company) {
-        company = "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.".localize().format(getETADescription("22/1/4",
-          "22/10/4"));
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Ouya.png" })
       }
     }, {
       id: "XboxSeriesX",

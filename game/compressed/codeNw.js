@@ -4703,10 +4703,7 @@ var Game = function(company) {
       void 0 != data.topic && (game.topic = Topics.topics.first(function(topic) { return topic.id === data.topic }));
       // Platform tra theo id: ưu tiên catalog chung, không có thì tìm trong console tự làm của company.
       void 0 != data.platforms && (game.platforms = data.platforms.map(function(saved) {
-        var platform = Platforms.allPlatforms.first(function(item) {
-          return item.id ===
-            saved.id
-        });
+        var platform = Platforms.getPlatformById ? Platforms.getPlatformById(saved.id) : Platforms.allPlatforms.first(function(item) { return item.id === saved.id });
         platform || (platform = company.licencedPlatforms.first(function(item) { return item.id === saved.id }));
         return platform
       }));
@@ -6171,10 +6168,8 @@ var Media = {};
   xbox360Story.notification.image = "./images/platforms/superb/Xbox360.png";
   var wiiStory = { id: "Wii", date: "16/12/4", notification: new Notification(Media.platformNewsHeadline, "Today, Nintendo has announced their bid in the next-generation console market by announcing the Wii. Instead of trying to compete with Microsoft and Sony on hardware strength and graphical power, Nintendo has decided to deliver a truly unique gaming experience.{n}The Wii features a controller with a built-in motion sensor, which allows players to stand front of their TV and use the controller as a counterpart to virtual objects such as a tennis racquet.{n}First playtesters were seen with huge grins on their faces. It seems to be a lot of fun.".localize()) };
   wiiStory.notification.image = "./images/platforms/superb/Wii.png";
-  var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company responsible for the massively successful iPhone has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to do very well.".localize()) };
+  var iPadStory = { id: "iPad", date: "19/6/2", notification: new Notification(Media.platformNewsHeadline, "Today, Apple, the company behind the iOS mobile platform, has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to expand the mobile games market further.".localize()) };
   iPadStory.notification.image = "./images/platforms/superb/iPad.png";
-  var SurfaceReportStory = { id: "SurfaceReport", date: "20/11/2", notification: new Notification(Media.platformNewsHeadline, "The Surface has received mixed reviews at launch, with many of them highlighting the fact that the Surface is indeed not the same as the iPad from Apple. We will see what the future holds for this platform.".localize()) };
-  SurfaceReportStory.notification.image = "./images/platforms/superb/Surface.png";
   // Danh sách story theo lịch (thứ tự khai báo không quan trọng — so theo date).
   Media.allScheduledStories = [riseOf64Story, pcTakesOverStory, {
     id: "EndOfC64",
@@ -6321,19 +6316,7 @@ var Media = {};
         })
       }
     },
-    gen7RumoursStory, xbox360Story, {
-      id: "Surface",
-      date: "20/6/4",
-      getNotification: function() {
-        return new Notification({
-          header: Media.platformNewsHeadline,
-          text: "Today, Microsoft has announced their very own tablet device to combat the massive marketshare of Apple's iPad device. The Surface features a sophisticated cover that comes with a integrated, ultra-thin keyboard. The tablet itself has a widescreen display and a integrated stand.{n}The Surface seems to be a combination of a traditional notebook and a tablet, and promises to shake up the market. The new product will be on the market {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("20/6/4",
-            "20/10/4")),
-          image: "./images/platforms/superb/Surface.png"
-        })
-      }
-    },
-    SurfaceReportStory, wiiStory, {
+    gen7RumoursStory, xbox360Story, wiiStory, {
       id: "PS3",
       date: "17/8/4",
       getNotification: function() {
@@ -6345,14 +6328,26 @@ var Media = {};
         })
       }
     }, {
-      id: "iPhone",
+      id: "iOS",
       date: "18/6/1",
       getNotification: function() {
         return new Notification({
           header: Media.platformNewsHeadline,
-          text: "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}The integrated graphics chipset should also allow the phone to run games and, since the phone comes with its own application delivery platform, it could become a great device for mobile games. The iPhone will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
+          text: "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}With its own application delivery platform, Apple's iOS devices could become a major platform for mobile games. iOS development will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/6/1",
             "18/9/1")),
           image: "./images/platforms/superb/iPhone.png"
+        })
+      }
+    },
+    {
+      id: "Android",
+      date: "18/11/4",
+      getNotification: function() {
+        return new Notification({
+          header: Media.platformNewsHeadline,
+          text: "Google has introduced Android, an open mobile platform that will run on phones from multiple manufacturers. Analysts expect the open approach and growing smartphone market to create a strong alternative ecosystem for mobile games. Android development will be available {0}.".localize("{0} is date referral sentence fragment").format(getETADescription("18/11/4",
+            "19/1/1")),
+          image: ""
         })
       }
     },
@@ -6442,14 +6437,6 @@ var Media = {};
       getNotification: function(company) {
         company = "Just as the industry seems to have silently accepted the slow demise of PC gaming as more and more games are primarily developed for consoles, there seems to be a resurgence of the PC market.{n}New powerful and affordable hardware, a growing indie-developer scene and the rise of crowd-funded financing has meant a slew of new exciting projects hitting the PC market.\nIt seems that the PC market will only grow stronger in the coming years.{n}For console lovers, this isn't bad news either as many PC games are also ported to the most successful consoles.".localize();
         return new Notification({ header: Media.industryNewsHeadline, text: company, image: ["./images/platforms/superb/PC-3.png"] })
-      }
-    }, {
-      id: "Ouya",
-      date: "22/1/4",
-      getNotification: function(company) {
-        company = "Out of nowhere, a new company called Ouya, Inc. has kicked up a media storm by successfully crowd-funding the development of a new gaming console in just under eight hours.{n}The console, dubbed 'Ouya', uses similar technology as modern phones and tablets and delivers games exclusively via its own online store.\nThe Ouya is a cubed-shape console and much smaller than most gamepads but the shape isn't the only thing that is small as the developer states that the price tag of the Ouya will be under 100cr.{n} Ouya, Inc. also stated that every game on the Ouya will offer a free DEMO. The Ouya will be available {0}.".localize().format(getETADescription("22/1/4",
-          "22/10/4"));
-        return new Notification({ header: Media.platformNewsHeadline, text: company, image: "./images/platforms/superb/Ouya.png" })
       }
     }, {
       id: "XboxSeriesX",
@@ -6797,6 +6784,7 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
  */
 var Platforms = {};
 (function() {
+  var PLATFORM_ID_ALIASES = { iPhone: "iOS", iPad: "iOS", Surface: "PC", Ouya: "Android" };
   // Chuẩn hoá trọng số audience: cộng bonus theo bậc (>=0.8 +0.2, >=0.7 +0.1, còn lại +0.05)
   Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.2 : 0.7 <= weighting ? weighting + 0.1 : weighting + 0.05 };
   // Chuẩn hoá trọng số genre: ánh xạ bậc 0.6-1 thành 0.9-1.1 (so sánh bằng == từng mốc)
@@ -6919,7 +6907,7 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 0.9, 0.8],
       techLevel: 3
-    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
+    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "20/2/4", amount: 3.8 }], platformRetireDate: "20/2/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
       id: "PSP",
       name: "PSP",
       company: "Sony",
@@ -6927,8 +6915,8 @@ var Platforms = {};
       unitsSold: 3.1,
       licencePrize: 35E4,
       published: "14/3/4",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.1 }],
-      platformRetireDate: "260/12/4",
+      marketKeyPoints: [{ date: "21/1/1", amount: 3.1 }],
+      platformRetireDate: "21/1/1",
       developmentCosts: 5E4,
       genreWeightings: [1, 0.7, 1, 0.8, 0.8, 0.8],
       audienceWeightings: [0.8, 0.9, 1],
@@ -6947,33 +6935,35 @@ var Platforms = {};
       audienceWeightings: [1, 1, 0.7],
       techLevel: 4
     }, { id: "PS3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
-      id: "iPhone",
-      name: "iPhone",
+      id: "iOS",
+      name: "iOS",
       company: "Apple",
       startAmount: 2.3,
-      unitsSold: 3.7,
+      unitsSold: 6.8,
       licencePrize: 5E5,
       published: "18/9/1",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.7 }],
+      marketKeyPoints: [{ date: "19/7/4", amount: 3.1 }, { date: "26/12/4", amount: 5.7 }, { date: "32/12/4", amount: 6.8 }],
       platformRetireDate: "260/12/4",
       developmentCosts: 8E4,
-      genreWeightings: [0.8, 0.8, 0.7, 0.9, 0.7, 1],
+      genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1],
       audienceWeightings: [0.9, 1, 0.6],
-      techLevel: 4
-    }, { id: "iPad", name: "iPad", company: "Apple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
-      id: "Surface",
-      name: "Surface",
-      company: "Microsoft",
-      startAmount: 2.2,
-      unitsSold: 3.4,
-      licencePrize: 5E5,
-      published: "20/10/4",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.4 }],
+      techLevel: 4,
+      iconUri: ""
+    }, {
+      id: "Android",
+      name: "Android",
+      company: "Google",
+      startAmount: 1.8,
+      unitsSold: 7.2,
+      licencePrize: 35E4,
+      published: "19/1/1",
+      marketKeyPoints: [{ date: "22/10/4", amount: 3.4 }, { date: "26/12/4", amount: 5.9 }, { date: "32/12/4", amount: 7.2 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 8E4,
-      genreWeightings: [0.7, 0.9, 0.8, 0.9, 0.7, 0.9],
-      audienceWeightings: [0.7, 0.9, 0.8],
-      techLevel: 4
+      developmentCosts: 75E3,
+      genreWeightings: [0.85, 0.8, 0.7, 0.9, 0.8, 1],
+      audienceWeightings: [0.9, 1, 0.7],
+      techLevel: 4,
+      iconUri: ""
     }, {
       id: "WiiU",
       name: "Wii U",
@@ -6990,7 +6980,7 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.7],
       techLevel: 5
-    }, { id: "Ouya", name: "Ouya", company: "Ouya, Inc.", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+    }, {
       id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
@@ -7005,6 +6995,21 @@ var Platforms = {};
       audienceWeightings: [0.7, 1, 0.8],
       techLevel: 6
     }, { id: "PS4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
+      id: "VR",
+      name: "VR",
+      company: "Oculus VR",
+      startAmount: 0.55,
+      unitsSold: 3.2,
+      licencePrize: 75E4,
+      published: "25/9/2",
+      marketKeyPoints: [{ date: "27/10/4", amount: 1.4 }, { date: "30/10/2", amount: 2.4 }, { date: "32/12/4", amount: 3.2 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 12E4,
+      genreWeightings: [1, 0.8, 0.8, 1, 0.7, 0.9],
+      audienceWeightings: [0.7, 0.9, 1],
+      techLevel: 6,
+      iconUri: ""
+    }, {
       id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
@@ -7012,8 +7017,8 @@ var Platforms = {};
       unitsSold: 6,
       licencePrize: 125E4,
       published: "25/3/1",
-      marketKeyPoints: [{ date: "29/12/4", amount: 6 }],
-      platformRetireDate: "260/12/4",
+      marketKeyPoints: [{ date: "29/12/4", amount: 6 }, { date: "32/6/1", amount: 6.4 }],
+      platformRetireDate: "34/1/1",
       developmentCosts: 8E4,
       genreWeightings: [0.9, 0.8, 1, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 1, 0.8],
@@ -7034,11 +7039,49 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 7
-    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
+    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 },
+    {
+      id: "SteamDeck",
+      name: "Steam Deck",
+      company: "Valve",
+      startAmount: 1.2,
+      unitsSold: 2.2,
+      licencePrize: 65E4,
+      published: "29/2/4",
+      marketKeyPoints: [{ date: "32/12/4", amount: 2.2 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 12E4,
+      genreWeightings: [1, 0.9, 1, 0.9, 0.9, 0.8],
+      audienceWeightings: [0.7, 0.9, 1],
+      techLevel: 7,
+      iconUri: ""
+    }, {
+      id: "Switch2",
+      name: "Nintendo Switch 2",
+      company: "Nintendo",
+      startAmount: 6.2,
+      unitsSold: 7,
+      licencePrize: 18E5,
+      published: "32/6/1",
+      marketKeyPoints: [{ date: "33/12/4", amount: 7 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 2E5,
+      genreWeightings: [0.9, 0.8, 1, 0.9, 0.7, 1],
+      audienceWeightings: [0.9, 1, 0.8],
+      techLevel: 8,
+      iconUri: ""
+    }
   ]);
+  Platforms.resolvePlatformId = function(id) {
+    return PLATFORM_ID_ALIASES[id] || id
+  };
+  Platforms.getPlatformById = function(id) {
+    id = Platforms.resolvePlatformId(id);
+    return Platforms.allPlatforms.first(function(platform) { return platform.id === id }) || null
+  };
   // Ảnh platform theo tuần hiện tại (imageDates = các mốc đổi ảnh, vd PC qua các thời kỳ)
   Platforms.getPlatformImage = function(platform, week) {
-    if (platform.iconUri) return platform.iconUri;
+    if (platform && platform.hasOwnProperty("iconUri")) return platform.iconUri;
     var basePath = -1 != initialPlatforms.indexOf(platform) ? "./images/platforms" : "./images/platforms/superb",
       imagePath = null;
     if (week && platform.imageDates)
@@ -7123,8 +7166,8 @@ var Platforms = {};
   Platforms.getPlatformsAudienceWeighting =
     // Quirk gốc ở throw: nối biến `genre` không tồn tại trong scope (sẽ ReferenceError nếu audience lạ) — giữ
     function(audienceWeightings, audience, useRawWeighting) { if (void 0 === audience || void 0 === audienceWeightings) return useRawWeighting ? 0.8 : 1; if ("young" === audience) return useRawWeighting ? audienceWeightings[0] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[0]); if ("everyone" === audience) return useRawWeighting ? audienceWeightings[1] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[1]); if ("mature" === audience) return useRawWeighting ? audienceWeightings[2] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[2]); throw "unknown audience: " + genre; };
-  // Máy cầm tay/di động (Game Boy, Game Gear, iPhone, PSP, Nintendo DS) không chạy được game large/AAA
-  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "GameBoy" != platform.id && "GameGear" != platform.id && "iPhone" != platform.id && "PSP" != platform.id && "NDS" != platform.id : !0 };
+  // Máy cầm tay/di động không chạy được game large/AAA.
+  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "GameBoy" != platform.id && "GameGear" != platform.id && "iOS" != platform.id && "Android" != platform.id && "PSP" != platform.id && "NDS" != platform.id && "SteamDeck" != platform.id : !0 };
   // Platform đang bán: chưa khai tử (thường) hoặc đã phát hành & chưa ngừng bán (console tự làm)
   Platforms.getPlatformsOnMarket =
     function(company) { return Platforms.getPlatforms(company).filter(function(platform) { return Platforms.getRetireDate(platform) > Math.floor(GameManager.company.currentWeek) && !platform.isCustom || !0 === platform.isCustom && GameManager.company.currentWeek > General.getWeekFromDateString(platform.published) && !platform.soldOut }) };
@@ -9793,7 +9836,10 @@ var ProjectContracts = {};
       var researchedTopics, platformPool;
       if (settings.topics && settings.researchedTopics && settings.platforms) { topics = settings.topics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) });
         researchedTopics = settings.researchedTopics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) }); var allPlatforms = Platforms.getPlatforms(company, !0);
-        platformPool = settings.platforms.map(function(id) { return allPlatforms.first(function(platform) { return platform.id === id }) }) } else {
+        platformPool = settings.platforms.map(function(id) {
+          id = Platforms.resolvePlatformId ? Platforms.resolvePlatformId(id) : id;
+          return allPlatforms.first(function(platform) { return platform.id === id })
+        }) } else {
         topics = company.topics.slice();
         topics.addRange(General.getTopicsAvailableForResearch(company));
         settings.topics = topics.map(function(topic) { return topic.id });
@@ -15510,7 +15556,7 @@ var UI = {};
       card.find(".contract.payment").text("Up-front Pay: {0}".localize().format(UI.getShortNumberString(contract.payment)));
       card.find(".contract.penalty").text("Penalty: {0}".localize().format(UI.getShortNumberString(contract.penalty)));
       if (contract.platform) {
-        var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
+        var platform = Platforms.getPlatformById ? Platforms.getPlatformById(contract.platform) : Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
         if (platform) {
           var platformImage = Platforms.getPlatformImage(platform, GameManager.company.currentWeek);
           card.find(".contract.platform").attr("src", platformImage);
@@ -16939,11 +16985,11 @@ var DESIGN_POINTS_COLOR = "orange",
       if (GameManager.currentHwProject && "custom console" ===
         GameManager.currentHwProject.id) tmpC = { iconUri: GameManager.currentHwProject.iconUri };
       else if (tmpD = tmpB.licencedPlatforms.filter(function(platform) { return platform.isCustom }), tmpD.length) tmpC = tmpD.last();
-      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "C64" != tmpD.platforms[0].id && "GameBoy" != tmpD.platforms[0].id && "GameGear" != tmpD.platforms[0].id && "PSP" != tmpD.platforms[0].id && "NDS" != tmpD.platforms[0].id && "iPhone" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
+      else if ((tmpD = tmpB.currentGame) && 0 < tmpD.platforms.length && "PC" != tmpD.platforms[0].id && "C64" != tmpD.platforms[0].id && "GameBoy" != tmpD.platforms[0].id && "GameGear" != tmpD.platforms[0].id && "PSP" != tmpD.platforms[0].id && "NDS" != tmpD.platforms[0].id && "iOS" != tmpD.platforms[0].id && "Android" != tmpD.platforms[0].id && "VR" != tmpD.platforms[0].id && "SteamDeck" != tmpD.platforms[0].id) tmpC = tmpB.currentGame.platforms[0];
       else
         for (tmpD = tmpB.gameLog.length - 1; 0 < tmpD; tmpD--) {
           var platforms = tmpB.gameLog[tmpD].platforms;
-          if ("PC" != platforms[0].id && "C64" != platforms[0].id && "GameBoy" != platforms[0].id && "GameGear" != platforms[0].id && "PSP" != platforms[0].id && "NDS" != platforms[0].id && "iPhone" != platforms[0].id) { tmpC = platforms[0]; break }
+          if ("PC" != platforms[0].id && "C64" != platforms[0].id && "GameBoy" != platforms[0].id && "GameGear" != platforms[0].id && "PSP" != platforms[0].id && "NDS" != platforms[0].id && "iOS" != platforms[0].id && "Android" != platforms[0].id && "VR" != platforms[0].id && "SteamDeck" != platforms[0].id) { tmpC = platforms[0]; break }
         }
       // tmpD pha cuối: ảnh platform → scale; tmpB pha 2: Bitmap; tmpC pha 2: Container trưng bày.
       tmpC && (tmpD = Platforms.getPlatformImage(tmpC, tmpB.currentWeek), tmpB = new createjs.Bitmap(tmpD), tmpC = new createjs.Container, tmpD = CanvasManager.globalScale, tmpC.scaleX = 0.45 * tmpD, tmpC.scaleY = 0.45 * tmpD, tmpC.x = 2230 * tmpD, tmpC.y = 1104 * tmpD, tmpC.addChild(tmpB), visuals.consoleContainer = tmpC, CanvasManager.leftScreen.backgroundOverlayStage.addChild(visuals.consoleContainer))
@@ -21468,7 +21514,7 @@ var FeatureSerializer = {};
  * Không tra được id → log lỗi "thiếu mod?".
  */
 var PlatformsSerializer = {};
-(function() { PlatformsSerializer.load = function(data) { if (data.isCustom) return data; var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === data.id });
+(function() { PlatformsSerializer.load = function(data) { if (data.isCustom) return data; var platform = Platforms.getPlatformById ? Platforms.getPlatformById(data.id) : Platforms.allPlatforms.first(function(candidate) { return candidate.id === data.id });
     platform || Logger.LogError("Could not load platform with id {0} - perhaps a mod is missing?".format(data.id)); return platform };
   PlatformsSerializer.save = function(platform) { if (platform.isCustom) return platform; var data = {};
     data.id = platform.id; return data } })();

@@ -15,6 +15,8 @@ const topics = [
 const platforms = [
   { id: 'PC', name: 'PC' },
   { id: 'C64', name: 'C64' },
+  { id: 'iOS', name: 'iOS' },
+  { id: 'Android', name: 'Android' },
 ];
 
 describe('Layer 2 behavioral parity: serializers', () => {
@@ -44,7 +46,7 @@ describe('Layer 2 behavioral parity: serializers', () => {
         },
       },
       Topics: { topics: withFirst(topics.map((topic) => ({ ...topic }))) },
-      Platforms: { allPlatforms: withFirst(platforms.map((platform) => ({ ...platform }))) },
+      Platforms: createPlatformsGlobal(),
       Logger: { LogError() {}, LogInfo() {}, LogWarning() {} },
       $: Object.assign(function () {}, {
         extend(target, ...sources) {
@@ -115,6 +117,15 @@ describe('Layer 2 behavioral parity: serializers', () => {
     expect(ctx.PlatformsSerializer.load(customPlatform)).toBe(customPlatform);
   });
 
+  it('refactor maps removed platform ids to replacement ecosystems', () => {
+    const refactor = runtimes.find((runtime) => runtime.name === 'refactor').ctx;
+
+    expect(refactor.PlatformsSerializer.load({ id: 'iPhone' }).id).toBe('iOS');
+    expect(refactor.PlatformsSerializer.load({ id: 'iPad' }).id).toBe('iOS');
+    expect(refactor.PlatformsSerializer.load({ id: 'Surface' }).id).toBe('PC');
+    expect(refactor.PlatformsSerializer.load({ id: 'Ouya' }).id).toBe('Android');
+  });
+
   it.each(runtimes)('$name copies current company feature fields', ({ ctx }) => {
     const feature = {
       id: 'Feature',
@@ -168,6 +179,18 @@ describe('Layer 2 behavioral parity: serializers', () => {
     });
   });
 });
+
+function createPlatformsGlobal() {
+  const allPlatforms = withFirst(platforms.map((platform) => ({ ...platform })));
+  const aliases = { iPhone: 'iOS', iPad: 'iOS', Surface: 'PC', Ouya: 'Android' };
+  return {
+    allPlatforms,
+    getPlatformById(id) {
+      id = aliases[id] || id;
+      return allPlatforms.first((platform) => platform.id === id) || null;
+    },
+  };
+}
 
 function withFirst(items) {
   items.first = function (predicate) {

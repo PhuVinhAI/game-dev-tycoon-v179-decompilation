@@ -25,16 +25,17 @@ describe('Platform id và icon theo tên thật', () => {
       'Xbox360',
       'Wii',
       'PS3',
-      'iPhone',
-      'iPad',
-      'Surface',
+      'iOS',
+      'Android',
       'WiiU',
-      'Ouya',
       'XboxOne',
       'PS4',
+      'VR',
       'Switch',
       'XboxSeriesX',
       'PS5',
+      'SteamDeck',
+      'Switch2',
     ]);
     expect(ctx.Platforms.allPlatforms.every((platform) => !/\s/.test(platform.id))).toBe(true);
   });
@@ -45,8 +46,13 @@ describe('Platform id và icon theo tên thật', () => {
     expect(getPlatform(ctx, 'C64').name).toBe('Commodore 64');
     expect(getPlatform(ctx, 'MasterSystem').name).toBe('Master System');
     expect(getPlatform(ctx, 'PS2').name).toBe('PlayStation 2');
+    expect(getPlatform(ctx, 'iOS').name).toBe('iOS');
+    expect(getPlatform(ctx, 'Android').name).toBe('Android');
+    expect(getPlatform(ctx, 'VR').name).toBe('VR');
     expect(getPlatform(ctx, 'Switch').name).toBe('Nintendo Switch');
     expect(getPlatform(ctx, 'XboxSeriesX').name).toBe('Xbox Series X');
+    expect(getPlatform(ctx, 'SteamDeck').name).toBe('Steam Deck');
+    expect(getPlatform(ctx, 'Switch2').name).toBe('Nintendo Switch 2');
   });
 
   it('ảnh platform dùng tên file gọn mới', () => {
@@ -57,15 +63,26 @@ describe('Platform id và icon theo tên thật', () => {
     expect(ctx.Platforms.getPlatformImage(getPlatform(ctx, 'GameCube'))).toBe('./images/platforms/superb/GameCube.png');
     expect(ctx.Platforms.getPlatformImage(getPlatform(ctx, 'Switch'))).toBe('./images/platforms/superb/Switch.png');
     expect(ctx.Platforms.getPlatformImage(getPlatform(ctx, 'XboxSeriesX'))).toBe('./images/platforms/superb/XboxSeriesX.png');
+    expect(ctx.Platforms.getPlatformImage(getPlatform(ctx, 'Android'))).toBe('');
+    expect(ctx.Platforms.getPlatformImage(getPlatform(ctx, 'SteamDeck'))).toBe('');
   });
 
   it('máy cầm tay và di động không hỗ trợ game large/AAA', () => {
     const ctx = loadPlatformRuntime();
 
-    for (const id of ['GameBoy', 'GameGear', 'iPhone', 'PSP', 'NDS']) {
+    for (const id of ['GameBoy', 'GameGear', 'iOS', 'Android', 'PSP', 'NDS', 'SteamDeck']) {
       expect(ctx.Platforms.doesPlatformSupportGameSize(getPlatform(ctx, id), 'large')).toBe(false);
       expect(ctx.Platforms.doesPlatformSupportGameSize(getPlatform(ctx, id), 'aaa')).toBe(false);
     }
+  });
+
+  it('alias platform cũ về ecosystem mới để save cũ vẫn load được', () => {
+    const ctx = loadPlatformRuntime();
+
+    expect(ctx.Platforms.getPlatformById('iPhone').id).toBe('iOS');
+    expect(ctx.Platforms.getPlatformById('iPad').id).toBe('iOS');
+    expect(ctx.Platforms.getPlatformById('Surface').id).toBe('PC');
+    expect(ctx.Platforms.getPlatformById('Ouya').id).toBe('Android');
   });
 });
 

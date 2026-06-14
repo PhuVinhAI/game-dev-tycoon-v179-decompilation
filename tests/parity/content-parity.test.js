@@ -20,7 +20,7 @@ describe('Layer 2 content parity: topics', () => {
 });
 
 describe('Layer 2 content parity: platforms', () => {
-  const [refactor, monolith] = getRuntimePair({
+  const [refactor] = getRuntimePair({
     refactorPaths: ['src/domain/models/game-genre.js', 'src/domain/content/platforms.js'],
     monolithModules: ['GameGenre', 'Platforms'],
     extraGlobals: createPlatformGlobals(),
@@ -50,16 +50,17 @@ describe('Layer 2 content parity: platforms', () => {
       'Xbox360',
       'Wii',
       'PS3',
-      'iPhone',
-      'iPad',
-      'Surface',
+      'iOS',
+      'Android',
       'WiiU',
-      'Ouya',
       'XboxOne',
       'PS4',
+      'VR',
       'Switch',
       'XboxSeriesX',
       'PS5',
+      'SteamDeck',
+      'Switch2',
     ]);
   });
 
@@ -71,6 +72,9 @@ describe('Layer 2 content parity: platforms', () => {
       normalizedGenre: [1.1, 1.05, 1, 0.95, 0.9, 1],
       pcImageEarly: './images/platforms/PC.png',
       pcImageLate: './images/platforms/superb/PC-4.png',
+      androidImage: '',
+      oldIPhoneAlias: 'iOS',
+      oldSurfaceAlias: 'PC',
     });
   });
 });
@@ -184,6 +188,7 @@ function snapshotPlatformHelpers(ctx) {
   const platforms = ctx.Platforms;
   const pc = platforms.allPlatforms.first((platform) => platform.id === 'PC');
   const g64 = platforms.allPlatforms.first((platform) => platform.id === 'C64');
+  const android = platforms.allPlatforms.first((platform) => platform.id === 'Android');
 
   return {
     normalizedAudience: [
@@ -203,6 +208,9 @@ function snapshotPlatformHelpers(ctx) {
     aaaSupport: platforms.doesPlatformSupportGameSize(g64, 'aaa'),
     pcImageEarly: platforms.getPlatformImage(pc),
     pcImageLate: platforms.getPlatformImage(pc, getWeekFromDateString('23/4/5')),
+    androidImage: platforms.getPlatformImage(android),
+    oldIPhoneAlias: platforms.getPlatformById('iPhone').id,
+    oldSurfaceAlias: platforms.getPlatformById('Surface').id,
   };
 }
 

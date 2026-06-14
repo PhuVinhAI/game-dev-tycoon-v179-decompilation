@@ -45,7 +45,7 @@
       card.find(".contract.payment").text("Up-front Pay: {0}".localize().format(UI.getShortNumberString(contract.payment)));
       card.find(".contract.penalty").text("Penalty: {0}".localize().format(UI.getShortNumberString(contract.penalty)));
       if (contract.platform) {
-        var platform = Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
+        var platform = Platforms.getPlatformById ? Platforms.getPlatformById(contract.platform) : Platforms.allPlatforms.first(function(candidate) { return candidate.id === contract.platform });
         if (platform) {
           var platformImage = Platforms.getPlatformImage(platform, GameManager.company.currentWeek);
           card.find(".contract.platform").attr("src", platformImage);

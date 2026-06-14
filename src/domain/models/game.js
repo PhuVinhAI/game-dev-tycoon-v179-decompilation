@@ -127,10 +127,7 @@ var Game = function(company) {
       void 0 != data.topic && (game.topic = Topics.topics.first(function(topic) { return topic.id === data.topic }));
       // Platform tra theo id: ưu tiên catalog chung, không có thì tìm trong console tự làm của company.
       void 0 != data.platforms && (game.platforms = data.platforms.map(function(saved) {
-        var platform = Platforms.allPlatforms.first(function(item) {
-          return item.id ===
-            saved.id
-        });
+        var platform = Platforms.getPlatformById ? Platforms.getPlatformById(saved.id) : Platforms.allPlatforms.first(function(item) { return item.id === saved.id });
         platform || (platform = company.licencedPlatforms.first(function(item) { return item.id === saved.id }));
         return platform
       }));

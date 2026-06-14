@@ -222,7 +222,10 @@ var ProjectContracts = {};
       var researchedTopics, platformPool;
       if (settings.topics && settings.researchedTopics && settings.platforms) { topics = settings.topics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) });
         researchedTopics = settings.researchedTopics.map(function(id) { return Topics.topics.first(function(topic) { return topic.id === id }) }); var allPlatforms = Platforms.getPlatforms(company, !0);
-        platformPool = settings.platforms.map(function(id) { return allPlatforms.first(function(platform) { return platform.id === id }) }) } else {
+        platformPool = settings.platforms.map(function(id) {
+          id = Platforms.resolvePlatformId ? Platforms.resolvePlatformId(id) : id;
+          return allPlatforms.first(function(platform) { return platform.id === id })
+        }) } else {
         topics = company.topics.slice();
         topics.addRange(General.getTopicsAvailableForResearch(company));
         settings.topics = topics.map(function(topic) { return topic.id });

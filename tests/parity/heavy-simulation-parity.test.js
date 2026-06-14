@@ -106,7 +106,7 @@ describe('Layer 2 P3 parity: Media', () => {
 
     expect(snapshots[0]).toMatchObject({
       scheduledCatalog: {
-        count: 51,
+        count: 49,
         firstIds: ['riseOf64', 'PCTakesOver', 'EndOfC64', 'NESRumour', 'NESRumour2'],
       },
       welcome: {

@@ -9,6 +9,7 @@
  */
 var Platforms = {};
 (function() {
+  var PLATFORM_ID_ALIASES = { iPhone: "iOS", iPad: "iOS", Surface: "PC", Ouya: "Android" };
   // Chuẩn hoá trọng số audience: cộng bonus theo bậc (>=0.8 +0.2, >=0.7 +0.1, còn lại +0.05)
   Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.2 : 0.7 <= weighting ? weighting + 0.1 : weighting + 0.05 };
   // Chuẩn hoá trọng số genre: ánh xạ bậc 0.6-1 thành 0.9-1.1 (so sánh bằng == từng mốc)
@@ -131,7 +132,7 @@ var Platforms = {};
       genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 0.9, 0.8],
       techLevel: 3
-    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
+    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "20/2/4", amount: 3.8 }], platformRetireDate: "20/2/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
       id: "PSP",
       name: "PSP",
       company: "Sony",
@@ -139,8 +140,8 @@ var Platforms = {};
       unitsSold: 3.1,
       licencePrize: 35E4,
       published: "14/3/4",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.1 }],
-      platformRetireDate: "260/12/4",
+      marketKeyPoints: [{ date: "21/1/1", amount: 3.1 }],
+      platformRetireDate: "21/1/1",
       developmentCosts: 5E4,
       genreWeightings: [1, 0.7, 1, 0.8, 0.8, 0.8],
       audienceWeightings: [0.8, 0.9, 1],
@@ -159,33 +160,35 @@ var Platforms = {};
       audienceWeightings: [1, 1, 0.7],
       techLevel: 4
     }, { id: "PS3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
-      id: "iPhone",
-      name: "iPhone",
+      id: "iOS",
+      name: "iOS",
       company: "Apple",
       startAmount: 2.3,
-      unitsSold: 3.7,
+      unitsSold: 6.8,
       licencePrize: 5E5,
       published: "18/9/1",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.7 }],
+      marketKeyPoints: [{ date: "19/7/4", amount: 3.1 }, { date: "26/12/4", amount: 5.7 }, { date: "32/12/4", amount: 6.8 }],
       platformRetireDate: "260/12/4",
       developmentCosts: 8E4,
-      genreWeightings: [0.8, 0.8, 0.7, 0.9, 0.7, 1],
+      genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1],
       audienceWeightings: [0.9, 1, 0.6],
-      techLevel: 4
-    }, { id: "iPad", name: "iPad", company: "Apple", startAmount: 2.3, unitsSold: 3.8, licencePrize: 5E5, published: "19/7/4", marketKeyPoints: [{ date: "26/12/4", amount: 3.8 }], platformRetireDate: "260/12/4", developmentCosts: 8E4, genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1], audienceWeightings: [0.9, 1, 0.6], techLevel: 4 }, {
-      id: "Surface",
-      name: "Surface",
-      company: "Microsoft",
-      startAmount: 2.2,
-      unitsSold: 3.4,
-      licencePrize: 5E5,
-      published: "20/10/4",
-      marketKeyPoints: [{ date: "26/12/4", amount: 3.4 }],
+      techLevel: 4,
+      iconUri: ""
+    }, {
+      id: "Android",
+      name: "Android",
+      company: "Google",
+      startAmount: 1.8,
+      unitsSold: 7.2,
+      licencePrize: 35E4,
+      published: "19/1/1",
+      marketKeyPoints: [{ date: "22/10/4", amount: 3.4 }, { date: "26/12/4", amount: 5.9 }, { date: "32/12/4", amount: 7.2 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 8E4,
-      genreWeightings: [0.7, 0.9, 0.8, 0.9, 0.7, 0.9],
-      audienceWeightings: [0.7, 0.9, 0.8],
-      techLevel: 4
+      developmentCosts: 75E3,
+      genreWeightings: [0.85, 0.8, 0.7, 0.9, 0.8, 1],
+      audienceWeightings: [0.9, 1, 0.7],
+      techLevel: 4,
+      iconUri: ""
     }, {
       id: "WiiU",
       name: "Wii U",
@@ -202,7 +205,7 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.7],
       techLevel: 5
-    }, { id: "Ouya", name: "Ouya", company: "Ouya, Inc.", startAmount: 2.5, unitsSold: 4, licencePrize: 1E4, published: "22/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 4 }], platformRetireDate: "260/12/4", developmentCosts: 4E4, genreWeightings: [0.9, 0.7, 0.8, 0.9, 0.8, 1], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+    }, {
       id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
@@ -217,6 +220,21 @@ var Platforms = {};
       audienceWeightings: [0.7, 1, 0.8],
       techLevel: 6
     }, { id: "PS4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
+      id: "VR",
+      name: "VR",
+      company: "Oculus VR",
+      startAmount: 0.55,
+      unitsSold: 3.2,
+      licencePrize: 75E4,
+      published: "25/9/2",
+      marketKeyPoints: [{ date: "27/10/4", amount: 1.4 }, { date: "30/10/2", amount: 2.4 }, { date: "32/12/4", amount: 3.2 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 12E4,
+      genreWeightings: [1, 0.8, 0.8, 1, 0.7, 0.9],
+      audienceWeightings: [0.7, 0.9, 1],
+      techLevel: 6,
+      iconUri: ""
+    }, {
       id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
@@ -224,8 +242,8 @@ var Platforms = {};
       unitsSold: 6,
       licencePrize: 125E4,
       published: "25/3/1",
-      marketKeyPoints: [{ date: "29/12/4", amount: 6 }],
-      platformRetireDate: "260/12/4",
+      marketKeyPoints: [{ date: "29/12/4", amount: 6 }, { date: "32/6/1", amount: 6.4 }],
+      platformRetireDate: "34/1/1",
       developmentCosts: 8E4,
       genreWeightings: [0.9, 0.8, 1, 0.8, 0.7, 1],
       audienceWeightings: [0.9, 1, 0.8],
@@ -246,11 +264,49 @@ var Platforms = {};
       ],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 7
-    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 }
+    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 },
+    {
+      id: "SteamDeck",
+      name: "Steam Deck",
+      company: "Valve",
+      startAmount: 1.2,
+      unitsSold: 2.2,
+      licencePrize: 65E4,
+      published: "29/2/4",
+      marketKeyPoints: [{ date: "32/12/4", amount: 2.2 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 12E4,
+      genreWeightings: [1, 0.9, 1, 0.9, 0.9, 0.8],
+      audienceWeightings: [0.7, 0.9, 1],
+      techLevel: 7,
+      iconUri: ""
+    }, {
+      id: "Switch2",
+      name: "Nintendo Switch 2",
+      company: "Nintendo",
+      startAmount: 6.2,
+      unitsSold: 7,
+      licencePrize: 18E5,
+      published: "32/6/1",
+      marketKeyPoints: [{ date: "33/12/4", amount: 7 }],
+      platformRetireDate: "260/12/4",
+      developmentCosts: 2E5,
+      genreWeightings: [0.9, 0.8, 1, 0.9, 0.7, 1],
+      audienceWeightings: [0.9, 1, 0.8],
+      techLevel: 8,
+      iconUri: ""
+    }
   ]);
+  Platforms.resolvePlatformId = function(id) {
+    return PLATFORM_ID_ALIASES[id] || id
+  };
+  Platforms.getPlatformById = function(id) {
+    id = Platforms.resolvePlatformId(id);
+    return Platforms.allPlatforms.first(function(platform) { return platform.id === id }) || null
+  };
   // Ảnh platform theo tuần hiện tại (imageDates = các mốc đổi ảnh, vd PC qua các thời kỳ)
   Platforms.getPlatformImage = function(platform, week) {
-    if (platform.iconUri) return platform.iconUri;
+    if (platform && platform.hasOwnProperty("iconUri")) return platform.iconUri;
     var basePath = -1 != initialPlatforms.indexOf(platform) ? "./images/platforms" : "./images/platforms/superb",
       imagePath = null;
     if (week && platform.imageDates)
@@ -335,8 +391,8 @@ var Platforms = {};
   Platforms.getPlatformsAudienceWeighting =
     // Quirk gốc ở throw: nối biến `genre` không tồn tại trong scope (sẽ ReferenceError nếu audience lạ) — giữ
     function(audienceWeightings, audience, useRawWeighting) { if (void 0 === audience || void 0 === audienceWeightings) return useRawWeighting ? 0.8 : 1; if ("young" === audience) return useRawWeighting ? audienceWeightings[0] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[0]); if ("everyone" === audience) return useRawWeighting ? audienceWeightings[1] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[1]); if ("mature" === audience) return useRawWeighting ? audienceWeightings[2] : Platforms.getNormalizedAudienceWeighting(audienceWeightings[2]); throw "unknown audience: " + genre; };
-  // Máy cầm tay/di động (Game Boy, Game Gear, iPhone, PSP, Nintendo DS) không chạy được game large/AAA
-  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "GameBoy" != platform.id && "GameGear" != platform.id && "iPhone" != platform.id && "PSP" != platform.id && "NDS" != platform.id : !0 };
+  // Máy cầm tay/di động không chạy được game large/AAA.
+  Platforms.doesPlatformSupportGameSize = function(platform, gameSize) { return "small" != gameSize && "medium" != gameSize ? "GameBoy" != platform.id && "GameGear" != platform.id && "iOS" != platform.id && "Android" != platform.id && "PSP" != platform.id && "NDS" != platform.id && "SteamDeck" != platform.id : !0 };
   // Platform đang bán: chưa khai tử (thường) hoặc đã phát hành & chưa ngừng bán (console tự làm)
   Platforms.getPlatformsOnMarket =
     function(company) { return Platforms.getPlatforms(company).filter(function(platform) { return Platforms.getRetireDate(platform) > Math.floor(GameManager.company.currentWeek) && !platform.isCustom || !0 === platform.isCustom && GameManager.company.currentWeek > General.getWeekFromDateString(platform.published) && !platform.soldOut }) };
