@@ -448,6 +448,7 @@
     var staffManagementLocked = 1 == GameManager.company.maxStaff,
       hasWorkstation = WorkstationService.hasWorkstation(GameManager.company, slot),
       isSearching = WorkstationService.isStaffSearchLocked(slot),
+      hasLegacyParts = hasWorkstation && WorkstationService.hasLegacyInstalledParts && WorkstationService.hasLegacyInstalledParts(GameManager.company, slot),
       label = staffManagementLocked || isSearching ? isSearching ? "Searching...".localize("button") : "Fill Position".localize() : hasWorkstation ? "Fill Position".localize() : "Buy Workstation".localize("button"),
       button = $(PlatformShim.toStaticHtml('<div class="hireStaffButtonBase hireStaffButton"><div class="hireButtonLabel">' + label + '</div><div class="hireStaffProgress"></div></div>')),
       sellResult = hasWorkstation ? WorkstationService.canSellWorkstation(GameManager.company, slot) : null,
@@ -487,6 +488,7 @@
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
     button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    button.toggleClass("legacyWorkstationButton", !!hasLegacyParts);
     hasWorkstation && !isSearching && button.append(createViewWorkstationButton(slot));
     sellResult && sellResult.ok && button.append(createSellWorkstationButton(slot));
     isSearching && button.removeClass("hireStaffButton");

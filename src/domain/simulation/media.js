@@ -28,7 +28,23 @@ var Media = {};
   Media.getNewNotifications = function(company) { for (var notifications = [], triggered = Media.TriggerNotifications.filter(function(item) { return -1 === company.triggerNotificationsShown.indexOf(item.id) && item.trigger(company) }), i = 0; i < triggered.length; i++) { var story = triggered[i];
       company.triggerNotificationsShown.push(story.id);
       story.getNotification ? notifications.push(story.getNotification(company)) : notifications.push(story.notification) } company.triggerNotificationsShown.addRange(notifications.map(function(notification) { return notification.id }));
-    notifications.addRange(Media.getScheduledNotifications(company)); return notifications };
+    notifications.addRange(Media.getScheduledNotifications(company));
+    notifications.addRange(Media.getWorkstationTimelineNotifications(company));
+    return notifications };
+  Media.getWorkstationTimelineNotifications = function(company) {
+    if ("undefined" == typeof WorkstationService || !WorkstationService.getTimelineNewsEvents) return [];
+    var events = WorkstationService.getTimelineNewsEvents(company),
+      notifications = [];
+    for (var i = 0; i < events.length; i++) notifications.push(Media.createWorkstationTimelineNotification(events[i]));
+    return notifications
+  };
+  Media.createWorkstationTimelineNotification = function(event) {
+    var names = event.items.map(function(item) { return item.name }),
+      text;
+    if ("release" === event.type) text = 1 === names.length ? "A new workstation hardware generation is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names[0]) : "New workstation hardware is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names.join(", "));
+    else text = 1 === names.length ? "{0} will leave the Workstation shop in two months. Installed legacy hardware will keep working, but it will no longer be sold.".localize().format(names[0]) : "Several important workstation options will leave the shop in two months: {0}. Installed legacy hardware will keep working, but they will no longer be sold.".localize().format(names.join(", "));
+    return new Notification("Hardware News".localize("heading"), text, { type: NotificationType.IndustryNews, previewImage: "./images/workstation/icon_workstation.svg" })
+  };
   // Tin theo lịch đến hạn tuần này (so tuần tuyệt đối, có tính gameLengthModifier
   // trừ khi story đặt ignoreGameLengthModifier).
   Media.getScheduledNotifications = function(company) {

@@ -304,3 +304,25 @@ Files modified:
 Files deleted:
 
 - Không có.
+
+Issue 05 hoàn tất Hardware Timeline cho shop và tin tức công nghệ: catalog mở rộng lên 48 HardwarePart chia đều CPU/RAM/GPU/Storage và 9 WorkstationPreset theo tier, mỗi entry có release/discontinue theo lịch trong game. Shop preset/part chỉ trả về entry active tại tuần hiện tại; entry discontinued vẫn được normalize/load nếu đang lắp trong Workstation, vẫn hiển thị trong detail là `Discontinued · Legacy installed` và không bị tự thay bằng part khác. Media phát `Hardware News` khi thế hệ quan trọng mở bán và cảnh báo trước 8 tuần khi entry quan trọng sắp rời shop. Dữ liệu balance có comment rõ đây là stat gameplay, không phải benchmark thật.
+
+Files created:
+
+- `tests/unit/workstation-timeline-shop-news.test.js` - test acceptance cho catalog/timeline, active filtering, discontinued filtering, legacy installed load/UI và news timing.
+
+Files modified:
+
+- `src/domain/workstation/workstation-service.js` - mở rộng catalog, thêm release/discontinue, lọc active, trạng thái availability, legacy installed helper và timeline news event helper.
+- `src/domain/simulation/media.js` - tích hợp Workstation timeline news vào luồng Media hằng tuần và tạo notification release/warning.
+- `src/presentation/ui/company/staff.js` - hiển thị trạng thái active/discontinued/legacy installed trong preset/detail Workstation.
+- `src/presentation/visuals/visuals-manager.js` - đánh dấu nút slot có Workstation đang dùng part legacy discontinued.
+- `game/css/layout.css` - thêm style cho badge trạng thái Workstation và cảnh báo legacy.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map sau thay đổi runtime.
+- `.scratch/workstation-system/issues/05-hardware-timeline-shop-news.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 05.
+
+Files deleted:
+
+- Không có.

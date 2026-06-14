@@ -122,8 +122,11 @@
     var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
       name = $('<div class="workstationPresetName"></div>').text(preset.name),
       description = $('<div class="workstationPresetDescription"></div>').text(preset.description || ""),
+      status = $('<div class="workstationPresetStatus"></div>').text(WorkstationService.getAvailabilityLabel(GameManager.company, preset, !1)),
       cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
+    item.addClass("workstationStatusActive");
     item.append(name);
+    item.append(status);
     item.append(description);
     item.append(cost);
     item.clickExcl(function() { selectWorkstationPreset(preset) });
@@ -182,19 +185,23 @@
   }
   function createWorkstationPartCategory(workstation, category) {
     var currentPart = WorkstationService.getPart(workstation.parts[category], category),
+      status = WorkstationService.getInstalledPartStatus(GameManager.company, selectedWorkstationDetailSlot, category),
       item = $('<div class="workstationPartCategory"></div>'),
       header = $('<div class="workstationPartHeader"></div>'),
       icon = $('<img class="workstationPartIcon" />'),
       title = $('<div class="workstationPartTitle"></div>'),
       current = $('<div class="workstationCurrentPart"></div>'),
+      state = $('<div class="workstationPartStatus"></div>').text(status.label),
       upgrades = $('<div class="workstationUpgradeList"></div>'),
       parts = WorkstationService.getAvailableUpgradeParts(GameManager.company, selectedWorkstationDetailSlot, category);
+    item.addClass("workstationStatus" + ("discontinued" === status.status ? "Discontinued" : "Active"));
     icon.attr("src", WorkstationService.getCategoryIcon(category));
     title.text(WorkstationService.getCategoryLabel(category));
     current.text(currentPart ? currentPart.name : "");
     header.append(icon);
     header.append(title);
     header.append(current);
+    header.append(state);
     item.append(header);
     for (var i = 0; i < parts.length; i++) upgrades.append(createWorkstationUpgradeItem(category, currentPart, parts[i]));
     parts.length || upgrades.append($('<div class="workstationNoUpgrade"></div>').text("No upgrades available".localize()));
