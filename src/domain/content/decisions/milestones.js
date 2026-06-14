@@ -30,7 +30,7 @@
     },
     // Chuyển: -150k, lên level 2, tự lưu save mốc "L2"
     complete: function(choice) { var company = GameManager.company;
-      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
+      0 === choice && (company.currentLevel = 2, WorkstationService.applyPlayerBaselineForLevel(company, 2), company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
   };
   decisions.bailout = {
     id: "bailout",
@@ -161,6 +161,7 @@
       var company = GameManager.company;
       if (0 === choice) {
         company.currentLevel = 3;
+        WorkstationService.applyPlayerBaselineForLevel(company, 3);
         company.adjustCash(-15E4, "New equipment".localize());
         VisualsManager.nextLevel();
         var g3Notification = new Notification("E3 Training".localize(), "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
@@ -186,7 +187,7 @@
     // Chuyển: -8M, level 4, tối đa 7 nhân viên, lưu save mốc "L4"
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
+      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, WorkstationService.applyPlayerBaselineForLevel(company, 4), company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
     }
   };
   decisions.unlockHwLab = {

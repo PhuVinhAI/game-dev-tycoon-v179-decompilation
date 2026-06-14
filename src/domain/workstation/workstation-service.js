@@ -29,6 +29,12 @@ var WorkstationService = {};
       upgrade: "./images/workstation/icon_upgrade.svg",
       warning: "./images/workstation/icon_warning.svg"
     },
+    PLAYER_BASELINE_PRESET_IDS = {
+      1: DEFAULT_PRESET_ID,
+      2: "balanced-office-pc",
+      3: "pro-office-pc",
+      4: "accelerated-3d-workstation"
+    },
     RESALE_FACTOR = 0.5,
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
@@ -140,6 +146,24 @@ var WorkstationService = {};
   };
   WorkstationService.getDefaultPreset = function() {
     return PRESETS[0]
+  };
+  WorkstationService.getPlayerBaselinePresetId = function(level) {
+    level = normalizeOfficeLevel(level);
+    return PLAYER_BASELINE_PRESET_IDS[level] || DEFAULT_PRESET_ID
+  };
+  WorkstationService.getPlayerBaselinePreset = function(level) {
+    return WorkstationService.getPreset(WorkstationService.getPlayerBaselinePresetId(level))
+  };
+  WorkstationService.getPlayerBaselineParts = function(level) {
+    var preset = WorkstationService.getPlayerBaselinePreset(level),
+      parts = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        partId = preset.parts && preset.parts[category] ? preset.parts[category] : DEFAULT_PARTS[category],
+        part = WorkstationService.getPart(partId, category);
+      parts[category] = part.id
+    }
+    return parts
   };
   WorkstationService.getAvailablePresets = function(company) {
     return PRESETS.filter(function(preset) { return WorkstationService.isPresetActive(company, preset) })
@@ -259,6 +283,38 @@ var WorkstationService = {};
       parts: parts,
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
+    }
+  };
+  WorkstationService.applyPlayerBaselineForLevel = function(company, level) {
+    if (!company) return { ok: !1, reason: "no-company" };
+    level = normalizeOfficeLevel(void 0 === level || null === level ? company.currentLevel : level);
+    company.workstations || (company.workstations = {});
+    var baselinePreset = WorkstationService.getPlayerBaselinePreset(level),
+      workstation = WorkstationService.getWorkstation(company, 0),
+      upgradedCategories = [];
+    workstation || (workstation = WorkstationService.createDefaultWorkstation(0, !0), company.workstations[0] = workstation);
+    workstation.slot = 0;
+    workstation.occupied = !0;
+    workstation.state = "occupied";
+    workstation.parts || (workstation.parts = {});
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        baselinePartId = baselinePreset.parts && baselinePreset.parts[category] ? baselinePreset.parts[category] : DEFAULT_PARTS[category],
+        baselinePart = WorkstationService.getPart(baselinePartId, category),
+        currentPart = WorkstationService.getPart(workstation.parts[category], category);
+      if (!currentPart || currentPart.tier < baselinePart.tier) {
+        workstation.parts[category] = baselinePart.id;
+        upgradedCategories.push(category)
+      } else workstation.parts[category] = currentPart.id
+    }
+    var currentPreset = WorkstationService.getPreset(workstation.presetId);
+    (!currentPreset || currentPreset.tier < baselinePreset.tier) && (workstation.presetId = baselinePreset.id);
+    return {
+      ok: !0,
+      level: level,
+      preset: baselinePreset,
+      workstation: workstation,
+      upgradedCategories: upgradedCategories
     }
   };
   WorkstationService.getMaxStaffSlot = function(company) {
@@ -535,6 +591,14 @@ var WorkstationService = {};
     if ("number" === typeof company.currentWeek) return Math.floor(company.currentWeek);
     if (company.getCurrentDate) return dateToWeek(company.getCurrentDate());
     return null
+  }
+
+  function normalizeOfficeLevel(level) {
+    level = parseInt(level, 10);
+    isNaN(level) && (level = 1);
+    1 > level && (level = 1);
+    4 < level && (level = 4);
+    return level
   }
 
   function date(year, month, week) {

@@ -2812,6 +2812,12 @@ var WorkstationService = {};
       upgrade: "./images/workstation/icon_upgrade.svg",
       warning: "./images/workstation/icon_warning.svg"
     },
+    PLAYER_BASELINE_PRESET_IDS = {
+      1: DEFAULT_PRESET_ID,
+      2: "balanced-office-pc",
+      3: "pro-office-pc",
+      4: "accelerated-3d-workstation"
+    },
     RESALE_FACTOR = 0.5,
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
@@ -2923,6 +2929,24 @@ var WorkstationService = {};
   };
   WorkstationService.getDefaultPreset = function() {
     return PRESETS[0]
+  };
+  WorkstationService.getPlayerBaselinePresetId = function(level) {
+    level = normalizeOfficeLevel(level);
+    return PLAYER_BASELINE_PRESET_IDS[level] || DEFAULT_PRESET_ID
+  };
+  WorkstationService.getPlayerBaselinePreset = function(level) {
+    return WorkstationService.getPreset(WorkstationService.getPlayerBaselinePresetId(level))
+  };
+  WorkstationService.getPlayerBaselineParts = function(level) {
+    var preset = WorkstationService.getPlayerBaselinePreset(level),
+      parts = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        partId = preset.parts && preset.parts[category] ? preset.parts[category] : DEFAULT_PARTS[category],
+        part = WorkstationService.getPart(partId, category);
+      parts[category] = part.id
+    }
+    return parts
   };
   WorkstationService.getAvailablePresets = function(company) {
     return PRESETS.filter(function(preset) { return WorkstationService.isPresetActive(company, preset) })
@@ -3042,6 +3066,38 @@ var WorkstationService = {};
       parts: parts,
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
+    }
+  };
+  WorkstationService.applyPlayerBaselineForLevel = function(company, level) {
+    if (!company) return { ok: !1, reason: "no-company" };
+    level = normalizeOfficeLevel(void 0 === level || null === level ? company.currentLevel : level);
+    company.workstations || (company.workstations = {});
+    var baselinePreset = WorkstationService.getPlayerBaselinePreset(level),
+      workstation = WorkstationService.getWorkstation(company, 0),
+      upgradedCategories = [];
+    workstation || (workstation = WorkstationService.createDefaultWorkstation(0, !0), company.workstations[0] = workstation);
+    workstation.slot = 0;
+    workstation.occupied = !0;
+    workstation.state = "occupied";
+    workstation.parts || (workstation.parts = {});
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        baselinePartId = baselinePreset.parts && baselinePreset.parts[category] ? baselinePreset.parts[category] : DEFAULT_PARTS[category],
+        baselinePart = WorkstationService.getPart(baselinePartId, category),
+        currentPart = WorkstationService.getPart(workstation.parts[category], category);
+      if (!currentPart || currentPart.tier < baselinePart.tier) {
+        workstation.parts[category] = baselinePart.id;
+        upgradedCategories.push(category)
+      } else workstation.parts[category] = currentPart.id
+    }
+    var currentPreset = WorkstationService.getPreset(workstation.presetId);
+    (!currentPreset || currentPreset.tier < baselinePreset.tier) && (workstation.presetId = baselinePreset.id);
+    return {
+      ok: !0,
+      level: level,
+      preset: baselinePreset,
+      workstation: workstation,
+      upgradedCategories: upgradedCategories
     }
   };
   WorkstationService.getMaxStaffSlot = function(company) {
@@ -3318,6 +3374,14 @@ var WorkstationService = {};
     if ("number" === typeof company.currentWeek) return Math.floor(company.currentWeek);
     if (company.getCurrentDate) return dateToWeek(company.getCurrentDate());
     return null
+  }
+
+  function normalizeOfficeLevel(level) {
+    level = parseInt(level, 10);
+    isNaN(level) && (level = 1);
+    1 > level && (level = 1);
+    4 < level && (level = 4);
+    return level
   }
 
   function date(year, month, week) {
@@ -7496,7 +7560,7 @@ var DecisionNotifications = {};
     },
     // Chuyển: -150k, lên level 2, tự lưu save mốc "L2"
     complete: function(choice) { var company = GameManager.company;
-      0 === choice && (company.currentLevel = 2, company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
+      0 === choice && (company.currentLevel = 2, WorkstationService.applyPlayerBaselineForLevel(company, 2), company.adjustCash(-15E4, "New Office".localize()), VisualsManager.nextLevel(), Media.createLevel2Notifications(), Tutorial.level2(), GameManager.save(GameManager.company.slot + "L2")) }
   };
   decisions.bailout = {
     id: "bailout",
@@ -7627,6 +7691,7 @@ var DecisionNotifications = {};
       var company = GameManager.company;
       if (0 === choice) {
         company.currentLevel = 3;
+        WorkstationService.applyPlayerBaselineForLevel(company, 3);
         company.adjustCash(-15E4, "New equipment".localize());
         VisualsManager.nextLevel();
         var g3Notification = new Notification("E3 Training".localize(), "Dear {0}!\nSince E3 has become the biggest meetup of game developers every year we have decided to use our name for the greater good. Starting today we offer different game development challenges throughout the year where game devs from around the world can compete with each other.{n}This will be a great way for game developers to learn something new. You are welcome to join in at any time. There are no prizes but it should be a great way to increase everyone's skills.\nThe E3 committee.".localize("{0} company name").format(company.name), { previewImage: "./images/notificationIcons/icon_notification_convention.png", weeksUntilFired: 2 });
@@ -7652,7 +7717,7 @@ var DecisionNotifications = {};
     // Chuyển: -8M, level 4, tối đa 7 nhân viên, lưu save mốc "L4"
     complete: function(choice) {
       var company = GameManager.company;
-      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
+      0 === choice && (company.currentLevel = 4, company.maxStaff = 7, WorkstationService.applyPlayerBaselineForLevel(company, 4), company.adjustCash(-8E6, "New office".localize()), VisualsManager.nextLevel(), Media.createLevel4Notifications(), GameManager.save(GameManager.company.slot + "L4"))
     }
   };
   decisions.unlockHwLab = {
