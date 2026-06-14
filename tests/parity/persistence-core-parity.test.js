@@ -7,13 +7,13 @@ import { createGameSandbox, loadMonolithRuntime, loadRefactorRuntime, repoRoot }
 describe('Layer 2 P2 parity: savegame migration and conversion', () => {
   const runtimes = getPersistenceRuntimes();
 
-  it('migrates v5 desktop saves to the compatible v9 shape', () => {
+  it('migrates v5 desktop saves to the compatible v10 shape', () => {
     const { ctx } = runtimes[0];
     const save = withArrayHelpers(createV5Save());
     const migrated = ctx.SavegameMigrator.migrate(save);
 
     expect(snapshotMigratedSave(migrated)).toEqual({
-      version: 9,
+      version: 10,
       gameLogPlatforms: [['XboxOne']],
       trashedGamePlatforms: [['PC']],
       currentGamePlatforms: [['XboxSeriesX']],
@@ -36,6 +36,7 @@ describe('Layer 2 P2 parity: savegame migration and conversion', () => {
         [6, 7],
         [7, 8],
         [8, 9],
+        [9, 10],
       ],
       workstations: ['0'],
     });
@@ -152,7 +153,7 @@ function getPersistenceRuntimes() {
       name: 'refactor',
       ctx: loadRefactorRuntime(
         ['src/domain/workstation/workstation-service.js', 'src/persistence/savegame-migrator.js', 'src/persistence/savegame-converter.js'],
-        createPersistenceGlobals(9)
+        createPersistenceGlobals(10)
       ),
     },
     {

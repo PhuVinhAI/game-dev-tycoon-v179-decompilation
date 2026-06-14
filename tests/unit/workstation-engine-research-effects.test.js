@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime, repoRoot } from '../helpers/game-runtime.js';
@@ -391,12 +391,22 @@ function createCompany(ctx, options) {
   const weakSlots = options.weakSlots || [];
   const strongSlots = options.strongSlots || [];
   for (let i = 0; i < weakSlots.length; i++) {
-    company.workstations[weakSlots[i]] = ctx.WorkstationService.createWorkstationFromPreset(weakSlots[i], 'starter-office-pc', true);
+    company.workstations[weakSlots[i]] = ctx.WorkstationService.createWorkstation(weakSlots[i], 'basic-office-chassis', null, true);
   }
   for (let i = 0; i < strongSlots.length; i++) {
-    company.workstations[strongSlots[i]] = ctx.WorkstationService.createWorkstationFromPreset(strongSlots[i], 'modern-studio-workstation', true);
+    company.workstations[strongSlots[i]] = ctx.WorkstationService.createWorkstation(strongSlots[i], 'indie-pro-chassis', null, true);
+    fillStrongWorkstationParts(company.workstations[strongSlots[i]]);
   }
   return company;
+}
+
+function fillStrongWorkstationParts(workstation) {
+  workstation.parts = {
+    cpu: ['cpu-core-i7-920', 'cpu-core-i7-920'],
+    ram: ['ram-4gb-ddr3-1333', 'ram-4gb-ddr3-1333', 'ram-4gb-ddr3-1333'],
+    gpu: ['gpu-geforce-gtx-680', 'gpu-geforce-gtx-680'],
+    storage: ['storage-512gb-ssd', 'storage-512gb-ssd'],
+  };
 }
 
 function createCharacter(ctx, options) {

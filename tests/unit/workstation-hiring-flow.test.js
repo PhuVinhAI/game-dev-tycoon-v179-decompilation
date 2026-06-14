@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
@@ -6,7 +6,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 1, cash: 100000 });
 
-    expect(ctx.WorkstationService.canPurchasePresetForSlot(company, 1, 'starter-office-pc')).toMatchObject({
+    expect(ctx.WorkstationService.canPurchaseChassisForSlot(company, 1, 'basic-office-chassis')).toMatchObject({
       ok: false,
       reason: 'staff-management-locked',
     });
@@ -25,24 +25,24 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(ctx.WorkstationService.isStaffSlotAllowed(company, 7)).toBe(false);
   });
 
-  it('mua preset trừ tiền, ghi cash log và chặn khi thiếu tiền hoặc đang tìm staff cùng slot', () => {
+  it('mua Chassis trừ tiền, ghi cash log và chặn khi thiếu tiền hoặc đang tìm staff cùng slot', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 60000 });
 
-    const result = ctx.WorkstationService.purchasePresetForSlot(company, 1, 'starter-office-pc');
+    const result = ctx.WorkstationService.purchaseChassisForSlot(company, 1, 'basic-office-chassis');
 
     expect(result.ok).toBe(true);
     expect(company.cash).toBe(10000);
     expect(company.cashLog).toEqual([{ amount: -50000, label: 'Workstation' }]);
     expect(company.workstations[1]).toMatchObject({
       slot: 1,
-      presetId: 'starter-office-pc',
+      chassisId: 'basic-office-chassis',
       occupied: false,
       state: 'vacant',
     });
 
     const poorCompany = createCompany({ currentLevel: 2, maxStaff: 5, cash: 49999 });
-    expect(ctx.WorkstationService.purchasePresetForSlot(poorCompany, 1, 'starter-office-pc')).toMatchObject({
+    expect(ctx.WorkstationService.purchaseChassisForSlot(poorCompany, 1, 'basic-office-chassis')).toMatchObject({
       ok: false,
       reason: 'not-enough-cash',
     });
@@ -50,7 +50,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
 
     ctx.GameManager.uiSettings.findStaffData = { slot: 2 };
     const searchingCompany = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
-    expect(ctx.WorkstationService.canPurchasePresetForSlot(searchingCompany, 2, 'starter-office-pc')).toMatchObject({
+    expect(ctx.WorkstationService.canPurchaseChassisForSlot(searchingCompany, 2, 'basic-office-chassis')).toMatchObject({
       ok: false,
       reason: 'staff-search-running',
     });
@@ -71,7 +71,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     button.handlers.click();
     expect(calls).toContainEqual(['buy', 1]);
 
-    ctx.WorkstationService.purchasePresetForSlot(ctx.GameManager.company, 1, 'starter-office-pc');
+    ctx.WorkstationService.purchaseChassisForSlot(ctx.GameManager.company, 1, 'basic-office-chassis');
     ctx.VisualsManager.refreshHiringButtons();
 
     button = dom.findOne('.hireStaffButtonBase');
@@ -133,7 +133,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(ctx.GameManager.company.workstations[1]).toBeUndefined();
   });
 
-  it('smoke UI: modal mua preset hiển thị giá, chặn thiếu tiền và mua được khi đủ tiền', () => {
+  it('smoke UI: modal mua Chassis hiển thị giá, chặn thiếu tiền và mua được khi đủ tiền', () => {
     const dom = createModalDomHarness();
     const calls = [];
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
@@ -179,7 +179,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
       flags: {},
     });
     company.staff.push(staffMember);
-    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', true);
+    company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, true);
     ctx.GameManager.company = company;
 
     staffMember.fire();
@@ -201,7 +201,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
   it('bán Workstation vacant hoàn tiền resale và đóng slot về trạng thái mua lại', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 50000 });
-    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+    company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, false);
 
     const result = ctx.WorkstationService.sellWorkstation(company, 1);
 
@@ -210,7 +210,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(company.cashLog).toEqual([{ amount: 25000, label: 'Workstation resale' }]);
     expect(company.workstations[1]).toBeUndefined();
     expect(ctx.WorkstationService.getFirstOpenStaffSlot(company)).toBe(1);
-    expect(ctx.WorkstationService.canPurchasePresetForSlot(company, 1, 'starter-office-pc')).toMatchObject({ ok: true });
+    expect(ctx.WorkstationService.canPurchaseChassisForSlot(company, 1, 'basic-office-chassis')).toMatchObject({ ok: true });
   });
 
   it('chặn bán Workstation của player, slot occupied và slot đang chạy staff search', () => {
@@ -223,13 +223,13 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     });
 
     company.staff.push({ id: 7, slot: 1 });
-    company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', true);
+    company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, true);
     expect(ctx.WorkstationService.canSellWorkstation(company, 1)).toMatchObject({
       ok: false,
       reason: 'slot-occupied',
     });
 
-    company.workstations[2] = ctx.WorkstationService.createWorkstationFromPreset(2, 'starter-office-pc', false);
+    company.workstations[2] = ctx.WorkstationService.createWorkstation(2, 'basic-office-chassis', null, false);
     ctx.GameManager.uiSettings.findStaffData = { slot: 2 };
     expect(ctx.WorkstationService.canSellWorkstation(company, 2)).toMatchObject({
       ok: false,
@@ -244,7 +244,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
       ...createVisualGlobals(dom, calls),
     });
     ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
-    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, false);
 
     let button = ctx.VisualsManager.createHireButton(2, 1);
     expect(button.find('.hireButtonLabel').text()).toBe('Fill Position');
@@ -259,7 +259,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(button.find('.sellWorkstationButton').length).toBe(0);
 
     ctx.GameManager.company.staff = ctx.GameManager.company.staff.filter((staff) => staff.slot !== 1);
-    ctx.GameManager.company.workstations[2] = ctx.WorkstationService.createWorkstationFromPreset(2, 'starter-office-pc', false);
+    ctx.GameManager.company.workstations[2] = ctx.WorkstationService.createWorkstation(2, 'basic-office-chassis', null, false);
     ctx.GameManager.uiSettings.findStaffData = { slot: 2, startWeek: 0, targetWeek: 2 };
     button = ctx.VisualsManager.createHireButton(2, 2);
     expect(button.find('.hireButtonLabel').text()).toBe('Searching...');
@@ -275,7 +275,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
       ...createVisualGlobals(dom, calls),
     });
     ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
-    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', false);
+    ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, false);
 
     ctx.VisualsManager.refreshHiringButtons();
     dom.findOne('.sellWorkstationButton').handlers.click({ stopPropagation() {} });
@@ -345,12 +345,12 @@ function createCompany(options) {
     workstations: {
       0: {
         slot: 0,
-        presetId: 'starter-office-pc',
+        chassisId: 'basic-office-chassis',
         parts: {
-          cpu: 'cpu-basic-1',
-          ram: 'ram-basic-1',
-          gpu: 'gpu-basic-1',
-          storage: 'storage-basic-1',
+          cpu: ['cpu-basic-1'],
+          ram: ['ram-basic-1'],
+          gpu: ['gpu-basic-1'],
+          storage: ['storage-basic-1'],
         },
         occupied: true,
         state: 'occupied',

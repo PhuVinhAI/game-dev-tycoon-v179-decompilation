@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Nâng cấp linh kiện Workstation', () => {
@@ -15,7 +15,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
     upgrades.forEach(([category, partId, netCost]) => {
       const beforeCash = company.cash;
-      const result = ctx.WorkstationService.upgradePart(company, 1, category, partId);
+      const result = ctx.WorkstationService.upgradePart(company, 1, category, partId, 0);
 
       expect(result).toMatchObject({
         ok: true,
@@ -24,7 +24,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
         resaleValue: 0,
       });
       expect(company.cash).toBe(beforeCash - netCost);
-      expect(company.workstations[1].parts[category]).toBe(partId);
+      expect(company.workstations[1].parts[category][0]).toBe(partId);
     });
 
     expect(company.cashLog.map((entry) => entry.label)).toEqual([
@@ -41,9 +41,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
   it('tính net cost bằng giá part mới trừ resale part cũ', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000, currentWeek: weekFromDate(8, 1, 1) });
-    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66');
+    company.workstations[1] = createSavedWorkstation(1, 'occupied', 'pro-office-chassis');
+    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0);
 
-    const preview = ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-pentium-100');
+    const preview = ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-pentium-100', 0);
     expect(preview).toMatchObject({
       ok: true,
       newCost: 110000,
@@ -51,36 +52,36 @@ describe('Nâng cấp linh kiện Workstation', () => {
       netCost: 80000,
     });
 
-    const result = ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-pentium-100');
+    const result = ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-pentium-100', 0);
     expect(result).toMatchObject({ ok: true, netCost: 80000, resaleValue: 30000 });
     expect(company.cash).toBe(860000);
-    expect(company.workstations[1].parts.cpu).toBe('cpu-pentium-100');
+    expect(company.workstations[1].parts.cpu[0]).toBe('cpu-pentium-100');
   });
 
   it('chặn thiếu tiền, sai category, downgrade và same part', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 59999 });
 
-    expect(ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66')).toMatchObject({
+    expect(ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0)).toMatchObject({
       ok: false,
       reason: 'not-enough-cash',
       netCost: 60000,
     });
-    expect(company.workstations[1].parts.cpu).toBe('cpu-basic-1');
+    expect(company.workstations[1].parts.cpu[0]).toBe('cpu-basic-1');
     expect(company.cash).toBe(59999);
     expect(company.cashLog).toEqual([]);
 
     company.cash = 1000000;
-    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'ram-8mb-fastpage')).toMatchObject({
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'ram-8mb-fastpage', 0)).toMatchObject({
       ok: false,
       reason: 'invalid-part',
     });
-    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1')).toMatchObject({
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1', 0)).toMatchObject({
       ok: false,
       reason: 'same-part',
     });
-    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66');
-    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1')).toMatchObject({
+    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66', 0);
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1', 0)).toMatchObject({
       ok: false,
       reason: 'not-upgrade',
     });
@@ -92,15 +93,15 @@ describe('Nâng cấp linh kiện Workstation', () => {
     save.currentWeek = weekFromDate(8, 1, 1);
     save.workstations = {
       0: createSavedWorkstation(0, 'occupied'),
-      1: createSavedWorkstation(1, 'occupied'),
+      1: createSavedWorkstation(1, 'occupied', 'pro-office-chassis'),
     };
 
     const loaded = ctx.Company.load(save);
-    const upgrade = ctx.WorkstationService.upgradePart(loaded, 1, 'gpu', 'gpu-voodoo-1');
+    const upgrade = ctx.WorkstationService.upgradePart(loaded, 1, 'gpu', 'gpu-voodoo-1', 0);
     expect(upgrade.ok).toBe(true);
 
     const reloaded = ctx.Company.load(loaded.save());
-    expect(reloaded.workstations[1].parts.gpu).toBe('gpu-voodoo-1');
+    expect(reloaded.workstations[1].parts.gpu[0]).toBe('gpu-voodoo-1');
   });
 
   it('smoke UI: detail hiển thị đủ category, icon Lucide tĩnh và nâng cấp thành công', () => {
@@ -121,10 +122,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
       './images/workstation/icon_storage.svg',
     ]);
     expect(dom.findAll('.workstationCurrentPart').map((entry) => entry.textValue)).toEqual([
-      'Basic CPU',
-      'Basic RAM',
-      'Basic GPU',
-      'Basic Storage',
+      'CPU #1: Basic CPU',
+      'RAM #1: Basic RAM',
+      'GPU #1: Basic GPU',
+      'Storage #1: Basic Storage',
     ]);
 
     const cpuUpgrade = dom.findAll('.workstationUpgradeItem')[0];
@@ -133,9 +134,9 @@ describe('Nâng cấp linh kiện Workstation', () => {
     dom.findOne('.okButton').handlers.click();
 
     expect(ctx.GameManager.company.cash).toBe(0);
-    expect(ctx.GameManager.company.workstations[1].parts.cpu).toBe('cpu-486dx-66');
+    expect(ctx.GameManager.company.workstations[1].parts.cpu[0]).toBe('cpu-486dx-66');
     expect(dom.findOne('.windowCostLabel').textValue).toBe('Upgraded');
-    expect(dom.findAll('.workstationCurrentPart')[0].textValue).toBe('Intel 486DX-66');
+    expect(dom.findAll('.workstationCurrentPart')[0].textValue).toBe('CPU #1: Intel 486DX-66');
   });
 
   it('smoke UI: thiếu tiền làm đỏ net cost và từ chối upgrade rõ ràng', () => {
@@ -155,7 +156,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
     expect(dom.findOne('.okButtonWrapper').effectLog).toEqual([
       ['shake', { times: 2, distance: 5 }, 50],
     ]);
-    expect(ctx.GameManager.company.workstations[1].parts.cpu).toBe('cpu-basic-1');
+    expect(ctx.GameManager.company.workstations[1].parts.cpu[0]).toBe('cpu-basic-1');
     expect(ctx.GameManager.company.cash).toBe(59999);
   });
 });
@@ -200,7 +201,7 @@ function createCompany(options) {
     activeNotifications,
     workstations: {
       0: createSavedWorkstation(0, 'occupied'),
-      1: createSavedWorkstation(1, 'occupied'),
+      1: createSavedWorkstation(1, 'occupied', 'balanced-office-chassis'),
     },
     currentWeek,
     adjustCash(amount, label) {
@@ -423,15 +424,15 @@ function createStaffSave(id, name, slot) {
   };
 }
 
-function createSavedWorkstation(slot, state) {
+function createSavedWorkstation(slot, state, chassisId) {
   return {
     slot,
-    presetId: 'starter-office-pc',
+    chassisId: chassisId || 'basic-office-chassis',
     parts: {
-      cpu: 'cpu-basic-1',
-      ram: 'ram-basic-1',
-      gpu: 'gpu-basic-1',
-      storage: 'storage-basic-1',
+      cpu: ['cpu-basic-1'],
+      ram: ['ram-basic-1'],
+      gpu: ['gpu-basic-1'],
+      storage: ['storage-basic-1'],
     },
     occupied: state === 'occupied',
     state,

@@ -892,7 +892,7 @@ State = { GameStarting: "GameStarting", Idle: "Idle", CreateGame: "CreateGame", 
  * → PickWorkItems → ExecuteWorkItems → ReleaseGame → Idle), save/load slot,
  * research/training/engine/contract, pause/resume, tốc độ game, game over.
  *
- * Global: `GameManager` (VERSION 9 = version format save hiện tại).
+ * Global: `GameManager` (VERSION 10 = version format save hiện tại).
  *
  * CẢNH BÁO FORMAT SAVE: object ghi trong save() (gameTime, timeModifier, state,
  * currentResearches, missionXP, featureXP…) + header slot là format save game.
@@ -902,7 +902,7 @@ State = { GameStarting: "GameStarting", Idle: "Idle", CreateGame: "CreateGame", 
  * Research, Training, DataStore, SavegameMigrator, UI, VisualsManager,
  * CanvasManager, createjs, TechTycoon (mod API events).
  */
-var GameManager = { VERSION: 9 };
+var GameManager = { VERSION: 10 };
 (function() {
   // Khởi tạo trạng thái runtime từ object save đã parse (sau khi migrate version).
   // onSuccess/onError: callback cho flow load. QUIRK gốc: tham số data bị gán đè
@@ -2802,7 +2802,8 @@ var Booth = function(id, name, standFactor, description, cost, floorImage, bgIma
  */
 var WorkstationService = {};
 (function() {
-  var DEFAULT_PRESET_ID = "starter-office-pc",
+  var DEFAULT_CHASSIS_ID = "basic-office-chassis",
+    DEFAULT_PRESET_ID = "starter-office-pc",
     DEFAULT_PARTS = {
       cpu: "cpu-basic-1",
       ram: "ram-basic-1",
@@ -2828,15 +2829,16 @@ var WorkstationService = {};
       confirm: "./images/workstation/icon_confirm.svg",
       cancel: "./images/workstation/icon_cancel.svg"
     },
-    PLAYER_BASELINE_PRESET_IDS = {
-      1: DEFAULT_PRESET_ID,
-      2: "balanced-office-pc",
-      3: "pro-office-pc",
-      4: "accelerated-3d-workstation"
+    PLAYER_BASELINE_CHASSIS_IDS = {
+      1: DEFAULT_CHASSIS_ID,
+      2: "balanced-office-chassis",
+      3: "pro-office-chassis",
+      4: "accelerated-3d-chassis"
     },
     RESALE_FACTOR = 0.5,
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
+    PART_MAINTENANCE_FACTOR = 0.75,
     FAR_FUTURE_DATE = date(36, 1, 1),
     CATALOG_START_DATE = date(1, 1, 1),
     PROJECT_SIZE_REQUIREMENTS = {
@@ -2893,6 +2895,14 @@ var WorkstationService = {};
       { id: "cpu-ryzen-5-1600", category: "cpu", name: "AMD Ryzen 5 1600", tier: 10, cost: 22E5, maintenance: 28E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
       { id: "cpu-core-i7-9700k", category: "cpu", name: "Intel Core i7-9700K", tier: 11, cost: 32E5, maintenance: 36E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
       { id: "cpu-ryzen-9-5900x", category: "cpu", name: "AMD Ryzen 9 5900X", tier: 12, cost: 45E5, maintenance: 48E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
+      { id: "cpu-am386dx-40", category: "cpu", vendor: "AMD", name: "AMD Am386DX-40", tier: 2, cost: 55E3, maintenance: 18E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
+      { id: "cpu-cyrix-6x86-p166", category: "cpu", vendor: "Cyrix", name: "Cyrix 6x86 P166+", tier: 3, cost: 95E3, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
+      { id: "cpu-k6-2-400", category: "cpu", vendor: "AMD", name: "AMD K6-2 400", tier: 4, cost: 18E4, maintenance: 45E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
+      { id: "cpu-pentium-iii-600", category: "cpu", vendor: "Intel", name: "Intel Pentium III 600", tier: 5, cost: 29E4, maintenance: 65E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
+      { id: "cpu-athlon-xp-1800", category: "cpu", vendor: "AMD", name: "AMD Athlon XP 1800+", tier: 6, cost: 43E4, maintenance: 85E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
+      { id: "cpu-core-2-quad-q6600", category: "cpu", vendor: "Intel", name: "Intel Core 2 Quad Q6600", tier: 8, cost: 12E5, maintenance: 18E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
+      { id: "cpu-core-i5-2500k", category: "cpu", vendor: "Intel", name: "Intel Core i5-2500K", tier: 10, cost: 24E5, maintenance: 29E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
+      { id: "cpu-ryzen-7-3700x", category: "cpu", vendor: "AMD", name: "AMD Ryzen 7 3700X", tier: 11, cost: 34E5, maintenance: 38E3, release: date(26, 1, 1), discontinue: date(30, 1, 1) },
 
       { id: "ram-basic-1", category: "ram", name: "Basic RAM", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
       { id: "ram-8mb-fastpage", category: "ram", name: "8 MB Fast Page RAM", tier: 2, cost: 4E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
@@ -2906,6 +2916,14 @@ var WorkstationService = {};
       { id: "ram-8gb-ddr3-1600", category: "ram", name: "8 GB DDR3-1600", tier: 10, cost: 16E5, maintenance: 21E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
       { id: "ram-16gb-ddr4-2666", category: "ram", name: "16 GB DDR4-2666", tier: 11, cost: 23E5, maintenance: 28E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
       { id: "ram-32gb-ddr4-3600", category: "ram", name: "32 GB DDR4-3600", tier: 12, cost: 34E5, maintenance: 38E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
+      { id: "ram-16mb-kingston-edo", category: "ram", vendor: "Kingston", name: "16 MB Kingston EDO RAM", tier: 2, cost: 45E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
+      { id: "ram-64mb-crucial-edo", category: "ram", vendor: "Crucial", name: "64 MB Crucial EDO RAM", tier: 3, cost: 1E5, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
+      { id: "ram-256mb-corsair-sdram", category: "ram", vendor: "Corsair", name: "256 MB Corsair SDRAM", tier: 4, cost: 18E4, maintenance: 42E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
+      { id: "ram-512mb-kingston-pc133", category: "ram", vendor: "Kingston", name: "512 MB Kingston PC133", tier: 5, cost: 27E4, maintenance: 55E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
+      { id: "ram-1gb-corsair-ddr400", category: "ram", vendor: "Corsair", name: "1 GB Corsair DDR-400", tier: 6, cost: 4E5, maintenance: 75E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
+      { id: "ram-4gb-corsair-ddr2-1066", category: "ram", vendor: "Corsair", name: "4 GB Corsair DDR2-1066", tier: 8, cost: 86E4, maintenance: 13E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
+      { id: "ram-16gb-crucial-ddr3-1866", category: "ram", vendor: "Crucial", name: "16 GB Crucial DDR3-1866", tier: 10, cost: 18E5, maintenance: 23E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
+      { id: "ram-32gb-corsair-ddr4-3200", category: "ram", vendor: "Corsair", name: "32 GB Corsair DDR4-3200", tier: 11, cost: 25E5, maintenance: 31E3, release: date(26, 1, 1), discontinue: date(30, 1, 1) },
 
       { id: "gpu-basic-1", category: "gpu", name: "Basic GPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
       { id: "gpu-svga-1mb", category: "gpu", name: "SVGA 1 MB", tier: 2, cost: 5E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
@@ -2919,6 +2937,14 @@ var WorkstationService = {};
       { id: "gpu-geforce-gtx-1080", category: "gpu", name: "GeForce GTX 1080", tier: 10, cost: 25E5, maintenance: 33E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
       { id: "gpu-radeon-rx-6800-xt", category: "gpu", name: "Radeon RX 6800 XT", tier: 11, cost: 37E5, maintenance: 44E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
       { id: "gpu-geforce-rtx-3080", category: "gpu", name: "GeForce RTX 3080", tier: 12, cost: 52E5, maintenance: 58E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
+      { id: "gpu-ati-mach64", category: "gpu", vendor: "AMD/ATI", name: "ATI Mach64", tier: 2, cost: 48E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
+      { id: "gpu-s3-virge", category: "gpu", vendor: "S3", name: "S3 ViRGE", tier: 3, cost: 11E4, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
+      { id: "gpu-riva-tnt2", category: "gpu", vendor: "NVIDIA", name: "RIVA TNT2", tier: 4, cost: 2E5, maintenance: 45E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
+      { id: "gpu-radeon-7500", category: "gpu", vendor: "AMD/ATI", name: "ATI Radeon 7500", tier: 5, cost: 31E4, maintenance: 65E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
+      { id: "gpu-geforce-fx-5900", category: "gpu", vendor: "NVIDIA", name: "GeForce FX 5900", tier: 6, cost: 49E4, maintenance: 95E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
+      { id: "gpu-radeon-x1900-xt", category: "gpu", vendor: "AMD/ATI", name: "Radeon X1900 XT", tier: 7, cost: 82E4, maintenance: 15E3, release: date(18, 1, 1), discontinue: date(22, 1, 1) },
+      { id: "gpu-geforce-gtx-280", category: "gpu", vendor: "NVIDIA", name: "GeForce GTX 280", tier: 8, cost: 12E5, maintenance: 2E4, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
+      { id: "gpu-radeon-rx-580", category: "gpu", vendor: "AMD/ATI", name: "Radeon RX 580", tier: 10, cost: 23E5, maintenance: 31E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
 
       { id: "storage-basic-1", category: "storage", name: "Basic Storage", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
       { id: "storage-540mb-hdd", category: "storage", name: "540 MB HDD", tier: 2, cost: 35E3, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
@@ -2931,26 +2957,48 @@ var WorkstationService = {};
       { id: "storage-512gb-ssd", category: "storage", name: "512 GB SATA SSD", tier: 9, cost: 12E5, maintenance: 16E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
       { id: "storage-1tb-nvme", category: "storage", name: "1 TB NVMe SSD", tier: 10, cost: 18E5, maintenance: 22E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
       { id: "storage-2tb-nvme", category: "storage", name: "2 TB NVMe SSD", tier: 11, cost: 27E5, maintenance: 3E4, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
-      { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 12, cost: 39E5, maintenance: 42E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
+      { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 12, cost: 39E5, maintenance: 42E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
+      { id: "storage-wd-caviar-420mb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 420 MB", tier: 2, cost: 32E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
+      { id: "storage-seagate-barracuda-2gb", category: "storage", vendor: "Seagate", name: "Seagate Barracuda 2 GB", tier: 3, cost: 75E3, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
+      { id: "storage-ibm-deskstar-16gp", category: "storage", vendor: "IBM", name: "IBM Deskstar 16GP", tier: 4, cost: 14E4, maintenance: 35E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
+      { id: "storage-wd-caviar-120gb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 120 GB", tier: 5, cost: 21E4, maintenance: 55E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
+      { id: "storage-wd-raptor-74gb", category: "storage", vendor: "Western Digital", name: "Western Digital Raptor 74 GB", tier: 6, cost: 38E4, maintenance: 8E3, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
+      { id: "storage-samsung-spinpoint-500gb", category: "storage", vendor: "Samsung", name: "Samsung Spinpoint 500 GB", tier: 7, cost: 5E5, maintenance: 85E2, release: date(18, 1, 1), discontinue: date(22, 1, 1) },
+      { id: "storage-intel-x25m-80gb", category: "storage", vendor: "Intel", name: "Intel X25-M 80 GB SSD", tier: 8, cost: 86E4, maintenance: 13E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
+      { id: "storage-samsung-850-evo-500gb", category: "storage", vendor: "Samsung", name: "Samsung 850 EVO 500 GB", tier: 10, cost: 17E5, maintenance: 21E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) }
+    ],
+    CHASSIS = [
+      { id: DEFAULT_CHASSIS_ID, name: "Basic Office Chassis", description: "A basic frame with one slot for each core component.", tierMax: 1, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 5E4, maintenance: 500, officeLevel: 1, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
+      { id: "balanced-office-chassis", name: "Balanced Office Chassis", description: "A stable staff workstation frame for early office teams.", tierMax: 2, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 16E4, maintenance: 1E3, officeLevel: 2, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
+      { id: "pro-office-chassis", name: "Pro Office Chassis", description: "A stronger frame for a growing studio.", tierMax: 3, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 3E5, maintenance: 2E3, officeLevel: 2, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
+      { id: "accelerated-3d-chassis", name: "3D Accelerated Chassis", description: "A frame with extra memory capacity for serious 3D production.", tierMax: 4, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 58E4, maintenance: 35E2, officeLevel: 2, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
+      { id: "internet-era-chassis", name: "Internet Era Chassis", description: "An expandable frame for larger engines and content pipelines.", tierMax: 5, slots: { cpu: 1, ram: 2, gpu: 2, storage: 1 }, cost: 85E4, maintenance: 5E3, officeLevel: 3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
+      { id: "dual-core-dev-chassis", name: "Dual-Core Dev Chassis", description: "A workstation frame for parallel research and content production.", tierMax: 7, slots: { cpu: 2, ram: 2, gpu: 2, storage: 1 }, cost: 14E5, maintenance: 8E3, officeLevel: 3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
+      { id: "hd-content-chassis", name: "HD Content Chassis", description: "A high-capacity frame for graphics-heavy projects.", tierMax: 8, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 22E5, maintenance: 12E3, officeLevel: 3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
+      { id: "indie-pro-chassis", name: "Indie Pro Chassis", description: "A fast SSD-era frame for feature-rich multi-platform games.", tierMax: 9, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 32E5, maintenance: 18E3, officeLevel: 3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
+      { id: "modern-studio-chassis", name: "Modern Studio Chassis", description: "An end-of-timeline frame for large teams and AAA projects.", tierMax: 12, slots: { cpu: 2, ram: 4, gpu: 3, storage: 3 }, cost: 5E6, maintenance: 26E3, officeLevel: 4, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ],
     PRESETS = [
-      { id: DEFAULT_PRESET_ID, name: "Basic Office PC", description: "A basic machine to open a new workspace.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 500, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
-      { id: "balanced-office-pc", name: "Balanced Office PC", description: "A stable configuration for new staff.", parts: { cpu: "cpu-486dx-66", ram: "ram-8mb-fastpage", gpu: "gpu-svga-1mb", storage: "storage-540mb-hdd" }, tier: 2, cost: 16E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "pro-office-pc", name: "Powerful Workstation", description: "A better starting machine for a growing studio.", parts: { cpu: "cpu-pentium-100", ram: "ram-32mb-edo", gpu: "gpu-voodoo-1", storage: "storage-2gb-hdd" }, tier: 3, cost: 3E5, maintenance: 2E3, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "accelerated-3d-workstation", name: "3D Accelerated Workstation", description: "The first configuration suitable for a serious 3D pipeline.", parts: { cpu: "cpu-pentium-ii-300", ram: "ram-128mb-sdram", gpu: "gpu-geforce-256", storage: "storage-20gb-ide" }, tier: 4, cost: 58E4, maintenance: 35E2, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "internet-era-workstation", name: "Internet Era Workstation", description: "A balanced configuration for a game development team and larger engines.", parts: { cpu: "cpu-athlon-1ghz", ram: "ram-256mb-pc100", gpu: "gpu-radeon-9700-pro", storage: "storage-80gb-ide" }, tier: 5, cost: 85E4, maintenance: 5E3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "dual-core-dev-rig", name: "Dual-Core Dev Rig", description: "A workstation for content production and parallel research.", parts: { cpu: "cpu-athlon-64-x2", ram: "ram-1gb-ddr2-533", gpu: "gpu-geforce-6800-ultra", storage: "storage-250gb-sata" }, tier: 6, cost: 14E5, maintenance: 8E3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "hd-content-workstation", name: "HD Content Workstation", description: "A powerful configuration for heavy graphics projects and large-scale games.", parts: { cpu: "cpu-core-2-duo-e6600", ram: "ram-4gb-ddr3-1333", gpu: "gpu-radeon-hd-5870", storage: "storage-120gb-ssd" }, tier: 7, cost: 22E5, maintenance: 12E3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "indie-pro-workstation", name: "Indie Pro Workstation", description: "A fast SSD workstation for teams with many features and multi-platform targets.", parts: { cpu: "cpu-core-i7-920", ram: "ram-8gb-ddr3-1600", gpu: "gpu-geforce-gtx-680", storage: "storage-512gb-ssd" }, tier: 8, cost: 32E5, maintenance: 18E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "modern-studio-workstation", name: "Modern Studio Workstation", description: "An end-of-timeline configuration for studios with many staff and AAA projects.", parts: { cpu: "cpu-ryzen-9-5900x", ram: "ram-32gb-ddr4-3600", gpu: "gpu-radeon-rx-6800-xt", storage: "storage-2tb-nvme" }, tier: 9, cost: 5E6, maintenance: 26E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
+      { id: DEFAULT_PRESET_ID, name: "Basic Office PC", chassisId: DEFAULT_CHASSIS_ID, parts: { cpu: ["cpu-basic-1"], ram: ["ram-basic-1"], gpu: ["gpu-basic-1"], storage: ["storage-basic-1"] } },
+      { id: "balanced-office-pc", name: "Balanced Office PC", chassisId: "balanced-office-chassis", parts: { cpu: ["cpu-486dx-66"], ram: ["ram-8mb-fastpage"], gpu: ["gpu-svga-1mb"], storage: ["storage-540mb-hdd"] } },
+      { id: "pro-office-pc", name: "Powerful Workstation", chassisId: "pro-office-chassis", parts: { cpu: ["cpu-pentium-100"], ram: ["ram-32mb-edo"], gpu: ["gpu-voodoo-1"], storage: ["storage-2gb-hdd"] } },
+      { id: "accelerated-3d-workstation", name: "3D Accelerated Workstation", chassisId: "accelerated-3d-chassis", parts: { cpu: ["cpu-pentium-ii-300"], ram: ["ram-128mb-sdram"], gpu: ["gpu-geforce-256"], storage: ["storage-20gb-ide"] } },
+      { id: "internet-era-workstation", name: "Internet Era Workstation", chassisId: "internet-era-chassis", parts: { cpu: ["cpu-athlon-1ghz"], ram: ["ram-256mb-pc100"], gpu: ["gpu-radeon-9700-pro"], storage: ["storage-80gb-ide"] } },
+      { id: "dual-core-dev-rig", name: "Dual-Core Dev Rig", chassisId: "dual-core-dev-chassis", parts: { cpu: ["cpu-athlon-64-x2"], ram: ["ram-1gb-ddr2-533"], gpu: ["gpu-geforce-6800-ultra"], storage: ["storage-250gb-sata"] } },
+      { id: "hd-content-workstation", name: "HD Content Workstation", chassisId: "hd-content-chassis", parts: { cpu: ["cpu-core-2-duo-e6600"], ram: ["ram-4gb-ddr3-1333"], gpu: ["gpu-radeon-hd-5870"], storage: ["storage-120gb-ssd"] } },
+      { id: "indie-pro-workstation", name: "Indie Pro Workstation", chassisId: "indie-pro-chassis", parts: { cpu: ["cpu-core-i7-920"], ram: ["ram-8gb-ddr3-1600"], gpu: ["gpu-geforce-gtx-680"], storage: ["storage-512gb-ssd"] } },
+      { id: "modern-studio-workstation", name: "Modern Studio Workstation", chassisId: "modern-studio-chassis", parts: { cpu: ["cpu-ryzen-9-5900x"], ram: ["ram-32gb-ddr4-3600"], gpu: ["gpu-radeon-rx-6800-xt"], storage: ["storage-2tb-nvme"] } }
     ];
 
-  WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
+  enrichPartVendors();
+
+  WorkstationService.DEFAULT_CHASSIS_ID = DEFAULT_CHASSIS_ID;
   WorkstationService.DEFAULT_PARTS = DEFAULT_PARTS;
   WorkstationService.PART_CATEGORIES = PART_CATEGORIES;
   WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
   WorkstationService.VACANT_MAINTENANCE_FACTOR = VACANT_MAINTENANCE_FACTOR;
   WorkstationService.TIMELINE_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
+  WorkstationService.PART_MAINTENANCE_FACTOR = PART_MAINTENANCE_FACTOR;
   WorkstationService.PROJECT_FACTOR_MIN = PROJECT_FACTOR_MIN;
   WorkstationService.PROJECT_FACTOR_MAX = PROJECT_FACTOR_MAX;
   WorkstationService.PROJECT_BUG_QUALITY_MIN = PROJECT_BUG_QUALITY_MIN;
@@ -2968,6 +3016,9 @@ var WorkstationService = {};
   WorkstationService.getAllParts = function() {
     return PARTS.slice()
   };
+  WorkstationService.getAllChassis = function() {
+    return CHASSIS.slice()
+  };
   WorkstationService.getAllPresets = function() {
     return PRESETS.slice()
   };
@@ -2979,51 +3030,80 @@ var WorkstationService = {};
   WorkstationService.getDefaultPart = function(category) {
     return PARTS.first(function(item) { return item.id === DEFAULT_PARTS[category] })
   };
-  WorkstationService.getPreset = function(presetId) {
-    return PRESETS.first(function(item) { return item.id === presetId }) || PRESETS[0]
-  };
   WorkstationService.getPresetById = function(presetId) {
     return PRESETS.first(function(item) { return item.id === presetId }) || null
   };
-  WorkstationService.getDefaultPreset = function() {
-    return PRESETS[0]
+  WorkstationService.getChassis = function(chassisId) {
+    return CHASSIS.first(function(item) { return item.id === chassisId }) || CHASSIS[0]
   };
-  WorkstationService.getPlayerBaselinePresetId = function(level) {
+  WorkstationService.getChassisById = function(chassisId) {
+    return CHASSIS.first(function(item) { return item.id === chassisId }) || null
+  };
+  WorkstationService.getDefaultChassis = function() {
+    return CHASSIS[0]
+  };
+  WorkstationService.getDefaultPresetForChassis = function(chassisId) {
+    return PRESETS.first(function(item) { return item.chassisId === chassisId }) || PRESETS[0]
+  };
+  WorkstationService.getPlayerBaselineChassisId = function(level) {
     level = normalizeOfficeLevel(level);
-    return PLAYER_BASELINE_PRESET_IDS[level] || DEFAULT_PRESET_ID
+    return PLAYER_BASELINE_CHASSIS_IDS[level] || DEFAULT_CHASSIS_ID
   };
-  WorkstationService.getPlayerBaselinePreset = function(level) {
-    return WorkstationService.getPreset(WorkstationService.getPlayerBaselinePresetId(level))
+  WorkstationService.getPlayerBaselineChassis = function(level) {
+    return WorkstationService.getChassis(WorkstationService.getPlayerBaselineChassisId(level))
   };
   WorkstationService.getPlayerBaselineParts = function(level) {
-    var preset = WorkstationService.getPlayerBaselinePreset(level),
+    var chassis = WorkstationService.getPlayerBaselineChassis(level),
+      preset = WorkstationService.getDefaultPresetForChassis(chassis.id),
       parts = {};
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
-        partId = preset.parts && preset.parts[category] ? preset.parts[category] : DEFAULT_PARTS[category],
+        categoryParts = getPartIdList(preset.parts && preset.parts[category]),
+        partId = categoryParts.length ? categoryParts[0] : DEFAULT_PARTS[category],
         part = WorkstationService.getPart(partId, category);
-      parts[category] = part.id
+      parts[category] = [part.id]
     }
     return parts
   };
-  WorkstationService.getAvailablePresets = function(company) {
-    return PRESETS.filter(function(preset) { return WorkstationService.isPresetActive(company, preset) })
+  WorkstationService.getActiveChassis = function(company) {
+    return CHASSIS.filter(function(chassis) { return WorkstationService.isChassisActive(company, chassis) && chassis.officeLevel <= normalizeOfficeLevel(company && company.currentLevel) })
+  };
+  WorkstationService.getAvailableChassis = function(company) {
+    return WorkstationService.getActiveChassis(company)
   };
   WorkstationService.getAvailableParts = function(company, category) {
     return PARTS.filter(function(part) { return part.category === category && WorkstationService.isPartActive(company, part) })
   };
-  WorkstationService.getAvailableUpgradeParts = function(company, slot, category) {
+  WorkstationService.getActivePartsByCategory = function(company, category) {
+    return WorkstationService.getAvailableParts(company, category)
+  };
+  WorkstationService.getActivePartsByVendor = function(company, category, vendor) {
+    return WorkstationService.getAvailableParts(company, category).filter(function(part) { return part.vendor === vendor })
+  };
+  WorkstationService.getVendorsByCategory = function(category) {
+    var vendors = [];
+    for (var i = 0; i < PARTS.length; i++) {
+      var part = PARTS[i];
+      part.category === category && part.vendor && -1 === vendors.indexOf(part.vendor) && vendors.push(part.vendor)
+    }
+    return vendors
+  };
+  WorkstationService.getAvailableUpgradeParts = function(company, slot, category, partIndex) {
+    partIndex = parseInt(partIndex, 10);
+    isNaN(partIndex) && (partIndex = 0);
     var workstation = WorkstationService.getWorkstation(company, slot),
-      currentPart = workstation ? WorkstationService.getPart(workstation.parts[category], category) : null;
+      chassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      currentPartId = workstation ? getInstalledPartId(workstation, category, partIndex) : null,
+      currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
     return WorkstationService.getAvailableParts(company, category).filter(function(part) {
-      return currentPart && part.id !== currentPart.id && part.tier > currentPart.tier
+      return (!currentPart || part.id !== currentPart.id && part.tier > currentPart.tier) && (!chassis || part.tier <= chassis.tierMax)
     })
   };
   WorkstationService.isPartActive = function(company, part) {
     return "active" === WorkstationService.getAvailabilityStatus(company, part)
   };
-  WorkstationService.isPresetActive = function(company, preset) {
-    return "active" === WorkstationService.getAvailabilityStatus(company, preset)
+  WorkstationService.isChassisActive = function(company, chassis) {
+    return "active" === WorkstationService.getAvailabilityStatus(company, chassis)
   };
   WorkstationService.getAvailabilityStatus = function(company, item) {
     if (!item) return "unknown";
@@ -3041,7 +3121,8 @@ var WorkstationService = {};
   };
   WorkstationService.getInstalledPartStatus = function(company, slot, category) {
     var workstation = WorkstationService.getWorkstation(company, slot),
-      part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null;
+      partId = workstation && workstation.parts ? getInstalledPartId(workstation, category, 0) : null,
+      part = partId ? WorkstationService.getPart(partId, category) : null;
     return {
       part: part,
       status: WorkstationService.getAvailabilityStatus(company, part),
@@ -3050,13 +3131,16 @@ var WorkstationService = {};
   };
   WorkstationService.getWorkstationBaseMaintenance = function(workstation) {
     if (!workstation) return 0;
-    var preset = WorkstationService.getPreset(workstation.presetId),
-      maintenance = getMaintenanceValue(preset),
+    var chassis = WorkstationService.getChassis(workstation.chassisId),
+      maintenance = getMaintenanceValue(chassis),
       parts = workstation.parts || {};
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
-        part = WorkstationService.getPart(parts[category], category);
-      maintenance += getMaintenanceValue(part)
+        partIds = getPartIdList(parts[category]);
+      for (var j = 0; j < partIds.length; j++) {
+        var part = partIds[j] ? WorkstationService.getPart(partIds[j], category) : null;
+        maintenance += Math.floor(getMaintenanceValue(part) * PART_MAINTENANCE_FACTOR)
+      }
     }
     return maintenance
   };
@@ -3083,8 +3167,14 @@ var WorkstationService = {};
   WorkstationService.hasLegacyInstalledParts = function(company, slot) {
     var workstation = WorkstationService.getWorkstation(company, slot);
     if (!workstation || !workstation.parts) return !1;
-    for (var i = 0; i < PART_CATEGORIES.length; i++)
-      if ("discontinued" === WorkstationService.getInstalledPartStatus(company, slot, PART_CATEGORIES[i]).status) return !0;
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        partIds = getPartIdList(workstation.parts[category]);
+      for (var j = 0; j < partIds.length; j++) {
+        var part = partIds[j] ? WorkstationService.getPart(partIds[j], category) : null;
+        if ("discontinued" === WorkstationService.getAvailabilityStatus(company, part)) return !0
+      }
+    }
     return !1
   };
   WorkstationService.getTimelineNewsEvents = function(company) {
@@ -3095,10 +3185,10 @@ var WorkstationService = {};
     if (null === now || 0 === now) return [];
     var shown = company.flags.workstationTimelineNewsShown,
       groups = {};
+    collectTimelineEvents(groups, CHASSIS, now, "release", "chassis");
     collectTimelineEvents(groups, PARTS, now, "release");
-    collectTimelineEvents(groups, PRESETS, now, "release");
+    collectTimelineEvents(groups, CHASSIS, now, "warning", "chassis");
     collectTimelineEvents(groups, PARTS, now, "warning");
-    collectTimelineEvents(groups, PRESETS, now, "warning");
     var events = [];
     for (var key in groups)
       if (groups.hasOwnProperty(key) && -1 === shown.indexOf(key)) {
@@ -3215,19 +3305,25 @@ var WorkstationService = {};
     return warnings
   };
   WorkstationService.createDefaultWorkstation = function(slot, occupied) {
-    return WorkstationService.createWorkstationFromPreset(slot, DEFAULT_PRESET_ID, occupied)
+    return WorkstationService.createWorkstation(slot, DEFAULT_CHASSIS_ID, null, occupied)
   };
-  WorkstationService.createWorkstationFromPreset = function(slot, presetId, occupied) {
-    var preset = WorkstationService.getPreset(presetId),
-      parts = {};
+  WorkstationService.createWorkstation = function(slot, chassisId, presetId, occupied) {
+    var chassis = WorkstationService.getChassis(chassisId),
+      preset = presetId ? WorkstationService.getPresetById(presetId) : WorkstationService.getDefaultPresetForChassis(chassis.id),
+      parts = createEmptyPartsForChassis(chassis);
+    if (!preset || preset.chassisId !== chassis.id) preset = WorkstationService.getDefaultPresetForChassis(chassis.id);
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
-        partId = preset.parts && preset.parts[category] ? preset.parts[category] : DEFAULT_PARTS[category];
-      parts[category] = WorkstationService.getPart(partId, category).id
+        presetParts = getPartIdList(preset.parts && preset.parts[category]),
+        slotCount = getChassisSlotCount(chassis, category);
+      for (var index = 0; index < slotCount; index++) {
+        var partId = presetParts[index];
+        partId && (parts[category][index] = WorkstationService.getPart(partId, category).id)
+      }
     }
     return {
       slot: parseInt(slot, 10),
-      presetId: preset.id,
+      chassisId: chassis.id,
       parts: parts,
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
@@ -3237,33 +3333,37 @@ var WorkstationService = {};
     if (!company) return { ok: !1, reason: "no-company" };
     level = normalizeOfficeLevel(void 0 === level || null === level ? company.currentLevel : level);
     company.workstations || (company.workstations = {});
-    var targetPreset = WorkstationService.getPlayerBaselinePreset(level),
-      baselinePreset = resolveAvailableBaselinePreset(company, targetPreset),
+    var targetChassis = WorkstationService.getPlayerBaselineChassis(level),
+      baselineChassis = resolveAvailableBaselineChassis(company, targetChassis),
+      baselinePreset = WorkstationService.getDefaultPresetForChassis(baselineChassis.id),
       workstation = WorkstationService.getWorkstation(company, 0),
-      upgradedCategories = [];
+      upgradedSlots = [];
     workstation || (workstation = WorkstationService.createDefaultWorkstation(0, !0), company.workstations[0] = workstation);
     workstation.slot = 0;
     workstation.occupied = !0;
     workstation.state = "occupied";
-    workstation.parts || (workstation.parts = {});
+    workstation.chassisId = getStrongerChassisId(workstation.chassisId, baselineChassis.id);
+    workstation.parts = normalizePartsForChassis(workstation.parts, WorkstationService.getChassis(workstation.chassisId));
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
-        baselinePartId = baselinePreset.parts && baselinePreset.parts[category] ? baselinePreset.parts[category] : DEFAULT_PARTS[category],
-        baselinePart = WorkstationService.getPart(baselinePartId, category),
-        currentPart = WorkstationService.getPart(workstation.parts[category], category);
-      if (!currentPart || currentPart.tier < baselinePart.tier) {
-        workstation.parts[category] = baselinePart.id;
-        upgradedCategories.push(category)
-      } else workstation.parts[category] = currentPart.id
+        baselineParts = getPartIdList(baselinePreset.parts && baselinePreset.parts[category]);
+      for (var index = 0; index < baselineParts.length; index++) {
+        var baselinePart = WorkstationService.getPart(baselineParts[index], category),
+          currentPartId = getInstalledPartId(workstation, category, index),
+          currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
+        if (!currentPart || currentPart.tier < baselinePart.tier) {
+          workstation.parts[category][index] = baselinePart.id;
+          upgradedSlots.push({ category: category, index: index })
+        } else workstation.parts[category][index] = currentPart.id
+      }
     }
-    var currentPreset = WorkstationService.getPreset(workstation.presetId);
-    (!currentPreset || currentPreset.tier < baselinePreset.tier) && (workstation.presetId = baselinePreset.id);
     return {
       ok: !0,
       level: level,
+      chassis: baselineChassis,
       preset: baselinePreset,
       workstation: workstation,
-      upgradedCategories: upgradedCategories
+      upgradedSlots: upgradedSlots
     }
   };
   WorkstationService.getMaxStaffSlot = function(company) {
@@ -3298,9 +3398,9 @@ var WorkstationService = {};
     slot = parseInt(slot, 10);
     return !!(company && company.staff && company.staff.some(function(member) { return member && member.slot == slot }))
   };
-  WorkstationService.canPurchasePresetForSlot = function(company, slot, presetId) {
+  WorkstationService.canPurchaseChassisForSlot = function(company, slot, chassisId) {
     slot = parseInt(slot, 10);
-    var preset = WorkstationService.getPresetById(presetId),
+    var chassis = WorkstationService.getChassisById(chassisId),
       reason = null;
     if (!company) reason = "no-company";
     else if (1 >= company.maxStaff) reason = "staff-management-locked";
@@ -3309,17 +3409,18 @@ var WorkstationService = {};
     else if (WorkstationService.hasWorkstation(company, slot)) reason = "slot-has-workstation";
     else if (company.staff && company.staff.some(function(member) { return member.slot == slot })) reason = "slot-occupied";
     else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
-    else if (!preset) reason = "invalid-preset";
-    else if (!WorkstationService.isPresetActive(company, preset)) reason = "preset-not-active";
-    else if (company.cash < preset.cost) reason = "not-enough-cash";
-    return { ok: null === reason, reason: reason, preset: preset, slot: slot, cost: preset ? preset.cost : 0 }
+    else if (!chassis) reason = "invalid-chassis";
+    else if (chassis.officeLevel > normalizeOfficeLevel(company.currentLevel)) reason = "office-level-locked";
+    else if (!WorkstationService.isChassisActive(company, chassis)) reason = "chassis-not-active";
+    else if (company.cash < chassis.cost) reason = "not-enough-cash";
+    return { ok: null === reason, reason: reason, chassis: chassis, preset: chassis ? WorkstationService.getDefaultPresetForChassis(chassis.id) : null, slot: slot, cost: chassis ? chassis.cost : 0 }
   };
-  WorkstationService.purchasePresetForSlot = function(company, slot, presetId) {
-    var result = WorkstationService.canPurchasePresetForSlot(company, slot, presetId);
+  WorkstationService.purchaseChassisForSlot = function(company, slot, chassisId) {
+    var result = WorkstationService.canPurchaseChassisForSlot(company, slot, chassisId);
     if (!result.ok) return result;
     company.workstations || (company.workstations = {});
-    company.adjustCash(-result.preset.cost, "Workstation".localize("cash log"));
-    company.workstations[result.slot] = WorkstationService.createWorkstationFromPreset(result.slot, result.preset.id, !1);
+    company.adjustCash(-result.chassis.cost, "Workstation".localize("cash log"));
+    company.workstations[result.slot] = WorkstationService.createWorkstation(result.slot, result.chassis.id, result.preset ? result.preset.id : null, !1);
     result.workstation = company.workstations[result.slot];
     return result
   };
@@ -3330,12 +3431,16 @@ var WorkstationService = {};
   };
   WorkstationService.getWorkstationResaleValue = function(workstation) {
     if (!workstation) return 0;
-    var preset = WorkstationService.getPreset(workstation.presetId),
-      value = preset ? preset.cost : 0,
+    var chassis = WorkstationService.getChassis(workstation.chassisId),
+      value = chassis ? chassis.cost : 0,
       parts = workstation.parts || {};
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
-      var part = WorkstationService.getPart(parts[PART_CATEGORIES[i]], PART_CATEGORIES[i]);
-      part && (value += part.cost || 0)
+      var category = PART_CATEGORIES[i],
+        partIds = getPartIdList(parts[category]);
+      for (var j = 0; j < partIds.length; j++) {
+        var part = partIds[j] ? WorkstationService.getPart(partIds[j], category) : null;
+        part && (value += part.cost || 0)
+      }
     }
     return Math.floor(value * RESALE_FACTOR)
   };
@@ -3361,21 +3466,26 @@ var WorkstationService = {};
     if ("string" === typeof part) part = WorkstationService.getPart(part);
     return part ? Math.floor((part.cost || 0) * RESALE_FACTOR) : 0
   };
-  WorkstationService.canUpgradePart = function(company, slot, category, partId) {
+  WorkstationService.canUpgradePart = function(company, slot, category, partId, partIndex) {
     slot = parseInt(slot, 10);
+    partIndex = parseInt(partIndex, 10);
+    isNaN(partIndex) && (partIndex = 0);
     var reason = null,
       workstation = WorkstationService.getWorkstation(company, slot),
-      currentPart = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
+      chassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      currentPartId = workstation && workstation.parts ? getInstalledPartId(workstation, category, partIndex) : null,
+      currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null,
       newPart = WorkstationService.getPart(partId),
       resaleValue = WorkstationService.getPartResaleValue(currentPart),
       netCost = newPart ? Math.max(0, (newPart.cost || 0) - resaleValue) : 0;
     if (!company) reason = "no-company";
     else if (-1 === PART_CATEGORIES.indexOf(category)) reason = "invalid-category";
     else if (!workstation) reason = "no-workstation";
-    else if (!currentPart) reason = "invalid-current-part";
+    else if (partIndex < 0 || partIndex >= getChassisSlotCount(chassis, category)) reason = "invalid-part-slot";
     else if (!newPart || newPart.category !== category) reason = "invalid-part";
-    else if (newPart.id === currentPart.id) reason = "same-part";
-    else if (newPart.tier <= currentPart.tier) reason = "not-upgrade";
+    else if (currentPart && newPart.id === currentPart.id) reason = "same-part";
+    else if (currentPart && newPart.tier <= currentPart.tier) reason = "not-upgrade";
+    else if (newPart.tier > chassis.tierMax) reason = "part-tier-too-high";
     else if (!WorkstationService.isPartActive(company, newPart)) reason = "part-not-active";
     else if (company.cash < netCost) reason = "not-enough-cash";
     return {
@@ -3383,6 +3493,7 @@ var WorkstationService = {};
       reason: reason,
       slot: slot,
       category: category,
+      partIndex: partIndex,
       workstation: workstation,
       currentPart: currentPart,
       newPart: newPart,
@@ -3391,11 +3502,31 @@ var WorkstationService = {};
       netCost: netCost
     }
   };
-  WorkstationService.upgradePart = function(company, slot, category, partId) {
-    var result = WorkstationService.canUpgradePart(company, slot, category, partId);
+  WorkstationService.upgradePart = function(company, slot, category, partId, partIndex) {
+    var result = WorkstationService.canUpgradePart(company, slot, category, partId, partIndex);
     if (!result.ok) return result;
     company.adjustCash(-result.netCost, "Workstation upgrade".localize("cash log") + ": " + result.newPart.name.localize());
-    result.workstation.parts[category] = result.newPart.id;
+    result.workstation.parts[category][result.partIndex] = result.newPart.id;
+    return result
+  };
+  WorkstationService.upgradePartForAllStaff = function(company, category, partId, partIndex) {
+    var result = { ok: !1, reason: "no-upgrades", category: category, partId: partId, partIndex: partIndex, upgraded: [], skipped: [] };
+    if (!company || !company.workstations) {
+      result.reason = "no-company";
+      return result
+    }
+    for (var slot in company.workstations)
+      if (company.workstations.hasOwnProperty(slot)) {
+        var numericSlot = parseInt(slot, 10);
+        if (0 === numericSlot || isNaN(numericSlot)) continue;
+        var preview = WorkstationService.canUpgradePart(company, numericSlot, category, partId, partIndex);
+        if (preview.ok) {
+          var upgrade = WorkstationService.upgradePart(company, numericSlot, category, partId, partIndex);
+          upgrade.ok ? result.upgraded.push(upgrade) : result.skipped.push(upgrade)
+        } else result.skipped.push(preview)
+      }
+    result.ok = 0 < result.upgraded.length;
+    result.reason = result.ok ? null : result.reason;
     return result
   };
   WorkstationService.getStaffSlots = function(company) {
@@ -3463,15 +3594,17 @@ var WorkstationService = {};
     requirement || (requirement = { requiredTiers: copyCategoryValues(PROJECT_SIZE_REQUIREMENTS.small) });
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
-        part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
-        partTier = part ? part.tier || 0 : 0,
+        chassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : WorkstationService.getDefaultChassis(),
+        slotCount = getChassisSlotCount(chassis, category),
         requiredTier = requirement.requiredTiers && requirement.requiredTiers[category] ? requirement.requiredTiers[category] : 1,
-        deficit = Math.max(0, requiredTier - partTier),
-        availability = part ? WorkstationService.getAvailabilityStatus(company, part) : "missing",
-        materiallyLegacy = part && "discontinued" === availability && 2 <= requiredTier - partTier,
+        requiredTotalTier = requiredTier * slotCount,
+        actualTotalTier = getInstalledTierTotal(workstation, category),
+        deficit = Math.max(0, requiredTotalTier - actualTotalTier),
+        legacyDeficit = getLegacyDeficit(company, workstation, category, requiredTier),
+        materiallyLegacy = 0 < legacyDeficit,
         weight = void 0 !== weights[category] ? weights[category] : DEFAULT_WORK_ITEM_WEIGHTS[category],
         weightedDeficit = deficit * weight,
-        weightedLegacy = materiallyLegacy ? deficit * weight * 0.75 : 0;
+        weightedLegacy = legacyDeficit * weight * 0.75;
       deficitScore += weightedDeficit;
       legacyScore += weightedLegacy;
       if (weightedDeficit + weightedLegacy > worstScore) {
@@ -3479,11 +3612,13 @@ var WorkstationService = {};
         worstCategory = category
       }
       categoryStatus[category] = {
-        part: part,
-        partTier: partTier,
+        parts: getInstalledParts(workstation, category),
+        slotCount: slotCount,
+        actualTotalTier: actualTotalTier,
         requiredTier: requiredTier,
+        requiredTotalTier: requiredTotalTier,
         deficit: deficit,
-        availability: availability,
+        availability: 0 < legacyDeficit ? "legacy" : "active",
         materiallyLegacy: !!materiallyLegacy,
         weight: weight
       }
@@ -3576,7 +3711,7 @@ var WorkstationService = {};
     return copyCategoryValues(null)
   }
 
-  function collectTimelineEvents(groups, items, now, type) {
+  function collectTimelineEvents(groups, items, now, type, kind) {
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
       if (!item.important) continue;
@@ -3585,9 +3720,10 @@ var WorkstationService = {};
       var eventWeek = dateToWeek(targetDate);
       "warning" === type && (eventWeek -= TIMELINE_WARNING_WEEKS);
       if (now !== eventWeek) continue;
-      var id = "workstation-" + type + "-" + eventWeek,
+      kind || (kind = "part");
+      var id = "workstation-" + kind + "-" + type + "-" + eventWeek,
         group = groups[id];
-      group || (group = groups[id] = { id: id, type: type, week: eventWeek, items: [] });
+      group || (group = groups[id] = { id: id, type: type, kind: kind, week: eventWeek, items: [] });
       group.items.push(item)
     }
   }
@@ -3613,14 +3749,10 @@ var WorkstationService = {};
     var slot = void 0 !== raw.slot ? raw.slot : fallbackSlot;
     slot = parseInt(slot, 10);
     isNaN(slot) && (slot = 0);
-    var preset = WorkstationService.getPreset(raw.presetId),
+    var chassis = WorkstationService.getChassis(raw.chassisId),
       parts = raw.parts || {},
-      normalized = WorkstationService.createWorkstationFromPreset(slot, preset.id, !0 === raw.occupied);
-    for (var i = 0; i < PART_CATEGORIES.length; i++) {
-      var category = PART_CATEGORIES[i],
-        part = WorkstationService.getPart(parts[category], category);
-      normalized.parts[category] = part.id
-    }
+      normalized = WorkstationService.createWorkstation(slot, chassis.id, null, !0 === raw.occupied);
+    normalized.parts = normalizePartsForChassis(parts, chassis);
     normalized.state = raw.state || (!0 === normalized.occupied ? "occupied" : "vacant");
     if ("occupied" === normalized.state) normalized.occupied = !0;
     if ("vacant" === normalized.state) normalized.occupied = !1;
@@ -3657,12 +3789,12 @@ var WorkstationService = {};
   function serializeWorkstation(workstation) {
     return {
       slot: workstation.slot,
-      presetId: workstation.presetId,
+      chassisId: workstation.chassisId,
       parts: {
-        cpu: workstation.parts.cpu,
-        ram: workstation.parts.ram,
-        gpu: workstation.parts.gpu,
-        storage: workstation.parts.storage
+        cpu: getPartIdList(workstation.parts.cpu),
+        ram: getPartIdList(workstation.parts.ram),
+        gpu: getPartIdList(workstation.parts.gpu),
+        storage: getPartIdList(workstation.parts.storage)
       },
       occupied: workstation.occupied,
       state: workstation.state
@@ -3674,15 +3806,119 @@ var WorkstationService = {};
     return isNaN(value) || 0 > value ? 0 : value
   }
 
-  function resolveAvailableBaselinePreset(company, targetPreset) {
-    if (!targetPreset) return WorkstationService.getDefaultPreset();
-    if (WorkstationService.isPresetActive(company, targetPreset)) return targetPreset;
+  function resolveAvailableBaselineChassis(company, targetChassis) {
+    if (!targetChassis) return WorkstationService.getDefaultChassis();
+    if (WorkstationService.isChassisActive(company, targetChassis)) return targetChassis;
     var best = null;
-    for (var i = 0; i < PRESETS.length; i++) {
-      var preset = PRESETS[i];
-      if (WorkstationService.isPresetActive(company, preset) && preset.tier <= targetPreset.tier && (!best || preset.tier > best.tier)) best = preset
+    for (var i = 0; i < CHASSIS.length; i++) {
+      var chassis = CHASSIS[i];
+      if (WorkstationService.isChassisActive(company, chassis) && chassis.tierMax <= targetChassis.tierMax && (!best || chassis.tierMax > best.tierMax)) best = chassis
     }
-    return best || WorkstationService.getDefaultPreset()
+    return best || WorkstationService.getDefaultChassis()
+  }
+
+  function getStrongerChassisId(currentChassisId, targetChassisId) {
+    var current = WorkstationService.getChassis(currentChassisId),
+      target = WorkstationService.getChassis(targetChassisId);
+    return current && current.tierMax >= target.tierMax ? current.id : target.id
+  }
+
+  function getChassisSlotCount(chassis, category) {
+    return chassis && chassis.slots && 0 < chassis.slots[category] ? chassis.slots[category] : 1
+  }
+
+  function createEmptyPartsForChassis(chassis) {
+    var parts = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        count = getChassisSlotCount(chassis, category);
+      parts[category] = [];
+      for (var index = 0; index < count; index++) parts[category].push(null)
+    }
+    return parts
+  }
+
+  function normalizePartsForChassis(rawParts, chassis) {
+    var parts = createEmptyPartsForChassis(chassis);
+    rawParts || (rawParts = {});
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        source = getPartIdList(rawParts[category]),
+        count = getChassisSlotCount(chassis, category);
+      for (var index = 0; index < count; index++) {
+        var partId = source[index],
+          part = partId ? getPartById(partId) : null;
+        parts[category][index] = part && part.category === category ? part.id : null
+      }
+    }
+    return parts
+  }
+
+  function getPartIdList(value) {
+    if (!value) return [];
+    if ("[object Array]" === Object.prototype.toString.call(value)) return value.slice();
+    return [value]
+  }
+
+  function getInstalledPartId(workstation, category, index) {
+    if (!workstation || !workstation.parts) return null;
+    var parts = getPartIdList(workstation.parts[category]);
+    return parts[index] || null
+  }
+
+  function getInstalledParts(workstation, category) {
+    var result = [],
+      ids = workstation && workstation.parts ? getPartIdList(workstation.parts[category]) : [];
+    for (var i = 0; i < ids.length; i++) {
+      var part = ids[i] ? getPartById(ids[i]) : null;
+      part && result.push(part)
+    }
+    return result
+  }
+
+  function getPartById(partId) {
+    return PARTS.first(function(item) { return item.id === partId }) || null
+  }
+
+  function getInstalledTierTotal(workstation, category) {
+    var parts = getInstalledParts(workstation, category),
+      total = 0;
+    for (var i = 0; i < parts.length; i++) total += parts[i].tier || 0;
+    return total
+  }
+
+  function getLegacyDeficit(company, workstation, category, requiredTier) {
+    var parts = getInstalledParts(workstation, category),
+      deficit = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      "discontinued" === WorkstationService.getAvailabilityStatus(company, part) && 2 <= requiredTier - part.tier && (deficit += requiredTier - part.tier)
+    }
+    return deficit
+  }
+
+  function enrichPartVendors() {
+    for (var i = 0; i < PARTS.length; i++) {
+      var part = PARTS[i];
+      if (part.vendor) continue;
+      part.vendor = inferVendor(part)
+    }
+  }
+
+  function inferVendor(part) {
+    if (!part || !part.name) return "Generic";
+    if (0 === part.id.indexOf("cpu-amd") || -1 !== part.name.indexOf("AMD") || -1 !== part.name.indexOf("Athlon") || -1 !== part.name.indexOf("Ryzen")) return "AMD";
+    if ("cpu" === part.category) return "Intel";
+    if (-1 !== part.name.indexOf("Kingston")) return "Kingston";
+    if (-1 !== part.name.indexOf("Corsair")) return "Corsair";
+    if ("ram" === part.category) return "Crucial";
+    if (-1 !== part.name.indexOf("3dfx")) return "3dfx";
+    if (-1 !== part.name.indexOf("ATI") || -1 !== part.name.indexOf("Radeon")) return "AMD/ATI";
+    if ("gpu" === part.category) return "NVIDIA";
+    if (-1 !== part.name.indexOf("Samsung")) return "Samsung";
+    if (-1 !== part.name.indexOf("Western")) return "Western Digital";
+    if ("storage" === part.category) return "Seagate";
+    return "Generic"
   }
 
   function getCompanyWeek(company) {
@@ -5530,7 +5766,8 @@ var Media = {};
   Media.createWorkstationTimelineNotification = function(event) {
     var names = event.items.map(function(item) { return item.name }),
       text;
-    if ("release" === event.type) text = 1 === names.length ? "A new workstation hardware generation is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names[0]) : "New workstation hardware is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names.join(", "));
+    if ("chassis" === event.kind) text = "release" === event.type ? (1 === names.length ? "A new Workstation Chassis is now available: {0}. Check the Workstation shop for expansion options.".localize().format(names[0]) : "New Workstation Chassis options are now available: {0}. Check the Workstation shop for expansion options.".localize().format(names.join(", "))) : (1 === names.length ? "{0} will leave the Workstation shop in two months. Existing Workstations will keep working.".localize().format(names[0]) : "Several Workstation Chassis options will leave the shop in two months: {0}. Existing Workstations will keep working.".localize().format(names.join(", ")));
+    else if ("release" === event.type) text = 1 === names.length ? "A new workstation hardware generation is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names[0]) : "New workstation hardware is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names.join(", "));
     else text = 1 === names.length ? "{0} will leave the Workstation shop in two months. Installed legacy hardware will keep working, but it will no longer be sold.".localize().format(names[0]) : "Several important workstation options will leave the shop in two months: {0}. Installed legacy hardware will keep working, but they will no longer be sold.".localize().format(names.join(", "));
     return new Notification("Hardware News".localize("heading"), text, { type: NotificationType.IndustryNews, previewImage: "./images/workstation/icon_workstation.svg" })
   };
@@ -14118,24 +14355,24 @@ var UI = {};
     }
   };
   var selectedWorkstationSlot = 0,
-    selectedWorkstationPreset = null;
+    selectedWorkstationChassis = null;
   UI.showBuyWorkstationWindow = function(slot) {
     if (!UI.isStaffSearchInProgress()) {
       selectedWorkstationSlot = slot;
-      selectedWorkstationPreset = null;
+      selectedWorkstationChassis = null;
       var dialog = $("#buyWorkstationDialog"),
         container = dialog.find(".workstationPresetList"),
-        presets = WorkstationService.getAvailablePresets(GameManager.company);
+        chassisList = WorkstationService.getActiveChassis(GameManager.company);
       container.empty();
-      for (var i = 0; i < presets.length; i++) container.append(createWorkstationPresetItem(presets[i]));
-      presets.length && selectWorkstationPreset(presets[0]);
+      for (var i = 0; i < chassisList.length; i++) container.append(createWorkstationChassisItem(chassisList[i]));
+      chassisList.length && selectWorkstationChassis(chassisList[0]);
       dialog.find(".okButton").clickExcl(confirmWorkstationPurchase);
       UI.showModalContent("#buyWorkstationDialog", { close: !0, onOpen: function() { updateWorkstationCostLabel() } })
     }
   };
   function confirmWorkstationPurchase() {
-    if (!selectedWorkstationPreset) return;
-    var result = WorkstationService.purchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
+    if (!selectedWorkstationChassis) return;
+    var result = WorkstationService.purchaseChassisForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id);
     if (!result.ok) $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
     else {
       UI.closeModal();
@@ -14143,34 +14380,40 @@ var UI = {};
       VisualsManager.refreshHiringButtons()
     }
   }
-  function createWorkstationPresetItem(preset) {
+  function createWorkstationChassisItem(chassis) {
+    var preset = WorkstationService.getDefaultPresetForChassis(chassis.id),
+      presetParts = getPresetPartSummary(preset);
     var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
-    name = $('<div class="workstationPresetName"></div>').text(preset.name.localize()),
-    description = $('<div class="workstationPresetDescription"></div>').text((preset.description || "").localize()),
-      status = $('<div class="workstationPresetStatus"></div>').text(WorkstationService.getAvailabilityLabel(GameManager.company, preset, !1)),
-      cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
+    name = $('<div class="workstationPresetName"></div>').text(chassis.name.localize()),
+    description = $('<div class="workstationPresetDescription"></div>').text((chassis.description || "").localize()),
+      status = $('<div class="workstationPresetStatus"></div>').text(WorkstationService.getAvailabilityLabel(GameManager.company, chassis, !1)),
+      slotSummary = $('<div class="workstationPresetDescription"></div>').text("Slots: CPU {0}, RAM {1}, GPU {2}, Storage {3} | Max tier {4}".localize("workstation chassis").format(chassis.slots.cpu, chassis.slots.ram, chassis.slots.gpu, chassis.slots.storage, chassis.tierMax)),
+      presetSummary = $('<div class="workstationPresetDescription"></div>').text("Includes: {0}".localize("workstation chassis").format(presetParts)),
+      cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(chassis.cost));
     item.addClass("workstationStatusActive");
     item.append(name);
     item.append(status);
     item.append(description);
+    item.append(slotSummary);
+    item.append(presetSummary);
     item.append(cost);
-    item.clickExcl(function() { selectWorkstationPreset(preset) });
-    item.data("presetId", preset.id);
+    item.clickExcl(function() { selectWorkstationChassis(chassis) });
+    item.data("chassisId", chassis.id);
     return item
   }
-  function selectWorkstationPreset(preset) {
-    selectedWorkstationPreset = preset;
+  function selectWorkstationChassis(chassis) {
+    selectedWorkstationChassis = chassis;
     var dialog = $("#buyWorkstationDialog");
     dialog.find(".workstationPresetItem").removeClass("selectedFeature");
-    dialog.find(".workstationPresetItem").each(function() { $(this).data("presetId") === preset.id && $(this).addClass("selectedFeature") });
+    dialog.find(".workstationPresetItem").each(function() { $(this).data("chassisId") === chassis.id && $(this).addClass("selectedFeature") });
     updateWorkstationCostLabel()
   }
   function updateWorkstationCostLabel() {
-    if (selectedWorkstationPreset) {
+    if (selectedWorkstationChassis) {
       var modal = $(".simplemodal-data"),
         costLabel = modal.find(".windowCostLabel"),
-        result = WorkstationService.canPurchasePresetForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationPreset.id);
-      UI.maxFont(void 0, costLabel, 20, "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationPreset.cost)));
+        result = WorkstationService.canPurchaseChassisForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id);
+      UI.maxFont(void 0, costLabel, 20, "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationChassis.cost)));
       costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
     }
   }
@@ -14181,12 +14424,14 @@ var UI = {};
     selectedWorkstationUpgrade = null;
     var dialog = $("#workstationDialog");
     renderWorkstationDetail(dialog);
+    ensureUpgradeAllStaffButton(dialog);
     dialog.find(".okButton").clickExcl(confirmWorkstationUpgrade);
+    dialog.find(".workstationUpgradeAllButton").clickExcl(confirmWorkstationUpgradeAllStaff);
     UI.showModalContent("#workstationDialog", { close: !0, onOpen: function() { updateWorkstationUpgradeCostLabel() } })
   };
   function confirmWorkstationUpgrade() {
     if (!selectedWorkstationUpgrade) return;
-    var result = WorkstationService.upgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId);
+    var result = WorkstationService.upgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId, selectedWorkstationUpgrade.partIndex);
     if (!result.ok) {
       $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
       updateWorkstationUpgradeCostLabel()
@@ -14195,6 +14440,21 @@ var UI = {};
       renderWorkstationDetail($(".simplemodal-data"));
       updateWorkstationUpgradeCostLabel("Upgraded".localize())
     }
+  }
+  function confirmWorkstationUpgradeAllStaff() {
+    if (!selectedWorkstationUpgrade) return;
+    var result = WorkstationService.upgradePartForAllStaff(GameManager.company, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId, selectedWorkstationUpgrade.partIndex);
+    if (!result.ok) {
+      $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
+      updateWorkstationUpgradeCostLabel()
+    } else {
+      renderWorkstationDetail($(".simplemodal-data"));
+      updateWorkstationUpgradeCostLabel("Upgraded {0} staff Workstations".localize("workstation upgrade all").format(result.upgraded.length))
+    }
+  }
+  function ensureUpgradeAllStaffButton(dialog) {
+    var wrapper = dialog.find(".okButtonWrapper");
+    wrapper.find(".workstationUpgradeAllButton").length || wrapper.append($('<div class="workstationUpgradeAllButton selectorButton windowMainActionButton orangeButton workstationActionButton" title="ll:{Upgrade all staff}"></div>').text("Upgrade all staff".localize("button")))
   }
   function renderWorkstationDetail(dialog) {
     var workstation = WorkstationService.getWorkstation(GameManager.company, selectedWorkstationDetailSlot),
@@ -14207,50 +14467,78 @@ var UI = {};
       container.append($('<div class="workstationEmptyMessage"></div>').text("No Workstation installed.".localize()));
       return
     }
-    maintenanceLabel.text("Expected maintenance: {0} per month".localize().format(UI.getShortNumberString(WorkstationService.getMonthlyMaintenanceForSlot(GameManager.company, selectedWorkstationDetailSlot))));
+    var chassis = WorkstationService.getChassis(workstation.chassisId);
+    maintenanceLabel.text("{0} | slots CPU {1}, RAM {2}, GPU {3}, Storage {4} | max tier {5} | {6} per month".localize("workstation detail").format(chassis.name.localize(), chassis.slots.cpu, chassis.slots.ram, chassis.slots.gpu, chassis.slots.storage, chassis.tierMax, UI.getShortNumberString(WorkstationService.getMonthlyMaintenanceForSlot(GameManager.company, selectedWorkstationDetailSlot))));
     var categories = WorkstationService.getPartCategories();
     for (var i = 0; i < categories.length; i++) container.append(createWorkstationPartCategory(workstation, categories[i]))
   }
   function createWorkstationPartCategory(workstation, category) {
-    var currentPart = WorkstationService.getPart(workstation.parts[category], category),
-      status = WorkstationService.getInstalledPartStatus(GameManager.company, selectedWorkstationDetailSlot, category),
+    var chassis = WorkstationService.getChassis(workstation.chassisId),
+      count = chassis.slots[category] || 1,
       item = $('<div class="workstationPartCategory"></div>'),
       header = $('<div class="workstationPartHeader"></div>'),
       icon = $('<img class="workstationPartIcon" />'),
-      title = $('<div class="workstationPartTitle"></div>'),
-      current = $('<div class="workstationCurrentPart"></div>'),
-      state = $('<div class="workstationPartStatus"></div>').text(status.label),
-      upgrades = $('<div class="workstationUpgradeList"></div>'),
-      parts = WorkstationService.getAvailableUpgradeParts(GameManager.company, selectedWorkstationDetailSlot, category);
-    item.addClass("workstationStatus" + ("discontinued" === status.status ? "Discontinued" : "Active"));
+      title = $('<div class="workstationPartTitle"></div>');
     icon.attr("src", WorkstationService.getCategoryIcon(category));
-    title.text(WorkstationService.getCategoryLabel(category));
-    current.text(currentPart ? currentPart.name.localize() : "");
+    title.text("{0} ({1})".format(WorkstationService.getCategoryLabel(category), count));
     header.append(icon);
     header.append(title);
-    header.append(current);
-    header.append(state);
     item.append(header);
-    for (var i = 0; i < parts.length; i++) upgrades.append(createWorkstationUpgradeItem(category, currentPart, parts[i]));
-    parts.length || upgrades.append($('<div class="workstationNoUpgrade"></div>').text("No upgrades available".localize()));
-    item.append(upgrades);
+    for (var i = 0; i < count; i++) item.append(createWorkstationPartSlot(workstation, category, i));
     return item
   }
-  function createWorkstationUpgradeItem(category, currentPart, part) {
+  function createWorkstationPartSlot(workstation, category, partIndex) {
+    var partIds = getUiPartList(workstation.parts[category]),
+      partId = partIds[partIndex],
+      currentPart = partId ? WorkstationService.getPart(partId, category) : null,
+      status = currentPart ? WorkstationService.getAvailabilityStatus(GameManager.company, currentPart) : "empty",
+      slot = $('<div class="workstationPartSlot"></div>'),
+      current = $('<div class="workstationCurrentPart"></div>'),
+      state = $('<div class="workstationPartStatus"></div>'),
+      upgrades = $('<div class="workstationUpgradeList"></div>');
+    slot.addClass("workstationStatus" + ("discontinued" === status ? "Discontinued" : "Active"));
+    current.text("{0} #{1}: {2}".format(WorkstationService.getCategoryLabel(category), partIndex + 1, currentPart ? currentPart.name.localize() : "Empty".localize("workstation part slot")));
+    state.text(currentPart ? WorkstationService.getAvailabilityLabel(GameManager.company, currentPart, !0) : "Empty slot".localize("workstation part slot"));
+    slot.append(current);
+    slot.append(state);
+    appendWorkstationVendorUpgrades(upgrades, category, partIndex, currentPart);
+    slot.append(upgrades);
+    return slot
+  }
+  function appendWorkstationVendorUpgrades(container, category, partIndex, currentPart) {
+    var vendors = WorkstationService.getVendorsByCategory(category),
+      hasParts = !1;
+    for (var i = 0; i < vendors.length; i++) {
+      var vendor = vendors[i],
+        parts = WorkstationService.getAvailableUpgradeParts(GameManager.company, selectedWorkstationDetailSlot, category, partIndex).filter(function(part) { return part.vendor === vendor });
+      if (!parts.length) continue;
+      hasParts = !0;
+      var group = $('<div class="workstationVendorGroup"></div>'),
+        title = $('<div class="workstationVendorTitle"></div>').text(vendor);
+      group.append(title);
+      for (var j = 0; j < parts.length; j++) group.append(createWorkstationUpgradeItem(category, partIndex, currentPart, parts[j]));
+      container.append(group)
+    }
+    hasParts || container.append($('<div class="workstationNoUpgrade"></div>').text("No upgrades available".localize()))
+  }
+  function createWorkstationUpgradeItem(category, partIndex, currentPart, part) {
     var item = $('<div class="selectableGameFeatureItem workstationUpgradeItem"></div>'),
       name = $('<div class="workstationUpgradeName"></div>').text(part.name.localize()),
+      meta = $('<div class="workstationUpgradeMeta"></div>').text("Tier {0} · {1}".localize("workstation part meta").format(part.tier, part.vendor)),
       cost = $('<div class="workstationUpgradeCost"></div>').text(UI.getShortNumberString(part.cost || 0)),
       resale = $('<div class="workstationUpgradeResale"></div>').text("Resale {0}".localize().format(UI.getShortNumberString(WorkstationService.getPartResaleValue(currentPart)))),
       net = $('<div class="workstationUpgradeNet"></div>').text("Net {0}".localize().format(UI.getShortNumberString(Math.max(0, (part.cost || 0) - WorkstationService.getPartResaleValue(currentPart)))));
     item.append(name);
+    item.append(meta);
     item.append(cost);
     item.append(resale);
     item.append(net);
     item.data("category", category);
+    item.data("partIndex", partIndex);
     item.data("partId", part.id);
-    selectedWorkstationUpgrade && selectedWorkstationUpgrade.category === category && selectedWorkstationUpgrade.partId === part.id && item.addClass("selectedFeature");
+    selectedWorkstationUpgrade && selectedWorkstationUpgrade.category === category && selectedWorkstationUpgrade.partIndex === partIndex && selectedWorkstationUpgrade.partId === part.id && item.addClass("selectedFeature");
     item.clickExcl(function() {
-      selectedWorkstationUpgrade = { category: category, partId: part.id };
+      selectedWorkstationUpgrade = { category: category, partIndex: partIndex, partId: part.id };
       var dialog = $(".simplemodal-data");
       dialog.find(".workstationUpgradeItem").removeClass("selectedFeature");
       item.addClass("selectedFeature");
@@ -14271,9 +14559,28 @@ var UI = {};
       costLabel.removeClass("red");
       return
     }
-    var result = WorkstationService.canUpgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId);
+    var result = WorkstationService.canUpgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId, selectedWorkstationUpgrade.partIndex);
     UI.maxFont(void 0, costLabel, 18, "New: {0} | Resale: {1} | Net: {2}".localize().format(UI.getShortNumberString(result.newCost), UI.getShortNumberString(result.resaleValue), UI.getShortNumberString(result.netCost)));
     costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
+  }
+  function getPresetPartSummary(preset) {
+    if (!preset || !preset.parts) return "";
+    var categories = WorkstationService.getPartCategories(),
+      names = [];
+    for (var i = 0; i < categories.length; i++) {
+      var category = categories[i],
+        partIds = getUiPartList(preset.parts[category]);
+      for (var j = 0; j < partIds.length; j++) {
+        var part = WorkstationService.getPart(partIds[j], category);
+        part && names.push(part.name.localize())
+      }
+    }
+    return names.join(", ")
+  }
+  function getUiPartList(value) {
+    if (!value) return [];
+    if ("[object Array]" === Object.prototype.toString.call(value)) return value.slice();
+    return [value]
   }
   // Một ô bộ lọc bài test — chỉ chọn được tối đa MỘT (bấm lại = bỏ chọn).
   var createFilterItem = function(test) {
@@ -20746,7 +21053,7 @@ var LevelCalculator = {};
 })();
 
 /**
- * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v9) từng bước:
+ * SavegameMigrator — nâng cấp save cũ lên format hiện tại (v1 → v10) từng bước:
  *   v1→2: vá save bản preview (merge company mặc định, đổi mission "finishing"
  *          thành "BugFixing", reset bug game đang dev, cảnh báo người chơi).
  *   v2→3: hoàn tiền console project bị kẹt do bug; dọn notification
@@ -20758,6 +21065,7 @@ var LevelCalculator = {};
  *   v6→7: licencedPlatforms custom: ghg7/ghg8 → genreWeightings/audienceWeightings.
  *   v7→8: chỉ ghi lịch sử nâng cấp.
  *   v8→9: thêm Workstation theo slot vào Company.
+ *   v9→10: chuẩn hoá Workstation sang Chassis + Preset bundle mặc định.
  * Mỗi bước đều ghi upgradeHistory (from/to, app-version, ngày).
  *
  * Global: `SavegameMigrator`.
@@ -20823,6 +21131,7 @@ var SavegameMigrator = {};
       recordUpgrade(data, 6, 7);
       data.version = 7 } 7 == data.version && (recordUpgrade(data, 7, 8), data.version = 8);
     8 == data.version && (WorkstationService.migrateCompanySave(data.company), recordUpgrade(data, 8, 9), data.version = 9);
+    9 == data.version && (WorkstationService.migrateCompanySave(data.company), recordUpgrade(data, 9, 10), data.version = 10);
     if (data.version != GameManager.VERSION) throw "unable to load game - could not upgrade to latest file version";
     return data
   };

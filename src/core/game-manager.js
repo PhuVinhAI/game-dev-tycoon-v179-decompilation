@@ -4,7 +4,7 @@
  * → PickWorkItems → ExecuteWorkItems → ReleaseGame → Idle), save/load slot,
  * research/training/engine/contract, pause/resume, tốc độ game, game over.
  *
- * Global: `GameManager` (VERSION 9 = version format save hiện tại).
+ * Global: `GameManager` (VERSION 10 = version format save hiện tại).
  *
  * CẢNH BÁO FORMAT SAVE: object ghi trong save() (gameTime, timeModifier, state,
  * currentResearches, missionXP, featureXP…) + header slot là format save game.
@@ -14,7 +14,7 @@
  * Research, Training, DataStore, SavegameMigrator, UI, VisualsManager,
  * CanvasManager, createjs, TechTycoon (mod API events).
  */
-var GameManager = { VERSION: 9 };
+var GameManager = { VERSION: 10 };
 (function() {
   // Khởi tạo trạng thái runtime từ object save đã parse (sau khi migrate version).
   // onSuccess/onError: callback cho flow load. QUIRK gốc: tham số data bị gán đè

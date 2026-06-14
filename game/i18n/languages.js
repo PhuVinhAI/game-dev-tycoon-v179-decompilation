@@ -1,7 +1,6 @@
 var Languages = {};
 (function(){
 // arsa localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["arsa"] = {
   "values": [
     {
@@ -7195,7 +7194,6 @@ Languages["arsa"] = {
   ]
 };
 // cs localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["cs"] = {
   "values": [
     {
@@ -14467,7 +14465,6 @@ Languages["cs"] = {
 Languages["cs_topContributors"] = "Ladislav Maksoud 'Aladalar',  Michal Kalaš 'Khalashnikovf'";
 Languages["cs_qualityAssurance"] = "Michal Kalaš 'Khalashnikovf'";
 // de localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["de"] = {
   "values": [
     {
@@ -21753,7 +21750,6 @@ Languages["de_moderators"] = "Christoph 'Hyphon' Thißen, Daniel Klug";
 Languages["de_topContributors"] = "Marcel 'GDI121' Ruckpaul, Dennis 'butzen' Bautz, Maximilian 'wiedemax' Wiedemann, Christine E.";
 Languages["de_qualityAssurance"] = "Maria Roeckmann";
 // el localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["el"] = {
   "values": [
     {
@@ -28921,7 +28917,6 @@ Languages["el"] = {
 Languages["el_moderators"] = "Jim Iliadis";
 Languages["el_topContributors"] = "Jim Iliadis";
 // es localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["es"] = {
   "values": [
     {
@@ -36089,7 +36084,6 @@ Languages["es_moderators"] = "Fernando Belaza, Julián Cárdenas";
 Languages["es_topContributors"] = "Santiago Comesaña, Pau Cortés, Alberto Fernandez, Leonardo Flores, Angel Fuenmayor, Aritz Lacruz, larsaliknt, Jensen Mike Noble, Carlos Moreno, Yago Rosa, Vadin Villota";
 Languages["es_qualityAssurance"] = "Antonio Bailén, Jaime A. Arenas";
 // fr localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["fr"] = {
   "values": [
     {
@@ -43365,7 +43359,6 @@ Languages["fr"] = {
 Languages["fr_moderators"] = "Toxicat, Pascal Desmesttre, Valentin Provost";
 Languages["fr_topContributors"] = "Lionel Miller, Nicolas Crignon, TontonL";
 // hu localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["hu"] = {
   "values": [
     {
@@ -50446,7 +50439,6 @@ Languages["hu"] = {
   ]
 };
 // it localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["it"] = {
   "values": [
     {
@@ -57528,7 +57520,6 @@ Languages["it"] = {
 Languages["it_moderators"] = "Dario Gulotta 'DarioZ'";
 Languages["it_topContributors"] = "Emanuele Quarello 'Moses'";
 // ko localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["ko"] = {
   "values": [
     {
@@ -64816,7 +64807,6 @@ Languages["ko"] = {
 };
 Languages["ko_topContributors"] = "ricemaster87";
 // nl localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["nl"] = {
   "values": [
     {
@@ -71919,7 +71909,6 @@ Languages["nl"] = {
 Languages["nl_moderators"] = "Line Liar 'Matthijs', Jay Cheetah";
 Languages["nl_topContributors"] = "Tom H";
 // pl localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["pl"] = {
   "values": [
     {
@@ -79097,7 +79086,6 @@ Languages["pl"] = {
   ]
 };
 // ptbr localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["ptbr"] = {
   "values": [
     {
@@ -86368,7 +86356,6 @@ Languages["ptbr"] = {
 Languages["ptbr_moderators"] = "Guilherme Santos, Alexandre Maier, Vitor G. Vellozo, Antônio Lucas Araújo";
 Languages["ptbr_topContributors"] = "Guilherme Souza, Carlos Augusto Barbosa, Dimie Lannes";
 // ru localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["ru"] = {
   "values": [
     {
@@ -93451,7 +93438,6 @@ Languages["ru"] = {
 Languages["ru_moderators"] = "Andrew Uvarov (Stormbird)";
 Languages["ru_qualityAssurance"] = "Andrew Uvarov (Stormbird)";
 // sv localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["sv"] = {
   "values": [
     {
@@ -100748,7 +100734,6 @@ Languages["sv"] = {
 Languages["sv_moderators"] = "Viktor Bengtsson, Samuel Hjorth";
 Languages["sv_topContributors"] = "Christopher Vaks, Elin Lundbäck";
 // tr localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["tr"] = {
   "values": [
     {
@@ -107917,7 +107902,6 @@ Languages["tr_topContributors"] = "Baha Acur, Cenk Korkmaz, Fırat Dönmezer, Me
 Languages["tr_moderators"] = "Yiğit Tatlıpınar from Turkce-Oyun";
 Languages["tr_qualityAssurance"] = "Yiğit Tatlıpınar from Turkce-Oyun";
 // uk localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["uk"] = {
   "values": [
     {
@@ -115190,7 +115174,6 @@ Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavo
 Languages["uk_moderators"] = "Oleksandr Shpalerchuk 'Chester', Stanislav Boiko 'Deluxeman', Vladyslav Yushka 'MrChicagogogo'";
 Languages["uk_qualityAssurance"] = "Roman Salomatin 'Zorelit', Olha Toms 'Astra', Inga Yushka 'LadyChicagogogo', 'PTAmoyensis'";
 // vi localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["vi"] = {
   "values": [
     {
@@ -123023,7 +123006,6 @@ Languages["vi"] = {
   ]
 };
 // zhcn localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["zhcn"] = {
   "values": [
     {

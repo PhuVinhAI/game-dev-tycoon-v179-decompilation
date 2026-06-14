@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Timeline phần cứng Workstation, shop và news', () => {
-  it('catalog có đủ HardwarePart theo CPU/RAM/GPU/Storage và WorkstationPreset theo tier rõ ràng', () => {
+  it('catalog có đủ HardwarePart, Chassis và WorkstationPreset bundle rõ ràng', () => {
     const ctx = loadWorkstationServiceRuntime();
 
-    expect(ctx.WorkstationService.getAllParts()).toHaveLength(48);
+    expect(ctx.WorkstationService.getAllParts()).toHaveLength(80);
+    expect(ctx.WorkstationService.getAllChassis()).toHaveLength(9);
     expect(ctx.WorkstationService.getAllPresets()).toHaveLength(9);
 
     expect(
@@ -14,10 +15,10 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
         ctx.WorkstationService.getAllParts().filter((part) => part.category === category).length,
       ])
     ).toEqual([
-      ['cpu', 12],
-      ['ram', 12],
-      ['gpu', 12],
-      ['storage', 12],
+      ['cpu', 20],
+      ['ram', 20],
+      ['gpu', 20],
+      ['storage', 20],
     ]);
 
     ctx.WorkstationService.getAllParts().forEach((part) => {
@@ -26,42 +27,52 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
       expect(part.tier).toBeGreaterThan(0);
     });
     ctx.WorkstationService.getAllPresets().forEach((preset) => {
-      expect(preset.release).toBeTruthy();
-      expect(preset.discontinue).toBeTruthy();
-      expect(preset.tier).toBeGreaterThan(0);
-      expect(preset.parts).toEqual(
+      expect(preset.chassisId).toBeTruthy();
+      ctx.WorkstationService.getPartCategories().forEach((category) => {
+        expect(Array.isArray(preset.parts[category])).toBe(true);
+        expect(preset.parts[category].length).toBeGreaterThan(0);
+      });
+    });
+    ctx.WorkstationService.getAllChassis().forEach((chassis) => {
+      expect(chassis.release).toBeTruthy();
+      expect(chassis.discontinue).toBeTruthy();
+      expect(chassis.tierMax).toBeGreaterThan(0);
+      expect(chassis.slots).toEqual(
         expect.objectContaining({
-          cpu: expect.any(String),
-          ram: expect.any(String),
-          gpu: expect.any(String),
-          storage: expect.any(String),
+          cpu: expect.any(Number),
+          ram: expect.any(Number),
+          gpu: expect.any(Number),
+          storage: expect.any(Number),
         })
       );
     });
   });
 
-  it('shop chỉ list part/preset active tại ngày hiện tại và không tạo historical catalog', () => {
+  it('shop chỉ list part/Chassis active tại ngày hiện tại và không tạo historical catalog', () => {
     const ctx = loadWorkstationServiceRuntime();
     const year1 = createCompanyAtWeek(0);
     const year7 = createCompanyAtDate(7, 1, 1);
     const year15 = createCompanyAtDate(15, 1, 1);
+    year15.currentLevel = 3;
 
     expect(ctx.WorkstationService.getAvailableParts(year1, 'cpu').map((part) => part.id)).toEqual([
       'cpu-basic-1',
     ]);
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).toEqual([
       'cpu-486dx-66',
+      'cpu-am386dx-40',
     ]);
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).not.toContain('cpu-basic-1');
     expect(ctx.WorkstationService.getAvailableParts(year7, 'cpu').map((part) => part.id)).not.toContain('cpu-pentium-100');
-    expect(ctx.WorkstationService.getAvailablePresets(year7).map((preset) => preset.id)).toEqual([
-      'balanced-office-pc',
+    expect(ctx.WorkstationService.getActiveChassis(year7).map((chassis) => chassis.id)).toEqual([
+      'balanced-office-chassis',
     ]);
     expect(ctx.WorkstationService.getAvailableParts(year15, 'cpu').map((part) => part.id)).toEqual([
       'cpu-athlon-1ghz',
+      'cpu-pentium-iii-600',
     ]);
-    expect(ctx.WorkstationService.getAvailablePresets(year15).map((preset) => preset.id)).toEqual([
-      'internet-era-workstation',
+    expect(ctx.WorkstationService.getActiveChassis(year15).map((chassis) => chassis.id)).toEqual([
+      'internet-era-chassis',
     ]);
 
     expect(ctx.WorkstationService.getHistoricalParts).toBeUndefined();
@@ -77,7 +88,7 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
       0: createSavedWorkstation(0, 'occupied'),
       1: {
         slot: 1,
-        presetId: 'starter-office-pc',
+        chassisId: 'basic-office-chassis',
         parts: {
           cpu: 'cpu-pentium-ii-300',
           ram: 'ram-128mb-sdram',
@@ -91,14 +102,14 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
 
     const loaded = ctx.Company.load(save);
 
-    expect(loaded.workstations[1].parts.cpu).toBe('cpu-pentium-ii-300');
+    expect(loaded.workstations[1].parts.cpu[0]).toBe('cpu-pentium-ii-300');
     expect(ctx.WorkstationService.getAvailableParts(loaded, 'cpu').map((part) => part.id)).not.toContain('cpu-pentium-ii-300');
     expect(ctx.WorkstationService.getInstalledPartStatus(loaded, 1, 'cpu')).toMatchObject({
       status: 'discontinued',
       label: 'Discontinued · Legacy installed',
     });
     expect(ctx.WorkstationService.hasLegacyInstalledParts(loaded, 1)).toBe(true);
-    expect(loaded.save().workstations[1].parts.cpu).toBe('cpu-pentium-ii-300');
+    expect(loaded.save().workstations[1].parts.cpu[0]).toBe('cpu-pentium-ii-300');
   });
 
   it('UI detail phân biệt active, discontinued và legacy installed rõ ràng', () => {
@@ -113,11 +124,11 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
       0: createSavedWorkstation(0, 'occupied'),
       1: {
         slot: 1,
-        presetId: 'starter-office-pc',
+        chassisId: 'internet-era-chassis',
         parts: {
           cpu: 'cpu-pentium-ii-300',
           ram: 'ram-128mb-sdram',
-          gpu: 'gpu-geforce-256',
+          gpu: ['gpu-geforce-256', null],
           storage: 'storage-20gb-ide',
         },
         occupied: true,
@@ -130,15 +141,25 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     expect(dom.findAll('.workstationPartStatus').map((entry) => entry.textValue)).toEqual([
       'Discontinued · Legacy installed',
       'Discontinued · Legacy installed',
+      'Empty slot',
       'Discontinued · Legacy installed',
+      'Empty slot',
       'Discontinued · Legacy installed',
     ]);
     expect(dom.findAll('.workstationStatusDiscontinued')).toHaveLength(4);
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
+      'cpu-pentium-iii-600',
       'cpu-athlon-1ghz',
       'ram-256mb-pc100',
+      'ram-512mb-kingston-pc133',
+      'ram-256mb-pc100',
+      'ram-512mb-kingston-pc133',
       'gpu-radeon-9700-pro',
+      'gpu-radeon-7500',
+      'gpu-radeon-9700-pro',
+      'gpu-radeon-7500',
       'storage-80gb-ide',
+      'storage-wd-caviar-120gb',
     ]);
   });
 
@@ -147,26 +168,28 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     const releaseCompany = createCompanyAtDate(5, 1, 1);
     const releaseNews = ctx.Media.getWorkstationTimelineNotifications(releaseCompany);
 
-    expect(releaseNews).toHaveLength(1);
+    expect(releaseNews).toHaveLength(2);
     expect(releaseNews[0]).toMatchObject({
       header: 'Hardware News',
       type: 'IndustryNews',
     });
-    expect(releaseNews[0].text).toContain('Intel 486DX-66');
-    expect(releaseNews[0].text).toContain('8 MB Fast Page RAM');
-    expect(releaseNews[0].text).toContain('SVGA 1 MB');
-    expect(releaseNews[0].text).toContain('540 MB HDD');
+    expect(releaseNews.some((news) => news.text.includes('Balanced Office Chassis'))).toBe(true);
+    const partNews = releaseNews.find((news) => news.text.includes('Intel 486DX-66'));
+    expect(partNews.text).toContain('8 MB Fast Page RAM');
+    expect(partNews.text).toContain('SVGA 1 MB');
+    expect(partNews.text).toContain('540 MB HDD');
 
     const noDuplicate = ctx.Media.getWorkstationTimelineNotifications(releaseCompany);
     expect(noDuplicate).toEqual([]);
 
     const warningCompany = createCompanyAtWeek(weekFromDate(9, 1, 1) - ctx.WorkstationService.TIMELINE_WARNING_WEEKS);
     const warningNews = ctx.Media.getWorkstationTimelineNotifications(warningCompany);
-    expect(warningNews).toHaveLength(1);
-    expect(warningNews[0].text).toContain('two months');
-    expect(warningNews[0].text).toContain('Intel 486DX-66');
-    expect(warningNews[0].text).toContain('8 MB Fast Page RAM');
-    expect(warningNews[0].text).toContain('SVGA 1 MB');
+    expect(warningNews).toHaveLength(2);
+    expect(warningNews.some((news) => news.text.includes('two months'))).toBe(true);
+    expect(warningNews.some((news) => news.text.includes('Balanced Office Chassis'))).toBe(true);
+    const partWarning = warningNews.find((news) => news.text.includes('Intel 486DX-66'));
+    expect(partWarning.text).toContain('8 MB Fast Page RAM');
+    expect(partWarning.text).toContain('SVGA 1 MB');
   });
 });
 
@@ -413,12 +436,12 @@ function createStaffSave(id, name, slot) {
 function createSavedWorkstation(slot, state) {
   return {
     slot,
-    presetId: 'starter-office-pc',
+    chassisId: 'basic-office-chassis',
     parts: {
-      cpu: 'cpu-basic-1',
-      ram: 'ram-basic-1',
-      gpu: 'gpu-basic-1',
-      storage: 'storage-basic-1',
+      cpu: ['cpu-basic-1'],
+      ram: ['ram-basic-1'],
+      gpu: ['gpu-basic-1'],
+      storage: ['storage-basic-1'],
     },
     occupied: state === 'occupied',
     state,

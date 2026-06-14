@@ -2341,6 +2341,7 @@ body {
 .workstationCurrentPart {
   margin-top: 2px;
   font-size: 10pt;
+  font-weight: bold;
 }
 
 .workstationPartStatus {
@@ -2380,9 +2381,27 @@ body {
   margin-top: 6px;
 }
 
+.workstationPartSlot {
+  margin-top: 8px;
+  padding: 7px 8px;
+  border-top: 1px solid #d8e2e7;
+}
+
+.workstationVendorGroup {
+  margin-top: 6px;
+}
+
+.workstationVendorTitle {
+  margin: 2px 0 4px 0;
+  color: #4d6875;
+  font-size: 8pt;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
 .workstationUpgradeItem {
   position: relative;
-  min-height: 34px;
+  min-height: 42px;
   margin: 4px 0;
   padding: 6px 220px 6px 10px;
   text-align: left;
@@ -2390,6 +2409,12 @@ body {
 
 .workstationUpgradeName {
   font-weight: bold;
+}
+
+.workstationUpgradeMeta {
+  margin-top: 2px;
+  color: #667;
+  font-size: 8pt;
 }
 
 .workstationUpgradeCost,

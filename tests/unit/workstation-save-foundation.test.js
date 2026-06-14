@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Nền save Workstation', () => {
@@ -10,15 +10,10 @@ describe('Nền save Workstation', () => {
 
     expect(company.workstations[0]).toMatchObject({
       slot: 0,
-      presetId: 'starter-office-pc',
+      chassisId: 'basic-office-chassis',
       occupied: true,
       state: 'occupied',
-      parts: {
-        cpu: 'cpu-basic-1',
-        ram: 'ram-basic-1',
-        gpu: 'gpu-basic-1',
-        storage: 'storage-basic-1',
-      },
+      parts: createDefaultParts(),
     });
     expect(savedCompany.workstations[0]).toEqual(company.workstations[0]);
     expect(savedCharacter.workstation).toBeUndefined();
@@ -51,7 +46,7 @@ describe('Nền save Workstation', () => {
     expect(saved.staff.map((staff) => staff.slot)).toEqual([0, 1]);
   });
 
-  it('migrate save v8 thiếu Workstation lên v9 và không đổi tiền hoặc dữ liệu staff', () => {
+  it('migrate save v8 thiếu Workstation lên v10 và không đổi tiền hoặc dữ liệu staff', () => {
     const ctx = loadMigrationRuntime();
     const save = {
       version: 8,
@@ -67,7 +62,7 @@ describe('Nền save Workstation', () => {
 
     const migrated = ctx.SavegameMigrator.migrate(save);
 
-    expect(migrated.version).toBe(9);
+    expect(migrated.version).toBe(10);
     expect(migrated.company.cash).toBe(123456);
     expect(migrated.company.cashLog).toEqual([{ amount: 10, label: 'seed' }]);
     expect(migrated.company.staff).toEqual([
@@ -76,7 +71,7 @@ describe('Nền save Workstation', () => {
     ]);
     expect(migrated.company.workstations[0]).toMatchObject({ slot: 0, occupied: true, state: 'occupied' });
     expect(migrated.company.workstations[3]).toMatchObject({ slot: 3, occupied: true, state: 'occupied' });
-    expect(migrated.upgradeHistory.map((entry) => [entry.from, entry.to])).toEqual([[8, 9]]);
+    expect(migrated.upgradeHistory.map((entry) => [entry.from, entry.to])).toEqual([[8, 9], [9, 10]]);
   });
 
   it('load phòng thủ khi thiếu Workstation field hoặc thiếu part id', () => {
@@ -92,16 +87,16 @@ describe('Nền save Workstation', () => {
     missingPartSave.workstations = {
       0: {
         slot: 0,
-        presetId: 'unknown-preset',
+        chassisId: 'unknown-chassis',
         parts: { cpu: 'missing-cpu' },
         state: 'occupied',
       },
     };
 
     const missingPartCompany = ctx.Company.load(missingPartSave);
-    expect(missingPartCompany.workstations[0].parts).toEqual(createDefaultParts());
+    expect(missingPartCompany.workstations[0].parts).toEqual(createEmptyBasicParts());
     expect(missingPartCompany.workstations[0]).toMatchObject({
-      presetId: 'starter-office-pc',
+      chassisId: 'basic-office-chassis',
       occupied: true,
       state: 'occupied',
     });
@@ -122,7 +117,7 @@ function loadWorkstationRuntime() {
 
 function loadMigrationRuntime() {
   return loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/persistence/savegame-migrator.js'], {
-    GameManager: { VERSION: 9 },
+    GameManager: { VERSION: 10 },
     GameFlags: { ghg6: false },
     PlatformShim: {
       ISWIN8: false,
@@ -292,7 +287,7 @@ function createStaffSave(id, name, slot) {
 function createSavedWorkstation(slot, state) {
   return {
     slot,
-    presetId: 'starter-office-pc',
+    chassisId: 'basic-office-chassis',
     parts: createDefaultParts(),
     occupied: state === 'occupied',
     state,
@@ -301,9 +296,18 @@ function createSavedWorkstation(slot, state) {
 
 function createDefaultParts() {
   return {
-    cpu: 'cpu-basic-1',
-    ram: 'ram-basic-1',
-    gpu: 'gpu-basic-1',
-    storage: 'storage-basic-1',
+    cpu: ['cpu-basic-1'],
+    ram: ['ram-basic-1'],
+    gpu: ['gpu-basic-1'],
+    storage: ['storage-basic-1'],
+  };
+}
+
+function createEmptyBasicParts() {
+  return {
+    cpu: [null],
+    ram: [null],
+    gpu: [null],
+    storage: [null],
   };
 }

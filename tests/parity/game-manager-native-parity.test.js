@@ -39,7 +39,7 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
     expect(snapshots[0].counts).toEqual({ devCount: 4, stages: [1, 2, 3, null] });
     expect(snapshots[0].uniqueRanks).toEqual([7, 101]);
     expect(snapshots[0].budgets).toEqual({ rnd: 2800000, hw: 2900000 });
-    expect(snapshots[0].save.body.version).toBe(9);
+    expect(snapshots[0].save.body.version).toBe(10);
     expect(snapshots[1].save.body.version).toBe(8);
     expect(snapshots[0].save.header).toMatchObject({
       name: 'Studio',

@@ -1,23 +1,23 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Chi phí duy trì Workstation theo tháng', () => {
   it('tính full maintenance cho occupied/player và reduced maintenance cho vacant', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ cash: 1000000 });
-    company.workstations[0] = createWorkstation(0, 'starter-office-pc', {
+    company.workstations[0] = createWorkstation(0, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, true);
-    company.workstations[1] = createWorkstation(1, 'starter-office-pc', {
+    company.workstations[1] = createWorkstation(1, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, true);
-    company.workstations[2] = createWorkstation(2, 'starter-office-pc', {
+    company.workstations[2] = createWorkstation(2, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
@@ -25,23 +25,23 @@ describe('Chi phí duy trì Workstation theo tháng', () => {
     }, false);
     company.staff.push({ id: 7, slot: 1, salary: 10000 });
 
-    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 0)).toBe(5500);
-    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 1)).toBe(5500);
-    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 2)).toBe(2750);
-    expect(ctx.WorkstationService.getMonthlyMaintenance(company)).toBe(13750);
+    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 0)).toBe(4250);
+    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 1)).toBe(4250);
+    expect(ctx.WorkstationService.getMonthlyMaintenanceForSlot(company, 2)).toBe(2125);
+    expect(ctx.WorkstationService.getMonthlyMaintenance(company)).toBe(10625);
   });
 
   it('bán Workstation trống làm chi phí tháng sau không còn tính máy đó', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ cash: 1000000 });
-    company.workstations[1] = createWorkstation(1, 'starter-office-pc', {
+    company.workstations[1] = createWorkstation(1, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, false);
 
-    expect(ctx.WorkstationService.getMonthlyMaintenance(company)).toBe(3250);
+    expect(ctx.WorkstationService.getMonthlyMaintenance(company)).toBe(2625);
 
     const sale = ctx.WorkstationService.sellWorkstation(company, 1);
 
@@ -53,19 +53,19 @@ describe('Chi phí duy trì Workstation theo tháng', () => {
     const ctx = loadGeneralRuntime();
     const company = createCompany({ cash: 1000000 });
     company.currentGame = { costs: 1000, releaseWeek: null };
-    company.workstations[0] = createWorkstation(0, 'starter-office-pc', {
+    company.workstations[0] = createWorkstation(0, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, true);
-    company.workstations[1] = createWorkstation(1, 'starter-office-pc', {
+    company.workstations[1] = createWorkstation(1, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, true);
-    company.workstations[2] = createWorkstation(2, 'starter-office-pc', {
+    company.workstations[2] = createWorkstation(2, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
@@ -73,16 +73,16 @@ describe('Chi phí duy trì Workstation theo tháng', () => {
     }, false);
     company.staff.push({ id: 7, slot: 1, salary: 10000 });
 
-    expect(ctx.General.getMonthlyCosts(company)).toBe(55750);
+    expect(ctx.General.getMonthlyCosts(company)).toBe(52625);
     ctx.General.payMonthlyCosts(company);
 
-    expect(company.cash).toBe(944250);
+    expect(company.cash).toBe(947375);
     expect(company.cashLog).toEqual([
       { amount: -42000, label: 'monthly costs' },
-      { amount: -13750, label: 'Workstation maintenance' },
+      { amount: -10625, label: 'Workstation maintenance' },
     ]);
     expect(company.cashLog.every((entry) => !Number.isNaN(entry.amount))).toBe(true);
-    expect(company.currentGame.costs).toBe(56750);
+    expect(company.currentGame.costs).toBe(53625);
   });
 
   it('UI detail hiển thị maintenance dự kiến theo trạng thái slot', () => {
@@ -92,13 +92,13 @@ describe('Chi phí duy trì Workstation theo tháng', () => {
       ...createStaffUiGlobals(dom, calls),
     });
     ctx.GameManager.company = createCompany({ cash: 1000000 });
-    ctx.GameManager.company.workstations[1] = createWorkstation(1, 'starter-office-pc', {
+    ctx.GameManager.company.workstations[1] = createWorkstation(1, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
       storage: 'storage-540mb-hdd',
     }, true);
-    ctx.GameManager.company.workstations[2] = createWorkstation(2, 'starter-office-pc', {
+    ctx.GameManager.company.workstations[2] = createWorkstation(2, 'basic-office-chassis', {
       cpu: 'cpu-486dx-66',
       ram: 'ram-8mb-fastpage',
       gpu: 'gpu-svga-1mb',
@@ -107,10 +107,14 @@ describe('Chi phí duy trì Workstation theo tháng', () => {
     ctx.GameManager.company.staff.push({ id: 7, slot: 1, salary: 10000 });
 
     ctx.UI.showWorkstationWindow(1);
-    expect(dom.findOne('.workstationMaintenanceLabel').textValue).toBe('Expected maintenance: 6K per month');
+    expect(dom.findOne('.workstationMaintenanceLabel').textValue).toBe(
+      'Basic Office Chassis | slots CPU 1, RAM 1, GPU 1, Storage 1 | max tier 1 | 4K per month'
+    );
 
     ctx.UI.showWorkstationWindow(2);
-    expect(dom.findOne('.workstationMaintenanceLabel').textValue).toBe('Expected maintenance: 3K per month');
+    expect(dom.findOne('.workstationMaintenanceLabel').textValue).toBe(
+      'Basic Office Chassis | slots CPU 1, RAM 1, GPU 1, Storage 1 | max tier 1 | 2K per month'
+    );
   });
 });
 
@@ -152,7 +156,7 @@ function createCompany(options) {
     currentWeek: 0,
     currentGame: null,
     workstations: {
-      0: createWorkstation(0, 'starter-office-pc', {
+      0: createWorkstation(0, 'basic-office-chassis', {
         cpu: 'cpu-basic-1',
         ram: 'ram-basic-1',
         gpu: 'gpu-basic-1',
@@ -176,13 +180,22 @@ function createCompany(options) {
   };
 }
 
-function createWorkstation(slot, presetId, parts, occupied) {
+function createWorkstation(slot, chassisId, parts, occupied) {
   return {
     slot,
-    presetId,
-    parts,
+    chassisId,
+    parts: normalizeParts(parts),
     occupied,
     state: occupied ? 'occupied' : 'vacant',
+  };
+}
+
+function normalizeParts(parts) {
+  return {
+    cpu: Array.isArray(parts.cpu) ? parts.cpu : [parts.cpu],
+    ram: Array.isArray(parts.ram) ? parts.ram : [parts.ram],
+    gpu: Array.isArray(parts.gpu) ? parts.gpu : [parts.gpu],
+    storage: Array.isArray(parts.storage) ? parts.storage : [parts.storage],
   };
 }
 
