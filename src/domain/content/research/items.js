@@ -356,7 +356,6 @@ var Research = {};
     category: categoryId,
     categoryDisplayName: categoryName
   };
-  research.CasualGames = { id: "CasualGames", name: "Casual games".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 20, duration: 1E4, cost: 25E3, canResearch: function(company) { return company.isLaterOrEqualThan(3, 10) } };
   research.Marketing = {
     id: "Marketing",
     name: "Marketing".localize(),
@@ -374,7 +373,7 @@ var Research = {};
   research.MultiGenre = { id: "MultiGenre", name: "Multi genre".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 80, duration: 1E4, cost: 35E3, canResearch: function(company) { return company.isLaterOrEqualThan(12, 8) } };
   research.expansionPack = { id: "expansionPack", name: "Expansion pack".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 150, duration: 1E4, cost: 1E5, canResearch: function(company) { return company.canDevelopMMOGames() && company.isMMOInSale() } };
   research.MultiPlatform = { id: "MultiPlatform", name: "Multi-Platform".localize(), category: "Technology", categoryDisplayName: "Technology".localize(), pointsCost: 100, duration: 15E3, cost: 5E5, canResearch: function(company) { return company.isLaterOrEqualThan(17, 2) } };
-  research.SpecialItems = [research.TargetAudience, research.MediumSizeGames, research.LargeSizeGames, research.Sequels, research.CasualGames, research.Marketing, research.MultiGenre, research.expansionPack, research.MultiPlatform];
+  research.SpecialItems = [research.TargetAudience, research.MediumSizeGames, research.LargeSizeGames, research.Sequels, research.Marketing, research.MultiGenre, research.expansionPack, research.MultiPlatform];
   categoryId = "DRM";
   groupId = "drm";
   categoryName = "DRM".localize();

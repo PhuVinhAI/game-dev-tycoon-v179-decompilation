@@ -64,7 +64,6 @@ function loadCheatModSandbox({ customEngine }) {
     },
     Research: {
       Sequels: { id: 'Sequels' },
-      CasualGames: { id: 'Casual Games' },
       CustomEngine: customEngine,
     },
     Character: function Character(data) {

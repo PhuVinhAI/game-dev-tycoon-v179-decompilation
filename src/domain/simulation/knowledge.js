@@ -149,7 +149,7 @@ var Knowledge = {};
     company || (company = store.platformKnowledge = []);
     store = company.first(function(entry) { return entry.id == platform.id });
     store || (store = { id: platform.id }, company.push(store));
-    store.genreWeightings || (store.genreWeightings = [0, 0, 0, 0, 0, 0]);
+    store.genreWeightings || (store.genreWeightings = GameGenre.getAll().map(function() { return 0 }));
     company = GameGenre.getIndexOf(genre);
     GameGenre.getGenreWeighting(platform.genreWeightings, genre);
     store.genreWeightings[company] = platform.genreWeightings[company] };
@@ -259,7 +259,7 @@ var Knowledge = {};
         if (void 0 == existing) merged.platformKnowledge.push(entry);
         else { if (void 0 == existing.genreWeightings) existing.genreWeightings = entry.genreWeightings;
           else if (void 0 != entry.genreWeightings)
-            for (var i = 0; 6 > i; i++) 0 == existing.genreWeightings[i] && (existing.genreWeightings[i] = entry.genreWeightings[i]); if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
+            for (var i = 0; i < GameGenre.getAll().length; i++) 0 == existing.genreWeightings[i] && (existing.genreWeightings[i] = entry.genreWeightings[i]); if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
           else if (void 0 != entry.audienceWeightings)
             for (i = 0; 3 > i; i++) 0 == existing.audienceWeightings[i] && (existing.audienceWeightings[i] = entry.audienceWeightings[i]) }
       }) : merged.platformKnowledge =

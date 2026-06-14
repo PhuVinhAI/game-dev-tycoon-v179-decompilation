@@ -245,7 +245,6 @@
     unlockResearchItem(company, Research.AAA);
     unlockResearchItem(company, Research.TargetAudience);
     unlockResearchItem(company, Research.Sequels);
-    unlockResearchItem(company, Research.CasualGames);
     unlockResearchItem(company, Research.Marketing);
     unlockResearchItem(company, Research.MultiGenre);
     unlockResearchItem(company, Research.MultiPlatform);

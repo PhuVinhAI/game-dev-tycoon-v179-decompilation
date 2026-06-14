@@ -56,23 +56,17 @@
       Tutorial.consoleReleased(1.4)
     }
   };
-  // Cộng dồn điểm xuất hiện của một genre vào mảng trọng số (vị trí cố định theo genre).
-  var addGenreWeight = function(weights, genre, amount) { genre === GameGenre.Action && (weights[0] += amount);
-    genre === GameGenre.Adventure && (weights[1] += amount);
-    genre === GameGenre.RPG && (weights[2] += amount);
-    genre === GameGenre.Simulation && (weights[3] += amount);
-    genre === GameGenre.Strategy && (weights[4] += amount);
-    genre === GameGenre.Casual && (weights[5] += amount) };
+  // Cộng dồn điểm xuất hiện của một genre vào mảng trọng số theo GameGenre.getAll().
+  var addGenreWeight = function(weights, genre, amount) { var index = GameGenre.getIndexOf(genre); - 1 != index && (weights[index] += amount) };
   // Trọng số genre cho console custom: genre hay làm nhất nhận 1, giảm dần theo hạng
   // (bảng [1, 1, 0.9, 0.8, 0.8, 0.7]); genre chưa làm giữ mặc định 0.8.
   manager.getCalculatedPlatformGenreWeightings = function() {
-    for (var weights = [0.8, 0.8,
-        0.8, 0.8, 0.8, 0.8
-      ], counts = [0, 0, 0, 0, 0, 0], tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) addGenreWeight(counts, tmpD[i].genre, 1), tmpD[i].secondGenre && addGenreWeight(counts, tmpD[i].secondGenre, 0.5); // tmpD pha 1: gameLog (genre phụ chỉ tính nửa điểm)
+    for (var genres = GameGenre.getAll(), weights = [], counts = [], i = 0; i < genres.length; i++) weights.push(0.8), counts.push(0);
+    for (var tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) addGenreWeight(counts, tmpD[i].genre, 1), tmpD[i].secondGenre && addGenreWeight(counts, tmpD[i].secondGenre, 0.5); // tmpD pha 1: gameLog (genre phụ chỉ tính nửa điểm)
     tmpD = [1, 1, 0.9, 0.8, 0.8, 0.7]; // tmpD pha 2: bảng trọng số theo hạng
-    for (i = 0; i < tmpD.length; i++)
+    for (i = 0; i < counts.length; i++)
       for (var maxCount = counts.max(function(count) { return count }), j = 0; j < counts.length; j++)
-        if (counts[j] == maxCount) { weights[j] = tmpD[i];
+        if (counts[j] == maxCount) { weights[j] = tmpD[Math.min(i, tmpD.length - 1)];
           counts[j] = -1; break } return weights
   };
   // Trọng số audience (young/everyone/mature) cho console custom, cùng thuật toán xếp hạng.

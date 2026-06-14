@@ -593,7 +593,7 @@ function snapshotAchievementPredicates(ctx) {
         })];
 
         var versatileCompany = createAchievementCompany();
-        versatileCompany.gameLog = GameGenre.getAll().slice(0, 5).map(function (genre) {
+        versatileCompany.gameLog = [GameGenre.Action, GameGenre.Adventure, GameGenre.RPG, GameGenre.Simulation, GameGenre.Strategy, GameGenre.Shooter].map(function (genre) {
           return createAchievementGame({ genre: genre, score: 7 });
         });
         versatileCompany.gameLog.push(createAchievementGame({ genre: GameGenre.Action, score: 7 }));

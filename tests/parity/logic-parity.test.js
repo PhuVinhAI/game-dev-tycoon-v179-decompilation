@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getRuntimePair } from '../helpers/game-runtime.js';
+import { getRuntimePair, loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Layer 2 behavioral parity: model basics', () => {
   const runtimes = getRuntimePair({
@@ -22,24 +22,41 @@ describe('Layer 2 behavioral parity: model basics', () => {
     });
   });
 
-  it.each(runtimes)('$name keeps GameGenre weighting behavior', ({ ctx }) => {
-    const weights = [1, 0.9, 0.8, 1.1, 1, 0.85];
+  it('refactor keeps expanded GameGenre weighting behavior', () => {
+    const ctx = loadRefactorRuntime(['src/domain/models/game-genre.js']);
+    const weights = ctx.GameGenre.getAll().map((genre, index) => index / 10);
+
     expect(ctx.GameGenre.getAll().map((genre) => genre.id)).toEqual([
       'Action',
       'Adventure',
       'RPG',
       'Simulation',
       'Strategy',
+      'Shooter',
+      'Platformer',
+      'Sports',
+      'Racing',
+      'Puzzle',
+      'Fighting',
+      'Horror',
+      'Stealth',
+      'Rhythm',
+      'VisualNovel',
       'Casual',
+      'Sandbox',
+      'Survival',
+      'MOBA',
+      'BattleRoyale',
     ]);
     expect(ctx.GameGenre.getGoldenRatio(ctx.GameGenre.Action)).toBe(1.8);
     expect(ctx.GameGenre.getGoldenRatio(ctx.GameGenre.Casual)).toBe(0.5);
     expect(ctx.GameGenre.getGoldenRatio(ctx.GameGenre.Action, ctx.GameGenre.Casual)).toBeCloseTo(
       (2 * 1.8 + 0.5) / 3
     );
-    expect(ctx.GameGenre.getGenreWeighting(weights, ctx.GameGenre.RPG)).toBe(0.8);
+    expect(ctx.GameGenre.getGenreWeighting(weights, ctx.GameGenre.RPG)).toBe(0.2);
+    expect(ctx.GameGenre.getGenreWeighting(weights, ctx.GameGenre.BattleRoyale)).toBe(1.9);
     expect(ctx.GameGenre.getGenreWeighting(weights, ctx.GameGenre.Action, ctx.GameGenre.Casual)).toBeCloseTo(
-      (0.85 + 2 * 1) / 3
+      (1.5 + 2 * 0) / 3
     );
     expect(ctx.GameGenre.getGenreWeighting(undefined, ctx.GameGenre.Action)).toBe(1);
   });

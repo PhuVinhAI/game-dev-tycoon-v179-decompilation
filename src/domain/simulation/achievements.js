@@ -284,13 +284,13 @@ var Achievements = {};
   achievements.fanBoy = { id: "fanboy", title: "Fan".localize(), description: "Pick an inspired company name.".localize("achievement"), tint: tint, value: 50 };
   value = 70;
   tint = "#00AAAA";
-  // Game điểm >=7 ở đủ 5 genre chính (5 genre đầu trong danh sách).
+  // Game điểm >=7 ở đủ các genre lõi có mặt ngay đầu timeline.
   achievements.versatile = {
     id: "versatile",
     title: "Versatile".localize("achievement title"),
-    description: "Release a successful game in each of the five main genres.".localize("achievement"),
+    description: "Release a successful game in each of the core launch genres.".localize("achievement"),
     isAchieved: function(company) {
-      for (var remainingGenres = GameGenre.getAll().slice(0, 5), i = 0; i < company.gameLog.length; i++) {
+      for (var remainingGenres = [GameGenre.Action, GameGenre.Adventure, GameGenre.RPG, GameGenre.Simulation, GameGenre.Strategy, GameGenre.Shooter], i = 0; i < company.gameLog.length; i++) {
         if (0 == remainingGenres.length) return !0;
         var game = company.gameLog[i];
         7 <= game.score && -1 != remainingGenres.indexOf(game.genre) && remainingGenres.remove(game.genre)

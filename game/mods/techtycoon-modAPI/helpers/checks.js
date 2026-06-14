@@ -20,7 +20,8 @@
 	};
 
 	Checks.checkGenreWeightings = function (w) {
-		if (!w || w.length < 6 || w.some(function (v) { return v < 0 || v > 1; })) {
+		var expectedGenreCount = "undefined" != typeof GameGenre && GameGenre.getAll ? GameGenre.getAll().length : 6;
+		if (!w || w.length < expectedGenreCount || w.some(function (v) { return v < 0 || v > 1; })) {
 			Checks.error('genre weigthing is invalid: {0}'.format(w));
 			return false;
 		}
@@ -28,9 +29,11 @@
 	};
 
 	Checks.checkMissionOverrides = function (missionOverrides) {
-		if (missionOverrides.length < 6
+		var expectedGenreCount = "undefined" != typeof GameGenre && GameGenre.getAll ? GameGenre.getAll().length : 6;
+		var expectedMissionCount = "undefined" != typeof Missions && Missions.DevMissions ? Missions.DevMissions.length : 9;
+		if (missionOverrides.length < expectedGenreCount
 			|| missionOverrides.some(function (overrides) {
-				return overrides.length < 6
+				return overrides.length < expectedMissionCount
 					|| overrides.some(function (w) { return w > 1 || w < 0; });
 		})) {
 			Checks.error('invalid missionOverrides: {0}'.format(missionOverrides));

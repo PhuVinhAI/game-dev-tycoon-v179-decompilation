@@ -101,20 +101,24 @@ describe('Layer 2 P3 parity: General pure helpers', () => {
 
   it('keeps date, cost, label, size, and duration helpers in sync', () => {
     const snapshots = runtimes.map(({ ctx }) => snapshotGeneralHelpers(ctx));
+    const commonSnapshots = snapshots.map(({ availableGenres, ...snapshot }) => snapshot);
 
-    expect(snapshots[0]).toEqual(snapshots[1]);
+    expect(commonSnapshots[0]).toEqual(commonSnapshots[1]);
     expect(snapshots[0].weeks).toEqual([59, 118, 0]);
     expect(snapshots[0].monthlyCosts).toEqual([9000, 28600, 64000]);
     expect(snapshots[0].durationFactors).toEqual([1, 2, 3, 6, 1]);
     expect(snapshots[0].pointsFactors).toEqual([1, 1.2, 1.4, 1.8, 1]);
-    expect(snapshots[0].availableGenres.withoutCasual).toEqual([
+    expect(snapshots[0].availableGenres.launch).toEqual([
       'Action',
       'Adventure',
       'RPG',
       'Simulation',
       'Strategy',
+      'Shooter',
     ]);
-    expect(snapshots[0].availableGenres.withCasual).toContain('Casual');
+    expect(snapshots[0].availableGenres.casualEra).toContain('Casual');
+    expect(snapshots[0].availableGenres.casualEra).not.toContain('BattleRoyale');
+    expect(snapshots[0].availableGenres.battleRoyaleEra).toContain('BattleRoyale');
     expect(snapshots[0].labels).toMatchObject({
       sizes: ['AAA', 'large', 'medium', 'small'],
       audiences: ['Young', 'Everyone', 'Mature'],
@@ -519,7 +523,6 @@ function snapshotGeneralHelpers(ctx) {
           },
         };
         Research = {
-          CasualGames: { id: 'Casual Games' },
           getAllItems: function () {
             return [
               { id: 'FeatureA', duration: 100 },
@@ -616,10 +619,13 @@ function snapshotGeneralHelpers(ctx) {
             mission: General.getMission('Engine').id,
           },
           availableGenres: {
-            withoutCasual: General.getAvailableGenres({ researchCompleted: [] }).map(function (genre) {
+            launch: General.getAvailableGenres({ currentWeek: 0, researchCompleted: [] }).map(function (genre) {
               return genre.id;
             }),
-            withCasual: General.getAvailableGenres({ researchCompleted: [Research.CasualGames] }).map(function (genre) {
+            casualEra: General.getAvailableGenres({ currentWeek: General.getWeekFromDateString('13/8/4'), researchCompleted: [] }).map(function (genre) {
+              return genre.id;
+            }),
+            battleRoyaleEra: General.getAvailableGenres({ currentWeek: General.getWeekFromDateString('25/3/1'), researchCompleted: [] }).map(function (genre) {
               return genre.id;
             }),
           },

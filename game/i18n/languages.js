@@ -115174,6 +115174,7 @@ Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavo
 Languages["uk_moderators"] = "Oleksandr Shpalerchuk 'Chester', Stanislav Boiko 'Deluxeman', Vladyslav Yushka 'MrChicagogogo'";
 Languages["uk_qualityAssurance"] = "Roman Salomatin 'Zorelit', Olha Toms 'Astra', Inga Yushka 'LadyChicagogogo', 'PTAmoyensis'";
 // vi localization pack. Generated from game/i18n/languages.js; edit this file for translations.
+
 Languages["vi"] = {
   "values": [
     {
@@ -118465,7 +118466,7 @@ Languages["vi"] = {
     {
       "value": "Space",
       "comment": "game topic",
-      "translation": "Vũ trụ"
+      "translation": "Không gian"
     },
     {
       "value": "Racing",
@@ -118475,7 +118476,7 @@ Languages["vi"] = {
     {
       "value": "Fantasy",
       "comment": "game topic",
-      "translation": "Giả tưởng"
+      "translation": "Kỳ ảo"
     },
     {
       "value": "Pirate",
@@ -118600,7 +118601,7 @@ Languages["vi"] = {
     {
       "value": "Tech Industry",
       "comment": "game topic",
-      "translation": "Phát triển game"
+      "translation": "Ngành công nghệ"
     },
     {
       "value": "City",
@@ -118620,7 +118621,7 @@ Languages["vi"] = {
     {
       "value": "Hacking",
       "comment": "game topic",
-      "translation": "Tin tặc"
+      "translation": "Hacking"
     },
     {
       "value": "Government",
@@ -118670,7 +118671,7 @@ Languages["vi"] = {
     {
       "value": "Werewolf",
       "comment": "game topic",
-      "translation": "Ma sói"
+      "translation": "Người sói"
     },
     {
       "value": "Aliens",
@@ -118680,12 +118681,12 @@ Languages["vi"] = {
     {
       "value": "Wild West",
       "comment": "game topic",
-      "translation": "Viễn Tây"
+      "translation": "Miền Tây hoang dã"
     },
     {
       "value": "Dance",
       "comment": "game topic",
-      "translation": "Nhảy múa"
+      "translation": "Vũ đạo"
     },
     {
       "value": "Management",
@@ -120722,7 +120723,7 @@ Languages["vi"] = {
     {
       "value": "Zombies",
       "comment": "game topic",
-      "translation": "Zombies"
+      "translation": "Thây ma"
     },
     {
       "value": "After publishing a game you can invest a little bit of time to analyze your creation and generate a game report. Game reports are a great way to gain research points as well as valuable insights into what works and what doesn't work when developing a game.{n}To generate a game report close this message and then {0} anywhere on the screen to bring up the action menu.",
@@ -122283,12 +122284,12 @@ Languages["vi"] = {
     {
       "value": "Thief",
       "comment": "game topic",
-      "translation": "Trộm cướp"
+      "translation": "Đạo chích"
     },
     {
       "value": "Colonization",
       "comment": "game topic",
-      "translation": "Thực dân hóa"
+      "translation": "Thuộc địa hóa"
     },
     {
       "value": "Construction",
@@ -122313,7 +122314,7 @@ Languages["vi"] = {
     {
       "value": "Extreme Sports",
       "comment": "game topic",
-      "translation": "Thể thao cực hạn"
+      "translation": "Thể thao mạo hiểm"
     },
     {
       "value": "Dystopian",
@@ -122700,12 +122701,12 @@ Languages["vi"] = {
     {
       "value": "Movies",
       "comment": "game topic",
-      "translation": "Phim ảnh"
+      "translation": "Điện ảnh"
     },
     {
       "value": "Detective",
       "comment": "game topic",
-      "translation": "Trinh thám"
+      "translation": "Thám tử"
     },
     {
       "value": "News",
@@ -123794,6 +123795,581 @@ Languages["vi"] = {
     {
       "value": "AI Mega Studio Workstation",
       "translation": "Máy trạm mega studio AI"
+    },
+    {
+      "value": "Shooter",
+      "comment": "genre",
+      "translation": "Bắn súng"
+    },
+    {
+      "value": "Platformer",
+      "comment": "genre",
+      "translation": "Đi cảnh"
+    },
+    {
+      "value": "Sports",
+      "comment": "genre",
+      "translation": "Thể thao"
+    },
+    {
+      "value": "Racing",
+      "comment": "genre",
+      "translation": "Đua xe"
+    },
+    {
+      "value": "Puzzle",
+      "comment": "genre",
+      "translation": "Giải đố"
+    },
+    {
+      "value": "Fighting",
+      "comment": "genre",
+      "translation": "Đối kháng"
+    },
+    {
+      "value": "Horror",
+      "comment": "genre",
+      "translation": "Kinh dị"
+    },
+    {
+      "value": "Stealth",
+      "comment": "genre",
+      "translation": "Lén lút"
+    },
+    {
+      "value": "Rhythm",
+      "comment": "genre",
+      "translation": "Nhịp điệu"
+    },
+    {
+      "value": "Visual Novel",
+      "comment": "genre",
+      "translation": "Tiểu thuyết tương tác"
+    },
+    {
+      "value": "Sandbox",
+      "comment": "genre",
+      "translation": "Thế giới mở tự do"
+    },
+    {
+      "value": "Survival",
+      "comment": "genre",
+      "translation": "Sinh tồn"
+    },
+    {
+      "value": "MOBA",
+      "comment": "genre",
+      "translation": "MOBA"
+    },
+    {
+      "value": "Battle Royale",
+      "comment": "genre",
+      "translation": "Sinh tồn đấu trường"
+    },
+    {
+      "value": "Release a successful game in each of the core launch genres.",
+      "comment": "achievement",
+      "translation": "Phát hành một game thành công ở từng thể loại lõi đầu game."
+    },
+    {
+      "value": "Esports",
+      "comment": "game topic",
+      "translation": "Thể thao điện tử"
+    },
+    {
+      "value": "Board Games",
+      "comment": "game topic",
+      "translation": "Trò chơi bàn"
+    },
+    {
+      "value": "Card Games",
+      "comment": "game topic",
+      "translation": "Trò chơi bài"
+    },
+    {
+      "value": "Open World",
+      "comment": "game topic",
+      "translation": "Thế giới mở"
+    },
+    {
+      "value": "Roguelike",
+      "comment": "game topic",
+      "translation": "Roguelike"
+    },
+    {
+      "value": "Metroidvania",
+      "comment": "game topic",
+      "translation": "Metroidvania"
+    },
+    {
+      "value": "Soulslike",
+      "comment": "game topic",
+      "translation": "Soulslike"
+    },
+    {
+      "value": "Streaming",
+      "comment": "game topic",
+      "translation": "Phát trực tuyến"
+    },
+    {
+      "value": "Social Media",
+      "comment": "game topic",
+      "translation": "Mạng xã hội"
+    },
+    {
+      "value": "Influencer",
+      "comment": "game topic",
+      "translation": "Người ảnh hưởng"
+    },
+    {
+      "value": "Robotics",
+      "comment": "game topic",
+      "translation": "Robot học"
+    },
+    {
+      "value": "Mecha",
+      "comment": "game topic",
+      "translation": "Mecha"
+    },
+    {
+      "value": "Underwater",
+      "comment": "game topic",
+      "translation": "Dưới nước"
+    },
+    {
+      "value": "Dinosaurs",
+      "comment": "game topic",
+      "translation": "Khủng long"
+    },
+    {
+      "value": "Theme Park",
+      "comment": "game topic",
+      "translation": "Công viên giải trí"
+    },
+    {
+      "value": "Theme Restaurant",
+      "comment": "game topic",
+      "translation": "Nhà hàng chủ đề"
+    },
+    {
+      "value": "Police",
+      "comment": "game topic",
+      "translation": "Cảnh sát"
+    },
+    {
+      "value": "Firefighters",
+      "comment": "game topic",
+      "translation": "Lính cứu hỏa"
+    },
+    {
+      "value": "Rescue",
+      "comment": "game topic",
+      "translation": "Cứu hộ"
+    },
+    {
+      "value": "Surveillance",
+      "comment": "game topic",
+      "translation": "Giám sát"
+    },
+    {
+      "value": "Espionage",
+      "comment": "game topic",
+      "translation": "Hoạt động gián điệp"
+    },
+    {
+      "value": "Archaeology",
+      "comment": "game topic",
+      "translation": "Khảo cổ học"
+    },
+    {
+      "value": "Treasure Hunting",
+      "comment": "game topic",
+      "translation": "Săn kho báu"
+    },
+    {
+      "value": "Magic School",
+      "comment": "game topic",
+      "translation": "Trường phép thuật"
+    },
+    {
+      "value": "Supernatural",
+      "comment": "game topic",
+      "translation": "Siêu nhiên"
+    },
+    {
+      "value": "Occult",
+      "comment": "game topic",
+      "translation": "Huyền bí"
+    },
+    {
+      "value": "Kaiju",
+      "comment": "game topic",
+      "translation": "Quái vật khổng lồ"
+    },
+    {
+      "value": "Cybersecurity",
+      "comment": "game topic",
+      "translation": "An ninh mạng"
+    },
+    {
+      "value": "Artificial Intelligence",
+      "comment": "game topic",
+      "translation": "Trí tuệ nhân tạo"
+    },
+    {
+      "value": "Space Colony",
+      "comment": "game topic",
+      "translation": "Thuộc địa không gian"
+    },
+    {
+      "value": "Mars",
+      "comment": "game topic",
+      "translation": "Sao Hỏa"
+    },
+    {
+      "value": "Asteroid Mining",
+      "comment": "game topic",
+      "translation": "Khai thác tiểu hành tinh"
+    },
+    {
+      "value": "Naval Combat",
+      "comment": "game topic",
+      "translation": "Hải chiến"
+    },
+    {
+      "value": "Trains",
+      "comment": "game topic",
+      "translation": "Tàu hỏa"
+    },
+    {
+      "value": "Trucking",
+      "comment": "game topic",
+      "translation": "Vận tải xe tải"
+    },
+    {
+      "value": "Skateboarding",
+      "comment": "game topic",
+      "translation": "Trượt ván"
+    },
+    {
+      "value": "Snowboarding",
+      "comment": "game topic",
+      "translation": "Trượt tuyết ván"
+    },
+    {
+      "value": "Parkour",
+      "comment": "game topic",
+      "translation": "Parkour"
+    },
+    {
+      "value": "Fitness",
+      "comment": "game topic",
+      "translation": "Thể hình"
+    },
+    {
+      "value": "Meditation",
+      "comment": "game topic",
+      "translation": "Thiền"
+    },
+    {
+      "value": "Education",
+      "comment": "game topic",
+      "translation": "Giáo dục"
+    },
+    {
+      "value": "Party Game",
+      "comment": "game topic",
+      "translation": "Game tiệc tùng"
+    },
+    {
+      "value": "Dating",
+      "comment": "game topic",
+      "translation": "Hẹn hò"
+    },
+    {
+      "value": "Parenting",
+      "comment": "game topic",
+      "translation": "Nuôi dạy con"
+    },
+    {
+      "value": "Pets",
+      "comment": "game topic",
+      "translation": "Thú cưng"
+    },
+    {
+      "value": "Crafting",
+      "comment": "game topic",
+      "translation": "Chế tạo"
+    },
+    {
+      "value": "Mining",
+      "comment": "game topic",
+      "translation": "Khai mỏ"
+    },
+    {
+      "value": "Base Building",
+      "comment": "game topic",
+      "translation": "Xây căn cứ"
+    },
+    {
+      "value": "Tower Defense",
+      "comment": "game topic",
+      "translation": "Thủ thành"
+    },
+    {
+      "value": "Auto Battler",
+      "comment": "game topic",
+      "translation": "Tự động chiến đấu"
+    },
+    {
+      "value": "Hero Shooter",
+      "comment": "game topic",
+      "translation": "Bắn súng anh hùng"
+    },
+    {
+      "value": "Extraction",
+      "comment": "game topic",
+      "translation": "Rút lui sinh tồn"
+    },
+    {
+      "value": "Arena Combat",
+      "comment": "game topic",
+      "translation": "Đấu trường chiến đấu"
+    },
+    {
+      "value": "Tactical Ops",
+      "comment": "game topic",
+      "translation": "Tác chiến chiến thuật"
+    },
+    {
+      "value": "Supernatural Detective",
+      "comment": "game topic",
+      "translation": "Thám tử siêu nhiên"
+    },
+    {
+      "value": "Medical Drama",
+      "comment": "game topic",
+      "translation": "Chính kịch y khoa"
+    },
+    {
+      "value": "Courtroom",
+      "comment": "game topic",
+      "translation": "Phòng xử án"
+    },
+    {
+      "value": "Political Campaign",
+      "comment": "game topic",
+      "translation": "Chiến dịch tranh cử"
+    },
+    {
+      "value": "Stock Market",
+      "comment": "game topic",
+      "translation": "Thị trường chứng khoán"
+    },
+    {
+      "value": "Cryptocurrency",
+      "comment": "game topic",
+      "translation": "Tiền mã hóa"
+    },
+    {
+      "value": "Startups",
+      "comment": "game topic",
+      "translation": "Startup"
+    },
+    {
+      "value": "Virtual Reality",
+      "comment": "game topic",
+      "translation": "Thực tế ảo"
+    },
+    {
+      "value": "Augmented Reality",
+      "comment": "game topic",
+      "translation": "Thực tế tăng cường"
+    },
+    {
+      "value": "Metaverse",
+      "comment": "game topic",
+      "translation": "Metaverse"
+    },
+    {
+      "value": "Live Service",
+      "comment": "game topic",
+      "translation": "Dịch vụ trực tuyến"
+    },
+    {
+      "value": "Gacha",
+      "comment": "game topic",
+      "translation": "Gacha"
+    },
+    {
+      "value": "Idle Game",
+      "comment": "game topic",
+      "translation": "Game nhàn rỗi"
+    },
+    {
+      "value": "Deckbuilder",
+      "comment": "game topic",
+      "translation": "Xây bộ bài"
+    },
+    {
+      "value": "Escape Room",
+      "comment": "game topic",
+      "translation": "Phòng thoát hiểm"
+    },
+    {
+      "value": "True Crime",
+      "comment": "game topic",
+      "translation": "Tội phạm có thật"
+    },
+    {
+      "value": "Documentary",
+      "comment": "game topic",
+      "translation": "Tài liệu"
+    },
+    {
+      "value": "Journalism",
+      "comment": "game topic",
+      "translation": "Báo chí"
+    },
+    {
+      "value": "Museum",
+      "comment": "game topic",
+      "translation": "Bảo tàng"
+    },
+    {
+      "value": "Zoo",
+      "comment": "game topic",
+      "translation": "Sở thú"
+    },
+    {
+      "value": "Aquarium",
+      "comment": "game topic",
+      "translation": "Thủy cung"
+    },
+    {
+      "value": "Theme Hotel",
+      "comment": "game topic",
+      "translation": "Khách sạn chủ đề"
+    },
+    {
+      "value": "Airport",
+      "comment": "game topic",
+      "translation": "Sân bay"
+    },
+    {
+      "value": "Logistics",
+      "comment": "game topic",
+      "translation": "Hậu cần"
+    },
+    {
+      "value": "Factory",
+      "comment": "game topic",
+      "translation": "Nhà máy"
+    },
+    {
+      "value": "Restaurant",
+      "comment": "game topic",
+      "translation": "Nhà hàng"
+    },
+    {
+      "value": "Bakery",
+      "comment": "game topic",
+      "translation": "Tiệm bánh"
+    },
+    {
+      "value": "Coffee Shop",
+      "comment": "game topic",
+      "translation": "Quán cà phê"
+    },
+    {
+      "value": "Animal Shelter",
+      "comment": "game topic",
+      "translation": "Trạm cứu hộ thú cưng"
+    },
+    {
+      "value": "Cozy",
+      "comment": "game topic",
+      "translation": "Ấm cúng"
+    },
+    {
+      "value": "Mythic Quest",
+      "comment": "game topic",
+      "translation": "Nhiệm vụ thần thoại"
+    },
+    {
+      "value": "Monster Taming",
+      "comment": "game topic",
+      "translation": "Thuần hóa quái vật"
+    },
+    {
+      "value": "Space Opera",
+      "comment": "game topic",
+      "translation": "Sử thi không gian"
+    },
+    {
+      "value": "Noir",
+      "comment": "game topic",
+      "translation": "Noir"
+    },
+    {
+      "value": "Heist",
+      "comment": "game topic",
+      "translation": "Phi vụ trộm cướp"
+    },
+    {
+      "value": "Samurai",
+      "comment": "game topic",
+      "translation": "Samurai"
+    },
+    {
+      "value": "Gladiator",
+      "comment": "game topic",
+      "translation": "Đấu sĩ giác đấu"
+    },
+    {
+      "value": "Wrestling",
+      "comment": "game topic",
+      "translation": "Đấu vật"
+    },
+    {
+      "value": "Boxing",
+      "comment": "game topic",
+      "translation": "Quyền Anh"
+    },
+    {
+      "value": "Basketball",
+      "comment": "game topic",
+      "translation": "Bóng rổ"
+    },
+    {
+      "value": "Soccer",
+      "comment": "game topic",
+      "translation": "Bóng đá"
+    },
+    {
+      "value": "Baseball",
+      "comment": "game topic",
+      "translation": "Bóng chày"
+    },
+    {
+      "value": "American Football",
+      "comment": "game topic",
+      "translation": "Bóng bầu dục Mỹ"
+    },
+    {
+      "value": "Motorsport",
+      "comment": "game topic",
+      "translation": "Đua xe thể thao"
+    },
+    {
+      "value": "Street Racing",
+      "comment": "game topic",
+      "translation": "Đua xe đường phố"
+    },
+    {
+      "value": "Monster Truck",
+      "comment": "game topic",
+      "translation": "Xe tải quái vật"
     }
   ]
 };

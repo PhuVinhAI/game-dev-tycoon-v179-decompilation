@@ -372,8 +372,12 @@ var LOGWEEKSALES = !1,
     if ("mature" === audience) return weightings[2];
     throw "unknown audience: " + genre;
   };
-  // Genre khả dụng: tất cả, trừ Casual khi chưa nghiên cứu Casual Games.
-  General.getAvailableGenres = function(company) { var genres = GameGenre.getAll(); - 1 == company.researchCompleted.indexOf(Research.CasualGames) && (genres = genres.filter(function(genre) { return "Casual" != genre.id })); return genres };
+  // Genre khả dụng mở theo timeline thị trường, không còn phụ thuộc research Casual Games.
+  General.getAvailableGenres = function(company) {
+    return GameGenre.getAll().filter(function(genre) {
+      return GameGenre.isAvailable(genre, company)
+    })
+  };
   General.getGameSizeLabel = function(gameSize) { switch (gameSize) {
       case "aaa":
         return "AAA".localize();

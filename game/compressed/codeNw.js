@@ -1875,23 +1875,17 @@ var GameManager = { VERSION: 10 };
       Tutorial.consoleReleased(1.4)
     }
   };
-  // Cộng dồn điểm xuất hiện của một genre vào mảng trọng số (vị trí cố định theo genre).
-  var addGenreWeight = function(weights, genre, amount) { genre === GameGenre.Action && (weights[0] += amount);
-    genre === GameGenre.Adventure && (weights[1] += amount);
-    genre === GameGenre.RPG && (weights[2] += amount);
-    genre === GameGenre.Simulation && (weights[3] += amount);
-    genre === GameGenre.Strategy && (weights[4] += amount);
-    genre === GameGenre.Casual && (weights[5] += amount) };
+  // Cộng dồn điểm xuất hiện của một genre vào mảng trọng số theo GameGenre.getAll().
+  var addGenreWeight = function(weights, genre, amount) { var index = GameGenre.getIndexOf(genre); - 1 != index && (weights[index] += amount) };
   // Trọng số genre cho console custom: genre hay làm nhất nhận 1, giảm dần theo hạng
   // (bảng [1, 1, 0.9, 0.8, 0.8, 0.7]); genre chưa làm giữ mặc định 0.8.
   manager.getCalculatedPlatformGenreWeightings = function() {
-    for (var weights = [0.8, 0.8,
-        0.8, 0.8, 0.8, 0.8
-      ], counts = [0, 0, 0, 0, 0, 0], tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) addGenreWeight(counts, tmpD[i].genre, 1), tmpD[i].secondGenre && addGenreWeight(counts, tmpD[i].secondGenre, 0.5); // tmpD pha 1: gameLog (genre phụ chỉ tính nửa điểm)
+    for (var genres = GameGenre.getAll(), weights = [], counts = [], i = 0; i < genres.length; i++) weights.push(0.8), counts.push(0);
+    for (var tmpD = manager.company.gameLog, i = 0; i < tmpD.length; i++) addGenreWeight(counts, tmpD[i].genre, 1), tmpD[i].secondGenre && addGenreWeight(counts, tmpD[i].secondGenre, 0.5); // tmpD pha 1: gameLog (genre phụ chỉ tính nửa điểm)
     tmpD = [1, 1, 0.9, 0.8, 0.8, 0.7]; // tmpD pha 2: bảng trọng số theo hạng
-    for (i = 0; i < tmpD.length; i++)
+    for (i = 0; i < counts.length; i++)
       for (var maxCount = counts.max(function(count) { return count }), j = 0; j < counts.length; j++)
-        if (counts[j] == maxCount) { weights[j] = tmpD[i];
+        if (counts[j] == maxCount) { weights[j] = tmpD[Math.min(i, tmpD.length - 1)];
           counts[j] = -1; break } return weights
   };
   // Trọng số audience (young/everyone/mature) cho console custom, cùng thuật toán xếp hạng.
@@ -4779,49 +4773,114 @@ var Game = function(company) {
 var GameState = { notStarted: 0, concept: 1, development: 2, publishing: 3, released: 4 };
 
 /**
- * GameGenre — catalog tĩnh 6 thể loại game (Action, Adventure, RPG,
- * Simulation, Strategy, Casual) + toán trọng số phục vụ review/sales:
- * - getGoldenRatio: tỷ lệ design/tech "chuẩn vàng" của thể loại
- * - getGenreWeighting: tra trọng số từ mảng 6 phần tử (thứ tự như getAll())
- * Khi có thể loại phụ, kết quả trộn theo tỷ lệ 2 phần chính : 1 phần phụ.
+ * GameGenre — catalog thể loại game lõi. Mỗi genre có:
+ * - id: key runtime/save.
+ * - name: nhãn hiển thị.
+ * - published: mốc thị trường bắt đầu dùng genre trong timeline game.
+ * - goldenRatio: tỷ lệ design/tech lý tưởng; >1 nghiêng design, <1 nghiêng tech.
+ *
+ * Thứ tự getAll() là thứ tự của mọi mảng genreWeightings trong topic/platform/mission.
  */
 "use strict";
-var GameGenre = {
-  Action: { id: "Action", name: "Action".localize("genre") },
-  Adventure: { id: "Adventure", name: "Adventure".localize("genre") },
-  RPG: { id: "RPG", name: "RPG".localize("genre") },
-  Simulation: { id: "Simulation", name: "Simulation".localize("genre") },
-  Strategy: { id: "Strategy", name: "Strategy".localize("genre") },
-  Casual: { id: "Casual", name: "Casual".localize("genre") },
-  getAll: function() { return [this.Action, this.Adventure, this.RPG, this.Simulation, this.Strategy, this.Casual] },
-  // Tỷ lệ design/tech lý tưởng của thể loại; >1 nghiêng design, <1 nghiêng tech
-  getGoldenRatio: function(genre, secondGenre) {
-    if (secondGenre) return (2 * GameGenre.getGoldenRatio(genre) +
-      GameGenre.getGoldenRatio(secondGenre)) / 3;
-    if (genre === GameGenre.Action) return 1.8;
-    if (genre === GameGenre.Adventure) return 0.4;
-    if (genre === GameGenre.RPG) return 0.6;
-    if (genre === GameGenre.Simulation) return 1.6;
-    if (genre === GameGenre.Strategy) return 1.4;
-    if (genre === GameGenre.Casual) return 0.5;
-    throw "unknown genre: " + genre;
-  },
-  // Tra trọng số của thể loại trong mảng weightings (6 phần tử, thứ tự getAll()).
-  // Không có weightings → trung tính (1). Có thể loại phụ → trộn 2 chính + 1 phụ.
-  getGenreWeighting: function(weightings, genre, secondGenre) {
+var GameGenre = {};
+(function() {
+  var genericIconUrl = "./images/genre icons/generic.png";
+  var genres = [
+    { id: "Action", name: "Action".localize("genre"), published: "1/1/1", goldenRatio: 1.8 },
+    { id: "Adventure", name: "Adventure".localize("genre"), published: "1/1/1", goldenRatio: 0.4 },
+    { id: "RPG", name: "RPG".localize("genre"), published: "1/1/1", goldenRatio: 0.6 },
+    { id: "Simulation", name: "Simulation".localize("genre"), published: "1/1/1", goldenRatio: 1.6 },
+    { id: "Strategy", name: "Strategy".localize("genre"), published: "1/1/1", goldenRatio: 1.4 },
+    { id: "Shooter", name: "Shooter".localize("genre"), published: "1/1/1", goldenRatio: 1.9, iconUrl: genericIconUrl },
+    { id: "Platformer", name: "Platformer".localize("genre"), published: "2/1/2", goldenRatio: 1.2, iconUrl: genericIconUrl },
+    { id: "Sports", name: "Sports".localize("genre"), published: "2/1/2", goldenRatio: 1.1, iconUrl: genericIconUrl },
+    { id: "Racing", name: "Racing".localize("genre"), published: "3/2/3", goldenRatio: 1.5, iconUrl: genericIconUrl },
+    { id: "Puzzle", name: "Puzzle".localize("genre"), published: "3/9/2", goldenRatio: 0.4, iconUrl: genericIconUrl },
+    { id: "Fighting", name: "Fighting".localize("genre"), published: "5/2/4", goldenRatio: 1.7, iconUrl: genericIconUrl },
+    { id: "Horror", name: "Horror".localize("genre"), published: "7/7/1", goldenRatio: 0.8, iconUrl: genericIconUrl },
+    { id: "Stealth", name: "Stealth".localize("genre"), published: "7/7/1", goldenRatio: 1.4, iconUrl: genericIconUrl },
+    { id: "Rhythm", name: "Rhythm".localize("genre"), published: "10/8/3", goldenRatio: 0.7, iconUrl: genericIconUrl },
+    { id: "VisualNovel", name: "Visual Novel".localize("genre"), published: "10/8/3", goldenRatio: 0.25, iconUrl: genericIconUrl },
+    { id: "Casual", name: "Casual".localize("genre"), published: "13/8/4", goldenRatio: 0.5 },
+    { id: "Sandbox", name: "Sandbox".localize("genre"), published: "16/8/4", goldenRatio: 1, iconUrl: genericIconUrl },
+    { id: "Survival", name: "Survival".localize("genre"), published: "18/9/1", goldenRatio: 1.2, iconUrl: genericIconUrl },
+    { id: "MOBA", name: "MOBA".localize("genre"), published: "20/12/4", goldenRatio: 1.3, iconUrl: genericIconUrl },
+    { id: "BattleRoyale", name: "Battle Royale".localize("genre"), published: "25/3/1", goldenRatio: 1.8, iconUrl: genericIconUrl }
+  ];
+
+  for (var i = 0; i < genres.length; i++) {
+    GameGenre[genres[i].id] = genres[i]
+  }
+
+  GameGenre.getAll = function() { return genres.slice() };
+  GameGenre.getById = function(id) {
+    return GameGenre.getAll().first(function(genre) { return genre.id === id })
+  };
+  GameGenre.getIndexOf = function(genre) {
+    var id = "string" === typeof genre ? genre : genre && genre.id;
+    for (var i = 0; i < genres.length; i++)
+      if (genres[i].id === id) return i;
+    return -1
+  };
+  GameGenre.getPublishedWeek = function(genre) {
+    if (!genre) return 0;
+    if ("undefined" != typeof General && General.getWeekFromDateString) return General.getWeekFromDateString(genre.published);
+    var date = genre.published.split("/");
+    return 48 * (date[0] - 1) + 4 * (date[1] - 1) + (date[2] - 1)
+  };
+  GameGenre.isAvailable = function(genre, company) {
+    if (!company) return !0;
+    return Math.floor(company.currentWeek || 0) >= GameGenre.getPublishedWeek(genre)
+  };
+  GameGenre.getGoldenRatio = function(genre, secondGenre) {
+    if (secondGenre) return (2 * GameGenre.getGoldenRatio(genre) + GameGenre.getGoldenRatio(secondGenre)) / 3;
+    if (!genre) throw "unknown genre: " + genre;
+    return genre.goldenRatio
+  };
+  GameGenre.getGenreWeighting = function(weightings, genre, secondGenre) {
     if (void 0 === weightings) return 1;
     if (secondGenre) return (GameGenre.getGenreWeighting(weightings, secondGenre) + 2 * GameGenre.getGenreWeighting(weightings, genre)) / 3;
-    if (genre === GameGenre.Action) return weightings[0];
-    if (genre === GameGenre.Adventure) return weightings[1];
-    if (genre === GameGenre.RPG) return weightings[2];
-    if (genre === GameGenre.Simulation) return weightings[3];
-    if (genre === GameGenre.Strategy) return weightings[4];
-    if (genre === GameGenre.Casual) return weightings[5];
-    throw "unknown genre: " + genre;
-  },
-  // Vị trí của thể loại trong danh sách getAll() (so theo id)
-  getIndexOf: function(genre) { var found = GameGenre.getAll().first(function(candidate) { return candidate.id == genre.id }); return GameGenre.getAll().indexOf(found) }
-};
+    var index = GameGenre.getIndexOf(genre);
+    if (-1 == index) throw "unknown genre: " + genre;
+    return void 0 === weightings[index] ? 1 : weightings[index]
+  };
+  GameGenre.expandLegacyWeightings = function(weightings, overrides) {
+    if (!weightings || weightings.length >= genres.length) return weightings;
+    overrides || (overrides = {});
+    var action = weightings[0],
+      adventure = weightings[1],
+      rpg = weightings[2],
+      simulation = weightings[3],
+      strategy = weightings[4],
+      casual = weightings[5],
+      get = function(id, value) { return void 0 != overrides[id] ? overrides[id] : value },
+      avg = function() { for (var total = 0, i = 0; i < arguments.length; i++) total += arguments[i]; return total / arguments.length },
+      result = [
+        action,
+        adventure,
+        rpg,
+        simulation,
+        strategy,
+        get("Shooter", action),
+        get("Platformer", avg(action, casual)),
+        get("Sports", avg(simulation, casual)),
+        get("Racing", avg(action, simulation, casual)),
+        get("Puzzle", avg(adventure, casual)),
+        get("Fighting", action),
+        get("Horror", avg(action, adventure, rpg)),
+        get("Stealth", avg(action, adventure)),
+        get("Rhythm", avg(simulation, casual)),
+        get("VisualNovel", avg(adventure, casual)),
+        casual,
+        get("Sandbox", avg(rpg, simulation, strategy)),
+        get("Survival", avg(action, rpg, simulation)),
+        get("MOBA", avg(action, rpg, strategy)),
+        get("BattleRoyale", avg(action, strategy))
+      ];
+    for (var i = 0; i < result.length; i++) result[i] = Math.round(10 * result[i]) / 10;
+    return result
+  }
+})();
 
 /**
  * Genre — model thể loại dạng instance (chỉ bọc một cái tên).
@@ -5973,8 +6032,12 @@ var LOGWEEKSALES = !1,
     if ("mature" === audience) return weightings[2];
     throw "unknown audience: " + genre;
   };
-  // Genre khả dụng: tất cả, trừ Casual khi chưa nghiên cứu Casual Games.
-  General.getAvailableGenres = function(company) { var genres = GameGenre.getAll(); - 1 == company.researchCompleted.indexOf(Research.CasualGames) && (genres = genres.filter(function(genre) { return "Casual" != genre.id })); return genres };
+  // Genre khả dụng mở theo timeline thị trường, không còn phụ thuộc research Casual Games.
+  General.getAvailableGenres = function(company) {
+    return GameGenre.getAll().filter(function(genre) {
+      return GameGenre.isAvailable(genre, company)
+    })
+  };
   General.getGameSizeLabel = function(gameSize) { switch (gameSize) {
       case "aaa":
         return "AAA".localize();
@@ -6705,33 +6768,108 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
         for (var overrides = game.topic.missionOverrides, i = 0; i < overrides.length; i++) { var override = overrides[i][missionIndex];
           override && (weightings[i] = override) } } return GameGenre.getGenreWeighting(weightings, genre, secondGenre) };
   Missions.getMissionWithId = function(id) { return Missions.getAllMissions().first(function(mission) { return mission.id === id }) };
-  Missions.Stage1Missions = [{ id: "Engine", name: "Engine".localize(), description: "Improves the game engine.".localize(), technologyFactor: 0.8, designFactor: 0.2, genreWeightings: [1, 0.7, 0.7, 0.9, 0.9, 0.6], percentage: 100 / 3 }, { id: "Gameplay", name: "Gameplay".localize(), description: "Improves the gameplay.".localize(), technologyFactor: 0.2, designFactor: 0.8, genreWeightings: [0.9, 0.8, 0.9, 1, 1, 1], percentage: 100 / 3 }, {
-    id: "Story/Quests",
-    name: "Story/Quests".localize(),
-    description: "Work on the story and quests.".localize(),
-    technologyFactor: 0.2,
-    designFactor: 0.8,
-    genreWeightings: [0.7, 1, 1, 0.8, 0.8, 0.7],
-    percentage: 100 / 3
-  }];
-  Missions.Stage2Missions = [{ id: "Dialogs", name: "Dialogues".localize(), description: "Work on the dialogues.".localize(), technologyFactor: 0.1, designFactor: 0.9, genreWeightings: [0.6, 1, 1, 0.7, 0.7, 0.7], percentage: 100 / 3 }, { id: "Level Design", name: "Level Design".localize(), description: "Improves the level design.".localize(), technologyFactor: 0.6, designFactor: 0.4, genreWeightings: [0.9, 0.8, 0.9, 0.9, 1, 1], percentage: 100 / 3 }, {
-    id: "AI",
-    name: "Artificial Intelligence".localize(),
-    description: "Improves the AI.".localize(),
-    technologyFactor: 0.8,
-    designFactor: 0.2,
-    genreWeightings: [1, 0.7, 0.8, 1, 0.9, 0.6],
-    percentage: 100 / 3
-  }];
-  Missions.Stage3Missions = [{ id: "World Design", name: "World Design".localize(), description: "Work on the world design.".localize(), technologyFactor: 0.4, designFactor: 0.6, genreWeightings: [0.8, 1, 1, 0.8, 1, 0.7], percentage: 100 / 3 }, { id: "Graphic", name: "Graphic".localize(), description: "Improves the graphics.".localize(), technologyFactor: 0.5, designFactor: 0.5, genreWeightings: [1, 0.9, 0.9, 1, 0.8, 1], percentage: 100 / 3 }, {
-    id: "Sound",
-    name: "Sound".localize(),
-    description: "Improves the sound.".localize(),
-    technologyFactor: 0.4,
-    designFactor: 0.6,
-    genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.9, 0.9],
-    percentage: 100 / 3
-  }];
+  Missions.Stage1Missions = [{
+      id: "Engine",
+      name: "Engine".localize(),
+      description: "Improves the game engine.".localize(),
+      technologyFactor: 0.8,
+      designFactor: 0.2,
+      genreWeightings: [1, 0.7, 0.7, 0.9, 0.9, 1, 0.8, 0.8, 1, 0.6, 1, 0.8, 0.9, 0.7, 0.6, 0.6, 0.9, 0.9, 0.9, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Gameplay",
+      name: "Gameplay".localize(),
+      description: "Improves the gameplay.".localize(),
+      technologyFactor: 0.2,
+      designFactor: 0.8,
+      genreWeightings: [0.9, 0.8, 0.9, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.9, 0.9, 1, 0.9, 1, 1, 0.9, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Story/Quests",
+      name: "Story/Quests".localize(),
+      description: "Work on the story and quests.".localize(),
+      technologyFactor: 0.2,
+      designFactor: 0.8,
+      genreWeightings: [0.7, 1, 1, 0.8, 0.8, 0.7, 0.7, 0.8, 0.7, 0.9, 0.7, 0.9, 0.8, 0.8, 1, 0.7, 0.8, 0.8, 0.7, 0.6],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }];
+  Missions.Stage2Missions = [{
+      id: "Dialogs",
+      name: "Dialogues".localize(),
+      description: "Work on the dialogues.".localize(),
+      technologyFactor: 0.1,
+      designFactor: 0.9,
+      genreWeightings: [0.6, 1, 1, 0.7, 0.7, 0.6, 0.6, 0.6, 0.6, 0.9, 0.6, 0.8, 0.8, 0.7, 1, 0.7, 0.8, 0.8, 0.8, 0.6],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Level Design",
+      name: "Level Design".localize(),
+      description: "Improves the level design.".localize(),
+      technologyFactor: 0.6,
+      designFactor: 0.4,
+      genreWeightings: [0.9, 0.8, 0.9, 0.9, 1, 0.9, 1, 1, 0.9, 1, 0.9, 0.9, 1, 1, 0.9, 1, 1, 0.9, 0.9, 0.9],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "AI",
+      name: "Artificial Intelligence".localize(),
+      description: "Improves the AI.".localize(),
+      technologyFactor: 0.8,
+      designFactor: 0.2,
+      genreWeightings: [1, 0.7, 0.8, 1, 0.9, 1, 0.8, 0.8, 0.9, 0.6, 0.9, 0.8, 0.9, 0.8, 0.6, 0.6, 0.9, 0.9, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }];
+  Missions.Stage3Missions = [{
+      id: "World Design",
+      name: "World Design".localize(),
+      description: "Work on the world design.".localize(),
+      technologyFactor: 0.4,
+      designFactor: 0.6,
+      genreWeightings: [0.8, 1, 1, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.9, 0.9, 0.8, 0.8, 0.7, 1, 1, 0.9, 0.9],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Graphic",
+      name: "Graphic".localize(),
+      description: "Improves the graphics.".localize(),
+      technologyFactor: 0.5,
+      designFactor: 0.5,
+      genreWeightings: [1, 0.9, 0.9, 1, 0.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 0.9, 1, 0.9, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Sound",
+      name: "Sound".localize(),
+      description: "Improves the sound.".localize(),
+      technologyFactor: 0.4,
+      designFactor: 0.6,
+      genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }];
   Missions.DevMissions = Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions));
   Missions.MarketingMissions = [{
     id: "MagazineMarketing",
@@ -6779,7 +6917,7 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
  * Mỗi platform: id gọn không dấu cách (format save mới), name, company (hãng thật: Nintendo/Sony/Microsoft/Sega…),
  *   startAmount/unitsSold (triệu máy x5E6 = thị trường), marketKeyPoints (mốc tăng trưởng theo ngày),
  *   licencePrize (phí licence), published/platformRetireDate ("năm/tháng/tuần"), developmentCosts,
- *   genreWeightings[6], audienceWeightings[3], techLevel.
+ *   genreWeightings theo thứ tự GameGenre.getAll(), audienceWeightings[3], techLevel.
  * Ngày khai tử "260/12/4" = không bao giờ khai tử (PC, Switch, XboxSeriesX, PS5…).
  */
 var Platforms = {};
@@ -6793,286 +6931,662 @@ var Platforms = {};
   Platforms.getNormGenreWeighting = function(genreWeightings, genre, secondGenre) {
     if (void 0 === genreWeightings) return 1;
     if (secondGenre) return (Platforms.getNormGenreWeighting(genreWeightings, secondGenre) + 2 * Platforms.getNormGenreWeighting(genreWeightings, genre)) / 3;
-    if (genre === GameGenre.Action) return Platforms.getNormalizedGenreWeighting(genreWeightings[0]);
-    if (genre === GameGenre.Adventure) return Platforms.getNormalizedGenreWeighting(genreWeightings[1]);
-    if (genre === GameGenre.RPG) return Platforms.getNormalizedGenreWeighting(genreWeightings[2]);
-    if (genre === GameGenre.Simulation) return Platforms.getNormalizedGenreWeighting(genreWeightings[3]);
-    if (genre === GameGenre.Strategy) return Platforms.getNormalizedGenreWeighting(genreWeightings[4]);
-    if (genre === GameGenre.Casual) return Platforms.getNormalizedGenreWeighting(genreWeightings[5]);
-    throw "unknown genre: " + genre;
+    return Platforms.getNormalizedGenreWeighting(GameGenre.getGenreWeighting(genreWeightings, genre));
   };
   // 5 platform có sẵn từ đầu game (ảnh nằm ở thư mục gốc thay vì superb/)
-  var initialPlatforms = [{
+  var initialPlatforms = [
+    {
       id: "PC",
       name: "PC",
       imageDates: ["1/1/1", "4/9/1", "16/3/1", "23/4/5"],
       startAmount: 0.22,
-      marketKeyPoints: [{ date: "2/1/1", amount: 0.24 }, { date: "4/1/1", amount: 0.41 }, {
-        date: "4/10/2",
-        amount: 0.48
-      }, { date: "11/5/2", amount: 1.1 }, { date: "16/12/1", amount: 2.1 }, { date: "20/7/1", amount: 2.4 }, { date: "22/9/2", amount: 2.6 }, { date: "23/4/1", amount: 4 }, { date: "26/12/4", amount: 5.7 }],
+      marketKeyPoints: [
+        {
+          date: "2/1/1",
+          amount: 0.24
+        },
+        {
+          date: "4/1/1",
+          amount: 0.41
+        },
+        {
+          date: "4/10/2",
+          amount: 0.48
+        },
+        {
+          date: "11/5/2",
+          amount: 1.1
+        },
+        {
+          date: "16/12/1",
+          amount: 2.1
+        },
+        {
+          date: "20/7/1",
+          amount: 2.4
+        },
+        {
+          date: "22/9/2",
+          amount: 2.6
+        },
+        {
+          date: "23/4/1",
+          amount: 4
+        },
+        {
+          date: "26/12/4",
+          amount: 5.7
+        }
+      ],
       unitsSold: 5.7,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "260/12/4",
-      developmentCosts: 5E3,
-      genreWeightings: [0.9, 1, 0.9, 1, 1, 0.6],
+      developmentCosts: 5000,
+      genreWeightings: [0.9, 1, 0.9, 1, 1, 1, 0.8, 0.8, 0.8, 0.8, 0.9, 0.9, 1, 0.8, 0.9, 0.6, 1, 0.9, 0.9, 0.9],
       audienceWeightings: [0.8, 0.9, 1]
-    }, {
+    },
+    {
       id: "C64",
       name: "Commodore 64",
       company: "Commodore",
       startAmount: 0.28,
-      marketKeyPoints: [{ date: "2/5/1", amount: 0.36 }, { date: "3/1/1", amount: 0.38 }, { date: "4/1/1", amount: 0.386 }],
+      marketKeyPoints: [
+        {
+          date: "2/5/1",
+          amount: 0.36
+        },
+        {
+          date: "3/1/1",
+          amount: 0.38
+        },
+        {
+          date: "4/1/1",
+          amount: 0.386
+        }
+      ],
       unitsSold: 0.388,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "4/6/2",
-      developmentCosts: 2E4,
-      genreWeightings: [0.9, 1, 0.9, 0.9, 1, 0.7],
+      developmentCosts: 20000,
+      genreWeightings: [0.9, 1, 0.9, 0.9, 1, 0.9, 0.8, 0.8, 0.8, 1, 0.9, 0.9, 1, 0.8, 0.9, 0.7, 0.9, 0.9, 0.9, 1],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 1
-    }, { id: "NES", name: "NES", company: "Nintendo", startAmount: 0.356, marketKeyPoints: [{ date: "2/5/1", amount: 0.41 }, { date: "3/1/1", amount: 0.444 }, { date: "4/1/1", amount: 0.46 }], unitsSold: 0.42, licencePrize: 8E4, published: "2/1/2", platformRetireDate: "6/6/2", developmentCosts: 3E4, genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [1, 0.9, 0.6], techLevel: 2 },
-    { id: "MasterSystem", name: "Master System", company: "Sega", startAmount: 0.43, marketKeyPoints: [{ date: "4/1/1", amount: 0.456 }, { date: "6/6/2", amount: 0.466 }], unitsSold: 0.7, licencePrize: 8E4, published: "3/2/3", platformRetireDate: "11/3/4", developmentCosts: 3E4, genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 1], audienceWeightings: [0.9, 1, 0.7], techLevel: 2 }, {
+    },
+    {
+      id: "NES",
+      name: "NES",
+      company: "Nintendo",
+      startAmount: 0.356,
+      marketKeyPoints: [
+        {
+          date: "2/5/1",
+          amount: 0.41
+        },
+        {
+          date: "3/1/1",
+          amount: 0.444
+        },
+        {
+          date: "4/1/1",
+          amount: 0.46
+        }
+      ],
+      unitsSold: 0.42,
+      licencePrize: 80000,
+      published: "2/1/2",
+      platformRetireDate: "6/6/2",
+      developmentCosts: 30000,
+      genreWeightings: [0.8, 0.7, 0.8, 0.8, 0.7, 0.8, 1, 0.9, 0.9, 0.9, 0.8, 0.8, 0.8, 0.9, 0.9, 1, 0.8, 0.8, 0.8, 0.8],
+      audienceWeightings: [1, 0.9, 0.6],
+      techLevel: 2
+    },
+    {
+      id: "MasterSystem",
+      name: "Master System",
+      company: "Sega",
+      startAmount: 0.43,
+      marketKeyPoints: [
+        {
+          date: "4/1/1",
+          amount: 0.456
+        },
+        {
+          date: "6/6/2",
+          amount: 0.466
+        }
+      ],
+      unitsSold: 0.7,
+      licencePrize: 80000,
+      published: "3/2/3",
+      platformRetireDate: "11/3/4",
+      developmentCosts: 30000,
+      genreWeightings: [0.9, 0.7, 0.8, 0.8, 0.7, 0.9, 1, 0.9, 0.8, 0.9, 0.9, 0.8, 0.8, 0.9, 0.9, 1, 0.8, 0.8, 0.8, 0.8],
+      audienceWeightings: [0.9, 1, 0.7],
+      techLevel: 2
+    },
+    {
       id: "GameBoy",
       name: "Game Boy",
       company: "Nintendo",
       startAmount: 0.8,
       unitsSold: 1,
-      licencePrize: 5E4,
+      licencePrize: 50000,
       published: "3/9/2",
       platformRetireDate: "14/4/2",
-      developmentCosts: 3E4,
-      genreWeightings: [0.8,
-        0.7, 0.9, 0.9, 0.6, 1
-      ],
+      developmentCosts: 30000,
+      genreWeightings: [0.8, 0.7, 0.9, 0.9, 0.6, 0.8, 0.9, 1, 0.9, 1, 0.8, 0.8, 0.8, 0.8, 0.9, 1, 0.8, 0.9, 0.8, 0.7],
       audienceWeightings: [1, 0.9, 0.6],
       techLevel: 2
     }
   ];
   Platforms.allPlatforms = [];
   Platforms.allPlatforms.addRange(initialPlatforms);
-  Platforms.allPlatforms.addRange([{ id: "GameGear", name: "Game Gear", company: "Sega", startAmount: 0.6, unitsSold: 0.84, licencePrize: 5E4, published: "4/2/4", platformRetireDate: "8/4/1", developmentCosts: 3E4, genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 1], audienceWeightings: [0.9, 1, 0.8], techLevel: 3 }, {
+  Platforms.allPlatforms.addRange([
+    {
+      id: "GameGear",
+      name: "Game Gear",
+      company: "Sega",
+      startAmount: 0.6,
+      unitsSold: 0.84,
+      licencePrize: 50000,
+      published: "4/2/4",
+      platformRetireDate: "8/4/1",
+      developmentCosts: 30000,
+      genreWeightings: [0.9, 0.8, 0.8, 0.9, 0.6, 0.9, 1, 1, 0.9, 0.9, 0.9, 0.8, 0.9, 1, 0.9, 1, 0.8, 0.9, 0.8, 0.8],
+      audienceWeightings: [0.9, 1, 0.8],
+      techLevel: 3
+    },
+    {
       id: "Genesis",
       name: "Sega Genesis",
       company: "Sega",
       startAmount: 0.62,
       unitsSold: 0.65,
-      licencePrize: 1E5,
+      licencePrize: 100000,
       published: "5/2/4",
       platformRetireDate: "10/11/1",
-      developmentCosts: 5E4,
-      genreWeightings: [1, 0.8, 0.8, 0.9, 0.6, 0.7],
+      developmentCosts: 50000,
+      genreWeightings: [1, 0.8, 0.8, 0.9, 0.6, 1, 0.9, 0.9, 0.9, 0.8, 0.9, 0.9, 0.9, 0.8, 0.8, 0.7, 0.8, 0.9, 0.8, 0.8],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "SNES", name: "SNES", company: "Nintendo", startAmount: 0.65, marketKeyPoints: [{ date: "6/6/1", amount: 0.7 }, { date: "8/10/1", amount: 0.73 }], unitsSold: 0.8, licencePrize: 5E4, published: "5/12/4", platformRetireDate: "9/8/1", developmentCosts: 6E4, genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.7], techLevel: 3 }, {
+    },
+    {
+      id: "SNES",
+      name: "SNES",
+      company: "Nintendo",
+      startAmount: 0.65,
+      marketKeyPoints: [
+        {
+          date: "6/6/1",
+          amount: 0.7
+        },
+        {
+          date: "8/10/1",
+          amount: 0.73
+        }
+      ],
+      unitsSold: 0.8,
+      licencePrize: 50000,
+      published: "5/12/4",
+      platformRetireDate: "9/8/1",
+      developmentCosts: 60000,
+      genreWeightings: [0.9, 0.9, 0.9, 1, 0.7, 0.9, 1, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.8, 0.8],
+      audienceWeightings: [1, 0.9, 0.7],
+      techLevel: 3
+    },
+    {
       id: "PS1",
       name: "PlayStation",
       company: "Sony",
       startAmount: 0.85,
       unitsSold: 1.22,
-      licencePrize: 2E5,
+      licencePrize: 200000,
       published: "7/7/1",
       platformRetireDate: "12/11/3",
-      developmentCosts: 6E4,
-      genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.6],
+      developmentCosts: 60000,
+      genreWeightings: [1, 0.8, 1, 0.9, 0.7, 1, 0.8, 0.8, 1, 0.7, 1, 1, 0.9, 0.9, 0.7, 0.6, 0.9, 1, 0.9, 0.9],
       audienceWeightings: [0.8, 1, 0.9],
       techLevel: 3
-    }, { id: "N64", name: "Nintendo 64", company: "Nintendo", startAmount: 0.7, marketKeyPoints: [{ date: "9/7/1", amount: 0.85 }], unitsSold: 1.25, licencePrize: 2E5, published: "9/2/1", platformRetireDate: "13/5/4", developmentCosts: 6E4, genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9], audienceWeightings: [1, 0.9, 0.9], techLevel: 3 },
-    { id: "Dreamcast", name: "Dreamcast", company: "Sega", startAmount: 1.1, marketKeyPoints: [{ date: "11/4/2", amount: 1.2 }], unitsSold: 0.9, licencePrize: 25E4, published: "10/8/3", platformRetireDate: "14/1/4", developmentCosts: 6E4, genreWeightings: [1, 0.7, 0.8, 1, 0.7, 0.7], audienceWeightings: [0.7, 1, 1], techLevel: 4 }, {
+    },
+    {
+      id: "N64",
+      name: "Nintendo 64",
+      company: "Nintendo",
+      startAmount: 0.7,
+      marketKeyPoints: [
+        {
+          date: "9/7/1",
+          amount: 0.85
+        }
+      ],
+      unitsSold: 1.25,
+      licencePrize: 200000,
+      published: "9/2/1",
+      platformRetireDate: "13/5/4",
+      developmentCosts: 60000,
+      genreWeightings: [0.9, 0.8, 0.7, 0.8, 0.7, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.8, 0.9, 0.9, 0.9, 0.9, 0.7, 0.8, 0.8, 0.8],
+      audienceWeightings: [1, 0.9, 0.9],
+      techLevel: 3
+    },
+    {
+      id: "Dreamcast",
+      name: "Dreamcast",
+      company: "Sega",
+      startAmount: 1.1,
+      marketKeyPoints: [
+        {
+          date: "11/4/2",
+          amount: 1.2
+        }
+      ],
+      unitsSold: 0.9,
+      licencePrize: 250000,
+      published: "10/8/3",
+      platformRetireDate: "14/1/4",
+      developmentCosts: 60000,
+      genreWeightings: [1, 0.7, 0.8, 1, 0.7, 1, 0.9, 0.9, 1, 0.7, 1, 0.8, 0.9, 0.9, 0.7, 0.7, 0.8, 0.9, 0.8, 0.9],
+      audienceWeightings: [0.7, 1, 1],
+      techLevel: 4
+    },
+    {
       id: "PS2",
       name: "PlayStation 2",
       company: "Sony",
       startAmount: 1.3,
       unitsSold: 2.4,
-      licencePrize: 35E4,
+      licencePrize: 350000,
       published: "11/5/2",
       platformRetireDate: "18/6/3",
-      developmentCosts: 7E4,
-      genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9],
-      audienceWeightings: [0.9,
-        1, 0.8
-      ],
+      developmentCosts: 70000,
+      genreWeightings: [1, 0.8, 1, 0.9, 0.7, 1, 1, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 1, 0.9, 0.9],
+      audienceWeightings: [0.9, 1, 0.8],
       techLevel: 4
-    }, { id: "Xbox", name: "Xbox", company: "Microsoft", startAmount: 1.35, marketKeyPoints: [{ date: "12/10/1", amount: 1.6 }, { date: "14/4/1", amount: 1.7 }], unitsSold: 2.1, licencePrize: 35E4, published: "11/12/4", platformRetireDate: "17/2/3", developmentCosts: 7E4, genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.7], audienceWeightings: [0.8, 1, 0.9], techLevel: 4 }, {
+    },
+    {
+      id: "Xbox",
+      name: "Xbox",
+      company: "Microsoft",
+      startAmount: 1.35,
+      marketKeyPoints: [
+        {
+          date: "12/10/1",
+          amount: 1.6
+        },
+        {
+          date: "14/4/1",
+          amount: 1.7
+        }
+      ],
+      unitsSold: 2.1,
+      licencePrize: 350000,
+      published: "11/12/4",
+      platformRetireDate: "17/2/3",
+      developmentCosts: 70000,
+      genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 1, 0.9, 0.9, 0.9, 0.8, 1, 0.9, 0.8, 0.8, 0.8, 0.7, 0.8, 0.9, 0.9, 0.9],
+      audienceWeightings: [0.8, 1, 0.9],
+      techLevel: 4
+    },
+    {
       id: "GameCube",
       name: "GameCube",
       company: "Nintendo",
       startAmount: 1,
       unitsSold: 1.7,
-      licencePrize: 45E4,
+      licencePrize: 450000,
       published: "12/12/1",
       platformRetireDate: "17/2/3",
-      developmentCosts: 9E4,
-      genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 1],
+      developmentCosts: 90000,
+      genreWeightings: [0.8, 0.8, 0.7, 0.8, 0.7, 0.8, 1, 0.9, 0.9, 0.9, 0.8, 0.8, 0.8, 0.9, 0.9, 1, 0.7, 0.8, 0.7, 0.8],
       audienceWeightings: [0.9, 0.9, 0.8],
       techLevel: 3
-    }, { id: "NDS", name: "Nintendo DS", company: "Nintendo", startAmount: 1.5, unitsSold: 3.8, licencePrize: 35E4, published: "13/8/4", marketKeyPoints: [{ date: "20/2/4", amount: 3.8 }], platformRetireDate: "20/2/4", developmentCosts: 5E4, genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 1], audienceWeightings: [1, 0.9, 0.8], techLevel: 3 }, {
+    },
+    {
+      id: "NDS",
+      name: "Nintendo DS",
+      company: "Nintendo",
+      startAmount: 1.5,
+      marketKeyPoints: [
+        {
+          date: "20/2/4",
+          amount: 3.8
+        }
+      ],
+      unitsSold: 3.8,
+      licencePrize: 350000,
+      published: "13/8/4",
+      platformRetireDate: "20/2/4",
+      developmentCosts: 50000,
+      genreWeightings: [0.9, 0.9, 1, 0.9, 0.9, 0.9, 1, 1, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 1, 1, 0.9, 0.9, 0.9, 0.9],
+      audienceWeightings: [1, 0.9, 0.8],
+      techLevel: 3
+    },
+    {
       id: "PSP",
       name: "PSP",
       company: "Sony",
       startAmount: 1.44,
+      marketKeyPoints: [
+        {
+          date: "21/1/1",
+          amount: 3.1
+        }
+      ],
       unitsSold: 3.1,
-      licencePrize: 35E4,
+      licencePrize: 350000,
       published: "14/3/4",
-      marketKeyPoints: [{ date: "21/1/1", amount: 3.1 }],
       platformRetireDate: "21/1/1",
-      developmentCosts: 5E4,
-      genreWeightings: [1, 0.7, 1, 0.8, 0.8, 0.8],
+      developmentCosts: 50000,
+      genreWeightings: [1, 0.7, 1, 0.8, 0.8, 1, 0.9, 0.8, 0.9, 0.8, 1, 0.9, 0.9, 0.8, 0.9, 0.8, 0.9, 0.9, 0.9, 0.9],
       audienceWeightings: [0.8, 0.9, 1],
       techLevel: 4
-    }, { id: "Xbox360", name: "Xbox 360", company: "Microsoft", startAmount: 2.4, unitsSold: 3.7, licencePrize: 5E5, published: "16/8/4", platformRetireDate: "24/2/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 0.9, 1], techLevel: 5 }, {
+    },
+    {
+      id: "Xbox360",
+      name: "Xbox 360",
+      company: "Microsoft",
+      startAmount: 2.4,
+      unitsSold: 3.7,
+      licencePrize: 500000,
+      published: "16/8/4",
+      platformRetireDate: "24/2/3",
+      developmentCosts: 80000,
+      genreWeightings: [1, 0.9, 1, 0.9, 0.7, 1, 1, 1, 1, 0.9, 1, 1, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+      audienceWeightings: [0.8, 0.9, 1],
+      techLevel: 5
+    },
+    {
       id: "Wii",
       name: "Wii",
       company: "Nintendo",
       startAmount: 2,
       unitsSold: 2.8,
-      licencePrize: 5E5,
+      licencePrize: 500000,
       published: "17/4/4",
       platformRetireDate: "21/6/3",
-      developmentCosts: 8E4,
-      genreWeightings: [0.8, 0.6, 0.7, 1, 0.7, 1],
+      developmentCosts: 80000,
+      genreWeightings: [0.8, 0.6, 0.7, 1, 0.7, 0.8, 0.9, 1, 0.9, 0.9, 0.8, 0.7, 0.7, 1, 0.8, 1, 0.8, 0.8, 0.7, 0.8],
       audienceWeightings: [1, 1, 0.7],
       techLevel: 4
-    }, { id: "PS3", name: "PlayStation 3", company: "Sony", startAmount: 2.5, unitsSold: 3.7, licencePrize: 5E5, published: "17/12/4", platformRetireDate: "24/9/3", developmentCosts: 8E4, genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.8], audienceWeightings: [0.8, 1, 0.9], techLevel: 5 }, {
+    },
+    {
+      id: "PS3",
+      name: "PlayStation 3",
+      company: "Sony",
+      startAmount: 2.5,
+      unitsSold: 3.7,
+      licencePrize: 500000,
+      published: "17/12/4",
+      platformRetireDate: "24/9/3",
+      developmentCosts: 80000,
+      genreWeightings: [1, 0.9, 0.9, 1, 0.7, 1, 0.9, 0.9, 0.9, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.8, 0.9, 0.9, 0.9, 0.9],
+      audienceWeightings: [0.8, 1, 0.9],
+      techLevel: 5
+    },
+    {
       id: "iOS",
       name: "iOS",
       company: "Apple",
+      iconUri: "",
       startAmount: 2.3,
+      marketKeyPoints: [
+        {
+          date: "19/7/4",
+          amount: 3.1
+        },
+        {
+          date: "26/12/4",
+          amount: 5.7
+        },
+        {
+          date: "32/12/4",
+          amount: 6.8
+        }
+      ],
       unitsSold: 6.8,
-      licencePrize: 5E5,
+      licencePrize: 500000,
       published: "18/9/1",
-      marketKeyPoints: [{ date: "19/7/4", amount: 3.1 }, { date: "26/12/4", amount: 5.7 }, { date: "32/12/4", amount: 6.8 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 8E4,
-      genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 1],
+      developmentCosts: 80000,
+      genreWeightings: [0.8, 0.9, 0.7, 0.9, 0.9, 0.8, 0.9, 1, 0.9, 1, 0.8, 0.8, 0.9, 0.9, 0.9, 1, 0.8, 0.8, 0.8, 0.9],
       audienceWeightings: [0.9, 1, 0.6],
-      techLevel: 4,
-      iconUri: ""
-    }, {
+      techLevel: 4
+    },
+    {
       id: "Android",
       name: "Android",
       company: "Google",
+      iconUri: "",
       startAmount: 1.8,
+      marketKeyPoints: [
+        {
+          date: "22/10/4",
+          amount: 3.4
+        },
+        {
+          date: "26/12/4",
+          amount: 5.9
+        },
+        {
+          date: "32/12/4",
+          amount: 7.2
+        }
+      ],
       unitsSold: 7.2,
-      licencePrize: 35E4,
+      licencePrize: 350000,
       published: "19/1/1",
-      marketKeyPoints: [{ date: "22/10/4", amount: 3.4 }, { date: "26/12/4", amount: 5.9 }, { date: "32/12/4", amount: 7.2 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 75E3,
-      genreWeightings: [0.85, 0.8, 0.7, 0.9, 0.8, 1],
+      developmentCosts: 75000,
+      genreWeightings: [0.9, 0.8, 0.7, 0.9, 0.8, 0.9, 0.9, 1, 0.9, 1, 0.9, 0.8, 0.8, 0.9, 0.8, 1, 0.8, 0.8, 0.8, 0.8],
       audienceWeightings: [0.9, 1, 0.7],
-      techLevel: 4,
-      iconUri: ""
-    }, {
+      techLevel: 4
+    },
+    {
       id: "WiiU",
       name: "Wii U",
       company: "Nintendo",
       startAmount: 3,
-      unitsSold: 5,
-      licencePrize: 1E6,
-      published: "20/12/4",
-      marketKeyPoints: [{ date: "29/12/4", amount: 5 }],
-      platformRetireDate: "26/5/2",
-      developmentCosts: 8E4,
-      genreWeightings: [0.9,
-        0.7, 0.8, 1, 0.7, 1
+      marketKeyPoints: [
+        {
+          date: "29/12/4",
+          amount: 5
+        }
       ],
+      unitsSold: 5,
+      licencePrize: 1000000,
+      published: "20/12/4",
+      platformRetireDate: "26/5/2",
+      developmentCosts: 80000,
+      genreWeightings: [0.9, 0.7, 0.8, 1, 0.7, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.8, 0.8, 1, 0.9, 1, 0.8, 0.9, 0.8, 0.8],
       audienceWeightings: [0.9, 1, 0.7],
       techLevel: 5
-    }, {
+    },
+    {
       id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
       startAmount: 3.6,
-      marketKeyPoints: [{ date: "23/9/1", amount: 4.1 }, { date: "28/12/4", amount: 5.5 }],
+      marketKeyPoints: [
+        {
+          date: "23/9/1",
+          amount: 4.1
+        },
+        {
+          date: "28/12/4",
+          amount: 5.5
+        }
+      ],
       unitsSold: 5.5,
-      licencePrize: 1E6,
+      licencePrize: 1000000,
       published: "23/8/4",
       platformRetireDate: "29/12/4",
-      developmentCosts: 1E5,
-      genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 0.9],
+      developmentCosts: 100000,
+      genreWeightings: [1, 0.8, 0.9, 0.9, 0.7, 1, 1, 0.9, 0.9, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.8, 0.9, 0.9, 0.9],
       audienceWeightings: [0.7, 1, 0.8],
       techLevel: 6
-    }, { id: "PS4", name: "PlayStation 4", company: "Sony", startAmount: 3.7, unitsSold: 6, licencePrize: 1E6, published: "23/10/4", marketKeyPoints: [{ date: "28/4/4", amount: 6 }], platformRetireDate: "29/4/4", developmentCosts: 1E5, genreWeightings: [1, 0.8, 1, 0.9, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 6 }, {
+    },
+    {
+      id: "PS4",
+      name: "PlayStation 4",
+      company: "Sony",
+      startAmount: 3.7,
+      marketKeyPoints: [
+        {
+          date: "28/4/4",
+          amount: 6
+        }
+      ],
+      unitsSold: 6,
+      licencePrize: 1000000,
+      published: "23/10/4",
+      platformRetireDate: "29/4/4",
+      developmentCosts: 100000,
+      genreWeightings: [1, 0.8, 1, 0.9, 0.7, 1, 1, 0.9, 0.9, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 1, 0.9, 0.9],
+      audienceWeightings: [0.8, 1, 0.9],
+      techLevel: 6
+    },
+    {
       id: "VR",
       name: "VR",
       company: "Oculus VR",
+      iconUri: "",
       startAmount: 0.55,
+      marketKeyPoints: [
+        {
+          date: "27/10/4",
+          amount: 1.4
+        },
+        {
+          date: "30/10/2",
+          amount: 2.4
+        },
+        {
+          date: "32/12/4",
+          amount: 3.2
+        }
+      ],
       unitsSold: 3.2,
-      licencePrize: 75E4,
+      licencePrize: 750000,
       published: "25/9/2",
-      marketKeyPoints: [{ date: "27/10/4", amount: 1.4 }, { date: "30/10/2", amount: 2.4 }, { date: "32/12/4", amount: 3.2 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 12E4,
-      genreWeightings: [1, 0.8, 0.8, 1, 0.7, 0.9],
+      developmentCosts: 120000,
+      genreWeightings: [1, 0.8, 0.8, 1, 0.7, 1, 1, 0.8, 1, 0.9, 1, 1, 0.9, 0.9, 0.9, 0.9, 0.8, 0.9, 0.8, 0.9],
       audienceWeightings: [0.7, 0.9, 1],
-      techLevel: 6,
-      iconUri: ""
-    }, {
+      techLevel: 6
+    },
+    {
       id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
       startAmount: 4.5,
+      marketKeyPoints: [
+        {
+          date: "29/12/4",
+          amount: 6
+        },
+        {
+          date: "32/6/1",
+          amount: 6.4
+        }
+      ],
       unitsSold: 6,
-      licencePrize: 125E4,
+      licencePrize: 1250000,
       published: "25/3/1",
-      marketKeyPoints: [{ date: "29/12/4", amount: 6 }, { date: "32/6/1", amount: 6.4 }],
       platformRetireDate: "34/1/1",
-      developmentCosts: 8E4,
-      genreWeightings: [0.9, 0.8, 1, 0.8, 0.7, 1],
+      developmentCosts: 80000,
+      genreWeightings: [0.9, 0.8, 1, 0.8, 0.7, 0.9, 1, 0.9, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 0.9, 1, 0.8, 0.9, 0.9, 0.8],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 6
-    }, {
+    },
+    {
       id: "XboxSeriesX",
       name: "Xbox Series X",
       company: "Microsoft",
       startAmount: 5.6,
-      marketKeyPoints: [{ date: "28/9/1", amount: 5.8 }, { date: "29/12/4", amount: 6.6 }],
+      marketKeyPoints: [
+        {
+          date: "28/9/1",
+          amount: 5.8
+        },
+        {
+          date: "29/12/4",
+          amount: 6.6
+        }
+      ],
       unitsSold: 6.6,
-      licencePrize: 15E5,
+      licencePrize: 1500000,
       published: "27/8/4",
       platformRetireDate: "260/12/4",
-      developmentCosts: 2E5,
-      genreWeightings: [0.9, 0.9, 0.9, 0.8,
-        0.7, 1
-      ],
+      developmentCosts: 200000,
+      genreWeightings: [0.9, 0.9, 0.9, 0.8, 0.7, 1, 1, 1, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 1, 1, 0.8, 0.9, 0.8, 1],
       audienceWeightings: [0.9, 1, 0.8],
       techLevel: 7
-    }, { id: "PS5", name: "PlayStation 5", company: "Sony", startAmount: 5.2, unitsSold: 6.4, licencePrize: 15E5, published: "27/10/4", marketKeyPoints: [{ date: "29/12/4", amount: 6.4 }], platformRetireDate: "260/12/4", developmentCosts: 2E5, genreWeightings: [1, 0.7, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.8, 1, 0.9], techLevel: 7 },
+    },
+    {
+      id: "PS5",
+      name: "PlayStation 5",
+      company: "Sony",
+      startAmount: 5.2,
+      marketKeyPoints: [
+        {
+          date: "29/12/4",
+          amount: 6.4
+        }
+      ],
+      unitsSold: 6.4,
+      licencePrize: 1500000,
+      published: "27/10/4",
+      platformRetireDate: "260/12/4",
+      developmentCosts: 200000,
+      genreWeightings: [1, 0.7, 0.9, 1, 0.7, 1, 1, 1, 1, 0.8, 1, 0.9, 0.9, 1, 0.8, 0.9, 0.9, 1, 0.9, 0.9],
+      audienceWeightings: [0.8, 1, 0.9],
+      techLevel: 7
+    },
     {
       id: "SteamDeck",
       name: "Steam Deck",
       company: "Valve",
+      iconUri: "",
       startAmount: 1.2,
+      marketKeyPoints: [
+        {
+          date: "32/12/4",
+          amount: 2.2
+        }
+      ],
       unitsSold: 2.2,
-      licencePrize: 65E4,
+      licencePrize: 650000,
       published: "29/2/4",
-      marketKeyPoints: [{ date: "32/12/4", amount: 2.2 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 12E4,
-      genreWeightings: [1, 0.9, 1, 0.9, 0.9, 0.8],
+      developmentCosts: 120000,
+      genreWeightings: [1, 0.9, 1, 0.9, 0.9, 1, 0.9, 0.9, 0.9, 0.9, 1, 1, 1, 0.9, 0.9, 0.8, 1, 1, 1, 1],
       audienceWeightings: [0.7, 0.9, 1],
-      techLevel: 7,
-      iconUri: ""
-    }, {
+      techLevel: 7
+    },
+    {
       id: "Switch2",
       name: "Nintendo Switch 2",
       company: "Nintendo",
+      iconUri: "",
       startAmount: 6.2,
+      marketKeyPoints: [
+        {
+          date: "33/12/4",
+          amount: 7
+        }
+      ],
       unitsSold: 7,
-      licencePrize: 18E5,
+      licencePrize: 1800000,
       published: "32/6/1",
-      marketKeyPoints: [{ date: "33/12/4", amount: 7 }],
       platformRetireDate: "260/12/4",
-      developmentCosts: 2E5,
-      genreWeightings: [0.9, 0.8, 1, 0.9, 0.7, 1],
+      developmentCosts: 200000,
+      genreWeightings: [0.9, 0.8, 1, 0.9, 0.7, 0.9, 1, 1, 0.9, 1, 0.9, 0.9, 0.9, 1, 0.9, 1, 0.9, 0.9, 0.9, 0.9],
       audienceWeightings: [0.9, 1, 0.8],
-      techLevel: 8,
-      iconUri: ""
+      techLevel: 8
     }
   ]);
-  Platforms.resolvePlatformId = function(id) {
+    Platforms.resolvePlatformId = function(id) {
     return PLATFORM_ID_ALIASES[id] || id
   };
   Platforms.getPlatformById = function(id) {
@@ -7177,195 +7691,1212 @@ var Platforms = {};
 "use strict"; // quirk gốc: directive lạc giữa bundle (vô tác dụng) — giữ nguyên
 
 /**
- * domain/content/topics.js — Data thuần: 60+ chủ đề game (Topics.topics).
- * Mỗi topic: id (KHÔNG đổi — là format save + key mod), name (localize),
- *   genreWeightings[6]  — độ hợp với 6 genre (Action, Adventure, RPG, Simulation, Strategy, Casual), 0.6-1,
- *   audienceWeightings[3] — độ hợp với 3 nhóm tuổi (young, everyone, mature),
- *   missionOverrides[6][9] (tuỳ chọn) — ghi đè trọng số 9 lĩnh vực dev cho từng genre (0 = dùng mặc định).
+ * domain/content/topics.js — Data thuần: 166 chủ đề game (Topics.topics).
+ * Mỗi topic: id (format save + key mod), name (localize),
+ *   genreWeightings theo thứ tự GameGenre.getAll(),
+ *   audienceWeightings[3] — độ hợp với young/everyone/mature,
+ *   missionOverrides[genreCount][9] (tuỳ chọn) — ghi đè trọng số 9 lĩnh vực dev.
  * Quirk gốc: id "Rythm" viết thiếu chữ h (name hiển thị vẫn là "Rhythm") — KHÔNG sửa vì là key save.
  */
 var Topics = {};
-Topics.topics = [{ id: "Sports", name: "Sports".localize("game topic"), genreWeightings: [1, 0.6, 0.6, 1, 0.7, 1], audienceWeightings: [1, 1, 0.8], missionOverrides: [
-    [0.9, 1, 0, 0.7, 0.8, 1, 0.6, 0, 0],
-    [0, 0.9, 0, 0, 0.9, 0, 0, 0, 0],
-    [0, 1, 0.9, 0, 0, 0, 0.7, 1, 0.9],
-    [0, 0, 0, 0.8, 0, 0, 0.7, 0, 0],
-    [0.8, 1, 0.9, 0, 0, 0, 0.8, 1, 0.9],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-  ] }, { id: "Military", name: "Military".localize("game topic"), genreWeightings: [1, 0.6, 0.8, 1, 1, 0.6], audienceWeightings: [0.7, 0.9, 1] }, {
-  id: "Medieval",
-  name: "Medieval".localize("game topic"),
-  genreWeightings: [1, 1, 1, 0.8,
-    1, 0.7
-  ],
-  audienceWeightings: [1, 1, 0.9]
-}, { id: "Space", name: "Space".localize("game topic"), genreWeightings: [1, 0.8, 0.6, 1, 1, 0.7], audienceWeightings: [0.8, 1, 1] }, { id: "Racing", name: "Racing".localize("game topic"), genreWeightings: [0.9, 0.6, 0.8, 1, 0.7, 1], audienceWeightings: [1, 1, 0.9], missionOverrides: [
-    [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
-    [0, 0.9, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-  ] }, {
-  id: "Fantasy",
-  name: "Fantasy".localize("game topic"),
-  genreWeightings: [1, 1, 1, 0.8, 1, 0.6],
-  audienceWeightings: [1, 1, 1]
-}, { id: "Pirate", name: "Pirate".localize("game topic"), genreWeightings: [0.8, 1, 0.9, 0.9, 0.7, 0.8], audienceWeightings: [1, 1, 0.8] }, { id: "Sci-Fi", name: "Sci-Fi".localize("game topic"), genreWeightings: [1, 1, 1, 1, 1, 0.8], audienceWeightings: [0.8, 1, 1] }, { id: "Airplane", name: "Airplane".localize("game topic"), genreWeightings: [1, 0.6, 0.8, 1, 1, 1], audienceWeightings: [1, 1, 0.9] }, { id: "Dungeon", name: "Dungeon".localize("game topic"), genreWeightings: [1, 0.8, 1, 1, 1, 0.6], audienceWeightings: [0.8, 1, 1] }, {
-  id: "Mystery",
-  name: "Mystery".localize("game topic"),
-  genreWeightings: [0.6, 1, 1, 0.8, 0.6, 0.8],
-  audienceWeightings: [0.8, 0.9, 1],
-  missionOverrides: [
-    [0.9, 0.8, 1, 0.9, 1, 0.8, 1, 0.8, 0.9],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
-    [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-  ]
-}, { id: "Martial Arts", name: "Martial Arts".localize("game topic"), genreWeightings: [1, 0.8, 1, 1, 0.7, 1], audienceWeightings: [0.7, 0.9, 1] }, {
-  id: "History",
-  name: "History".localize("game topic"),
-  genreWeightings: [0.8, 0.8, 0.8, 1, 1, 0.9],
-  audienceWeightings: [0.8, 1, 0.9]
-}, { id: "Horror", name: "Horror".localize("game topic"), genreWeightings: [1, 1, 0.8, 0.6, 0.7, 0.8], audienceWeightings: [0.6, 0.9, 1], missionOverrides: [
-    [0, 0, 0, 0.7, 1, 0.9, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-  ] }, { id: "Business", name: "Business".localize("game topic"), genreWeightings: [0.6, 0.8, 0.8, 1, 1, 0.6], audienceWeightings: [0.9, 1, 0.7] }, {
-  id: "Transport",
-  name: "Transport".localize("game topic"),
-  genreWeightings: [0.6,
-    0.6, 0.6, 1, 1, 0.6
-  ],
-  audienceWeightings: [0.9, 1, 0.7]
-}, { id: "Comedy", name: "Comedy".localize("game topic"), genreWeightings: [0.6, 1, 0.8, 0.6, 0.6, 1], audienceWeightings: [0.8, 0.9, 1] }, { id: "Ninja", name: "Ninja".localize("game topic"), genreWeightings: [1, 0.8, 0.8, 0.6, 0.8, 0.9], audienceWeightings: [1, 0.9, 0.9] }, { id: "Romance", name: "Romance".localize("game topic"), genreWeightings: [0.6, 1, 0.8, 0.9, 0.6, 0.9], audienceWeightings: [0.8, 1, 1] }, {
-  id: "Movies",
-  name: "Movies".localize("game topic"),
-  genreWeightings: [0.8, 0.8, 0.6, 1, 0.6, 1],
-  audienceWeightings: [0.9,
-    1, 0.9
-  ]
-}, { id: "Spy", name: "Spy".localize("game topic"), genreWeightings: [1, 1, 1, 0.8, 0.7, 0.8], audienceWeightings: [0.8, 0.9, 1] }, { id: "Detective", name: "Detective".localize("game topic"), genreWeightings: [0.6, 1, 1, 0.8, 0.6, 0.9], audienceWeightings: [0.9, 1, 0.8], missionOverrides: [
-    [0.9, 0.8, 1, 0.9, 1, 0.8, 1, 0.8, 0.9],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
-    [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0]
-  ] }, {
-  id: "Cyberpunk",
-  name: "Cyberpunk".localize("game topic"),
-  genreWeightings: [1, 0.8, 1,
-    0.8, 0.7, 0.6
-  ],
-  audienceWeightings: [0.7, 0.9, 1],
-  missionOverrides: [
-    [1, 0.8, 0.9, 0.8, 1, 0.9, 1, 0.9, 0.8],
-    [0, 0, 0, 0, 0, 0, 1, 0.9, 0.8],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0, 0, 1, 0, 0]
-  ]
-}, { id: "UFO", name: "UFO".localize("game topic"), genreWeightings: [1, 0.8, 0.6, 0.8, 1, 0.8], audienceWeightings: [0.8, 1, 0.9] }, { id: "Hospital", name: "Hospital".localize("game topic"), genreWeightings: [0.6, 0.6, 0.8, 1, 0.8, 0.7], audienceWeightings: [0.7, 1, 0.8] }, {
-  id: "Evolution",
-  name: "Evolution".localize("game topic"),
-  genreWeightings: [0.7,
-    0.6, 0.6, 1, 1, 0.6
-  ],
-  audienceWeightings: [0.8, 1, 0.7]
-}, { id: "Time Travel", name: "Time Travel".localize("game topic"), genreWeightings: [0.9, 1, 1, 0.7, 0.6, 0.7], audienceWeightings: [0.9, 1, 0.8] }, { id: "Life", name: "Life".localize("game topic"), genreWeightings: [0.6, 1, 0.9, 1, 0.6, 0.8], audienceWeightings: [1, 1, 0.8] }, { id: "Virtual Pet", name: "Virtual Pet".localize("game topic"), genreWeightings: [0.6, 0.8, 0.9, 1, 0.9, 1], audienceWeightings: [1, 0.8, 0.7] }, {
-  id: "Vocabulary",
-  name: "Vocabulary".localize("game topic"),
-  genreWeightings: [0.6,
-    0.6, 0.6, 1, 1, 1
-  ],
-  audienceWeightings: [0.9, 1, 0.6]
-}, { id: "Hunting", name: "Hunting".localize("game topic"), genreWeightings: [1, 0.9, 0.9, 1, 0.7, 0.9], audienceWeightings: [0.9, 1, 0.9] }, { id: "Law", name: "Law".localize("game topic"), genreWeightings: [0.6, 1, 0.9, 0.9, 0.9, 0.6], audienceWeightings: [0.8, 1, 0.7], missionOverrides: [
-    [0, 0, 0, 1, 0.8, 0.9, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0.8, 0.9, 1, 1, 0.8, 0.9, 1, 0.9, 0.8],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0.9, 0, 0, 0, 0]
-  ] }, {
-  id: "Tech Industry",
-  name: "Tech Industry".localize("game topic"),
-  genreWeightings: [0.6,
-    0.7, 0.6, 1, 0.6, 0.8
-  ],
-  audienceWeightings: [0.9, 1, 0.7]
-}, { id: "City", name: "City".localize("game topic"), genreWeightings: [0.7, 0.6, 0.7, 1, 1, 0.7], audienceWeightings: [0.9, 1, 0.8] }, { id: "School", name: "School".localize("game topic"), genreWeightings: [0.8, 1, 1, 1, 1, 0.8], audienceWeightings: [1, 0.9, 0.7] }, { id: "Fashion", name: "Fashion".localize("game topic"), genreWeightings: [0.6, 0.8, 1, 1, 0.6, 1], audienceWeightings: [1, 0.8, 0.6] }, {
-  id: "Zombies",
-  name: "Zombies".localize("game topic"),
-  genreWeightings: [1, 0.7, 0.9, 0.7, 0.9, 1],
-  audienceWeightings: [0.9,
-    0.8, 1
-  ]
-}, { id: "Hacking", name: "Hacking".localize("game topic"), genreWeightings: [0.7, 0.8, 0.7, 1, 1, 0.6], audienceWeightings: [0.7, 0.9, 1] }, { id: "Government", name: "Government".localize("game topic"), genreWeightings: [0.6, 0.6, 0.6, 1, 1, 0.7], audienceWeightings: [0.6, 1, 0.8] }, { id: "Prison", name: "Prison".localize("game topic"), genreWeightings: [1, 1, 0.8, 1, 0.8, 0.6], audienceWeightings: [0.7, 0.9, 1] }, { id: "Surgery", name: "Surgery".localize("game topic"), genreWeightings: [0.8, 0.7, 0.6, 1, 0.7, 0.6], audienceWeightings: [0.8, 1, 0.9] }, {
-  id: "Music",
-  name: "Music".localize("game topic"),
-  genreWeightings: [1, 0.9, 0.6, 1, 0.6, 1],
-  audienceWeightings: [1, 0.9, 0.8],
-  missionOverrides: [
-    [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
-    [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
-    [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1]
-  ]
-}, {
-  id: "Rythm",
-  name: "Rhythm".localize("game topic"),
-  genreWeightings: [1, 0.7, 0.7, 1, 0.6, 1],
-  audienceWeightings: [1, 0.9, 0.8],
-  missionOverrides: [
-    [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
-    [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
-    [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
-    [0, 0,
-      0, 0, 0, 0, 0.9, 0.8, 1
+Topics.topics = [
+  {
+    id: "Sports",
+    name: "Sports".localize("game topic"),
+    genreWeightings: [1, 0.6, 0.6, 1, 0.7, 0.8, 0.8, 1, 1, 0.8, 0.8, 0.7, 0.8, 1, 0.8, 1, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8],
+    missionOverrides: [
+      [0.9, 1, 0, 0.7, 0.8, 1, 0.6, 0, 0],
+      [0, 0.9, 0, 0, 0.9, 0, 0, 0, 0],
+      [0, 1, 0.9, 0, 0, 0, 0.7, 1, 0.9],
+      [0, 0, 0, 0.8, 0, 0, 0.7, 0, 0],
+      [0.8, 1, 0.9, 0, 0, 0, 0.8, 1, 0.9],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Military",
+    name: "Military".localize("game topic"),
+    genreWeightings: [1, 0.6, 0.8, 1, 1, 1, 0.8, 0.8, 0.9, 0.6, 1, 0.8, 0.9, 0.8, 0.6, 0.6, 0.9, 0.9, 0.9, 1],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Medieval",
+    name: "Medieval".localize("game topic"),
+    genreWeightings: [1, 1, 1, 0.8, 1, 0.6, 0.9, 0.8, 0.8, 0.9, 1, 1, 1, 0.8, 0.7, 0.7, 0.9, 0.8, 1, 1],
+    audienceWeightings: [1, 1, 0.9]
+  },
+  {
+    id: "Space",
+    name: "Space".localize("game topic"),
+    genreWeightings: [1, 0.8, 0.6, 1, 1, 1, 0.9, 0.9, 0.9, 0.8, 1, 0.8, 0.9, 0.9, 0.8, 0.7, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Racing",
+    name: "Racing".localize("game topic"),
+    genreWeightings: [0.9, 0.6, 0.8, 1, 0.7, 0.9, 0.8, 0.9, 1, 0.8, 0.6, 0.8, 0.8, 1, 0.6, 1, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.9],
+    missionOverrides: [
+      [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
+      [0, 0.9, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Fantasy",
+    name: "Fantasy".localize("game topic"),
+    genreWeightings: [1, 1, 1, 0.8, 1, 1, 0.8, 0.7, 0.8, 0.8, 1, 1, 1, 0.7, 0.8, 0.6, 0.9, 0.8, 0.8, 1],
+    audienceWeightings: [1, 1, 1]
+  },
+  {
+    id: "Pirate",
+    name: "Pirate".localize("game topic"),
+    genreWeightings: [0.8, 1, 0.9, 0.9, 0.7, 0.7, 0.8, 0.9, 0.8, 0.9, 0.8, 0.9, 0.9, 0.9, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Sci-Fi",
+    name: "Sci-Fi".localize("game topic"),
+    genreWeightings: [1, 1, 1, 1, 1, 1, 0.9, 0.9, 0.9, 0.9, 1, 1, 1, 0.9, 0.9, 0.8, 0.9, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Airplane",
+    name: "Airplane".localize("game topic"),
+    genreWeightings: [1, 0.6, 0.8, 1, 1, 0.9, 1, 0.8, 0.9, 0.8, 1, 0.8, 0.8, 1, 0.8, 1, 0.9, 0.9, 0.9, 1],
+    audienceWeightings: [1, 1, 0.9]
+  },
+  {
+    id: "Dungeon",
+    name: "Dungeon".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 1, 1, 1, 0.8, 0.8, 0.9, 0.7, 1, 0.8, 0.9, 0.8, 0.7, 0.6, 0.8, 1, 0.8, 1],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Mystery",
+    name: "Mystery".localize("game topic"),
+    genreWeightings: [0.6, 1, 1, 0.8, 0.6, 0.6, 0.7, 0.8, 0.7, 0.9, 0.6, 0.9, 0.9, 0.8, 1, 0.8, 0.8, 0.8, 0.7, 0.6],
+    audienceWeightings: [0.8, 0.9, 1],
+    missionOverrides: [
+      [0.9, 0.8, 1, 0.9, 1, 0.8, 1, 0.8, 0.9],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
+      [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Martial Arts",
+    name: "Martial Arts".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 1, 0.7, 1, 0.8, 0.8, 1, 0.9, 1, 0.9, 0.9, 1, 0.9, 1, 0.9, 1, 0.8, 0.9],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "History",
+    name: "History".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 1, 1, 0.7, 0.9, 1, 0.9, 0.9, 0.8, 0.8, 0.8, 1, 0.8, 0.9, 0.9, 0.9, 0.9, 0.9],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Horror",
+    name: "Horror".localize("game topic"),
+    genreWeightings: [1, 1, 0.8, 0.6, 0.7, 0.8, 0.9, 0.7, 0.8, 0.9, 1, 1, 0.8, 0.7, 0.8, 0.8, 0.7, 1, 0.8, 0.9],
+    audienceWeightings: [0.6, 0.9, 1],
+    missionOverrides: [
+      [0, 0, 0, 0.7, 1, 0.9, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Business",
+    name: "Business".localize("game topic"),
+    genreWeightings: [0.6, 0.8, 0.8, 1, 1, 0.6, 0.6, 0.8, 0.7, 0.7, 0.6, 0.7, 0.7, 0.8, 0.7, 0.6, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.7]
+  },
+  {
+    id: "Transport",
+    name: "Transport".localize("game topic"),
+    genreWeightings: [0.6, 0.6, 0.6, 1, 1, 0.6, 0.6, 0.8, 0.8, 0.7, 0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.9, 0.7, 0.7, 0.8],
+    audienceWeightings: [0.9, 1, 0.7]
+  },
+  {
+    id: "Comedy",
+    name: "Comedy".localize("game topic"),
+    genreWeightings: [0.6, 1, 0.8, 0.6, 0.6, 0.6, 0.8, 0.8, 0.7, 0.8, 0.6, 0.8, 0.8, 0.8, 1, 1, 0.7, 0.7, 0.7, 0.6],
+    audienceWeightings: [0.8, 0.9, 1]
+  },
+  {
+    id: "Ninja",
+    name: "Ninja".localize("game topic"),
+    genreWeightings: [1, 0.8, 0.8, 0.6, 0.8, 1, 0.9, 0.8, 0.8, 0.9, 1, 0.9, 1, 0.8, 0.9, 0.9, 0.7, 0.8, 0.9, 0.9],
+    audienceWeightings: [1, 0.9, 0.9]
+  },
+  {
+    id: "Romance",
+    name: "Romance".localize("game topic"),
+    genreWeightings: [0.6, 1, 0.8, 0.9, 0.6, 0.6, 0.8, 0.9, 0.8, 0.7, 0.6, 0.8, 0.8, 0.9, 1, 0.9, 0.8, 0.8, 0.7, 0.6],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Movies",
+    name: "Movies".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.6, 1, 0.6, 0.8, 0.9, 1, 0.9, 0.9, 0.8, 0.7, 0.8, 1, 0.8, 1, 0.7, 0.8, 0.7, 0.7],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Spy",
+    name: "Spy".localize("game topic"),
+    genreWeightings: [1, 1, 1, 0.8, 0.7, 0.9, 0.9, 0.8, 0.9, 0.9, 1, 1, 1, 0.8, 0.8, 0.8, 0.8, 0.9, 0.9, 0.9],
+    audienceWeightings: [0.8, 0.9, 1]
+  },
+  {
+    id: "Detective",
+    name: "Detective".localize("game topic"),
+    genreWeightings: [0.6, 1, 1, 0.8, 0.6, 0.6, 0.8, 0.9, 0.8, 1, 0.6, 0.9, 0.8, 0.9, 1, 0.9, 0.8, 0.8, 0.7, 0.6],
+    audienceWeightings: [0.9, 1, 0.8],
+    missionOverrides: [
+      [0.9, 0.8, 1, 0.9, 1, 0.8, 1, 0.8, 0.9],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
+      [0.8, 1, 0.9, 0.8, 1, 0.9, 1, 0.8, 0.9],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Cyberpunk",
+    name: "Cyberpunk".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.8, 0.7, 1, 0.8, 0.7, 0.8, 0.7, 1, 0.9, 1, 0.7, 0.7, 0.6, 0.9, 0.9, 0.9, 0.8],
+    audienceWeightings: [0.7, 0.9, 1],
+    missionOverrides: [
+      [1, 0.8, 0.9, 0.8, 1, 0.9, 1, 0.9, 0.8],
+      [0, 0, 0, 0, 0, 0, 1, 0.9, 0.8],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "UFO",
+    name: "UFO".localize("game topic"),
+    genreWeightings: [1, 0.8, 0.6, 0.8, 1, 0.9, 0.9, 0.8, 0.9, 0.8, 1, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 1],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Hospital",
+    name: "Hospital".localize("game topic"),
+    genreWeightings: [0.6, 0.6, 0.8, 1, 0.8, 0.6, 0.6, 0.9, 0.8, 0.8, 0.6, 0.7, 0.6, 0.9, 0.7, 0.7, 0.9, 0.8, 0.7, 0.7],
+    audienceWeightings: [0.7, 1, 0.8]
+  },
+  {
+    id: "Evolution",
+    name: "Evolution".localize("game topic"),
+    genreWeightings: [0.7, 0.6, 0.6, 1, 1, 0.7, 0.6, 0.8, 0.8, 0.6, 0.7, 0.6, 0.6, 0.8, 0.6, 0.6, 0.8, 0.8, 0.8, 0.9],
+    audienceWeightings: [0.8, 1, 0.7]
+  },
+  {
+    id: "Time Travel",
+    name: "Time Travel".localize("game topic"),
+    genreWeightings: [0.9, 1, 1, 0.7, 0.6, 0.9, 0.8, 0.7, 0.8, 0.8, 0.9, 1, 1, 0.7, 1, 0.7, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Life",
+    name: "Life".localize("game topic"),
+    genreWeightings: [0.6, 1, 0.9, 1, 0.6, 0.6, 0.7, 0.9, 0.8, 0.9, 0.6, 0.8, 0.8, 0.9, 0.9, 0.8, 0.8, 0.8, 0.7, 0.6],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Virtual Pet",
+    name: "Virtual Pet".localize("game topic"),
+    genreWeightings: [0.6, 0.8, 0.9, 1, 0.9, 0.6, 0.8, 1, 0.9, 0.8, 0.6, 0.8, 0.7, 1, 0.9, 1, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 0.8, 0.7]
+  },
+  {
+    id: "Vocabulary",
+    name: "Vocabulary".localize("game topic"),
+    genreWeightings: [0.6, 0.6, 0.6, 1, 1, 0.6, 0.8, 1, 0.9, 1, 0.6, 0.6, 0.6, 1, 0.8, 1, 0.9, 0.7, 0.7, 0.8],
+    audienceWeightings: [0.9, 1, 0.6]
+  },
+  {
+    id: "Hunting",
+    name: "Hunting".localize("game topic"),
+    genreWeightings: [1, 0.9, 0.9, 1, 0.7, 1, 1, 0.8, 1, 0.9, 1, 0.9, 1, 1, 0.9, 0.9, 0.9, 1, 0.9, 0.9],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Law",
+    name: "Law".localize("game topic"),
+    genreWeightings: [0.6, 1, 0.9, 0.9, 0.9, 0.6, 0.6, 0.8, 0.7, 0.9, 0.6, 0.8, 0.8, 0.8, 1, 0.6, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.7],
+    missionOverrides: [
+      [0, 0, 0, 1, 0.8, 0.9, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0.8, 0.9, 1, 1, 0.8, 0.9, 1, 0.9, 0.8],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 1, 0.9, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Tech Industry",
+    name: "Tech Industry".localize("game topic"),
+    genreWeightings: [0.6, 0.7, 0.6, 1, 0.6, 0.6, 0.7, 0.9, 0.8, 0.8, 0.6, 0.6, 0.6, 0.9, 0.7, 0.8, 0.7, 0.7, 0.6, 0.6],
+    audienceWeightings: [0.9, 1, 0.7]
+  },
+  {
+    id: "City",
+    name: "City".localize("game topic"),
+    genreWeightings: [0.7, 0.6, 0.7, 1, 1, 0.7, 0.7, 0.9, 0.8, 0.6, 0.7, 0.7, 0.6, 0.9, 0.6, 0.7, 1, 0.8, 0.8, 0.9],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "School",
+    name: "School".localize("game topic"),
+    genreWeightings: [0.8, 1, 1, 1, 1, 0.8, 0.8, 0.9, 0.9, 0.9, 0.8, 0.9, 0.9, 0.9, 1, 0.8, 1, 0.9, 0.9, 0.9],
+    audienceWeightings: [1, 0.9, 0.7]
+  },
+  {
+    id: "Fashion",
+    name: "Fashion".localize("game topic"),
+    genreWeightings: [0.6, 0.8, 1, 1, 0.6, 0.6, 0.8, 1, 0.9, 0.9, 0.6, 0.8, 0.7, 1, 0.9, 1, 0.9, 0.9, 0.7, 0.6],
+    audienceWeightings: [1, 0.8, 0.6]
+  },
+  {
+    id: "Zombies",
+    name: "Zombies".localize("game topic"),
+    genreWeightings: [1, 0.7, 0.9, 0.7, 0.9, 1, 1, 0.9, 0.9, 0.9, 1, 1, 0.9, 0.9, 0.9, 1, 0.8, 1, 0.9, 0.9],
+    audienceWeightings: [0.9, 0.8, 1]
+  },
+  {
+    id: "Hacking",
+    name: "Hacking".localize("game topic"),
+    genreWeightings: [0.7, 0.8, 0.7, 1, 1, 0.7, 0.6, 0.8, 0.8, 1, 0.7, 0.7, 0.9, 0.8, 0.7, 0.6, 0.9, 0.8, 0.8, 0.9],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Government",
+    name: "Government".localize("game topic"),
+    genreWeightings: [0.6, 0.6, 0.6, 1, 1, 0.6, 0.6, 0.9, 0.8, 0.6, 0.6, 0.6, 0.6, 0.9, 0.7, 0.7, 0.9, 0.7, 0.7, 0.8],
+    audienceWeightings: [0.6, 1, 0.8]
+  },
+  {
+    id: "Prison",
+    name: "Prison".localize("game topic"),
+    genreWeightings: [1, 1, 0.8, 1, 0.8, 1, 0.8, 0.8, 0.9, 0.8, 1, 0.8, 0.9, 0.8, 0.8, 0.6, 0.9, 1, 0.9, 0.9],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Surgery",
+    name: "Surgery".localize("game topic"),
+    genreWeightings: [0.8, 0.7, 0.6, 1, 0.7, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.6, 0.6, 0.8, 0.8, 0.7, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Music",
+    name: "Music".localize("game topic"),
+    genreWeightings: [1, 0.9, 0.6, 1, 0.6, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 1, 0.7, 0.9, 0.7, 0.8],
+    audienceWeightings: [1, 0.9, 0.8],
+    missionOverrides: [
+      [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  {
+    id: "Rythm",
+    name: "Rhythm".localize("game topic"),
+    genreWeightings: [1, 0.7, 0.7, 1, 0.6, 1, 0.8, 1, 1, 0.9, 1, 0.8, 0.9, 1, 0.9, 1, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [1, 0.9, 0.8],
+    missionOverrides: [
+      [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.8, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0.9, 0.8, 1],
+      [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
     ],
-    [0, 0, 0, 0, 0, 0, 0.7, 0.9, 1]
-  ],
-  iconUrl: "./images/topic icons/icon_topic_rhythm.png"
-}, { id: "Superheroes", name: "Superheroes".localize("game topic"), genreWeightings: [1, 0.6, 0.9, 0.6, 0.6, 0.7], audienceWeightings: [1, 1, 1] }, { id: "Post Apocalyptic", name: "Post Apocalyptic".localize("game topic"), genreWeightings: [1, 0.8, 1, 0.6, 0.9, 0.6], audienceWeightings: [0.6, 0.9, 1] }, {
-  id: "Alternate History",
-  name: "Alternate History".localize("game topic"),
-  genreWeightings: [1, 0.8, 1, 0.8, 0.9, 0.6],
-  audienceWeightings: [0.6, 1,
-    1
-  ]
-}, { id: "Vampire", name: "Vampire".localize("game topic"), genreWeightings: [1, 0.8, 1, 0.6, 0.6, 0.7], audienceWeightings: [0.7, 1, 1] }, { id: "Werewolf", name: "Werewolf".localize("game topic"), genreWeightings: [1, 0.8, 1, 0.6, 0.6, 0.7], audienceWeightings: [0.7, 0.9, 1] }, { id: "Aliens", name: "Aliens".localize("game topic"), genreWeightings: [1, 0.8, 1, 0.6, 0.9, 0.7], audienceWeightings: [0.9, 1, 1] }, { id: "Wild West", name: "Wild West".localize("game topic"), genreWeightings: [0.9, 0.7, 1, 0.6, 0.6, 0.7], audienceWeightings: [1, 0.9, 1] }, {
-  id: "Dance",
-  name: "Dance".localize("game topic"),
-  genreWeightings: [0.9, 0.6, 0.6, 1, 0.6, 1],
-  audienceWeightings: [1, 0.9, 0.8]
-}, { id: "Cooking", name: "Cooking".localize("game topic"), genreWeightings: [0.9, 0.7, 0.8, 1, 0.7, 1], audienceWeightings: [0.8, 1, 0.6] }, { id: "Farming", name: "Farming".localize("game topic"), genreWeightings: [0.6, 0.7, 1, 1, 0.8, 0.9], audienceWeightings: [0.9, 1, 0.8] }, { id: "Crime", name: "Crime".localize("game topic"), genreWeightings: [1, 0.7, 0.8, 0.9, 0.7, 0.6], audienceWeightings: [0.6, 0.8, 1] }, {
-  id: "Disasters",
-  name: "Disasters".localize("game topic"),
-  genreWeightings: [0.9, 0.8, 0.7, 1, 1, 0.7],
-  audienceWeightings: [0.7, 0.9, 1]
-}, { id: "Assassin", name: "Assassin".localize("game topic"), genreWeightings: [1, 0.7, 1, 0.8, 0.6, 0.6], audienceWeightings: [0.6, 0.8, 1] }, { id: "Thief", name: "Thief".localize("game topic"), genreWeightings: [0.9, 0.8, 1, 0.8, 0.9, 0.7], audienceWeightings: [0.7, 1, 1] }, { id: "Colonization", name: "Colonization".localize("game topic"), genreWeightings: [0.7, 0.6, 0.6, 1, 1, 0.7], audienceWeightings: [0.7, 1, 0.8] }, {
-  id: "Construction",
-  name: "Construction".localize("game topic"),
-  genreWeightings: [0.7, 0.6, 0.6, 1, 0.9, 0.8],
-  audienceWeightings: [0.8, 1, 0.9]
-}, { id: "Mythology", name: "Mythology".localize("game topic"), genreWeightings: [1, 0.8, 0.9, 0.9, 0.8, 0.7], audienceWeightings: [0.7, 1, 1] }, { id: "Abstract", name: "Abstract".localize("game topic"), genreWeightings: [0.9, 1, 0.6, 0.6, 0.8, 0.6], audienceWeightings: [0.8, 0.9, 1] }, { id: "Mad Science", name: "Mad Science".localize("game topic"), genreWeightings: [0.9, 1, 0.7, 0.9, 0.6, 0.6], audienceWeightings: [0.8, 0.9, 1] }, {
-  id: "Extreme Sports",
-  name: "Extreme Sports".localize("game topic"),
-  genreWeightings: [1, 0.6, 0.6, 1, 0.7, 0.9],
-  audienceWeightings: [1, 0.7, 1]
-}, { id: "Dystopian", name: "Dystopian".localize("game topic"), genreWeightings: [0.8, 0.9, 0.8, 1, 0.9, 0.6], audienceWeightings: [0.6, 0.8, 1] }, { id: "Expedition", name: "Expedition".localize("game topic"), genreWeightings: [0.7, 0.9, 0.6, 0.9, 1, 0.6], audienceWeightings: [0.8, 1, 0.9] }, { id: "Technology", name: "Technology".localize("game topic"), genreWeightings: [0.6, 0.7, 0.6, 1, 0.9, 0.6], audienceWeightings: [0.8, 1, 0.9] }];
-// Chế độ debug (ghg6): kiểm tra data hợp lệ — đủ 6 trọng số genre, mỗi trọng số trong [0.6, 1]
-if (GameFlags.ghg6 && Topics.topics.some(function(topic) { return 6 != topic.genreWeightings.length || topic.genreWeightings.some(function(weighting) { return 0.6 > weighting || 1 < weighting }) })) throw "invalid topic data";
+    iconUrl: "./images/topic icons/icon_topic_rhythm.png"
+  },
+  {
+    id: "Superheroes",
+    name: "Superheroes".localize("game topic"),
+    genreWeightings: [1, 0.6, 0.9, 0.6, 0.6, 0.9, 0.9, 0.6, 0.8, 0.6, 1, 0.8, 0.8, 0.6, 0.6, 0.7, 0.7, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 1]
+  },
+  {
+    id: "Post Apocalyptic",
+    name: "Post Apocalyptic".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.6, 0.9, 1, 0.8, 0.6, 0.7, 0.7, 1, 0.9, 0.9, 0.6, 0.7, 0.6, 0.9, 1, 1, 0.9],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Alternate History",
+    name: "Alternate History".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.8, 0.9, 0.9, 0.8, 0.7, 0.8, 0.7, 1, 0.9, 0.9, 0.7, 0.7, 0.6, 0.9, 0.9, 1, 1],
+    audienceWeightings: [0.6, 1, 1]
+  },
+  {
+    id: "Vampire",
+    name: "Vampire".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.6, 0.6, 1, 0.9, 0.6, 0.8, 0.8, 1, 1, 0.8, 0.6, 0.9, 0.7, 0.7, 0.9, 0.9, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Werewolf",
+    name: "Werewolf".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.6, 0.6, 1, 0.9, 0.6, 0.8, 0.8, 1, 1, 0.9, 0.6, 0.8, 0.7, 0.7, 0.9, 0.9, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Aliens",
+    name: "Aliens".localize("game topic"),
+    genreWeightings: [1, 0.8, 1, 0.6, 0.9, 1, 0.9, 0.6, 0.8, 0.8, 1, 0.9, 0.9, 0.6, 0.8, 0.7, 0.8, 0.9, 1, 1],
+    audienceWeightings: [0.9, 1, 1]
+  },
+  {
+    id: "Wild West",
+    name: "Wild West".localize("game topic"),
+    genreWeightings: [0.9, 0.7, 1, 0.6, 0.6, 1, 0.8, 0.6, 0.7, 0.7, 0.9, 0.9, 0.8, 0.6, 0.7, 0.7, 0.7, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 0.9, 1]
+  },
+  {
+    id: "Dance",
+    name: "Dance".localize("game topic"),
+    genreWeightings: [0.9, 0.6, 0.6, 1, 0.6, 0.9, 1, 0.8, 1, 0.8, 0.9, 0.7, 0.8, 1, 0.8, 1, 0.7, 0.8, 0.7, 0.8],
+    audienceWeightings: [1, 0.9, 0.8]
+  },
+  {
+    id: "Cooking",
+    name: "Cooking".localize("game topic"),
+    genreWeightings: [0.9, 0.7, 0.8, 1, 0.7, 0.9, 1, 1, 1, 0.8, 0.9, 0.8, 0.8, 1, 0.9, 1, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.6]
+  },
+  {
+    id: "Farming",
+    name: "Farming".localize("game topic"),
+    genreWeightings: [0.6, 0.7, 1, 1, 0.8, 0.6, 0.8, 1, 0.8, 0.8, 0.6, 0.8, 0.6, 1, 0.8, 0.9, 1, 0.9, 0.8, 0.7],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Crime",
+    name: "Crime".localize("game topic"),
+    genreWeightings: [1, 0.7, 0.8, 0.9, 0.7, 0.9, 0.8, 0.8, 0.8, 0.6, 1, 0.8, 0.9, 0.8, 0.6, 0.6, 0.8, 0.9, 0.8, 0.9],
+    audienceWeightings: [0.6, 0.8, 1]
+  },
+  {
+    id: "Disasters",
+    name: "Disasters".localize("game topic"),
+    genreWeightings: [0.9, 0.8, 0.7, 1, 1, 0.9, 0.8, 0.9, 0.9, 0.8, 0.9, 0.8, 0.9, 0.9, 0.8, 0.7, 0.9, 1, 0.9, 1],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Assassin",
+    name: "Assassin".localize("game topic"),
+    genreWeightings: [1, 0.7, 1, 0.8, 0.6, 1, 0.8, 0.7, 0.8, 0.6, 0.8, 0.9, 1, 0.7, 0.6, 0.6, 0.8, 0.9, 0.9, 0.8],
+    audienceWeightings: [0.6, 0.8, 1]
+  },
+  {
+    id: "Thief",
+    name: "Thief".localize("game topic"),
+    genreWeightings: [0.9, 0.8, 1, 0.8, 0.9, 0.9, 0.8, 0.8, 0.8, 0.9, 0.9, 0.9, 1, 0.8, 0.8, 0.7, 0.9, 0.9, 0.9, 0.9],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Colonization",
+    name: "Colonization".localize("game topic"),
+    genreWeightings: [0.7, 0.6, 0.6, 1, 1, 0.7, 0.7, 0.9, 0.8, 0.6, 0.7, 0.6, 0.6, 0.9, 0.6, 0.7, 0.9, 0.8, 0.8, 0.9],
+    audienceWeightings: [0.7, 1, 0.8]
+  },
+  {
+    id: "Construction",
+    name: "Construction".localize("game topic"),
+    genreWeightings: [0.7, 0.6, 0.6, 1, 0.9, 0.7, 0.8, 0.9, 0.8, 0.8, 0.7, 0.6, 0.6, 0.9, 0.7, 0.8, 1, 0.8, 0.7, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Mythology",
+    name: "Mythology".localize("game topic"),
+    genreWeightings: [1, 0.8, 0.9, 0.9, 0.8, 1, 0.9, 0.8, 0.9, 0.8, 0.9, 0.9, 0.9, 0.8, 0.8, 0.7, 0.9, 0.9, 0.8, 0.9],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Abstract",
+    name: "Abstract".localize("game topic"),
+    genreWeightings: [0.9, 1, 0.6, 0.6, 0.8, 0.9, 0.8, 0.6, 0.7, 1, 0.9, 0.8, 1, 0.6, 0.8, 0.6, 0.7, 0.7, 0.8, 0.9],
+    audienceWeightings: [0.8, 0.9, 1]
+  },
+  {
+    id: "Mad Science",
+    name: "Mad Science".localize("game topic"),
+    genreWeightings: [0.9, 1, 0.7, 0.9, 0.6, 0.9, 0.8, 0.8, 0.8, 0.9, 0.9, 0.8, 1, 0.8, 0.8, 0.6, 0.7, 0.8, 0.7, 0.8],
+    audienceWeightings: [0.8, 0.9, 1]
+  },
+  {
+    id: "Extreme Sports",
+    name: "Extreme Sports".localize("game topic"),
+    genreWeightings: [1, 0.6, 0.6, 1, 0.7, 1, 1, 1, 1, 0.8, 1, 0.7, 0.8, 1, 0.8, 0.9, 0.8, 0.9, 0.8, 0.9],
+    audienceWeightings: [1, 0.7, 1]
+  },
+  {
+    id: "Dystopian",
+    name: "Dystopian".localize("game topic"),
+    genreWeightings: [0.8, 0.9, 0.8, 1, 0.9, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.6, 0.9, 1, 0.8, 0.9],
+    audienceWeightings: [0.6, 0.8, 1]
+  },
+  {
+    id: "Expedition",
+    name: "Expedition".localize("game topic"),
+    genreWeightings: [0.7, 0.9, 0.6, 0.9, 1, 0.7, 0.6, 0.8, 0.7, 0.8, 0.7, 0.7, 0.8, 0.8, 0.8, 0.6, 0.8, 0.9, 0.8, 0.9],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Technology",
+    name: "Technology".localize("game topic"),
+    genreWeightings: [0.6, 0.7, 0.6, 1, 0.9, 0.6, 0.6, 0.8, 0.7, 0.8, 0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.8, 0.7, 0.7, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Esports",
+    name: "Esports".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 1, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 1],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Board Games",
+    name: "Board Games".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Card Games",
+    name: "Card Games".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Open World",
+    name: "Open World".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Roguelike",
+    name: "Roguelike".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Metroidvania",
+    name: "Metroidvania".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Soulslike",
+    name: "Soulslike".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Streaming",
+    name: "Streaming".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Social Media",
+    name: "Social Media".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Influencer",
+    name: "Influencer".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.7]
+  },
+  {
+    id: "Robotics",
+    name: "Robotics".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Mecha",
+    name: "Mecha".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Underwater",
+    name: "Underwater".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Dinosaurs",
+    name: "Dinosaurs".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.9]
+  },
+  {
+    id: "Theme Park",
+    name: "Theme Park".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Theme Restaurant",
+    name: "Theme Restaurant".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Police",
+    name: "Police".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Firefighters",
+    name: "Firefighters".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Rescue",
+    name: "Rescue".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Surveillance",
+    name: "Surveillance".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Espionage",
+    name: "Espionage".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Archaeology",
+    name: "Archaeology".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Treasure Hunting",
+    name: "Treasure Hunting".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Magic School",
+    name: "Magic School".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Supernatural",
+    name: "Supernatural".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Occult",
+    name: "Occult".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 1, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Kaiju",
+    name: "Kaiju".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Cybersecurity",
+    name: "Cybersecurity".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Artificial Intelligence",
+    name: "Artificial Intelligence".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Space Colony",
+    name: "Space Colony".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Mars",
+    name: "Mars".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Asteroid Mining",
+    name: "Asteroid Mining".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.9]
+  },
+  {
+    id: "Naval Combat",
+    name: "Naval Combat".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Trains",
+    name: "Trains".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Trucking",
+    name: "Trucking".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Skateboarding",
+    name: "Skateboarding".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 0.9, 0.8]
+  },
+  {
+    id: "Snowboarding",
+    name: "Snowboarding".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 0.9, 0.8]
+  },
+  {
+    id: "Parkour",
+    name: "Parkour".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Fitness",
+    name: "Fitness".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Meditation",
+    name: "Meditation".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Education",
+    name: "Education".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Party Game",
+    name: "Party Game".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Dating",
+    name: "Dating".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Parenting",
+    name: "Parenting".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Pets",
+    name: "Pets".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Crafting",
+    name: "Crafting".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Mining",
+    name: "Mining".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Base Building",
+    name: "Base Building".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Tower Defense",
+    name: "Tower Defense".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Auto Battler",
+    name: "Auto Battler".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Hero Shooter",
+    name: "Hero Shooter".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.9],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Extraction",
+    name: "Extraction".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.9],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Arena Combat",
+    name: "Arena Combat".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Tactical Ops",
+    name: "Tactical Ops".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Supernatural Detective",
+    name: "Supernatural Detective".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 1, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Medical Drama",
+    name: "Medical Drama".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.9]
+  },
+  {
+    id: "Courtroom",
+    name: "Courtroom".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Political Campaign",
+    name: "Political Campaign".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 1, 0.9]
+  },
+  {
+    id: "Stock Market",
+    name: "Stock Market".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 1, 0.9]
+  },
+  {
+    id: "Cryptocurrency",
+    name: "Cryptocurrency".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.9]
+  },
+  {
+    id: "Startups",
+    name: "Startups".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Virtual Reality",
+    name: "Virtual Reality".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Augmented Reality",
+    name: "Augmented Reality".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Metaverse",
+    name: "Metaverse".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Live Service",
+    name: "Live Service".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 1],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Gacha",
+    name: "Gacha".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Idle Game",
+    name: "Idle Game".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Deckbuilder",
+    name: "Deckbuilder".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Escape Room",
+    name: "Escape Room".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "True Crime",
+    name: "True Crime".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Documentary",
+    name: "Documentary".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.9]
+  },
+  {
+    id: "Journalism",
+    name: "Journalism".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.9]
+  },
+  {
+    id: "Museum",
+    name: "Museum".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Zoo",
+    name: "Zoo".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Aquarium",
+    name: "Aquarium".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Theme Hotel",
+    name: "Theme Hotel".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Airport",
+    name: "Airport".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Logistics",
+    name: "Logistics".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 0.8]
+  },
+  {
+    id: "Factory",
+    name: "Factory".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.8]
+  },
+  {
+    id: "Restaurant",
+    name: "Restaurant".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Bakery",
+    name: "Bakery".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Coffee Shop",
+    name: "Coffee Shop".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.8]
+  },
+  {
+    id: "Animal Shelter",
+    name: "Animal Shelter".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Cozy",
+    name: "Cozy".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Mythic Quest",
+    name: "Mythic Quest".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Monster Taming",
+    name: "Monster Taming".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.7]
+  },
+  {
+    id: "Space Opera",
+    name: "Space Opera".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Noir",
+    name: "Noir".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.9, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Heist",
+    name: "Heist".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.6, 0.9, 1]
+  },
+  {
+    id: "Samurai",
+    name: "Samurai".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Gladiator",
+    name: "Gladiator".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 0.9, 1]
+  },
+  {
+    id: "Wrestling",
+    name: "Wrestling".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 0.9]
+  },
+  {
+    id: "Boxing",
+    name: "Boxing".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.7, 1, 1]
+  },
+  {
+    id: "Basketball",
+    name: "Basketball".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Soccer",
+    name: "Soccer".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "Baseball",
+    name: "Baseball".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  },
+  {
+    id: "American Football",
+    name: "American Football".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Motorsport",
+    name: "Motorsport".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.9, 1, 0.9]
+  },
+  {
+    id: "Street Racing",
+    name: "Street Racing".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.6, 0.8, 0.8, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [0.8, 1, 1]
+  },
+  {
+    id: "Monster Truck",
+    name: "Monster Truck".localize("game topic"),
+    genreWeightings: [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1, 1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+    audienceWeightings: [1, 1, 0.8]
+  }
+];
+if (GameFlags.ghg6 && Topics.topics.some(function(topic) { return GameGenre.getAll().length != topic.genreWeightings.length || topic.genreWeightings.some(function(weighting) { return 0.6 > weighting || 1 < weighting }) || topic.missionOverrides && topic.missionOverrides.length != GameGenre.getAll().length })) throw "invalid topic data";
 "use strict"; // quirk gốc: directive lạc giữa bundle (vô tác dụng ở vị trí này) — giữ nguyên
 
 /**
@@ -10178,7 +11709,7 @@ var Knowledge = {};
     company || (company = store.platformKnowledge = []);
     store = company.first(function(entry) { return entry.id == platform.id });
     store || (store = { id: platform.id }, company.push(store));
-    store.genreWeightings || (store.genreWeightings = [0, 0, 0, 0, 0, 0]);
+    store.genreWeightings || (store.genreWeightings = GameGenre.getAll().map(function() { return 0 }));
     company = GameGenre.getIndexOf(genre);
     GameGenre.getGenreWeighting(platform.genreWeightings, genre);
     store.genreWeightings[company] = platform.genreWeightings[company] };
@@ -10288,7 +11819,7 @@ var Knowledge = {};
         if (void 0 == existing) merged.platformKnowledge.push(entry);
         else { if (void 0 == existing.genreWeightings) existing.genreWeightings = entry.genreWeightings;
           else if (void 0 != entry.genreWeightings)
-            for (var i = 0; 6 > i; i++) 0 == existing.genreWeightings[i] && (existing.genreWeightings[i] = entry.genreWeightings[i]); if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
+            for (var i = 0; i < GameGenre.getAll().length; i++) 0 == existing.genreWeightings[i] && (existing.genreWeightings[i] = entry.genreWeightings[i]); if (void 0 == existing.audienceWeightings) existing.audienceWeightings = entry.audienceWeightings;
           else if (void 0 != entry.audienceWeightings)
             for (i = 0; 3 > i; i++) 0 == existing.audienceWeightings[i] && (existing.audienceWeightings[i] = entry.audienceWeightings[i]) }
       }) : merged.platformKnowledge =
@@ -17589,7 +19120,6 @@ var Research = {};
     category: categoryId,
     categoryDisplayName: categoryName
   };
-  research.CasualGames = { id: "CasualGames", name: "Casual games".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 20, duration: 1E4, cost: 25E3, canResearch: function(company) { return company.isLaterOrEqualThan(3, 10) } };
   research.Marketing = {
     id: "Marketing",
     name: "Marketing".localize(),
@@ -17607,7 +19137,7 @@ var Research = {};
   research.MultiGenre = { id: "MultiGenre", name: "Multi genre".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 80, duration: 1E4, cost: 35E3, canResearch: function(company) { return company.isLaterOrEqualThan(12, 8) } };
   research.expansionPack = { id: "expansionPack", name: "Expansion pack".localize(), category: categoryId, categoryDisplayName: categoryName, pointsCost: 150, duration: 1E4, cost: 1E5, canResearch: function(company) { return company.canDevelopMMOGames() && company.isMMOInSale() } };
   research.MultiPlatform = { id: "MultiPlatform", name: "Multi-Platform".localize(), category: "Technology", categoryDisplayName: "Technology".localize(), pointsCost: 100, duration: 15E3, cost: 5E5, canResearch: function(company) { return company.isLaterOrEqualThan(17, 2) } };
-  research.SpecialItems = [research.TargetAudience, research.MediumSizeGames, research.LargeSizeGames, research.Sequels, research.CasualGames, research.Marketing, research.MultiGenre, research.expansionPack, research.MultiPlatform];
+  research.SpecialItems = [research.TargetAudience, research.MediumSizeGames, research.LargeSizeGames, research.Sequels, research.Marketing, research.MultiGenre, research.expansionPack, research.MultiPlatform];
   categoryId = "DRM";
   groupId = "drm";
   categoryName = "DRM".localize();
@@ -18503,13 +20033,13 @@ var Achievements = {};
   achievements.fanBoy = { id: "fanboy", title: "Fan".localize(), description: "Pick an inspired company name.".localize("achievement"), tint: tint, value: 50 };
   value = 70;
   tint = "#00AAAA";
-  // Game điểm >=7 ở đủ 5 genre chính (5 genre đầu trong danh sách).
+  // Game điểm >=7 ở đủ các genre lõi có mặt ngay đầu timeline.
   achievements.versatile = {
     id: "versatile",
     title: "Versatile".localize("achievement title"),
-    description: "Release a successful game in each of the five main genres.".localize("achievement"),
+    description: "Release a successful game in each of the core launch genres.".localize("achievement"),
     isAchieved: function(company) {
-      for (var remainingGenres = GameGenre.getAll().slice(0, 5), i = 0; i < company.gameLog.length; i++) {
+      for (var remainingGenres = [GameGenre.Action, GameGenre.Adventure, GameGenre.RPG, GameGenre.Simulation, GameGenre.Strategy, GameGenre.Shooter], i = 0; i < company.gameLog.length; i++) {
         if (0 == remainingGenres.length) return !0;
         var game = company.gameLog[i];
         7 <= game.score && -1 != remainingGenres.indexOf(game.genre) && remainingGenres.remove(game.genre)

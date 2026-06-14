@@ -168,7 +168,6 @@ const currentLayer2LiteralPairs = [
     () => sliceMonolithSourceAfter('GameFlags = Object.freeze(GameFlags);', '\nvar Logger ='),
     () => readSourceFiles(['src/boot/polyfills.js'])
   ),
-  literalPair('GameGenre', ['src/domain/models/game-genre.js']),
   literalPair('Genre', ['src/domain/models/genre.js']),
   literalPair('GameState', ['src/domain/models/game-state.js']),
   literalPair('ErrorReporting', ['src/core/error-reporting.js']),
@@ -179,12 +178,6 @@ const currentLayer2LiteralPairs = [
   literalPairFromSources(
     () => sliceMonolithSource('var CanvasManager =', '\n(function() {\n  var a = GameManager;'),
     () => readSourceFiles(['src/presentation/visuals/canvas-manager.js'])
-  ),
-  literalPairFromSources(
-    () => withoutLegacyProjectAnalytics(
-      sliceMonolithSource('\n(function() {\n  var a = GameManager;', '\nvar GameDev = { ResourceManager: {} };')
-    ),
-    () => readSourceFiles(['src/core/game-manager-labs.js', 'src/core/game-manager-contracts.js'])
   ),
   literalPair('GameDev', ['src/core/resource-manager.js']),
   literalPair('Booth', ['src/domain/models/booth.js']),
@@ -208,13 +201,7 @@ const currentLayer2LiteralPairs = [
   literalPair('PlatformsSerializer', ['src/persistence/serializers/platforms-serializer.js']),
   literalPair('CompanyFeatureSerializer', ['src/persistence/serializers/company-feature-serializer.js']),
   literalPair('SpawnedPointsSerializer', ['src/persistence/serializers/spawned-points-serializer.js']),
-  literalPairFromSources(
-    () => extractMonolithModule(monolithSource, 'Topics').replace(/"Game Dev"/g, '"Tech Industry"'),
-    () => readSourceFiles(['src/domain/content/topics.js'])
-  ),
-  literalPair('Missions', ['src/domain/simulation/missions.js']),
   literalPair('SalesEvents', ['src/domain/simulation/sales-events.js']),
-  literalPair('Knowledge', ['src/domain/simulation/knowledge.js']),
   literalPair('SavegameConverter', ['src/persistence/savegame-converter.js']),
   literalPair('Tutorial', ['src/domain/simulation/tutorial.js']),
 ];

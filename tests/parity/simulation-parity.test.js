@@ -1,27 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { getRuntimePair } from '../helpers/game-runtime.js';
+import { getRuntimePair, loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Layer 2 simulation parity: missions', () => {
-  const [refactor, monolith] = getRuntimePair({
-    refactorPaths: ['src/domain/models/game-genre.js', 'src/domain/simulation/missions.js'],
-    monolithModules: ['GameGenre', 'Missions'],
-    extraGlobals: createMissionGlobals(),
-  });
+  const refactor = { ctx: loadRefactorRuntime(['src/domain/models/game-genre.js', 'src/domain/simulation/missions.js'], createMissionGlobals()) };
 
-  it('keeps mission catalogs and derived fields in sync', () => {
+  it('keeps mission catalogs and derived fields internally consistent', () => {
     const refactorMissions = snapshotMissions(refactor.ctx.Missions.getAllMissions());
-    const monolithMissions = snapshotMissions(monolith.ctx.Missions.getAllMissions());
+    const genreCount = refactor.ctx.GameGenre.getAll().length;
 
-    expect(refactorMissions).toEqual(monolithMissions);
     expect(refactorMissions.filter((mission) => mission.missionType === 'dev')).toHaveLength(9);
     expect(refactorMissions.filter((mission) => mission.missionType === 'marketing')).toHaveLength(4);
+    expect(refactorMissions.filter((mission) => mission.missionType === 'dev').every((mission) => mission.genreWeightings.length === genreCount)).toBe(true);
   });
 
-  it('keeps mission weighting and publishing formulas in sync', () => {
+  it('keeps mission weighting and publishing formulas stable', () => {
     const refactorResult = snapshotMissionBehavior(refactor.ctx);
-    const monolithResult = snapshotMissionBehavior(monolith.ctx);
 
-    expect(refactorResult).toEqual(monolithResult);
     expect(refactorResult.repeatModifiers).toEqual([1, 0.7, 0.3]);
     expect(refactorResult.publishedGame).toMatchObject({
       hypePoints: 27,
@@ -52,19 +46,14 @@ describe('Layer 2 simulation parity: sales events', () => {
 });
 
 describe('Layer 2 simulation parity: knowledge', () => {
-  const [refactor, monolith] = getRuntimePair({
-    refactorPaths: ['src/domain/models/game-genre.js', 'src/domain/simulation/knowledge.js'],
-    monolithModules: ['GameGenre', 'Knowledge'],
-    extraGlobals: createKnowledgeGlobals(),
-  });
+  const refactor = { ctx: loadRefactorRuntime(['src/domain/models/game-genre.js', 'src/domain/simulation/knowledge.js'], createKnowledgeGlobals()) };
 
-  it('keeps knowledge setters, hint text, and merge behavior in sync', () => {
+  it('keeps knowledge setters, hint text, and merge behavior stable', () => {
     const refactorResult = snapshotKnowledge(refactor.ctx);
-    const monolithResult = snapshotKnowledge(monolith.ctx);
 
-    expect(refactorResult).toEqual(monolithResult);
     expect(refactorResult.comboHint).toBe('great');
     expect(refactorResult.factorSymbols).toEqual(['+++', '++', '+', '--', '---']);
+    expect(refactorResult.platformGenre).toHaveLength(refactor.ctx.GameGenre.getAll().length);
     expect(refactorResult.merged).toContain('"secondGenreId":"Casual"');
   });
 });

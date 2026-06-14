@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { getRuntimePair } from '../helpers/game-runtime.js';
+import { getRuntimePair, loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Layer 2 content parity: topics', () => {
-  const [refactor, monolith] = getRuntimePair({
-    refactorPaths: ['src/domain/content/topics.js'],
-    monolithModules: ['Topics'],
-  });
+  const refactor = { ctx: loadRefactorRuntime(['src/domain/models/game-genre.js', 'src/domain/content/topics.js']) };
 
-  it('keeps the full topic catalog data in sync', () => {
+  it('keeps the expanded topic catalog internally consistent', () => {
     const refactorTopics = snapshotTopics(refactor.ctx.Topics.topics);
-    const monolithTopics = snapshotTopics(monolith.ctx.Topics.topics).map(normalizeTopicBrand);
+    const genreCount = refactor.ctx.GameGenre.getAll().length;
 
-    expect(refactorTopics).toEqual(monolithTopics);
-    expect(refactorTopics.length).toBeGreaterThan(60);
+    expect(refactorTopics.length).toBe(166);
     expect(refactorTopics.map((topic) => topic.id)).toContain('Rythm');
-    expect(refactorTopics.every((topic) => topic.genreWeightings.length === 6)).toBe(true);
+    expect(refactorTopics.map((topic) => topic.id)).toContain('Open World');
+    expect(refactorTopics.map((topic) => topic.id)).toContain('Hero Shooter');
+    expect(refactorTopics.map((topic) => topic.id)).toContain('Monster Truck');
+    expect(refactorTopics.every((topic) => topic.genreWeightings.length === genreCount)).toBe(true);
     expect(refactorTopics.every((topic) => topic.audienceWeightings.length === 3)).toBe(true);
+    expect(refactorTopics.every((topic) => topic.genreWeightings.every((weighting) => weighting >= 0.6 && weighting <= 1))).toBe(true);
+    expect(refactorTopics.every((topic) => !topic.missionOverrides || topic.missionOverrides.length === genreCount)).toBe(true);
+    expect(refactorTopics.every((topic) => !topic.missionOverrides || topic.missionOverrides.every((row) => row.length === 9))).toBe(true);
   });
 });
 
@@ -28,6 +30,7 @@ describe('Layer 2 content parity: platforms', () => {
 
   it('keeps the full platform catalog data in sync', () => {
     const refactorPlatforms = snapshotPlatforms(refactor.ctx.Platforms.allPlatforms);
+    const genreCount = refactor.ctx.GameGenre.getAll().length;
 
     expect(refactorPlatforms.length).toBeGreaterThan(25);
     expect(refactorPlatforms.map((platform) => platform.id)).toEqual([
@@ -62,6 +65,8 @@ describe('Layer 2 content parity: platforms', () => {
       'SteamDeck',
       'Switch2',
     ]);
+    expect(refactorPlatforms.every((platform) => platform.genreWeightings.length === genreCount)).toBe(true);
+    expect(refactorPlatforms.every((platform) => platform.audienceWeightings.length === 3)).toBe(true);
   });
 
   it('keeps platform weighting and image helpers in sync', () => {
@@ -92,11 +97,13 @@ describe('Layer 2 content parity: research', () => {
 
   it('keeps research item catalogs and big projects in sync', () => {
     const refactorResearch = snapshotResearch(refactor.ctx);
+    const researchIds = refactorResearch.items.map((item) => item.id);
 
     expect(refactorResearch.items.length).toBeGreaterThan(80);
     expect(refactorResearch.consoleItems).toEqual([]);
     expect(refactorResearch.bigProjects.map((project) => project.id)).toContain('Grid');
-    expect(refactorResearch.items.map((item) => item.id)).toContain('vrHeadset');
+    expect(researchIds).toContain('vrHeadset');
+    expect(researchIds).not.toContain('CasualGames');
     expect(refactorResearch.items.find((item) => item.id === 'vrHeadset').name).toBe('Oculus Rift Support');
   });
 
@@ -153,15 +160,6 @@ function snapshotTopics(topics) {
     missionOverrides: topic.missionOverrides,
     iconUrl: topic.iconUrl,
   }));
-}
-
-function normalizeTopicBrand(topic) {
-  if (topic.id !== 'Game Dev') return topic;
-  return {
-    ...topic,
-    id: 'Tech Industry',
-    name: 'Tech Industry',
-  };
 }
 
 function snapshotPlatforms(platforms) {

@@ -10,7 +10,6 @@ var CheatModKristof1104 = {};
 	var newSetupNewGame = function(){
 		oldSetupNewGame();
 		GameManager.company.researchCompleted.push(Research.Sequels);
-		GameManager.company.researchCompleted.push(Research.CasualGames);
 	}
 	GameManager._setupNewGame = newSetupNewGame;
 
@@ -840,7 +839,7 @@ var CheatModKristof1104 = {};
 	var new_getPlatformGenreWeightingKnowledge = function(company, platform){
 		if(showAllHints){
 			var match = {id : platform.id};
-			match["genreWeightings"] = [0, 0, 0, 0, 0, 0];
+			match["genreWeightings"] = "undefined" != typeof GameGenre && GameGenre.getAll ? GameGenre.getAll().map(function () { return 0; }) : [0, 0, 0, 0, 0, 0];
 			match["genreWeightings"] = platform.genreWeightings
 			return match["genreWeightings"];
 		}else{
