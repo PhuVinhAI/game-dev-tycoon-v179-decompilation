@@ -40,7 +40,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
   it('tính net cost bằng giá part mới trừ resale part cũ', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000 });
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000, currentWeek: weekFromDate(8, 1, 1) });
     ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66');
 
     const preview = ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-pentium-100');
@@ -89,6 +89,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
   it('save/load sau upgrade giữ đúng part mới', () => {
     const ctx = loadWorkstationRuntime();
     const save = createCompanySaveFixture();
+    save.currentWeek = weekFromDate(8, 1, 1);
     save.workstations = {
       0: createSavedWorkstation(0, 'occupied'),
       1: createSavedWorkstation(1, 'occupied'),
@@ -188,6 +189,7 @@ function createCompany(options) {
     if (index >= 0) this.splice(index, 1);
     return this;
   };
+  const currentWeek = options.currentWeek != null ? options.currentWeek : weekFromDate(5, 1, 1);
   return {
     currentLevel: options.currentLevel,
     maxStaff: options.maxStaff,
@@ -200,13 +202,28 @@ function createCompany(options) {
       0: createSavedWorkstation(0, 'occupied'),
       1: createSavedWorkstation(1, 'occupied'),
     },
+    currentWeek,
     adjustCash(amount, label) {
       this.cash += amount;
       if (label) this.cashLog.push({ amount, label });
     },
     getCurrentDate() {
-      return { year: 1, month: 1, week: 1 };
+      return dateFromWeek(currentWeek);
     },
+  };
+}
+
+function weekFromDate(year, month, week) {
+  return 48 * (year - 1) + 4 * (month - 1) + (week - 1);
+}
+
+function dateFromWeek(week) {
+  const year = Math.floor(week / 48) + 1;
+  const yearWeek = week % 48;
+  return {
+    year,
+    month: Math.floor(yearWeek / 4) + 1,
+    week: yearWeek % 4 + 1,
   };
 }
 

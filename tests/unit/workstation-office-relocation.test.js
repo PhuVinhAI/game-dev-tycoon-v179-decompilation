@@ -25,7 +25,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
   it('chuyển lên level 2 áp baseline player và lưu mốc L2 đã cập nhật', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
-    const company = createCompany(ctx, { currentLevel: 1, cash: 1000000, slot: 'slot-a' });
+    const company = createCompany(ctx, { currentLevel: 1, cash: 1000000, slot: 'slot-a', currentWeek: weekFromDate(5, 1, 1) });
     ctx.GameManager.company = company;
 
     ctx.DecisionNotifications.moveToLevel2.complete(0);
@@ -52,7 +52,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
   it('chuyển lên level 3 áp baseline player và lưu mốc L3 đã cập nhật', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
-    const company = createCompany(ctx, { currentLevel: 2, cash: 1000000, slot: 'slot-b' });
+    const company = createCompany(ctx, { currentLevel: 2, cash: 1000000, slot: 'slot-b', currentWeek: weekFromDate(8, 1, 1) });
     ctx.GameManager.company = company;
 
     ctx.DecisionNotifications.moveToLevel3.complete(0);
@@ -79,7 +79,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
   it('chuyển lên level 4 áp baseline player, không tự mở slot 5..6 và lưu mốc L4', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
-    const company = createCompany(ctx, { currentLevel: 3, cash: 20000000, maxStaff: 5, slot: 'slot-c' });
+    const company = createCompany(ctx, { currentLevel: 3, cash: 20000000, maxStaff: 5, slot: 'slot-c', currentWeek: weekFromDate(11, 1, 1) });
     company.staff.push({ id: 2, slot: 2 }, { id: 3, slot: 3 }, { id: 4, slot: 4 });
     company.workstations[1] = ctx.WorkstationService.createWorkstationFromPreset(1, 'starter-office-pc', true);
     company.workstations[2] = ctx.WorkstationService.createWorkstationFromPreset(2, 'starter-office-pc', true);
@@ -119,7 +119,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
 
   it('baseline relocation không downgrade part player mạnh hơn và không tự nâng staff Workstation', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompany(ctx, { currentLevel: 4, cash: 20000000, maxStaff: 7 });
+    const company = createCompany(ctx, { currentLevel: 4, cash: 20000000, maxStaff: 7, currentWeek: weekFromDate(14, 1, 1) });
     company.staff.push({ id: 2, slot: 2 });
     company.workstations[0] = ctx.WorkstationService.createWorkstationFromPreset(0, 'starter-office-pc', true);
     company.workstations[0].parts.cpu = 'cpu-athlon-1ghz';
@@ -232,6 +232,7 @@ function loadMilestoneRuntime(saves) {
 }
 
 function createCompany(ctx, options) {
+  const currentWeek = options.currentWeek != null ? options.currentWeek : weekFromDate(1, 1, 1);
   const company = {
     currentLevel: options.currentLevel,
     maxStaff: options.maxStaff || 5,
@@ -243,6 +244,7 @@ function createCompany(ctx, options) {
     notifications: [],
     activeNotifications: [],
     slot: options.slot || 'slot',
+    currentWeek,
     workstations: {
       0: ctx.WorkstationService.createWorkstationFromPreset(0, 'starter-office-pc', true),
     },
@@ -251,10 +253,24 @@ function createCompany(ctx, options) {
       if (label) this.cashLog.push({ amount, label });
     },
     getCurrentDate() {
-      return { year: 1, month: 1, week: 1 };
+      return dateFromWeek(currentWeek);
     },
   };
   return company;
+}
+
+function weekFromDate(year, month, week) {
+  return 48 * (year - 1) + 4 * (month - 1) + (week - 1);
+}
+
+function dateFromWeek(week) {
+  const year = Math.floor(week / 48) + 1;
+  const yearWeek = week % 48;
+  return {
+    year,
+    month: Math.floor(yearWeek / 4) + 1,
+    week: yearWeek % 4 + 1,
+  };
 }
 
 function balancedOfficeParts() {
