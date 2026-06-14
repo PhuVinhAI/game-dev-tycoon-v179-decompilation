@@ -27,7 +27,10 @@ var WorkstationService = {};
       storage: "./images/workstation/icon_storage.svg",
       workstation: "./images/workstation/icon_workstation.svg",
       upgrade: "./images/workstation/icon_upgrade.svg",
-      warning: "./images/workstation/icon_warning.svg"
+      warning: "./images/workstation/icon_warning.svg",
+      sell: "./images/workstation/icon_sell.svg",
+      confirm: "./images/workstation/icon_confirm.svg",
+      cancel: "./images/workstation/icon_cancel.svg"
     },
     PLAYER_BASELINE_PRESET_IDS = {
       1: DEFAULT_PRESET_ID,
@@ -71,6 +74,8 @@ var WorkstationService = {};
       Graphic: { cpu: 0.15, ram: 0.2, gpu: 0.55, storage: 0.1 },
       Sound: { cpu: 0.15, ram: 0.25, gpu: 0.15, storage: 0.45 }
     },
+    ENGINE_WORK_ITEM_WEIGHTS = { cpu: 0.45, ram: 0.25, gpu: 0.2, storage: 0.1 },
+    RESEARCH_WORK_ITEM_WEIGHTS = { cpu: 0.3, ram: 0.3, gpu: 0.1, storage: 0.3 },
     DEFAULT_WORK_ITEM_WEIGHTS = { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
     PROJECT_FACTOR_MIN = 0,
     PROJECT_FACTOR_MAX = 1,
@@ -336,60 +341,65 @@ var WorkstationService = {};
   WorkstationService.getProjectWorkItemWeights = function(workItem) {
     return copyCategoryValues(getWorkItemWeights(workItem))
   };
+  WorkstationService.getEngineHardwareRequirement = function(engineDev) {
+    var parts = engineDev && engineDev.parts ? engineDev.parts : [],
+      requiredTiers = { cpu: 1, ram: 1, gpu: 1, storage: 1 };
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i],
+        value = getFeatureRequirementValue(part),
+        weights = getFeatureRequirementWeights(part);
+      value || (value = "undefined" != typeof Research && Research.getEnginePoints ? Math.max(1, Research.getEnginePoints(part) / 10) : 1);
+      requiredTiers.cpu += value * weights.cpu * 0.85;
+      requiredTiers.ram += value * weights.ram * 0.75;
+      requiredTiers.gpu += value * weights.gpu * 0.9;
+      requiredTiers.storage += value * weights.storage * 0.65
+    }
+    for (i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i];
+      requiredTiers[category] = Math.ceil(requiredTiers[category]).clamp(1, 12)
+    }
+    return {
+      kind: "engine",
+      requiredTiers: requiredTiers,
+      selectedFeatureCount: parts.length
+    }
+  };
+  WorkstationService.getResearchHardwareRequirement = function(research) {
+    research = getResearchDefinition(research);
+    var value = getFeatureRequirementValue(research);
+    value || (value = research && research.duration ? Math.max(1, research.duration / 5E3) : 1);
+    var weights = getFeatureRequirementWeights(research),
+      requiredTiers = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i];
+      requiredTiers[category] = Math.ceil(1 + value * weights[category] * 0.75).clamp(1, 12)
+    }
+    return {
+      kind: "research",
+      research: research,
+      requiredTiers: requiredTiers,
+      selectedFeatureCount: research ? 1 : 0
+    }
+  };
   WorkstationService.getStaffProjectHardwareStatus = function(company, staffMember, game, workItem, selectedFeatures) {
     var requirement = WorkstationService.getProjectHardwareRequirement(game || company && company.currentGame, selectedFeatures),
       weights = getWorkItemWeights(workItem),
-      slot = staffMember && void 0 !== staffMember.slot ? parseInt(staffMember.slot, 10) : 0,
-      workstation = WorkstationService.getWorkstation(company, slot),
-      categoryStatus = {},
-      deficitScore = 0,
-      legacyScore = 0,
-      worstCategory = null,
-      worstScore = 0;
-    isNaN(slot) && (slot = 0);
-    for (var i = 0; i < PART_CATEGORIES.length; i++) {
-      var category = PART_CATEGORIES[i],
-        part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
-        partTier = part ? part.tier || 0 : 0,
-        requiredTier = requirement.requiredTiers[category],
-        deficit = Math.max(0, requiredTier - partTier),
-        availability = part ? WorkstationService.getAvailabilityStatus(company, part) : "missing",
-        materiallyLegacy = part && "discontinued" === availability && 2 <= requiredTier - partTier,
-        weightedDeficit = deficit * weights[category],
-        weightedLegacy = materiallyLegacy ? deficit * weights[category] * 0.75 : 0;
-      deficitScore += weightedDeficit;
-      legacyScore += weightedLegacy;
-      if (weightedDeficit + weightedLegacy > worstScore) {
-        worstScore = weightedDeficit + weightedLegacy;
-        worstCategory = category
-      }
-      categoryStatus[category] = {
-        part: part,
-        partTier: partTier,
-        requiredTier: requiredTier,
-        deficit: deficit,
-        availability: availability,
-        materiallyLegacy: !!materiallyLegacy,
-        weight: weights[category]
-      }
-    }
-    return {
-      ok: 0 === deficitScore && 0 === legacyScore,
-      staffId: staffMember ? staffMember.id : null,
-      staffName: staffMember && staffMember.name ? staffMember.name : "Staff".localize("workstation project warning"),
-      slot: slot,
-      workstation: workstation,
-      requirement: requirement,
-      workItemWeights: copyCategoryValues(weights),
-      categoryStatus: categoryStatus,
-      deficitScore: deficitScore,
-      legacyScore: legacyScore,
-      worstCategory: worstCategory,
-      modifiers: getProjectModifiers(deficitScore, legacyScore)
-    }
+      status = getHardwareStatus(company, staffMember, requirement, weights);
+    status.kind = "project";
+    return status
   };
   WorkstationService.getStaffProjectModifiers = function(company, staffMember, game, workItem, selectedFeatures) {
     return WorkstationService.getStaffProjectHardwareStatus(company, staffMember, game, workItem, selectedFeatures)
+  };
+  WorkstationService.getStaffEngineHardwareStatus = function(company, staffMember, engineDev) {
+    var status = getHardwareStatus(company, staffMember, WorkstationService.getEngineHardwareRequirement(engineDev), ENGINE_WORK_ITEM_WEIGHTS);
+    status.kind = "engine";
+    return status
+  };
+  WorkstationService.getStaffResearchHardwareStatus = function(company, staffMember, research) {
+    var status = getHardwareStatus(company, staffMember, WorkstationService.getResearchHardwareRequirement(research), RESEARCH_WORK_ITEM_WEIGHTS);
+    status.kind = "research";
+    return status
   };
   WorkstationService.getProjectHardwareWarnings = function(company, game, selectedFeatures, workItems) {
     if (!company || !company.staff) return [];
@@ -643,6 +653,60 @@ var WorkstationService = {};
     }
   }
 
+  function getHardwareStatus(company, staffMember, requirement, weights) {
+    var slot = staffMember && void 0 !== staffMember.slot ? parseInt(staffMember.slot, 10) : 0,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      categoryStatus = {},
+      deficitScore = 0,
+      legacyScore = 0,
+      worstCategory = null,
+      worstScore = 0;
+    isNaN(slot) && (slot = 0);
+    weights || (weights = DEFAULT_WORK_ITEM_WEIGHTS);
+    requirement || (requirement = { requiredTiers: copyCategoryValues(PROJECT_SIZE_REQUIREMENTS.small) });
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
+        partTier = part ? part.tier || 0 : 0,
+        requiredTier = requirement.requiredTiers && requirement.requiredTiers[category] ? requirement.requiredTiers[category] : 1,
+        deficit = Math.max(0, requiredTier - partTier),
+        availability = part ? WorkstationService.getAvailabilityStatus(company, part) : "missing",
+        materiallyLegacy = part && "discontinued" === availability && 2 <= requiredTier - partTier,
+        weight = void 0 !== weights[category] ? weights[category] : DEFAULT_WORK_ITEM_WEIGHTS[category],
+        weightedDeficit = deficit * weight,
+        weightedLegacy = materiallyLegacy ? deficit * weight * 0.75 : 0;
+      deficitScore += weightedDeficit;
+      legacyScore += weightedLegacy;
+      if (weightedDeficit + weightedLegacy > worstScore) {
+        worstScore = weightedDeficit + weightedLegacy;
+        worstCategory = category
+      }
+      categoryStatus[category] = {
+        part: part,
+        partTier: partTier,
+        requiredTier: requiredTier,
+        deficit: deficit,
+        availability: availability,
+        materiallyLegacy: !!materiallyLegacy,
+        weight: weight
+      }
+    }
+    return {
+      ok: 0 === deficitScore && 0 === legacyScore,
+      staffId: staffMember ? staffMember.id : null,
+      staffName: staffMember && staffMember.name ? staffMember.name : "Staff".localize("workstation project warning"),
+      slot: slot,
+      workstation: workstation,
+      requirement: requirement,
+      workItemWeights: copyCategoryValues(weights),
+      categoryStatus: categoryStatus,
+      deficitScore: deficitScore,
+      legacyScore: legacyScore,
+      worstCategory: worstCategory,
+      modifiers: getProjectModifiers(deficitScore, legacyScore)
+    }
+  }
+
   function getProjectWarningMessage(status) {
     var category = status.worstCategory ? WorkstationService.getCategoryLabel(status.worstCategory) : "hardware".localize("workstation project warning");
     return "Project hardware risk: {0}'s Workstation is below the {1} requirement.".localize("workstation project warning").format(status.staffName, category)
@@ -679,6 +743,18 @@ var WorkstationService = {};
     void 0 !== feature.v && null !== feature.v ? value = parseFloat(feature.v) : void 0 !== feature.techLevel && null !== feature.techLevel && (value = parseFloat(feature.techLevel));
     isNaN(value) && (value = 0);
     return value
+  }
+
+  function getResearchDefinition(research) {
+    if (!research) return null;
+    if (research.category || research.v || research.techLevel) return research;
+    if ("undefined" != typeof Research && Research.getAllItems) {
+      var allItems = Research.getAllItems();
+      for (var i = 0; i < allItems.length; i++)
+        if (allItems[i].id === research.id) return allItems[i];
+      return research
+    }
+    return research
   }
 
   function getWorkItemWeights(workItem) {

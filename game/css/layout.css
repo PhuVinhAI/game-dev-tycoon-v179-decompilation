@@ -2117,6 +2117,12 @@ body {
   background: #f6e4b4;
 }
 
+.buyWorkstationButton .hireButtonLabel {
+  padding-left: 18px;
+  background: url("../images/workstation/icon_workstation.svg") left center no-repeat;
+  background-size: 14px 14px;
+}
+
 .legacyWorkstationButton {
   border-color: #c37b22;
   background: #f4d08a;
@@ -2139,6 +2145,9 @@ body {
   font-size: 8pt;
   font-weight: bold;
   z-index: 2;
+  text-indent: -9999px;
+  background: #b84b4b url("../images/workstation/icon_sell.svg") center center no-repeat;
+  background-size: 13px 13px;
 }
 
 .viewWorkstationButton {
@@ -2173,6 +2182,74 @@ body {
   height: 100%;
   background-color: #00BFFF;
   z-index: -1;
+}
+
+#buyWorkstationDialog,
+#workstationDialog {
+  overflow: hidden;
+}
+
+#buyWorkstationDialog.windowBorder,
+#workstationDialog.windowBorder {
+  border-radius: 5px;
+  background: #eef5f7;
+  background-image: -ms-linear-gradient(top, #f8fbfc 0%, #dfeaf0 100%);
+  background-image: -webkit-linear-gradient(top, #f8fbfc 0%, #dfeaf0 100%);
+  border-color: #5b8aa0;
+  color: #2f3f49;
+}
+
+#buyWorkstationDialog .windowTitle,
+#workstationDialog .windowTitle {
+  color: #2f3f49;
+  border-bottom-color: #4a9bbb;
+}
+
+#buyWorkstationDialog .centeredButtonWrapper,
+#workstationDialog .centeredButtonWrapper {
+  word-spacing: 0em;
+}
+
+#buyWorkstationDialog .windowCostLabel,
+#workstationDialog .windowCostLabel {
+  width: 250px;
+  right: 24px;
+  top: 76px;
+  color: #2f3f49;
+  font-size: 13pt;
+  font-weight: bold;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#buyWorkstationDialog .okButtonWrapper,
+#workstationDialog .okButtonWrapper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+}
+
+#buyWorkstationDialog .workstationActionButton,
+#workstationDialog .workstationActionButton {
+  width: 190px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 15pt;
+  padding-left: 30px;
+  background-repeat: no-repeat, repeat;
+  background-position: 28px center, center center;
+  background-size: 22px 22px, auto;
+}
+
+#buyWorkstationDialog .workstationConfirmButton {
+  background-image: url("../images/workstation/icon_confirm.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: url("../images/workstation/icon_confirm.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#workstationDialog .workstationUpgradeButton {
+  background-image: url("../images/workstation/icon_upgrade.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: url("../images/workstation/icon_upgrade.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
 }
 
 .workstationPresetItem {

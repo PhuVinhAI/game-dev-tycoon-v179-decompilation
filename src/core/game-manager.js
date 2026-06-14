@@ -413,10 +413,23 @@ var GameManager = { VERSION: 9 };
       } else research = tmpL = manager.company.availableResearch.first(function(item) { return item.id === research.id }), manager.company.availableResearch.remove(tmpL), manager.company.researchCompleted.push(tmpL),
         1 < manager.company.currentLevel ? (VisualsManager.getCharacterOverlay(staffMember).saySomething("Completed: ".localize("research is completed, research name is added") + tmpL.name), 1 == GameManager.company.flags.currentZone && Sound.playSoundOnce("research", 0.3)) : (notification = new Notification("Research complete".localize("heading"), "You have successfully researched '{0}'.".localize().format(tmpL.name)), notification.sound = "research", notification.volume = 0.3, notification.type = NotificationType.Others,
           notification.previewImage = "./images/notificationIcons/icon_notification_research.png", manager.company.notifications.push(notification)), tmpL === Research.CustomEngine ? Tutorial.researchedCustomEngine() : 0 != Research.getEnginePoints(tmpL) && Tutorial.researchedEnginePart(), tmpL.complete && tmpL.complete();
+      applyWorkstationResearchOutput(staffMember, research);
       TechTycoon.fire(manager, TechTycoon.eventKeys.gameplay.researchCompleted, { company: manager.company, researchItem: research });
       Research.checkForNewResearch();
       manager.autoSave()
     }
+  };
+  var applyWorkstationResearchOutput = function(staffMember, research) {
+    if (!research || "training" === research.type || "specialTraining" === research.type) return;
+    var outputFactor = void 0 !== research.workstationOutputFactor ? research.workstationOutputFactor : WorkstationService.getStaffResearchHardwareStatus(manager.company, staffMember, research).modifiers.outputFactor,
+      outputPoints = Math.floor(10 * outputFactor),
+      definition = manager.company.researchCompleted && manager.company.researchCompleted.first ? manager.company.researchCompleted.first(function(item) { return item.id === research.id }) : null;
+    if (definition && definition.showXPGain) {
+      definition.experience || (definition.experience = 0);
+      definition.experience += outputPoints
+    }
+    research.workstationOutputPoints = outputPoints;
+    research.workstationOutputFactor = outputFactor
   };
   // Hoàn tất training: cập nhật cờ lịch sử training của nhân viên, chạy complete(),
   // ghi knowledge nếu là skill training.
@@ -472,7 +485,7 @@ var GameManager = { VERSION: 9 };
       // Tìm part hiện tại: part đầu tiên mà tổng điểm cộng dồn >= số điểm đã làm.
       for (var pointsSum = 0, tmpL = null, i = 0; i < manager.currentEngineDev.parts.length && !(tmpL = manager.currentEngineDev.parts[i], pointsSum += Research.getEnginePoints(tmpL), tmpD <= pointsSum); i++);
       tmpL.techLevel && staffMember && (tmpL.efficiencyPoints || (tmpL.efficiencyPoints = []), tmpD = staffMember.getLevelF() / tmpL.techLevel, tmpD *= (staffMember.efficiency + 0.2).clamp(0.5,
-        1), staffMember.onFire && (tmpD += 0.1 + 0.2 * manager.company.getRandom()), tmpL.efficiencyPoints.push(tmpD));
+        1), tmpD *= WorkstationService.getStaffEngineHardwareStatus(manager.company, staffMember, manager.currentEngineDev).modifiers.outputFactor, staffMember.onFire && (tmpD += 0.1 + 0.2 * manager.company.getRandom()), tmpL.efficiencyPoints.push(tmpD));
       manager.currentEngineDev.currentPart = tmpL;
       VisualsManager.updateEngineStatus();
       if (0 >= manager.currentEngineDev.remainingPointsDisplay)

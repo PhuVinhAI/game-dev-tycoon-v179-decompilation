@@ -170,6 +170,12 @@ var SPAWN_POINTS_DURATION = 1200,
   proto.getWorkstationProjectStatus = function(workItem) {
     return WorkstationService.getStaffProjectHardwareStatus(GameManager.company, this, GameManager.company ? GameManager.company.currentGame : null, workItem)
   };
+  proto.getWorkstationEngineStatus = function() {
+    return WorkstationService.getStaffEngineHardwareStatus(GameManager.company, this, GameManager.currentEngineDev)
+  };
+  proto.getWorkstationResearchStatus = function() {
+    return WorkstationService.getStaffResearchHardwareStatus(GameManager.company, this, this.currentResearch)
+  };
   proto.startAnimations = function() {
     var overlay = VisualsManager.getCharacterOverlay(this, !0);
     overlay && (this.currentAnimation =
@@ -216,6 +222,11 @@ var SPAWN_POINTS_DURATION = 1200,
       var research = this.currentResearch,
         progressDelta = elapsed / research.duration,
         progressDelta = progressDelta * this.getBoostFactor();
+      if (!research.isTraining) {
+        var researchWorkstationStatus = this.getWorkstationResearchStatus();
+        progressDelta *= researchWorkstationStatus.modifiers.speedFactor;
+        research.workstationOutputFactor = researchWorkstationStatus.modifiers.outputFactor
+      }
       research.isTraining && this._doTraining(research, elapsed);
       GameManager.increaseResearchProgress(this, progressDelta)
     }
@@ -302,14 +313,16 @@ var SPAWN_POINTS_DURATION = 1200,
   proto._doEngineWork = function(elapsed) {
     if ("thinking" != this.currentAnimation && !(0 >= elapsed || !1 === this.isWorking())) {
       elapsed /= Missions.BASE_ENGINE_DURATION;
+      var engineWorkstationStatus = this.getWorkstationEngineStatus(),
+        engineModifiers = engineWorkstationStatus.modifiers;
       var tmpC = Missions.BASE_POINTS * this.getCurrentQualityFactor() * elapsed * this.efficiency,
-        tmpC = tmpC * this.getBoostFactor(),
+        tmpC = tmpC * this.getBoostFactor() * engineModifiers.speedFactor,
         prevPoints = this.engineProgress.points;
       this.engineProgress.points += tmpC;
       Math.floor(this.engineProgress.points) > Math.floor(prevPoints) && (tmpC = Math.floor(this.engineProgress.points) -
         Math.floor(prevPoints), GameManager.currentEngineDev.remainingPoints < tmpC && (tmpC = GameManager.currentEngineDev.remainingPoints), 0 != tmpC ? this.spawnPoints(tmpC, "e") : 0 === GameManager.currentEngineDev.remainingPoints && 0 >= GameManager.currentEngineDev.remainingPointsDisplay && this.endWorking());
       tmpC = this.engineProgress.research;
-      this.engineProgress.research += Missions.BASE_RESEARCH_POINTS / 2 * this.researchFactor * elapsed * this.efficiency;
+      this.engineProgress.research += Missions.BASE_RESEARCH_POINTS / 2 * this.researchFactor * elapsed * this.efficiency * engineModifiers.researchFactor;
       Math.floor(this.engineProgress.research) > Math.floor(tmpC) && (tmpC = Math.floor(this.engineProgress.research) - Math.floor(tmpC),
         0 != tmpC && this.spawnPoints(tmpC, "r"))
     }
