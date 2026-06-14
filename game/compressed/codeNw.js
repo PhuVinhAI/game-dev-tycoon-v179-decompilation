@@ -2822,7 +2822,43 @@ var WorkstationService = {};
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
     FAR_FUTURE_DATE = date(36, 1, 1),
-    CATALOG_START_DATE = date(1, 1, 1);
+    CATALOG_START_DATE = date(1, 1, 1),
+    PROJECT_SIZE_REQUIREMENTS = {
+      small: { cpu: 1, ram: 1, gpu: 1, storage: 1 },
+      medium: { cpu: 3, ram: 3, gpu: 2, storage: 2 },
+      large: { cpu: 6, ram: 6, gpu: 5, storage: 5 },
+      aaa: { cpu: 9, ram: 9, gpu: 8, storage: 8 }
+    },
+    FEATURE_REQUIREMENT_WEIGHTS = {
+      Graphic: { cpu: 0.08, ram: 0.1, gpu: 0.3, storage: 0.08 },
+      Sound: { cpu: 0.04, ram: 0.08, gpu: 0.04, storage: 0.18 },
+      AI: { cpu: 0.24, ram: 0.12, gpu: 0.04, storage: 0.04 },
+      Gameplay: { cpu: 0.12, ram: 0.1, gpu: 0.04, storage: 0.04 },
+      Engine: { cpu: 0.22, ram: 0.12, gpu: 0.05, storage: 0.08 },
+      "Story/Quests": { cpu: 0.04, ram: 0.08, gpu: 0.02, storage: 0.12 },
+      Dialogs: { cpu: 0.04, ram: 0.08, gpu: 0.02, storage: 0.12 },
+      "World Design": { cpu: 0.08, ram: 0.18, gpu: 0.12, storage: 0.16 },
+      "Level Design": { cpu: 0.08, ram: 0.15, gpu: 0.1, storage: 0.14 },
+      DRM: { cpu: 0.08, ram: 0.04, gpu: 0.01, storage: 0.04 }
+    },
+    WORK_ITEM_CATEGORY_WEIGHTS = {
+      preparation: { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
+      BugFixing: { cpu: 0.4, ram: 0.3, gpu: 0.15, storage: 0.15 },
+      Engine: { cpu: 0.5, ram: 0.25, gpu: 0.1, storage: 0.15 },
+      Gameplay: { cpu: 0.35, ram: 0.35, gpu: 0.15, storage: 0.15 },
+      "Story/Quests": { cpu: 0.15, ram: 0.35, gpu: 0.15, storage: 0.35 },
+      Dialogs: { cpu: 0.15, ram: 0.35, gpu: 0.1, storage: 0.4 },
+      "Level Design": { cpu: 0.25, ram: 0.35, gpu: 0.2, storage: 0.2 },
+      AI: { cpu: 0.55, ram: 0.25, gpu: 0.1, storage: 0.1 },
+      "World Design": { cpu: 0.2, ram: 0.35, gpu: 0.25, storage: 0.2 },
+      Graphic: { cpu: 0.15, ram: 0.2, gpu: 0.55, storage: 0.1 },
+      Sound: { cpu: 0.15, ram: 0.25, gpu: 0.15, storage: 0.45 }
+    },
+    DEFAULT_WORK_ITEM_WEIGHTS = { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
+    PROJECT_FACTOR_MIN = 0,
+    PROJECT_FACTOR_MAX = 1,
+    PROJECT_BUG_QUALITY_MIN = 0.1,
+    DEFAULT_PROJECT_MODIFIERS = { speedFactor: 1, outputFactor: 1, researchFactor: 1, bugChanceMultiplier: 1, bugQualityPenalty: 0 };
 
   // Tier/cost/maintenance dưới đây là stat gameplay để cân bằng tiến trình studio,
   // không phải benchmark phần cứng thật tuyệt đối.
@@ -2897,6 +2933,10 @@ var WorkstationService = {};
   WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
   WorkstationService.VACANT_MAINTENANCE_FACTOR = VACANT_MAINTENANCE_FACTOR;
   WorkstationService.TIMELINE_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
+  WorkstationService.PROJECT_FACTOR_MIN = PROJECT_FACTOR_MIN;
+  WorkstationService.PROJECT_FACTOR_MAX = PROJECT_FACTOR_MAX;
+  WorkstationService.PROJECT_BUG_QUALITY_MIN = PROJECT_BUG_QUALITY_MIN;
+  WorkstationService.DEFAULT_PROJECT_MODIFIERS = DEFAULT_PROJECT_MODIFIERS;
 
   WorkstationService.getPartCategories = function() {
     return PART_CATEGORIES.slice()
@@ -3048,6 +3088,108 @@ var WorkstationService = {};
         events.push(groups[key])
       }
     return events
+  };
+  WorkstationService.getProjectHardwareRequirement = function(game, selectedFeatures) {
+    game && game.currentGame && !game.gameSize && (game = game.currentGame);
+    game || (game = {});
+    var size = normalizeGameSize(game.gameSize),
+      base = PROJECT_SIZE_REQUIREMENTS[size],
+      requiredTiers = copyCategoryValues(base),
+      featureBonuses = emptyCategoryValues(),
+      features = collectProjectFeatures(game, selectedFeatures);
+    for (var i = 0; i < features.length; i++) {
+      var feature = features[i],
+        weights = getFeatureRequirementWeights(feature),
+        value = getFeatureRequirementValue(feature);
+      for (var category in weights)
+        weights.hasOwnProperty(category) && (featureBonuses[category] += value * weights[category])
+    }
+    for (i = 0; i < PART_CATEGORIES.length; i++) {
+      category = PART_CATEGORIES[i];
+      requiredTiers[category] = Math.ceil(requiredTiers[category] + featureBonuses[category]).clamp(1, 12)
+    }
+    return {
+      gameSize: size,
+      baseTiers: copyCategoryValues(base),
+      featureBonuses: featureBonuses,
+      requiredTiers: requiredTiers,
+      selectedFeatureCount: features.length
+    }
+  };
+  WorkstationService.getProjectWorkItemWeights = function(workItem) {
+    return copyCategoryValues(getWorkItemWeights(workItem))
+  };
+  WorkstationService.getStaffProjectHardwareStatus = function(company, staffMember, game, workItem, selectedFeatures) {
+    var requirement = WorkstationService.getProjectHardwareRequirement(game || company && company.currentGame, selectedFeatures),
+      weights = getWorkItemWeights(workItem),
+      slot = staffMember && void 0 !== staffMember.slot ? parseInt(staffMember.slot, 10) : 0,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      categoryStatus = {},
+      deficitScore = 0,
+      legacyScore = 0,
+      worstCategory = null,
+      worstScore = 0;
+    isNaN(slot) && (slot = 0);
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
+        partTier = part ? part.tier || 0 : 0,
+        requiredTier = requirement.requiredTiers[category],
+        deficit = Math.max(0, requiredTier - partTier),
+        availability = part ? WorkstationService.getAvailabilityStatus(company, part) : "missing",
+        materiallyLegacy = part && "discontinued" === availability && 2 <= requiredTier - partTier,
+        weightedDeficit = deficit * weights[category],
+        weightedLegacy = materiallyLegacy ? deficit * weights[category] * 0.75 : 0;
+      deficitScore += weightedDeficit;
+      legacyScore += weightedLegacy;
+      if (weightedDeficit + weightedLegacy > worstScore) {
+        worstScore = weightedDeficit + weightedLegacy;
+        worstCategory = category
+      }
+      categoryStatus[category] = {
+        part: part,
+        partTier: partTier,
+        requiredTier: requiredTier,
+        deficit: deficit,
+        availability: availability,
+        materiallyLegacy: !!materiallyLegacy,
+        weight: weights[category]
+      }
+    }
+    return {
+      ok: 0 === deficitScore && 0 === legacyScore,
+      staffId: staffMember ? staffMember.id : null,
+      staffName: staffMember && staffMember.name ? staffMember.name : "Staff".localize("workstation project warning"),
+      slot: slot,
+      workstation: workstation,
+      requirement: requirement,
+      workItemWeights: copyCategoryValues(weights),
+      categoryStatus: categoryStatus,
+      deficitScore: deficitScore,
+      legacyScore: legacyScore,
+      worstCategory: worstCategory,
+      modifiers: getProjectModifiers(deficitScore, legacyScore)
+    }
+  };
+  WorkstationService.getStaffProjectModifiers = function(company, staffMember, game, workItem, selectedFeatures) {
+    return WorkstationService.getStaffProjectHardwareStatus(company, staffMember, game, workItem, selectedFeatures)
+  };
+  WorkstationService.getProjectHardwareWarnings = function(company, game, selectedFeatures, workItems) {
+    if (!company || !company.staff) return [];
+    game || (game = company.currentGame);
+    workItems && 0 < workItems.length || (workItems = [null]);
+    var warnings = [];
+    for (var i = 0; i < company.staff.length; i++) {
+      var staffMember = company.staff[i],
+        worstStatus = null;
+      for (var j = 0; j < workItems.length; j++) {
+        var status = WorkstationService.getStaffProjectHardwareStatus(company, staffMember, game, workItems[j], selectedFeatures);
+        (!worstStatus || status.deficitScore + status.legacyScore > worstStatus.deficitScore + worstStatus.legacyScore) && (worstStatus = status)
+      }
+      worstStatus && !worstStatus.ok && (worstStatus.message = getProjectWarningMessage(worstStatus), warnings.push(worstStatus))
+    }
+    warnings.sort(function(left, right) { return right.deficitScore + right.legacyScore - (left.deficitScore + left.legacyScore) });
+    return warnings
   };
   WorkstationService.createDefaultWorkstation = function(slot, occupied) {
     return WorkstationService.createWorkstationFromPreset(slot, DEFAULT_PRESET_ID, occupied)
@@ -3270,6 +3412,79 @@ var WorkstationService = {};
       if (workstations.hasOwnProperty(slot)) data[slot] = serializeWorkstation(workstations[slot]);
     return data
   };
+
+  function getProjectModifiers(deficitScore, legacyScore) {
+    var speedPenalty = 0.08 * deficitScore + 0.06 * legacyScore,
+      outputPenalty = 0.1 * deficitScore + 0.08 * legacyScore,
+      bugMultiplier = 1 + 0.25 * deficitScore + 0.35 * legacyScore;
+    return {
+      speedFactor: (1 - speedPenalty).clamp(0.55, 1),
+      outputFactor: (1 - outputPenalty).clamp(0.5, 1),
+      researchFactor: (1 - outputPenalty).clamp(0.5, 1),
+      bugChanceMultiplier: bugMultiplier.clamp(1, 3),
+      bugQualityPenalty: ((bugMultiplier - 1) * 0.1).clamp(0, 0.25)
+    }
+  }
+
+  function getProjectWarningMessage(status) {
+    var category = status.worstCategory ? WorkstationService.getCategoryLabel(status.worstCategory) : "hardware".localize("workstation project warning");
+    return "Project hardware risk: {0}'s Workstation is below the {1} requirement.".localize("workstation project warning").format(status.staffName, category)
+  }
+
+  function normalizeGameSize(gameSize) {
+    return "aaa" === gameSize || "large" === gameSize || "medium" === gameSize || "small" === gameSize ? gameSize : "small"
+  }
+
+  function collectProjectFeatures(game, selectedFeatures) {
+    var features = [],
+      seen = {};
+    addFeatures(features, seen, game && game.features);
+    addFeatures(features, seen, selectedFeatures);
+    return features
+  }
+
+  function addFeatures(features, seen, source) {
+    source || (source = []);
+    for (var i = 0; i < source.length; i++) {
+      var feature = source[i],
+        key = feature && feature.id ? feature.id : "feature-" + i;
+      feature && !seen[key] && (seen[key] = !0, features.push(feature))
+    }
+  }
+
+  function getFeatureRequirementWeights(feature) {
+    return feature && feature.category && FEATURE_REQUIREMENT_WEIGHTS[feature.category] ? FEATURE_REQUIREMENT_WEIGHTS[feature.category] : DEFAULT_WORK_ITEM_WEIGHTS
+  }
+
+  function getFeatureRequirementValue(feature) {
+    if (!feature) return 0;
+    var value = 0;
+    void 0 !== feature.v && null !== feature.v ? value = parseFloat(feature.v) : void 0 !== feature.techLevel && null !== feature.techLevel && (value = parseFloat(feature.techLevel));
+    isNaN(value) && (value = 0);
+    return value
+  }
+
+  function getWorkItemWeights(workItem) {
+    if (!workItem) return DEFAULT_WORK_ITEM_WEIGHTS;
+    var id = workItem.id || workItem.category,
+      weights = WORK_ITEM_CATEGORY_WEIGHTS[id];
+    weights || workItem.category && (weights = WORK_ITEM_CATEGORY_WEIGHTS[workItem.category]);
+    return weights || DEFAULT_WORK_ITEM_WEIGHTS
+  }
+
+  function copyCategoryValues(source) {
+    var result = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        value = source && void 0 !== source[category] ? source[category] : 0;
+      result[category] = value
+    }
+    return result
+  }
+
+  function emptyCategoryValues() {
+    return copyCategoryValues(null)
+  }
 
   function collectTimelineEvents(groups, items, now, type) {
     for (var i = 0; i < items.length; i++) {
@@ -4147,6 +4362,9 @@ var SPAWN_POINTS_DURATION = 1200,
   // Hệ số nhân điểm khi đang boost: 1 + 0.25 * (nấc boost + 1).
   proto.getBoostFactor = function() { if (!this.onFire) return 1; var level = this.boostLevel;
     level || (level = 1); return 1 + 0.25 * (level + 1) };
+  proto.getWorkstationProjectStatus = function(workItem) {
+    return WorkstationService.getStaffProjectHardwareStatus(GameManager.company, this, GameManager.company ? GameManager.company.currentGame : null, workItem)
+  };
   proto.startAnimations = function() {
     var overlay = VisualsManager.getCharacterOverlay(this, !0);
     overlay && (this.currentAnimation =
@@ -4352,19 +4570,23 @@ var SPAWN_POINTS_DURATION = 1200,
       var company = GameManager.company;
       if ("thinking" === this.currentAnimation && 1 === GameManager.staffCountWorkingOnFeature(this.currentFeature) ||
         "sitBack" === this.currentAnimation) feature.startTime += elapsed;
-      else if ("BugFixing" === feature.id) this._doFinishingWork(company, elapsed);
+      else if ("BugFixing" === feature.id) { var bugFixingHardware = this.getWorkstationProjectStatus(feature);
+        this._doFinishingWork(company, elapsed * bugFixingHardware.modifiers.speedFactor, bugFixingHardware) }
       else {
-        var bonusChance = this.getBoostFactor(),
+        var workstationStatus = this.getWorkstationProjectStatus(feature),
+          workstationModifiers = workstationStatus.modifiers,
+          bonusChance = this.getBoostFactor(),
           bonusChance = this.onFire ? (bonusChance - 1) / 2 : 0,
-          qualityThreshold = 0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1),
-          progress = GameManager.gameTime - feature.startTime;
+          qualityThreshold = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX);
+        feature.startTime += elapsed * (WorkstationService.PROJECT_FACTOR_MAX - workstationModifiers.speedFactor);
+        var progress = GameManager.gameTime - feature.startTime;
         if (!(0 >= progress) && (progress /= feature.duration, 0 != progress && 1 != this.currentFeature.progress && (1 < progress && (elapsed -= feature.duration * (progress - 1)), progress = Math.min(progress, 1), feature.progress = progress, 1 >= progress))) {
           var tmpL = this.efficiency;
           var tmpG = GameManager.staffCountWorkingOnFeature(feature),
             tmpN = General.getOptimalTeamSize(GameManager.company.currentGame),
             tmpG = (tmpN / tmpG).clamp(0, 1);
           // Quá đông người trên 1 feature thì giảm hiệu quả (team 1 người phạt thẳng).
-          elapsed = elapsed * tmpL * (1 === tmpN ? tmpG : 0.5 + 0.5 * tmpG);
+          elapsed = elapsed * tmpL * (1 === tmpN ? tmpG : 0.5 + 0.5 * tmpG) * workstationModifiers.speedFactor;
           feature.currentDf += feature.d / feature.duration * elapsed;
           feature.currentTf += feature.t / feature.duration * elapsed;
           feature.currentRf += feature.r / feature.duration * elapsed;
@@ -4395,8 +4617,9 @@ var SPAWN_POINTS_DURATION = 1200,
   // D/T với xác suất giảm dần theo thời gian từ lúc sạch bug; cạn hẳn thì rút hype.
   // Thanh ghi: tmpK = số bug xử lý/nhịp -> ngưỡng chất lượng -> ms từ lúc sạch bug;
   //            tmpM = chỉ số vòng lặp -> xác suất sinh điểm -> cửa sổ suy giảm -> tỉ lệ còn lại.
-  proto._doFinishingWork = function(company, elapsed) {
+  proto._doFinishingWork = function(company, elapsed, workstationStatus) {
     var game = company.currentGame,
+      workstationModifiers = workstationStatus && workstationStatus.modifiers ? workstationStatus.modifiers : WorkstationService.DEFAULT_PROJECT_MODIFIERS,
       designRatio = 1 / (this.technologyFactor + this.designFactor) * this.designFactor;
     if (!(0 >= elapsed || !1 === this.isWorking()))
       if (company.currentGame.flags.finished) 0 >= GameManager.spawnedPoints && GameManager.finishCurrentMission();
@@ -4409,8 +4632,8 @@ var SPAWN_POINTS_DURATION = 1200,
           GameManager.spawnedPoints <= tmpK && (tmpK = company.currentGame.bugs - GameManager.spawnedPoints), 0 < tmpK)
           for (var tmpM = 0; tmpM < tmpK; tmpM++) { this.spawnPoints(1, "br"); var realBugs = game.bugs - game.freeBugCount;
             0 < game.freeBugCount && (0 >= realBugs || 0.5 < company.getRandom()) ? game.freeBugCount-- : (0.3 > company.getRandom() || this.onFire) && company.getRandom() < this.getCurrentQualityFactor().clamp(0, 1) && (company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")) }
-      } else if (tmpK = 0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
-          1) / 2, company.getRandom() < tmpM)
+      } else if (tmpK = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
+          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
         if (company.getRandom() > tmpK) this.spawnPoints(1, "b"), game.freeBugCount++;
         else if (game.flags.bugsFixedTimestamp ? (tmpK = GameManager.gameTime - game.flags.bugsFixedTimestamp, tmpM = 1E4 * General.getGameSizePointsFactor(game), tmpM = tmpK < tmpM / 2 ? 1 : Math.max(0, tmpM - tmpK) / (tmpM / 2)) : tmpM /= 8, 0 === tmpM) 0 < game.hypePoints && game.hypePoints--;
       else if (1 === tmpM || company.getRandom() < tmpM) company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")
@@ -4418,8 +4641,10 @@ var SPAWN_POINTS_DURATION = 1200,
   };
   // Workload quá 100% thì tăng xác suất tự sinh bug (bug "free" không trừ điểm).
   proto._chanceToSpawnRandombug = function(company, delay) {
-    var chance = 0.05 + 0.6 * Math.max(0, (General.getEffectiveWorkload(this, company.currentGame) - 100) /
-      100);
+    var workstationStatus = this.currentFeature ? this.getWorkstationProjectStatus(this.currentFeature) : null,
+      chance = 0.05 + 0.6 * Math.max(0, (General.getEffectiveWorkload(this, company.currentGame) - 100) /
+        100);
+    workstationStatus && workstationStatus.modifiers && (chance *= workstationStatus.modifiers.bugChanceMultiplier);
     company.getRandom() < chance && (this.spawnPoints(1, "b", delay), company.currentGame.freeBugCount++)
   };
   // Spawn `count` điểm loại `type` ("d"/"t"/"r"/"b"/"e"/"br") bay lên thanh điểm;
@@ -4447,12 +4672,13 @@ var SPAWN_POINTS_DURATION = 1200,
       feature = tmpA.currentFeature,
       designTotal = General.getD(tmpA.company.currentGame, feature) * this.designFactor *
       this.getCurrentQualityFactor(),
-      designTotal = designTotal + this.dLeft;
+      workstationStatus = this.getWorkstationProjectStatus(feature),
+      designTotal = designTotal * workstationStatus.modifiers.outputFactor + this.dLeft;
     0 !== this.id && 1 > designTotal && 0.6 < designTotal && (designTotal = 1);
     var techTotal = General.getT(tmpA.company.currentGame, feature) * this.technologyFactor * this.getCurrentQualityFactor(),
-      techTotal = techTotal + this.tLeft;
+      techTotal = techTotal * workstationStatus.modifiers.outputFactor + this.tLeft;
     0 !== this.id && 1 > techTotal && 0.6 < techTotal && (techTotal = 1);
-    tmpA = General.getR(tmpA.company.currentGame, feature) * this.researchFactor;
+    tmpA = General.getR(tmpA.company.currentGame, feature) * this.researchFactor * workstationStatus.modifiers.researchFactor;
     tmpA += this.rLeft;
     // Log debug gốc còn sót — giữ nguyên (format chỉ in d/t).
     console.log("feature:{0}, d:{1} t:{2}".format(feature.id, designTotal, techTotal));
@@ -11522,6 +11748,20 @@ var UI = {};
   // cờ hasCustomName.
   var definitionConfirmed = !1,
     initialGameTitle;
+  UI.updateWorkstationProjectWarning || (UI.updateWorkstationProjectWarning = function(container, game, selectedFeatures, workItems) {
+    if (!container || !container.find || "undefined" == typeof WorkstationService || !WorkstationService.getProjectHardwareWarnings) return [];
+    var warningEl = container.find(".workstationProjectWarning");
+    if (0 === warningEl.length) return [];
+    var warnings = WorkstationService.getProjectHardwareWarnings(GameManager.company, game || GameManager.company.currentGame, selectedFeatures, workItems);
+    if (warnings.length) {
+      warningEl.text(warnings[0].message);
+      warningEl.addClass("showState")
+    } else {
+      warningEl.text("");
+      warningEl.removeClass("showState")
+    }
+    return warnings
+  });
   /* Wrapper mở dialog từ notification "bắt đầu game mới".
    * notification: notification đang active; onClosed: callback chuyển tiếp
    * (chỉ truyền lại khi gọi đệ quy, thân hàm không dùng trực tiếp);
@@ -11777,6 +12017,7 @@ var UI = {};
   var showFeatureScreen = function() {
     UI._updateFeatureListContainer({ filter: function(feature) { return void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category } }, !0);
     UI._updateGameDefinitionCost();
+    UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, UI._getSelectedFeatures(), null);
     var panel = $(".simplemodal-data").find(".featureSelectionPanel");
     panel.hasClass("featureSelectionPanelHiddenState") && (panel.removeClass("featureSelectionPanelHiddenState"), panel.addClass("featureSelectionShowState"))
   };
@@ -11970,6 +12211,20 @@ var UI = {};
     previewWrapperWidth = 0,
     staffListItems = [],
     categoryHeadings = [];
+  UI.updateWorkstationProjectWarning = function(container, game, selectedFeatures, workItems) {
+    if (!container || !container.find || "undefined" == typeof WorkstationService || !WorkstationService.getProjectHardwareWarnings) return [];
+    var warningEl = container.find(".workstationProjectWarning");
+    if (0 === warningEl.length) return [];
+    var warnings = WorkstationService.getProjectHardwareWarnings(GameManager.company, game || GameManager.company.currentGame, selectedFeatures, workItems);
+    if (warnings.length) {
+      warningEl.text(warnings[0].message);
+      warningEl.addClass("showState")
+    } else {
+      warningEl.text("");
+      warningEl.removeClass("showState")
+    }
+    return warnings
+  };
   UI.showFeatureList = function(missions, options) {
     var staffResponsibility = GameManager.company.currentGame.isStaffResponsibilityEnabled();
     UI.selectedFeatures = [];
@@ -12057,6 +12312,7 @@ var UI = {};
             categories: missions.map(function(mission) { return mission.id }),
             filter: function(feature) { return "graphic-type" != feature.group || -1 != existingFeatureIds.indexOf(feature.id) },
             onChange: function() { refreshCostLabel();
+              UI.updateWorkstationProjectWarning(modalData, GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures);
               listReady && UI._updateFeatureFocusPreview() }
           });
         refreshCostLabel();
@@ -12076,7 +12332,8 @@ var UI = {};
         UI.maxFont(modalData.find(void 0, ".feature2").find(".focusSliderTitle"), 16);
         UI.maxFont(modalData.find(void 0, ".feature3").find(".focusSliderTitle"), 16);
         UI.maxFont(modalData.find("bolder", ".featureSelectionPanel").find(".windowTitle"), 22);
-        UI._updateFeatureFocusPreview()
+        UI._updateFeatureFocusPreview();
+        UI.updateWorkstationProjectWarning(modalData, GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures)
       },
       onClose: options.onClose,
       disableCheckForNotifications: !0
@@ -12158,7 +12415,8 @@ var UI = {};
   UI._updateFeatureFocusPreview = function() { for (var percentages = UI._getSelectedFeaturePercentages(), i = 0; i < durationPreviews.length; i++) { var preview = durationPreviews[i];
       preview.width && (preview.width = percentages[i] / 100 * previewWrapperWidth + "px");
       pendingDomWrites.push(preview) } GameManager.company.currentGame.isStaffResponsibilityEnabled() && updateWorkloads(percentages);
-    updateCategoryEfficiency(percentages) };
+    updateCategoryEfficiency(percentages);
+    UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures) };
   // Tính workload từng nhân viên = workload sẵn có + tổng % các feature mình phụ trách,
   // scale theo cỡ team tối ưu; tô thanh từ xanh (120) sang đỏ (0) khi quá 100%.
   // commit=!0 (lúc bấm OK): ghi map mới vào flags.workload.
@@ -12193,8 +12451,9 @@ var UI = {};
     // feature đã tick trong nhóm; 100% thì chỉ hiện tên mission.
     // tmpL: (1) feature đã chọn thuộc mission → (2) heading tương ứng.
     // tmpM: (1) % hiệu suất (số) → (2) text hiển thị trên heading.
+    getCurrentSelectedFeatures = function() { return UI._getSelectedFeatures ? UI._getSelectedFeatures() : [] },
     updateCategoryEfficiency = function(percentages) {
-      for (var selected = UI._getSelectedFeatures(), i = 0; i < UI.selectedFeatures.length; i++) {
+      for (var selected = getCurrentSelectedFeatures(), i = 0; i < UI.selectedFeatures.length; i++) {
         var mission = UI.selectedFeatures[i],
           missionId = UI.selectedFeatures[i].id,
           tmpL = selected.filter(function(feature) { return feature.category === missionId }),

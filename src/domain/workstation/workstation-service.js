@@ -39,7 +39,43 @@ var WorkstationService = {};
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
     FAR_FUTURE_DATE = date(36, 1, 1),
-    CATALOG_START_DATE = date(1, 1, 1);
+    CATALOG_START_DATE = date(1, 1, 1),
+    PROJECT_SIZE_REQUIREMENTS = {
+      small: { cpu: 1, ram: 1, gpu: 1, storage: 1 },
+      medium: { cpu: 3, ram: 3, gpu: 2, storage: 2 },
+      large: { cpu: 6, ram: 6, gpu: 5, storage: 5 },
+      aaa: { cpu: 9, ram: 9, gpu: 8, storage: 8 }
+    },
+    FEATURE_REQUIREMENT_WEIGHTS = {
+      Graphic: { cpu: 0.08, ram: 0.1, gpu: 0.3, storage: 0.08 },
+      Sound: { cpu: 0.04, ram: 0.08, gpu: 0.04, storage: 0.18 },
+      AI: { cpu: 0.24, ram: 0.12, gpu: 0.04, storage: 0.04 },
+      Gameplay: { cpu: 0.12, ram: 0.1, gpu: 0.04, storage: 0.04 },
+      Engine: { cpu: 0.22, ram: 0.12, gpu: 0.05, storage: 0.08 },
+      "Story/Quests": { cpu: 0.04, ram: 0.08, gpu: 0.02, storage: 0.12 },
+      Dialogs: { cpu: 0.04, ram: 0.08, gpu: 0.02, storage: 0.12 },
+      "World Design": { cpu: 0.08, ram: 0.18, gpu: 0.12, storage: 0.16 },
+      "Level Design": { cpu: 0.08, ram: 0.15, gpu: 0.1, storage: 0.14 },
+      DRM: { cpu: 0.08, ram: 0.04, gpu: 0.01, storage: 0.04 }
+    },
+    WORK_ITEM_CATEGORY_WEIGHTS = {
+      preparation: { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
+      BugFixing: { cpu: 0.4, ram: 0.3, gpu: 0.15, storage: 0.15 },
+      Engine: { cpu: 0.5, ram: 0.25, gpu: 0.1, storage: 0.15 },
+      Gameplay: { cpu: 0.35, ram: 0.35, gpu: 0.15, storage: 0.15 },
+      "Story/Quests": { cpu: 0.15, ram: 0.35, gpu: 0.15, storage: 0.35 },
+      Dialogs: { cpu: 0.15, ram: 0.35, gpu: 0.1, storage: 0.4 },
+      "Level Design": { cpu: 0.25, ram: 0.35, gpu: 0.2, storage: 0.2 },
+      AI: { cpu: 0.55, ram: 0.25, gpu: 0.1, storage: 0.1 },
+      "World Design": { cpu: 0.2, ram: 0.35, gpu: 0.25, storage: 0.2 },
+      Graphic: { cpu: 0.15, ram: 0.2, gpu: 0.55, storage: 0.1 },
+      Sound: { cpu: 0.15, ram: 0.25, gpu: 0.15, storage: 0.45 }
+    },
+    DEFAULT_WORK_ITEM_WEIGHTS = { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
+    PROJECT_FACTOR_MIN = 0,
+    PROJECT_FACTOR_MAX = 1,
+    PROJECT_BUG_QUALITY_MIN = 0.1,
+    DEFAULT_PROJECT_MODIFIERS = { speedFactor: 1, outputFactor: 1, researchFactor: 1, bugChanceMultiplier: 1, bugQualityPenalty: 0 };
 
   // Tier/cost/maintenance dưới đây là stat gameplay để cân bằng tiến trình studio,
   // không phải benchmark phần cứng thật tuyệt đối.
@@ -114,6 +150,10 @@ var WorkstationService = {};
   WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
   WorkstationService.VACANT_MAINTENANCE_FACTOR = VACANT_MAINTENANCE_FACTOR;
   WorkstationService.TIMELINE_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
+  WorkstationService.PROJECT_FACTOR_MIN = PROJECT_FACTOR_MIN;
+  WorkstationService.PROJECT_FACTOR_MAX = PROJECT_FACTOR_MAX;
+  WorkstationService.PROJECT_BUG_QUALITY_MIN = PROJECT_BUG_QUALITY_MIN;
+  WorkstationService.DEFAULT_PROJECT_MODIFIERS = DEFAULT_PROJECT_MODIFIERS;
 
   WorkstationService.getPartCategories = function() {
     return PART_CATEGORIES.slice()
@@ -265,6 +305,108 @@ var WorkstationService = {};
         events.push(groups[key])
       }
     return events
+  };
+  WorkstationService.getProjectHardwareRequirement = function(game, selectedFeatures) {
+    game && game.currentGame && !game.gameSize && (game = game.currentGame);
+    game || (game = {});
+    var size = normalizeGameSize(game.gameSize),
+      base = PROJECT_SIZE_REQUIREMENTS[size],
+      requiredTiers = copyCategoryValues(base),
+      featureBonuses = emptyCategoryValues(),
+      features = collectProjectFeatures(game, selectedFeatures);
+    for (var i = 0; i < features.length; i++) {
+      var feature = features[i],
+        weights = getFeatureRequirementWeights(feature),
+        value = getFeatureRequirementValue(feature);
+      for (var category in weights)
+        weights.hasOwnProperty(category) && (featureBonuses[category] += value * weights[category])
+    }
+    for (i = 0; i < PART_CATEGORIES.length; i++) {
+      category = PART_CATEGORIES[i];
+      requiredTiers[category] = Math.ceil(requiredTiers[category] + featureBonuses[category]).clamp(1, 12)
+    }
+    return {
+      gameSize: size,
+      baseTiers: copyCategoryValues(base),
+      featureBonuses: featureBonuses,
+      requiredTiers: requiredTiers,
+      selectedFeatureCount: features.length
+    }
+  };
+  WorkstationService.getProjectWorkItemWeights = function(workItem) {
+    return copyCategoryValues(getWorkItemWeights(workItem))
+  };
+  WorkstationService.getStaffProjectHardwareStatus = function(company, staffMember, game, workItem, selectedFeatures) {
+    var requirement = WorkstationService.getProjectHardwareRequirement(game || company && company.currentGame, selectedFeatures),
+      weights = getWorkItemWeights(workItem),
+      slot = staffMember && void 0 !== staffMember.slot ? parseInt(staffMember.slot, 10) : 0,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      categoryStatus = {},
+      deficitScore = 0,
+      legacyScore = 0,
+      worstCategory = null,
+      worstScore = 0;
+    isNaN(slot) && (slot = 0);
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        part = workstation && workstation.parts ? WorkstationService.getPart(workstation.parts[category], category) : null,
+        partTier = part ? part.tier || 0 : 0,
+        requiredTier = requirement.requiredTiers[category],
+        deficit = Math.max(0, requiredTier - partTier),
+        availability = part ? WorkstationService.getAvailabilityStatus(company, part) : "missing",
+        materiallyLegacy = part && "discontinued" === availability && 2 <= requiredTier - partTier,
+        weightedDeficit = deficit * weights[category],
+        weightedLegacy = materiallyLegacy ? deficit * weights[category] * 0.75 : 0;
+      deficitScore += weightedDeficit;
+      legacyScore += weightedLegacy;
+      if (weightedDeficit + weightedLegacy > worstScore) {
+        worstScore = weightedDeficit + weightedLegacy;
+        worstCategory = category
+      }
+      categoryStatus[category] = {
+        part: part,
+        partTier: partTier,
+        requiredTier: requiredTier,
+        deficit: deficit,
+        availability: availability,
+        materiallyLegacy: !!materiallyLegacy,
+        weight: weights[category]
+      }
+    }
+    return {
+      ok: 0 === deficitScore && 0 === legacyScore,
+      staffId: staffMember ? staffMember.id : null,
+      staffName: staffMember && staffMember.name ? staffMember.name : "Staff".localize("workstation project warning"),
+      slot: slot,
+      workstation: workstation,
+      requirement: requirement,
+      workItemWeights: copyCategoryValues(weights),
+      categoryStatus: categoryStatus,
+      deficitScore: deficitScore,
+      legacyScore: legacyScore,
+      worstCategory: worstCategory,
+      modifiers: getProjectModifiers(deficitScore, legacyScore)
+    }
+  };
+  WorkstationService.getStaffProjectModifiers = function(company, staffMember, game, workItem, selectedFeatures) {
+    return WorkstationService.getStaffProjectHardwareStatus(company, staffMember, game, workItem, selectedFeatures)
+  };
+  WorkstationService.getProjectHardwareWarnings = function(company, game, selectedFeatures, workItems) {
+    if (!company || !company.staff) return [];
+    game || (game = company.currentGame);
+    workItems && 0 < workItems.length || (workItems = [null]);
+    var warnings = [];
+    for (var i = 0; i < company.staff.length; i++) {
+      var staffMember = company.staff[i],
+        worstStatus = null;
+      for (var j = 0; j < workItems.length; j++) {
+        var status = WorkstationService.getStaffProjectHardwareStatus(company, staffMember, game, workItems[j], selectedFeatures);
+        (!worstStatus || status.deficitScore + status.legacyScore > worstStatus.deficitScore + worstStatus.legacyScore) && (worstStatus = status)
+      }
+      worstStatus && !worstStatus.ok && (worstStatus.message = getProjectWarningMessage(worstStatus), warnings.push(worstStatus))
+    }
+    warnings.sort(function(left, right) { return right.deficitScore + right.legacyScore - (left.deficitScore + left.legacyScore) });
+    return warnings
   };
   WorkstationService.createDefaultWorkstation = function(slot, occupied) {
     return WorkstationService.createWorkstationFromPreset(slot, DEFAULT_PRESET_ID, occupied)
@@ -487,6 +629,79 @@ var WorkstationService = {};
       if (workstations.hasOwnProperty(slot)) data[slot] = serializeWorkstation(workstations[slot]);
     return data
   };
+
+  function getProjectModifiers(deficitScore, legacyScore) {
+    var speedPenalty = 0.08 * deficitScore + 0.06 * legacyScore,
+      outputPenalty = 0.1 * deficitScore + 0.08 * legacyScore,
+      bugMultiplier = 1 + 0.25 * deficitScore + 0.35 * legacyScore;
+    return {
+      speedFactor: (1 - speedPenalty).clamp(0.55, 1),
+      outputFactor: (1 - outputPenalty).clamp(0.5, 1),
+      researchFactor: (1 - outputPenalty).clamp(0.5, 1),
+      bugChanceMultiplier: bugMultiplier.clamp(1, 3),
+      bugQualityPenalty: ((bugMultiplier - 1) * 0.1).clamp(0, 0.25)
+    }
+  }
+
+  function getProjectWarningMessage(status) {
+    var category = status.worstCategory ? WorkstationService.getCategoryLabel(status.worstCategory) : "hardware".localize("workstation project warning");
+    return "Project hardware risk: {0}'s Workstation is below the {1} requirement.".localize("workstation project warning").format(status.staffName, category)
+  }
+
+  function normalizeGameSize(gameSize) {
+    return "aaa" === gameSize || "large" === gameSize || "medium" === gameSize || "small" === gameSize ? gameSize : "small"
+  }
+
+  function collectProjectFeatures(game, selectedFeatures) {
+    var features = [],
+      seen = {};
+    addFeatures(features, seen, game && game.features);
+    addFeatures(features, seen, selectedFeatures);
+    return features
+  }
+
+  function addFeatures(features, seen, source) {
+    source || (source = []);
+    for (var i = 0; i < source.length; i++) {
+      var feature = source[i],
+        key = feature && feature.id ? feature.id : "feature-" + i;
+      feature && !seen[key] && (seen[key] = !0, features.push(feature))
+    }
+  }
+
+  function getFeatureRequirementWeights(feature) {
+    return feature && feature.category && FEATURE_REQUIREMENT_WEIGHTS[feature.category] ? FEATURE_REQUIREMENT_WEIGHTS[feature.category] : DEFAULT_WORK_ITEM_WEIGHTS
+  }
+
+  function getFeatureRequirementValue(feature) {
+    if (!feature) return 0;
+    var value = 0;
+    void 0 !== feature.v && null !== feature.v ? value = parseFloat(feature.v) : void 0 !== feature.techLevel && null !== feature.techLevel && (value = parseFloat(feature.techLevel));
+    isNaN(value) && (value = 0);
+    return value
+  }
+
+  function getWorkItemWeights(workItem) {
+    if (!workItem) return DEFAULT_WORK_ITEM_WEIGHTS;
+    var id = workItem.id || workItem.category,
+      weights = WORK_ITEM_CATEGORY_WEIGHTS[id];
+    weights || workItem.category && (weights = WORK_ITEM_CATEGORY_WEIGHTS[workItem.category]);
+    return weights || DEFAULT_WORK_ITEM_WEIGHTS
+  }
+
+  function copyCategoryValues(source) {
+    var result = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        value = source && void 0 !== source[category] ? source[category] : 0;
+      result[category] = value
+    }
+    return result
+  }
+
+  function emptyCategoryValues() {
+    return copyCategoryValues(null)
+  }
 
   function collectTimelineEvents(groups, items, now, type) {
     for (var i = 0; i < items.length; i++) {

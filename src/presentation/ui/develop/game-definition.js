@@ -24,6 +24,20 @@
   // cờ hasCustomName.
   var definitionConfirmed = !1,
     initialGameTitle;
+  UI.updateWorkstationProjectWarning || (UI.updateWorkstationProjectWarning = function(container, game, selectedFeatures, workItems) {
+    if (!container || !container.find || "undefined" == typeof WorkstationService || !WorkstationService.getProjectHardwareWarnings) return [];
+    var warningEl = container.find(".workstationProjectWarning");
+    if (0 === warningEl.length) return [];
+    var warnings = WorkstationService.getProjectHardwareWarnings(GameManager.company, game || GameManager.company.currentGame, selectedFeatures, workItems);
+    if (warnings.length) {
+      warningEl.text(warnings[0].message);
+      warningEl.addClass("showState")
+    } else {
+      warningEl.text("");
+      warningEl.removeClass("showState")
+    }
+    return warnings
+  });
   /* Wrapper mở dialog từ notification "bắt đầu game mới".
    * notification: notification đang active; onClosed: callback chuyển tiếp
    * (chỉ truyền lại khi gọi đệ quy, thân hàm không dùng trực tiếp);
@@ -279,6 +293,7 @@
   var showFeatureScreen = function() {
     UI._updateFeatureListContainer({ filter: function(feature) { return void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category } }, !0);
     UI._updateGameDefinitionCost();
+    UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, UI._getSelectedFeatures(), null);
     var panel = $(".simplemodal-data").find(".featureSelectionPanel");
     panel.hasClass("featureSelectionPanelHiddenState") && (panel.removeClass("featureSelectionPanelHiddenState"), panel.addClass("featureSelectionShowState"))
   };

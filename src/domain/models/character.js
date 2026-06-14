@@ -167,6 +167,9 @@ var SPAWN_POINTS_DURATION = 1200,
   // Hệ số nhân điểm khi đang boost: 1 + 0.25 * (nấc boost + 1).
   proto.getBoostFactor = function() { if (!this.onFire) return 1; var level = this.boostLevel;
     level || (level = 1); return 1 + 0.25 * (level + 1) };
+  proto.getWorkstationProjectStatus = function(workItem) {
+    return WorkstationService.getStaffProjectHardwareStatus(GameManager.company, this, GameManager.company ? GameManager.company.currentGame : null, workItem)
+  };
   proto.startAnimations = function() {
     var overlay = VisualsManager.getCharacterOverlay(this, !0);
     overlay && (this.currentAnimation =
@@ -372,19 +375,23 @@ var SPAWN_POINTS_DURATION = 1200,
       var company = GameManager.company;
       if ("thinking" === this.currentAnimation && 1 === GameManager.staffCountWorkingOnFeature(this.currentFeature) ||
         "sitBack" === this.currentAnimation) feature.startTime += elapsed;
-      else if ("BugFixing" === feature.id) this._doFinishingWork(company, elapsed);
+      else if ("BugFixing" === feature.id) { var bugFixingHardware = this.getWorkstationProjectStatus(feature);
+        this._doFinishingWork(company, elapsed * bugFixingHardware.modifiers.speedFactor, bugFixingHardware) }
       else {
-        var bonusChance = this.getBoostFactor(),
+        var workstationStatus = this.getWorkstationProjectStatus(feature),
+          workstationModifiers = workstationStatus.modifiers,
+          bonusChance = this.getBoostFactor(),
           bonusChance = this.onFire ? (bonusChance - 1) / 2 : 0,
-          qualityThreshold = 0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1),
-          progress = GameManager.gameTime - feature.startTime;
+          qualityThreshold = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX);
+        feature.startTime += elapsed * (WorkstationService.PROJECT_FACTOR_MAX - workstationModifiers.speedFactor);
+        var progress = GameManager.gameTime - feature.startTime;
         if (!(0 >= progress) && (progress /= feature.duration, 0 != progress && 1 != this.currentFeature.progress && (1 < progress && (elapsed -= feature.duration * (progress - 1)), progress = Math.min(progress, 1), feature.progress = progress, 1 >= progress))) {
           var tmpL = this.efficiency;
           var tmpG = GameManager.staffCountWorkingOnFeature(feature),
             tmpN = General.getOptimalTeamSize(GameManager.company.currentGame),
             tmpG = (tmpN / tmpG).clamp(0, 1);
           // Quá đông người trên 1 feature thì giảm hiệu quả (team 1 người phạt thẳng).
-          elapsed = elapsed * tmpL * (1 === tmpN ? tmpG : 0.5 + 0.5 * tmpG);
+          elapsed = elapsed * tmpL * (1 === tmpN ? tmpG : 0.5 + 0.5 * tmpG) * workstationModifiers.speedFactor;
           feature.currentDf += feature.d / feature.duration * elapsed;
           feature.currentTf += feature.t / feature.duration * elapsed;
           feature.currentRf += feature.r / feature.duration * elapsed;
@@ -415,8 +422,9 @@ var SPAWN_POINTS_DURATION = 1200,
   // D/T với xác suất giảm dần theo thời gian từ lúc sạch bug; cạn hẳn thì rút hype.
   // Thanh ghi: tmpK = số bug xử lý/nhịp -> ngưỡng chất lượng -> ms từ lúc sạch bug;
   //            tmpM = chỉ số vòng lặp -> xác suất sinh điểm -> cửa sổ suy giảm -> tỉ lệ còn lại.
-  proto._doFinishingWork = function(company, elapsed) {
+  proto._doFinishingWork = function(company, elapsed, workstationStatus) {
     var game = company.currentGame,
+      workstationModifiers = workstationStatus && workstationStatus.modifiers ? workstationStatus.modifiers : WorkstationService.DEFAULT_PROJECT_MODIFIERS,
       designRatio = 1 / (this.technologyFactor + this.designFactor) * this.designFactor;
     if (!(0 >= elapsed || !1 === this.isWorking()))
       if (company.currentGame.flags.finished) 0 >= GameManager.spawnedPoints && GameManager.finishCurrentMission();
@@ -429,8 +437,8 @@ var SPAWN_POINTS_DURATION = 1200,
           GameManager.spawnedPoints <= tmpK && (tmpK = company.currentGame.bugs - GameManager.spawnedPoints), 0 < tmpK)
           for (var tmpM = 0; tmpM < tmpK; tmpM++) { this.spawnPoints(1, "br"); var realBugs = game.bugs - game.freeBugCount;
             0 < game.freeBugCount && (0 >= realBugs || 0.5 < company.getRandom()) ? game.freeBugCount-- : (0.3 > company.getRandom() || this.onFire) && company.getRandom() < this.getCurrentQualityFactor().clamp(0, 1) && (company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")) }
-      } else if (tmpK = 0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
-          1) / 2, company.getRandom() < tmpM)
+      } else if (tmpK = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
+          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
         if (company.getRandom() > tmpK) this.spawnPoints(1, "b"), game.freeBugCount++;
         else if (game.flags.bugsFixedTimestamp ? (tmpK = GameManager.gameTime - game.flags.bugsFixedTimestamp, tmpM = 1E4 * General.getGameSizePointsFactor(game), tmpM = tmpK < tmpM / 2 ? 1 : Math.max(0, tmpM - tmpK) / (tmpM / 2)) : tmpM /= 8, 0 === tmpM) 0 < game.hypePoints && game.hypePoints--;
       else if (1 === tmpM || company.getRandom() < tmpM) company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")
@@ -438,8 +446,10 @@ var SPAWN_POINTS_DURATION = 1200,
   };
   // Workload quá 100% thì tăng xác suất tự sinh bug (bug "free" không trừ điểm).
   proto._chanceToSpawnRandombug = function(company, delay) {
-    var chance = 0.05 + 0.6 * Math.max(0, (General.getEffectiveWorkload(this, company.currentGame) - 100) /
-      100);
+    var workstationStatus = this.currentFeature ? this.getWorkstationProjectStatus(this.currentFeature) : null,
+      chance = 0.05 + 0.6 * Math.max(0, (General.getEffectiveWorkload(this, company.currentGame) - 100) /
+        100);
+    workstationStatus && workstationStatus.modifiers && (chance *= workstationStatus.modifiers.bugChanceMultiplier);
     company.getRandom() < chance && (this.spawnPoints(1, "b", delay), company.currentGame.freeBugCount++)
   };
   // Spawn `count` điểm loại `type` ("d"/"t"/"r"/"b"/"e"/"br") bay lên thanh điểm;
@@ -467,12 +477,13 @@ var SPAWN_POINTS_DURATION = 1200,
       feature = tmpA.currentFeature,
       designTotal = General.getD(tmpA.company.currentGame, feature) * this.designFactor *
       this.getCurrentQualityFactor(),
-      designTotal = designTotal + this.dLeft;
+      workstationStatus = this.getWorkstationProjectStatus(feature),
+      designTotal = designTotal * workstationStatus.modifiers.outputFactor + this.dLeft;
     0 !== this.id && 1 > designTotal && 0.6 < designTotal && (designTotal = 1);
     var techTotal = General.getT(tmpA.company.currentGame, feature) * this.technologyFactor * this.getCurrentQualityFactor(),
-      techTotal = techTotal + this.tLeft;
+      techTotal = techTotal * workstationStatus.modifiers.outputFactor + this.tLeft;
     0 !== this.id && 1 > techTotal && 0.6 < techTotal && (techTotal = 1);
-    tmpA = General.getR(tmpA.company.currentGame, feature) * this.researchFactor;
+    tmpA = General.getR(tmpA.company.currentGame, feature) * this.researchFactor * workstationStatus.modifiers.researchFactor;
     tmpA += this.rLeft;
     // Log debug gốc còn sót — giữ nguyên (format chỉ in d/t).
     console.log("feature:{0}, d:{1} t:{2}".format(feature.id, designTotal, techTotal));

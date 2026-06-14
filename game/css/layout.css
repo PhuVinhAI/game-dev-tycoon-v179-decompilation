@@ -2278,6 +2278,27 @@ body {
   color: #9a6524;
 }
 
+.workstationProjectWarning {
+  display: none;
+  position: relative;
+  margin: 8px 24px 0 24px;
+  padding: 8px 12px 8px 38px;
+  min-height: 20px;
+  max-height: 44px;
+  overflow: hidden;
+  color: #6b3f13;
+  font-size: 11pt;
+  line-height: 16px;
+  background: #f6e4b4 url("../images/workstation/icon_warning.svg") 10px 8px no-repeat;
+  background-size: 18px 18px;
+  border: 2px solid #c37b22;
+  border-radius: 4px;
+}
+
+.workstationProjectWarning.showState {
+  display: block;
+}
+
 .workstationUpgradeList {
   margin-top: 6px;
 }

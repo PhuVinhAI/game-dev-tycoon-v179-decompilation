@@ -36,6 +36,20 @@
     previewWrapperWidth = 0,
     staffListItems = [],
     categoryHeadings = [];
+  UI.updateWorkstationProjectWarning = function(container, game, selectedFeatures, workItems) {
+    if (!container || !container.find || "undefined" == typeof WorkstationService || !WorkstationService.getProjectHardwareWarnings) return [];
+    var warningEl = container.find(".workstationProjectWarning");
+    if (0 === warningEl.length) return [];
+    var warnings = WorkstationService.getProjectHardwareWarnings(GameManager.company, game || GameManager.company.currentGame, selectedFeatures, workItems);
+    if (warnings.length) {
+      warningEl.text(warnings[0].message);
+      warningEl.addClass("showState")
+    } else {
+      warningEl.text("");
+      warningEl.removeClass("showState")
+    }
+    return warnings
+  };
   UI.showFeatureList = function(missions, options) {
     var staffResponsibility = GameManager.company.currentGame.isStaffResponsibilityEnabled();
     UI.selectedFeatures = [];
@@ -123,6 +137,7 @@
             categories: missions.map(function(mission) { return mission.id }),
             filter: function(feature) { return "graphic-type" != feature.group || -1 != existingFeatureIds.indexOf(feature.id) },
             onChange: function() { refreshCostLabel();
+              UI.updateWorkstationProjectWarning(modalData, GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures);
               listReady && UI._updateFeatureFocusPreview() }
           });
         refreshCostLabel();
@@ -142,7 +157,8 @@
         UI.maxFont(modalData.find(void 0, ".feature2").find(".focusSliderTitle"), 16);
         UI.maxFont(modalData.find(void 0, ".feature3").find(".focusSliderTitle"), 16);
         UI.maxFont(modalData.find("bolder", ".featureSelectionPanel").find(".windowTitle"), 22);
-        UI._updateFeatureFocusPreview()
+        UI._updateFeatureFocusPreview();
+        UI.updateWorkstationProjectWarning(modalData, GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures)
       },
       onClose: options.onClose,
       disableCheckForNotifications: !0
@@ -224,7 +240,8 @@
   UI._updateFeatureFocusPreview = function() { for (var percentages = UI._getSelectedFeaturePercentages(), i = 0; i < durationPreviews.length; i++) { var preview = durationPreviews[i];
       preview.width && (preview.width = percentages[i] / 100 * previewWrapperWidth + "px");
       pendingDomWrites.push(preview) } GameManager.company.currentGame.isStaffResponsibilityEnabled() && updateWorkloads(percentages);
-    updateCategoryEfficiency(percentages) };
+    updateCategoryEfficiency(percentages);
+    UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, getCurrentSelectedFeatures(), UI.selectedFeatures) };
   // Tính workload từng nhân viên = workload sẵn có + tổng % các feature mình phụ trách,
   // scale theo cỡ team tối ưu; tô thanh từ xanh (120) sang đỏ (0) khi quá 100%.
   // commit=!0 (lúc bấm OK): ghi map mới vào flags.workload.
@@ -259,8 +276,9 @@
     // feature đã tick trong nhóm; 100% thì chỉ hiện tên mission.
     // tmpL: (1) feature đã chọn thuộc mission → (2) heading tương ứng.
     // tmpM: (1) % hiệu suất (số) → (2) text hiển thị trên heading.
+    getCurrentSelectedFeatures = function() { return UI._getSelectedFeatures ? UI._getSelectedFeatures() : [] },
     updateCategoryEfficiency = function(percentages) {
-      for (var selected = UI._getSelectedFeatures(), i = 0; i < UI.selectedFeatures.length; i++) {
+      for (var selected = getCurrentSelectedFeatures(), i = 0; i < UI.selectedFeatures.length; i++) {
         var mission = UI.selectedFeatures[i],
           missionId = UI.selectedFeatures[i].id,
           tmpL = selected.filter(function(feature) { return feature.category === missionId }),
