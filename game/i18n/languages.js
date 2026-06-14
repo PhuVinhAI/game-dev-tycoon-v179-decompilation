@@ -123116,6 +123116,684 @@ Languages["vi"] = {
     {
       "value": "An end-of-timeline configuration for studios with many staff and AAA projects.",
       "translation": "Cấu hình cuối timeline cho studio nhiều nhân sự và dự án AAA."
+    },
+    {
+      "value": "Buy Workstation",
+      "comment": "button",
+      "translation": "Mua máy trạm"
+    },
+    {
+      "value": "Buy",
+      "comment": "button",
+      "translation": "Mua"
+    },
+    {
+      "value": "Change",
+      "comment": "button",
+      "translation": "Đổi"
+    },
+    {
+      "value": "Change Chassis",
+      "translation": "Đổi khung máy"
+    },
+    {
+      "value": "Sell",
+      "comment": "button",
+      "translation": "Bán"
+    },
+    {
+      "value": "CPU",
+      "comment": "workstation part category",
+      "translation": "CPU"
+    },
+    {
+      "value": "RAM",
+      "comment": "workstation part category",
+      "translation": "RAM"
+    },
+    {
+      "value": "GPU",
+      "comment": "workstation part category",
+      "translation": "GPU"
+    },
+    {
+      "value": "Storage",
+      "comment": "workstation part category",
+      "translation": "Lưu trữ"
+    },
+    {
+      "value": "{0} | slots CPU {1}, RAM {2}, GPU {3}, Storage {4} | max tier {5} | {6} per month",
+      "comment": "workstation detail",
+      "translation": "{0} | slot CPU {1}, RAM {2}, GPU {3}, Lưu trữ {4} | tier tối đa {5} | {6}/tháng"
+    },
+    {
+      "value": "Empty",
+      "comment": "workstation part slot",
+      "translation": "Trống"
+    },
+    {
+      "value": "Empty slot",
+      "comment": "workstation part slot",
+      "translation": "Slot trống"
+    },
+    {
+      "value": "Active",
+      "comment": "workstation part status",
+      "translation": "Đang bán"
+    },
+    {
+      "value": "Discontinued",
+      "comment": "workstation part status",
+      "translation": "Ngừng bán"
+    },
+    {
+      "value": "Unreleased",
+      "comment": "workstation part status",
+      "translation": "Chưa ra mắt"
+    },
+    {
+      "value": "Discontinued · Legacy installed",
+      "comment": "workstation part status",
+      "translation": "Ngừng bán · Đã lắp cũ"
+    },
+    {
+      "value": "Workstation",
+      "comment": "cash log",
+      "translation": "Máy trạm"
+    },
+    {
+      "value": "Workstation chassis",
+      "comment": "cash log",
+      "translation": "Khung máy trạm"
+    },
+    {
+      "value": "Workstation maintenance",
+      "comment": "cash log",
+      "translation": "Bảo trì máy trạm"
+    },
+    {
+      "value": "Workstation resale",
+      "comment": "cash log",
+      "translation": "Bán lại máy trạm"
+    },
+    {
+      "value": "Workstation upgrade",
+      "comment": "cash log",
+      "translation": "Nâng cấp máy trạm"
+    },
+    {
+      "value": "Staff",
+      "comment": "workstation project warning",
+      "translation": "Nhân viên"
+    },
+    {
+      "value": "hardware",
+      "comment": "workstation project warning",
+      "translation": "phần cứng"
+    },
+    {
+      "value": "Project hardware risk: {0}'s Workstation is below the {1} requirement.",
+      "comment": "workstation project warning",
+      "translation": "Rủi ro phần cứng dự án: máy trạm của {0} thấp hơn yêu cầu {1}."
+    },
+    {
+      "value": "Hardware News",
+      "comment": "heading",
+      "translation": "Tin phần cứng"
+    },
+    {
+      "value": "A new Workstation Chassis is now available: {0}. Check the Workstation shop for expansion options.",
+      "translation": "Khung máy trạm mới đã có: {0}. Hãy kiểm tra cửa hàng máy trạm để mở rộng cấu hình."
+    },
+    {
+      "value": "New Workstation Chassis options are now available: {0}. Check the Workstation shop for expansion options.",
+      "translation": "Các lựa chọn khung máy trạm mới đã có: {0}. Hãy kiểm tra cửa hàng máy trạm để mở rộng cấu hình."
+    },
+    {
+      "value": "{0} will leave the Workstation shop in two months. Existing Workstations will keep working.",
+      "translation": "{0} sẽ rời khỏi cửa hàng máy trạm trong hai tháng tới. Các máy trạm hiện có vẫn hoạt động."
+    },
+    {
+      "value": "Several Workstation Chassis options will leave the shop in two months: {0}. Existing Workstations will keep working.",
+      "translation": "Một số lựa chọn khung máy trạm sẽ rời khỏi cửa hàng trong hai tháng tới: {0}. Các máy trạm hiện có vẫn hoạt động."
+    },
+    {
+      "value": "Today, Apple, the company behind the iOS mobile platform, has announced their plans to release a tablet device called the iPad. Tablet devices are not a new idea in the computing industry but earlier attempts never seemed to take off. Many expect the iPad to expand the mobile games market further.",
+      "translation": "Hôm nay, Apple, công ty đứng sau nền tảng di động iOS, đã công bố kế hoạch ra mắt thiết bị máy tính bảng có tên iPad. Máy tính bảng không phải là ý tưởng mới trong ngành máy tính, nhưng các nỗ lực trước đây chưa thật sự thành công. Nhiều người kỳ vọng iPad sẽ tiếp tục mở rộng thị trường game di động."
+    },
+    {
+      "value": "Today, Apple, a company well known for their role in the early PC industry and, more recently, for their portable music player, iPod, have announced that they will soon release a powerful new mobile phone. The phone has a touch screen and sports a surprisingly powerful CPU.{n}With its own application delivery platform, Apple's iOS devices could become a major platform for mobile games. iOS development will be available {0}.",
+      "comment": "{0} is date referral sentence fragment",
+      "translation": "Hôm nay, Apple, công ty nổi tiếng với vai trò trong ngành PC thời kỳ đầu và gần đây hơn là máy nghe nhạc di động iPod, đã thông báo rằng họ sẽ sớm phát hành một mẫu điện thoại di động mạnh mẽ mới. Chiếc điện thoại này có màn hình cảm ứng và CPU mạnh đến bất ngờ.{n}Với nền tảng phân phối ứng dụng riêng, các thiết bị iOS của Apple có thể trở thành một nền tảng lớn cho game di động. Phát triển cho iOS sẽ có thể thực hiện {0}."
+    },
+    {
+      "value": "Google has introduced Android, an open mobile platform that will run on phones from multiple manufacturers. Analysts expect the open approach and growing smartphone market to create a strong alternative ecosystem for mobile games. Android development will be available {0}.",
+      "comment": "{0} is date referral sentence fragment",
+      "translation": "Google đã giới thiệu Android, một nền tảng di động mở chạy trên điện thoại của nhiều nhà sản xuất. Các nhà phân tích kỳ vọng cách tiếp cận mở và thị trường smartphone đang tăng trưởng sẽ tạo ra một hệ sinh thái thay thế mạnh cho game di động. Phát triển cho Android sẽ có thể thực hiện {0}."
+    },
+    {
+      "value": "Intel 80286 12 MHz",
+      "translation": "Intel 80286 12 MHz"
+    },
+    {
+      "value": "AMD Am386DX-40",
+      "translation": "AMD Am386DX-40"
+    },
+    {
+      "value": "Intel 486DX-66",
+      "translation": "Intel 486DX-66"
+    },
+    {
+      "value": "Intel Pentium 100",
+      "translation": "Intel Pentium 100"
+    },
+    {
+      "value": "Cyrix 6x86 P166+",
+      "translation": "Cyrix 6x86 P166+"
+    },
+    {
+      "value": "Intel Pentium II 300",
+      "translation": "Intel Pentium II 300"
+    },
+    {
+      "value": "AMD K6-2 400",
+      "translation": "AMD K6-2 400"
+    },
+    {
+      "value": "AMD Athlon 1 GHz",
+      "translation": "AMD Athlon 1 GHz"
+    },
+    {
+      "value": "Intel Pentium III 600",
+      "translation": "Intel Pentium III 600"
+    },
+    {
+      "value": "Intel Pentium 4 2.4 GHz",
+      "translation": "Intel Pentium 4 2.4 GHz"
+    },
+    {
+      "value": "AMD Athlon XP 1800+",
+      "translation": "AMD Athlon XP 1800+"
+    },
+    {
+      "value": "AMD Athlon 64 X2",
+      "translation": "AMD Athlon 64 X2"
+    },
+    {
+      "value": "Intel Core 2 Duo E6600",
+      "translation": "Intel Core 2 Duo E6600"
+    },
+    {
+      "value": "Intel Core 2 Quad Q6600",
+      "translation": "Intel Core 2 Quad Q6600"
+    },
+    {
+      "value": "Intel Core i7-920",
+      "translation": "Intel Core i7-920"
+    },
+    {
+      "value": "Intel Core i5-2500K",
+      "translation": "Intel Core i5-2500K"
+    },
+    {
+      "value": "AMD Ryzen 5 1600",
+      "translation": "AMD Ryzen 5 1600"
+    },
+    {
+      "value": "Intel Core i7-9700K",
+      "translation": "Intel Core i7-9700K"
+    },
+    {
+      "value": "AMD Ryzen 7 3700X",
+      "translation": "AMD Ryzen 7 3700X"
+    },
+    {
+      "value": "AMD Ryzen 9 5900X",
+      "translation": "AMD Ryzen 9 5900X"
+    },
+    {
+      "value": "Intel Core i9-12900K",
+      "translation": "Intel Core i9-12900K"
+    },
+    {
+      "value": "AMD Ryzen 9 7950X",
+      "translation": "AMD Ryzen 9 7950X"
+    },
+    {
+      "value": "Intel Core i9-14900K",
+      "translation": "Intel Core i9-14900K"
+    },
+    {
+      "value": "AMD Ryzen 9 7950X3D",
+      "translation": "AMD Ryzen 9 7950X3D"
+    },
+    {
+      "value": "AMD Ryzen 9 9950X",
+      "translation": "AMD Ryzen 9 9950X"
+    },
+    {
+      "value": "Intel Core Ultra 9 285K",
+      "translation": "Intel Core Ultra 9 285K"
+    },
+    {
+      "value": "AMD Ryzen 9 9950X3D2",
+      "translation": "AMD Ryzen 9 9950X3D2"
+    },
+    {
+      "value": "2 MB SIMM RAM",
+      "translation": "2 MB SIMM RAM"
+    },
+    {
+      "value": "8 MB Fast Page RAM",
+      "translation": "8 MB Fast Page RAM"
+    },
+    {
+      "value": "16 MB Kingston EDO RAM",
+      "translation": "16 MB Kingston EDO RAM"
+    },
+    {
+      "value": "32 MB EDO RAM",
+      "translation": "32 MB EDO RAM"
+    },
+    {
+      "value": "64 MB Crucial EDO RAM",
+      "translation": "64 MB Crucial EDO RAM"
+    },
+    {
+      "value": "128 MB SDRAM",
+      "translation": "128 MB SDRAM"
+    },
+    {
+      "value": "256 MB Corsair SDRAM",
+      "translation": "256 MB Corsair SDRAM"
+    },
+    {
+      "value": "256 MB PC100 SDRAM",
+      "translation": "256 MB PC100 SDRAM"
+    },
+    {
+      "value": "512 MB Kingston PC133",
+      "translation": "512 MB Kingston PC133"
+    },
+    {
+      "value": "512 MB DDR-266",
+      "translation": "512 MB DDR-266"
+    },
+    {
+      "value": "1 GB Corsair DDR-400",
+      "translation": "1 GB Corsair DDR-400"
+    },
+    {
+      "value": "1 GB DDR2-533",
+      "translation": "1 GB DDR2-533"
+    },
+    {
+      "value": "2 GB DDR2-800",
+      "translation": "2 GB DDR2-800"
+    },
+    {
+      "value": "4 GB Corsair DDR2-1066",
+      "translation": "4 GB Corsair DDR2-1066"
+    },
+    {
+      "value": "4 GB DDR3-1333",
+      "translation": "4 GB DDR3-1333"
+    },
+    {
+      "value": "8 GB DDR3-1600",
+      "translation": "8 GB DDR3-1600"
+    },
+    {
+      "value": "16 GB Crucial DDR3-1866",
+      "translation": "16 GB Crucial DDR3-1866"
+    },
+    {
+      "value": "16 GB DDR4-2666",
+      "translation": "16 GB DDR4-2666"
+    },
+    {
+      "value": "32 GB DDR4-3600",
+      "translation": "32 GB DDR4-3600"
+    },
+    {
+      "value": "32 GB Corsair DDR4-3200",
+      "translation": "32 GB Corsair DDR4-3200"
+    },
+    {
+      "value": "32 GB DDR5-5200",
+      "translation": "32 GB DDR5-5200"
+    },
+    {
+      "value": "64 GB DDR5-6000",
+      "translation": "64 GB DDR5-6000"
+    },
+    {
+      "value": "64 GB Corsair DDR5-5600",
+      "translation": "64 GB Corsair DDR5-5600"
+    },
+    {
+      "value": "96 GB DDR5-6400",
+      "translation": "96 GB DDR5-6400"
+    },
+    {
+      "value": "128 GB DDR5-7200",
+      "translation": "128 GB DDR5-7200"
+    },
+    {
+      "value": "128 GB G.Skill DDR5-6800",
+      "translation": "128 GB G.Skill DDR5-6800"
+    },
+    {
+      "value": "192 GB DDR5-8000",
+      "translation": "192 GB DDR5-8000"
+    },
+    {
+      "value": "VGA 256 KB",
+      "translation": "VGA 256 KB"
+    },
+    {
+      "value": "SVGA 1 MB",
+      "translation": "SVGA 1 MB"
+    },
+    {
+      "value": "ATI Mach64",
+      "translation": "ATI Mach64"
+    },
+    {
+      "value": "3dfx Voodoo Graphics",
+      "translation": "3dfx Voodoo Graphics"
+    },
+    {
+      "value": "S3 ViRGE",
+      "translation": "S3 ViRGE"
+    },
+    {
+      "value": "GeForce 256",
+      "translation": "GeForce 256"
+    },
+    {
+      "value": "RIVA TNT2",
+      "translation": "RIVA TNT2"
+    },
+    {
+      "value": "ATI Radeon 9700 Pro",
+      "translation": "ATI Radeon 9700 Pro"
+    },
+    {
+      "value": "ATI Radeon 7500",
+      "translation": "ATI Radeon 7500"
+    },
+    {
+      "value": "GeForce 6800 Ultra",
+      "translation": "GeForce 6800 Ultra"
+    },
+    {
+      "value": "GeForce FX 5900",
+      "translation": "GeForce FX 5900"
+    },
+    {
+      "value": "GeForce 8800 GTX",
+      "translation": "GeForce 8800 GTX"
+    },
+    {
+      "value": "Radeon X1900 XT",
+      "translation": "Radeon X1900 XT"
+    },
+    {
+      "value": "Radeon HD 5870",
+      "translation": "Radeon HD 5870"
+    },
+    {
+      "value": "GeForce GTX 280",
+      "translation": "GeForce GTX 280"
+    },
+    {
+      "value": "GeForce GTX 680",
+      "translation": "GeForce GTX 680"
+    },
+    {
+      "value": "GeForce GTX 1080",
+      "translation": "GeForce GTX 1080"
+    },
+    {
+      "value": "Radeon RX 580",
+      "translation": "Radeon RX 580"
+    },
+    {
+      "value": "Radeon RX 6800 XT",
+      "translation": "Radeon RX 6800 XT"
+    },
+    {
+      "value": "GeForce RTX 3080",
+      "translation": "GeForce RTX 3080"
+    },
+    {
+      "value": "GeForce RTX 3090",
+      "translation": "GeForce RTX 3090"
+    },
+    {
+      "value": "GeForce RTX 4090",
+      "translation": "GeForce RTX 4090"
+    },
+    {
+      "value": "Radeon RX 7900 XTX",
+      "translation": "Radeon RX 7900 XTX"
+    },
+    {
+      "value": "Radeon RX 9070 XT",
+      "translation": "Radeon RX 9070 XT"
+    },
+    {
+      "value": "GeForce RTX 5090",
+      "translation": "GeForce RTX 5090"
+    },
+    {
+      "value": "80 MB HDD",
+      "translation": "80 MB HDD"
+    },
+    {
+      "value": "540 MB HDD",
+      "translation": "540 MB HDD"
+    },
+    {
+      "value": "Western Digital Caviar 420 MB",
+      "translation": "Western Digital Caviar 420 MB"
+    },
+    {
+      "value": "2 GB HDD",
+      "translation": "2 GB HDD"
+    },
+    {
+      "value": "Seagate Barracuda 2 GB",
+      "translation": "Seagate Barracuda 2 GB"
+    },
+    {
+      "value": "20 GB IDE HDD",
+      "translation": "20 GB IDE HDD"
+    },
+    {
+      "value": "IBM Deskstar 16GP",
+      "translation": "IBM Deskstar 16GP"
+    },
+    {
+      "value": "80 GB IDE HDD",
+      "translation": "80 GB IDE HDD"
+    },
+    {
+      "value": "Western Digital Caviar 120 GB",
+      "translation": "Western Digital Caviar 120 GB"
+    },
+    {
+      "value": "250 GB SATA HDD",
+      "translation": "250 GB SATA HDD"
+    },
+    {
+      "value": "Western Digital Raptor 74 GB",
+      "translation": "Western Digital Raptor 74 GB"
+    },
+    {
+      "value": "500 GB SATA HDD",
+      "translation": "500 GB SATA HDD"
+    },
+    {
+      "value": "Samsung Spinpoint 500 GB",
+      "translation": "Samsung Spinpoint 500 GB"
+    },
+    {
+      "value": "120 GB SATA SSD",
+      "translation": "120 GB SATA SSD"
+    },
+    {
+      "value": "Intel X25-M 80 GB SSD",
+      "translation": "Intel X25-M 80 GB SSD"
+    },
+    {
+      "value": "512 GB SATA SSD",
+      "translation": "512 GB SATA SSD"
+    },
+    {
+      "value": "1 TB NVMe SSD",
+      "translation": "1 TB NVMe SSD"
+    },
+    {
+      "value": "Samsung 850 EVO 500 GB",
+      "translation": "Samsung 850 EVO 500 GB"
+    },
+    {
+      "value": "2 TB NVMe SSD",
+      "translation": "2 TB NVMe SSD"
+    },
+    {
+      "value": "4 TB NVMe SSD",
+      "translation": "4 TB NVMe SSD"
+    },
+    {
+      "value": "8 TB NVMe SSD",
+      "translation": "8 TB NVMe SSD"
+    },
+    {
+      "value": "Sabrent Rocket 8 TB NVMe",
+      "translation": "Sabrent Rocket 8 TB NVMe"
+    },
+    {
+      "value": "Samsung 990 PRO 4 TB NVMe",
+      "translation": "Samsung 990 PRO 4 TB NVMe"
+    },
+    {
+      "value": "Crucial T700 4 TB Gen5 NVMe",
+      "translation": "Crucial T700 4 TB Gen5 NVMe"
+    },
+    {
+      "value": "Samsung 9100 PRO 8 TB Gen5 NVMe",
+      "translation": "Samsung 9100 PRO 8 TB Gen5 NVMe"
+    },
+    {
+      "value": "Basic Office Chassis",
+      "translation": "Khung máy văn phòng cơ bản"
+    },
+    {
+      "value": "Balanced Office Chassis",
+      "translation": "Khung máy văn phòng cân bằng"
+    },
+    {
+      "value": "Pro Office Chassis",
+      "translation": "Khung máy văn phòng Pro"
+    },
+    {
+      "value": "3D Accelerated Chassis",
+      "translation": "Khung máy tăng tốc 3D"
+    },
+    {
+      "value": "Internet Era Chassis",
+      "translation": "Khung máy thời Internet"
+    },
+    {
+      "value": "Dual-Core Dev Chassis",
+      "translation": "Khung máy dev dual-core"
+    },
+    {
+      "value": "HD Content Chassis",
+      "translation": "Khung máy nội dung HD"
+    },
+    {
+      "value": "Indie Pro Chassis",
+      "translation": "Khung máy indie pro"
+    },
+    {
+      "value": "Modern Studio Chassis",
+      "translation": "Khung máy studio hiện đại"
+    },
+    {
+      "value": "DDR5 Studio Chassis",
+      "translation": "Khung máy studio DDR5"
+    },
+    {
+      "value": "PCIe 5 Creator Chassis",
+      "translation": "Khung máy sáng tạo PCIe 5"
+    },
+    {
+      "value": "AI Mega Studio Chassis",
+      "translation": "Khung máy mega studio AI"
+    },
+    {
+      "value": "A basic frame with one slot for each core component.",
+      "translation": "Khung cơ bản có một slot cho mỗi linh kiện chính."
+    },
+    {
+      "value": "A stable staff workstation frame for early office teams.",
+      "translation": "Khung máy trạm ổn định cho đội ngũ văn phòng giai đoạn đầu."
+    },
+    {
+      "value": "A stronger frame for a growing studio.",
+      "translation": "Khung mạnh hơn cho studio đang phát triển."
+    },
+    {
+      "value": "A frame with extra memory capacity for serious 3D production.",
+      "translation": "Khung có thêm dung lượng RAM cho sản xuất 3D nghiêm túc."
+    },
+    {
+      "value": "An expandable frame for larger engines and content pipelines.",
+      "translation": "Khung có khả năng mở rộng cho engine lớn hơn và pipeline nội dung."
+    },
+    {
+      "value": "A workstation frame for parallel research and content production.",
+      "translation": "Khung máy trạm cho research song song và sản xuất nội dung."
+    },
+    {
+      "value": "A high-capacity frame for graphics-heavy projects.",
+      "translation": "Khung dung lượng cao cho các dự án nặng về đồ họa."
+    },
+    {
+      "value": "A fast SSD-era frame for feature-rich multi-platform games.",
+      "translation": "Khung thời SSD nhanh cho game đa nền tảng nhiều feature."
+    },
+    {
+      "value": "A current-generation frame for large teams and AAA projects.",
+      "translation": "Khung thế hệ hiện tại cho đội lớn và dự án AAA."
+    },
+    {
+      "value": "A DDR5-era frame for high-throughput production teams.",
+      "translation": "Khung thời DDR5 cho đội sản xuất cần thông lượng cao."
+    },
+    {
+      "value": "A PCIe 5 frame with enough bandwidth for modern GPUs and Gen5 storage.",
+      "translation": "Khung PCIe 5 đủ băng thông cho GPU hiện đại và lưu trữ Gen5."
+    },
+    {
+      "value": "A workstation frame for AI-assisted pipelines and massive asset builds.",
+      "translation": "Khung máy trạm cho pipeline có AI hỗ trợ và các lượt build asset khổng lồ."
+    },
+    {
+      "value": "DDR5 Studio Workstation",
+      "translation": "Máy trạm studio DDR5"
+    },
+    {
+      "value": "PCIe 5 Creator Workstation",
+      "translation": "Máy trạm sáng tạo PCIe 5"
+    },
+    {
+      "value": "AI Mega Studio Workstation",
+      "translation": "Máy trạm mega studio AI"
     }
   ]
 };

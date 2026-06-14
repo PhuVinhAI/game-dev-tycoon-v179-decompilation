@@ -247,7 +247,7 @@ var WorkstationService = {};
     return PART_CATEGORIES.slice()
   };
   WorkstationService.getCategoryLabel = function(category) {
-    return CATEGORY_LABELS[category] || category
+    return (CATEGORY_LABELS[category] || category).localize("workstation part category")
   };
   WorkstationService.getCategoryIcon = function(category) {
     return CATEGORY_ICONS[category] || CATEGORY_ICONS.workstation

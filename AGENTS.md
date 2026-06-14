@@ -5,7 +5,10 @@
 - Tất cả file text mới phải dùng UTF-8.
 - Khi cần sửa tài liệu tiếng Việt, kiểm tra lại bằng `Select-String` hoặc `node` đọc UTF-8 để chắc chắn nội dung lưu đúng dấu.
 - Dự án đang phát triển trực tiếp trên core hiện tại. Test mới đặt trong `tests/` và bám hành vi core/runtime mong muốn.
-- Core game dùng ngôn ngữ gốc là tiếng Anh trong source/runtime; khi thêm nội dung tiếng Việt, giữ chuỗi tiếng Anh làm key/gốc trước rồi thêm bản dịch vào `i18n/vi.js`.
+- Core game dùng ngôn ngữ gốc là tiếng Anh trong source/runtime; khi thêm nội dung tiếng Việt, giữ chuỗi tiếng Anh làm key/gốc trước rồi thêm bản dịch vào `game/i18n/languages/vi.js`.
+- Khi thêm/sửa bất kỳ chuỗi runtime nào có `.localize(...)` hoặc token HTML `ll:{...}` trong `src/`, `game/defaultBrowser.html`, `game/js/`, `game/mods/`, `dev-mods/`, phải cập nhật luôn bản dịch tiếng Việt tương ứng trong `game/i18n/languages/vi.js`. Nếu chuỗi có comment localize thì thêm key đúng cả `value` và `comment`, không chỉ thêm bản không comment.
+- Khi thêm/sửa tên hoặc mô tả dữ liệu runtime được hiển thị cho người chơi và đã/đang đi qua `.localize()` (ví dụ Research, platform news, workstation chassis/part/preset), phải rà `game/i18n/languages/vi.js` trong cùng lượt để không để UI tiếng Việt rơi về tiếng Anh.
+- Sau khi sửa file ngôn ngữ lẻ trong `game/i18n/languages/*.js`, chạy `npm run build:i18n` để sinh lại `game/i18n/languages.js`; không sửa tay `game/i18n/languages.js` nếu có nguồn lẻ tương ứng.
 - Game runtime và mod runtime vẫn dùng legacy global script theo thứ tự `build/parts.json`/HTML hiện tại. Code runtime hiện tại là kiểu ES5-style/ES5-ish: `var`, `function`, IIFE và namespace/global rõ ràng; không phải ESM/ES6 module.
 - Khi sửa hoặc thêm code chạy trong game (`src/`, `game/js/`, `game/mods/`, `dev-mods/`), không dùng ESM, `import`, `export`, `<script type="module">`, dynamic import hoặc hệ module song song nếu chưa có quyết định riêng.
 - Tránh tự ý dùng syntax ES6+ trong game/mod runtime như `let`, `const`, `class`, arrow function, template literal, destructuring, spread/rest, optional chaining hoặc nullish coalescing. Nếu cần dùng API mới, phải xác nhận runtime có polyfill hoặc adapter phù hợp và không làm lệch load order.
