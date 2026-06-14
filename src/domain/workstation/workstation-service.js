@@ -590,35 +590,35 @@ var WorkstationService = {};
       baselineChassis = resolveAvailableBaselineChassis(company, targetChassis),
       baselinePreset = WorkstationService.getDefaultPresetForChassis(baselineChassis.id),
       workstation = WorkstationService.getWorkstation(company, 0),
-      upgradedSlots = [];
+      upgradedSlots = [],
+      upgradedChassisSlots = [];
     workstation || (workstation = WorkstationService.createDefaultWorkstation(0, !0), company.workstations[0] = workstation);
     workstation.slot = 0;
     workstation.occupied = !0;
     workstation.state = "occupied";
-    workstation.chassisId = getStrongerChassisId(workstation.chassisId, baselineChassis.id);
-    workstation.parts = normalizePartsForChassis(workstation.parts, WorkstationService.getChassis(workstation.chassisId));
-    workstation.partCostBasis = normalizePartCostBasis(workstation.partCostBasis, workstation.parts, WorkstationService.getChassis(workstation.chassisId));
-    for (var i = 0; i < PART_CATEGORIES.length; i++) {
-      var category = PART_CATEGORIES[i],
-        baselineParts = getPartIdList(baselinePreset.parts && baselinePreset.parts[category]);
-      for (var index = 0; index < baselineParts.length; index++) {
-        var baselinePart = WorkstationService.getPart(baselineParts[index], category),
-          currentPartId = getInstalledPartId(workstation, category, index),
-          currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
-        if (!currentPart || currentPart.tier < baselinePart.tier) {
-          workstation.parts[category][index] = baselinePart.id;
-          workstation.partCostBasis[category][index] = 0;
-          upgradedSlots.push({ category: category, index: index })
-        } else workstation.parts[category][index] = currentPart.id
+    for (var slot in company.workstations)
+      if (company.workstations.hasOwnProperty(slot)) {
+        var targetWorkstation = company.workstations[slot];
+        if (!targetWorkstation) continue;
+        var currentChassis = WorkstationService.getChassis(targetWorkstation.chassisId),
+          strongerChassisId = getStrongerChassisId(targetWorkstation.chassisId, baselineChassis.id),
+          strongerChassis = WorkstationService.getChassis(strongerChassisId);
+        if (!currentChassis || currentChassis.id !== strongerChassis.id) {
+          targetWorkstation.chassisId = strongerChassis.id;
+          targetWorkstation.chassisCostBasis = 0;
+          upgradedChassisSlots.push(targetWorkstation.slot)
+        }
+        targetWorkstation.parts = normalizePartsForChassis(targetWorkstation.parts, strongerChassis);
+        targetWorkstation.partCostBasis = normalizePartCostBasis(targetWorkstation.partCostBasis, targetWorkstation.parts, strongerChassis)
       }
-    }
     return {
       ok: !0,
       level: level,
       chassis: baselineChassis,
       preset: baselinePreset,
       workstation: workstation,
-      upgradedSlots: upgradedSlots
+      upgradedSlots: upgradedSlots,
+      upgradedChassisSlots: upgradedChassisSlots
     }
   };
   WorkstationService.getMaxStaffSlot = function(company) {

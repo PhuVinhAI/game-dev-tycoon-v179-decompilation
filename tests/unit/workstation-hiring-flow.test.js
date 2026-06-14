@@ -177,7 +177,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
 
     expect(dom.findOne('.workstationPresetItem')).toBeUndefined();
     expect(dom.findOne('.workstationEmptyMessage').textValue).toBe(
-      'No Workstation Chassis is available for this office. Dual-Core Dev Chassis is available in the current year, but requires office level 3.'
+      'No Workstation Chassis is available for this office. HD Content Chassis is available in the current year, but requires office level 3.'
     );
     expect(dom.findOne('.windowCostLabel').textValue).toBe('No Chassis available');
     expect(dom.findOne('.windowCostLabel').classes.has('red')).toBe(true);
@@ -245,13 +245,13 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     };
 
     const purchase = ctx.WorkstationService.purchaseChassisForSlot(company, 1, 'balanced-office-chassis');
-    expect(purchase).toMatchObject({ ok: true, cost: 160000 });
-    expect(company.cash).toBe(40000);
+    expect(purchase).toMatchObject({ ok: true, cost: 120000 });
+    expect(company.cash).toBe(80000);
 
     const result = ctx.WorkstationService.sellWorkstation(company, 1);
 
-    expect(result).toMatchObject({ ok: true, resaleValue: 80000 });
-    expect(company.cash).toBe(120000);
+    expect(result).toMatchObject({ ok: true, resaleValue: 60000 });
+    expect(company.cash).toBe(140000);
     expect(company.cash).toBeLessThan(200000);
   });
 

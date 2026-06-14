@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
-describe('Player Workstation baseline theo chuyển văn phòng', () => {
+describe('Workstation baseline theo chuyển văn phòng', () => {
   it('level 1 tạo player Workstation baseline khởi điểm', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany(ctx, { currentLevel: 1 });
@@ -17,7 +17,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
     });
   });
 
-  it('chuyển lên level 2 áp baseline player và lưu mốc L2 đã cập nhật', () => {
+  it('chuyển lên level 2 nâng khung player nhưng không tự nâng part và lưu mốc L2 đã cập nhật', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
     const company = createCompany(ctx, { currentLevel: 1, cash: 1000000, slot: 'slot-a', currentWeek: weekFromDate(5, 1, 1) });
@@ -28,7 +28,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
     expect(company.currentLevel).toBe(2);
     expect(company.workstations[0]).toMatchObject({
       chassisId: 'balanced-office-chassis',
-      parts: balancedOfficeParts(),
+      parts: basicOfficeParts(),
     });
     expect(saves).toEqual([
       {
@@ -37,14 +37,14 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
         workstations: {
           0: expect.objectContaining({
             chassisId: 'balanced-office-chassis',
-            parts: balancedOfficeParts(),
+            parts: basicOfficeParts(),
           }),
         },
       },
     ]);
   });
 
-  it('chuyển lên level 3 áp baseline player và lưu mốc L3 đã cập nhật', () => {
+  it('chuyển lên level 3 nâng khung player nhưng không tự nâng part và lưu mốc L3 đã cập nhật', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
     const company = createCompany(ctx, { currentLevel: 2, cash: 1000000, slot: 'slot-b', currentWeek: weekFromDate(8, 1, 1) });
@@ -55,7 +55,7 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
     expect(company.currentLevel).toBe(3);
     expect(company.workstations[0]).toMatchObject({
       chassisId: 'pro-office-chassis',
-      parts: proOfficeParts(),
+      parts: basicPartsInDualRamFrame(),
     });
     expect(saves).toEqual([
       {
@@ -64,14 +64,14 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
         workstations: {
           0: expect.objectContaining({
             chassisId: 'pro-office-chassis',
-            parts: proOfficeParts(),
+            parts: basicPartsInDualRamFrame(),
           }),
         },
       },
     ]);
   });
 
-  it('chuyển lên level 4 áp baseline player, không tự mở slot 5..6 và lưu mốc L4', () => {
+  it('chuyển lên level 4 nâng khung mọi Workstation hiện có, không tự mở slot 5..6 và lưu mốc L4', () => {
     const saves = [];
     const ctx = loadMilestoneRuntime(saves);
     const company = createCompany(ctx, { currentLevel: 3, cash: 20000000, maxStaff: 5, slot: 'slot-c', currentWeek: weekFromDate(11, 1, 1) });
@@ -88,7 +88,15 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
     expect(company.maxStaff).toBe(7);
     expect(company.workstations[0]).toMatchObject({
       chassisId: 'accelerated-3d-chassis',
-      parts: acceleratedWorkstationParts(),
+      parts: basicPartsInDualRamFrame(),
+    });
+    expect(company.workstations[1]).toMatchObject({
+      chassisId: 'accelerated-3d-chassis',
+      parts: basicPartsInDualRamFrame(),
+    });
+    expect(company.workstations[4]).toMatchObject({
+      chassisId: 'accelerated-3d-chassis',
+      parts: basicPartsInDualRamFrame(),
     });
     expect(company.workstations[5]).toBeUndefined();
     expect(company.workstations[6]).toBeUndefined();
@@ -99,12 +107,24 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
         workstations: {
           0: expect.objectContaining({
             chassisId: 'accelerated-3d-chassis',
-            parts: acceleratedWorkstationParts(),
+            parts: basicPartsInDualRamFrame(),
           }),
-          1: expect.any(Object),
-          2: expect.any(Object),
-          3: expect.any(Object),
-          4: expect.any(Object),
+          1: expect.objectContaining({
+            chassisId: 'accelerated-3d-chassis',
+            parts: basicPartsInDualRamFrame(),
+          }),
+          2: expect.objectContaining({
+            chassisId: 'accelerated-3d-chassis',
+            parts: basicPartsInDualRamFrame(),
+          }),
+          3: expect.objectContaining({
+            chassisId: 'accelerated-3d-chassis',
+            parts: basicPartsInDualRamFrame(),
+          }),
+          4: expect.objectContaining({
+            chassisId: 'accelerated-3d-chassis',
+            parts: basicPartsInDualRamFrame(),
+          }),
         },
       },
     ]);
@@ -112,31 +132,52 @@ describe('Player Workstation baseline theo chuyển văn phòng', () => {
     expect(saves[0].workstations[6]).toBeUndefined();
   });
 
-  it('baseline relocation không downgrade part player mạnh hơn và không tự nâng staff Workstation', () => {
+  it('baseline relocation nâng khung mọi Workstation hiện có nhưng không tự nâng part', () => {
     const ctx = loadWorkstationServiceRuntime();
-    const company = createCompany(ctx, { currentLevel: 4, cash: 20000000, maxStaff: 7, currentWeek: weekFromDate(14, 1, 1) });
+    const company = createCompany(ctx, { currentLevel: 4, cash: 20000000, maxStaff: 7, currentWeek: weekFromDate(13, 9, 2) });
     company.staff.push({ id: 2, slot: 2 });
     company.workstations[0] = ctx.WorkstationService.createWorkstation(0, 'basic-office-chassis', null, true);
     company.workstations[0].parts.cpu[0] = 'cpu-athlon-1ghz';
     company.workstations[0].parts.gpu[0] = 'gpu-radeon-9700-pro';
     company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, true);
     company.workstations[2] = ctx.WorkstationService.createWorkstation(2, 'pro-office-chassis', null, true);
-    const staffBefore = JSON.parse(JSON.stringify({
-      1: company.workstations[1],
-      2: company.workstations[2],
-    }));
+    company.workstations[3] = ctx.WorkstationService.createWorkstation(3, 'basic-office-chassis', null, false);
 
     const result = ctx.WorkstationService.applyPlayerBaselineForLevel(company, 4);
 
     expect(result).toMatchObject({ ok: true, level: 4 });
+    expect(result.upgradedSlots).toEqual([]);
+    expect(result.upgradedChassisSlots.sort()).toEqual([0, 1, 2, 3]);
+    expect(company.workstations[0].chassisId).toBe('accelerated-3d-chassis');
     expect(company.workstations[0].parts).toEqual({
       cpu: ['cpu-athlon-1ghz'],
-      ram: ['ram-128mb-sdram', null],
+      ram: ['ram-basic-1', null],
       gpu: ['gpu-radeon-9700-pro'],
-      storage: ['storage-20gb-ide'],
+      storage: ['storage-basic-1'],
     });
-    expect(company.workstations[1]).toEqual(staffBefore[1]);
-    expect(company.workstations[2]).toEqual(staffBefore[2]);
+    expect(company.workstations[1]).toMatchObject({
+      chassisId: 'accelerated-3d-chassis',
+      occupied: true,
+      state: 'occupied',
+      parts: basicPartsInDualRamFrame(),
+    });
+    expect(company.workstations[2]).toMatchObject({
+      chassisId: 'accelerated-3d-chassis',
+      occupied: true,
+      state: 'occupied',
+      parts: {
+        cpu: ['cpu-pentium-100'],
+        ram: ['ram-32mb-edo', null],
+        gpu: ['gpu-voodoo-1'],
+        storage: ['storage-2gb-hdd'],
+      },
+    });
+    expect(company.workstations[3]).toMatchObject({
+      chassisId: 'accelerated-3d-chassis',
+      occupied: false,
+      state: 'vacant',
+      parts: basicPartsInDualRamFrame(),
+    });
   });
 });
 
@@ -268,15 +309,6 @@ function dateFromWeek(week) {
   };
 }
 
-function balancedOfficeParts() {
-  return {
-    cpu: ['cpu-486dx-66'],
-    ram: ['ram-8mb-fastpage'],
-    gpu: ['gpu-svga-1mb'],
-    storage: ['storage-540mb-hdd'],
-  };
-}
-
 function basicOfficeParts() {
   return {
     cpu: ['cpu-basic-1'],
@@ -286,20 +318,11 @@ function basicOfficeParts() {
   };
 }
 
-function proOfficeParts() {
+function basicPartsInDualRamFrame() {
   return {
-    cpu: ['cpu-pentium-100'],
-    ram: ['ram-32mb-edo', null],
-    gpu: ['gpu-voodoo-1'],
-    storage: ['storage-2gb-hdd'],
-  };
-}
-
-function acceleratedWorkstationParts() {
-  return {
-    cpu: ['cpu-pentium-ii-300'],
-    ram: ['ram-128mb-sdram', null],
-    gpu: ['gpu-geforce-256'],
-    storage: ['storage-20gb-ide'],
+    cpu: ['cpu-basic-1'],
+    ram: ['ram-basic-1', null],
+    gpu: ['gpu-basic-1'],
+    storage: ['storage-basic-1'],
   };
 }

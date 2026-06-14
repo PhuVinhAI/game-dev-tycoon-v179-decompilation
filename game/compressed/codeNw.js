@@ -2839,7 +2839,8 @@ var WorkstationService = {};
     VACANT_MAINTENANCE_FACTOR = 0.5,
     TIMELINE_WARNING_WEEKS = 8,
     PART_MAINTENANCE_FACTOR = 0.75,
-    FAR_FUTURE_DATE = date(36, 1, 1),
+    MAX_PART_TIER = 18,
+    FAR_FUTURE_DATE = date(40, 1, 1),
     CATALOG_START_DATE = date(1, 1, 1),
     PROJECT_SIZE_REQUIREMENTS = {
       small: { cpu: 1, ram: 1, gpu: 1, storage: 1 },
@@ -2883,111 +2884,145 @@ var WorkstationService = {};
   // Tier/cost/maintenance dưới đây là stat gameplay để cân bằng tiến trình studio,
   // không phải benchmark phần cứng thật tuyệt đối.
   var PARTS = [
-      { id: "cpu-basic-1", category: "cpu", name: "Basic CPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
-      { id: "cpu-486dx-66", category: "cpu", name: "Intel 486DX-66", tier: 2, cost: 6E4, maintenance: 2E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "cpu-pentium-100", category: "cpu", name: "Intel Pentium 100", tier: 3, cost: 11E4, maintenance: 3E3, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "cpu-pentium-ii-300", category: "cpu", name: "Intel Pentium II 300", tier: 4, cost: 2E5, maintenance: 5E3, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "cpu-athlon-1ghz", category: "cpu", name: "AMD Athlon 1 GHz", tier: 5, cost: 32E4, maintenance: 7E3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "cpu-pentium-4-24", category: "cpu", name: "Intel Pentium 4 2.4 GHz", tier: 6, cost: 48E4, maintenance: 9E3, release: date(16, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "cpu-athlon-64-x2", category: "cpu", name: "AMD Athlon 64 X2", tier: 7, cost: 72E4, maintenance: 12E3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "cpu-core-2-duo-e6600", category: "cpu", name: "Intel Core 2 Duo E6600", tier: 8, cost: 105E4, maintenance: 16E3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "cpu-core-i7-920", category: "cpu", name: "Intel Core i7-920", tier: 9, cost: 15E5, maintenance: 22E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "cpu-ryzen-5-1600", category: "cpu", name: "AMD Ryzen 5 1600", tier: 10, cost: 22E5, maintenance: 28E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
-      { id: "cpu-core-i7-9700k", category: "cpu", name: "Intel Core i7-9700K", tier: 11, cost: 32E5, maintenance: 36E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
-      { id: "cpu-ryzen-9-5900x", category: "cpu", name: "AMD Ryzen 9 5900X", tier: 12, cost: 45E5, maintenance: 48E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
-      { id: "cpu-am386dx-40", category: "cpu", vendor: "AMD", name: "AMD Am386DX-40", tier: 2, cost: 55E3, maintenance: 18E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
-      { id: "cpu-cyrix-6x86-p166", category: "cpu", vendor: "Cyrix", name: "Cyrix 6x86 P166+", tier: 3, cost: 95E3, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
-      { id: "cpu-k6-2-400", category: "cpu", vendor: "AMD", name: "AMD K6-2 400", tier: 4, cost: 18E4, maintenance: 45E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
-      { id: "cpu-pentium-iii-600", category: "cpu", vendor: "Intel", name: "Intel Pentium III 600", tier: 5, cost: 29E4, maintenance: 65E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
-      { id: "cpu-athlon-xp-1800", category: "cpu", vendor: "AMD", name: "AMD Athlon XP 1800+", tier: 6, cost: 43E4, maintenance: 85E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
-      { id: "cpu-core-2-quad-q6600", category: "cpu", vendor: "Intel", name: "Intel Core 2 Quad Q6600", tier: 8, cost: 12E5, maintenance: 18E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
-      { id: "cpu-core-i5-2500k", category: "cpu", vendor: "Intel", name: "Intel Core i5-2500K", tier: 10, cost: 24E5, maintenance: 29E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
-      { id: "cpu-ryzen-7-3700x", category: "cpu", vendor: "AMD", name: "AMD Ryzen 7 3700X", tier: 11, cost: 34E5, maintenance: 38E3, release: date(26, 1, 1), discontinue: date(30, 1, 1) },
+      { id: "cpu-basic-1", category: "cpu", name: "Basic CPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(2, 1, 1) },
+      { id: "cpu-286-12", category: "cpu", name: "Intel 80286 12 MHz", tier: 2, cost: 35E3, maintenance: 1E3, release: date(2, 1, 1), discontinue: date(5, 1, 1), important: !0 },
+      { id: "cpu-am386dx-40", category: "cpu", vendor: "AMD", name: "AMD Am386DX-40", tier: 2, cost: 38E3, maintenance: 12E2, release: date(2, 1, 1), discontinue: date(5, 1, 1) },
+      { id: "cpu-486dx-66", category: "cpu", name: "Intel 486DX-66", tier: 3, cost: 6E4, maintenance: 2E3, release: date(5, 1, 1), discontinue: date(8, 1, 1), important: !0 },
+      { id: "cpu-pentium-100", category: "cpu", name: "Intel Pentium 100", tier: 4, cost: 11E4, maintenance: 3E3, release: date(8, 1, 1), discontinue: date(11, 1, 1), important: !0 },
+      { id: "cpu-cyrix-6x86-p166", category: "cpu", vendor: "Cyrix", name: "Cyrix 6x86 P166+", tier: 4, cost: 95E3, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(11, 1, 1) },
+      { id: "cpu-pentium-ii-300", category: "cpu", name: "Intel Pentium II 300", tier: 5, cost: 2E5, maintenance: 5E3, release: date(10, 1, 1), discontinue: date(14, 1, 1), important: !0 },
+      { id: "cpu-k6-2-400", category: "cpu", vendor: "AMD", name: "AMD K6-2 400", tier: 5, cost: 18E4, maintenance: 45E2, release: date(10, 1, 1), discontinue: date(14, 1, 1) },
+      { id: "cpu-athlon-1ghz", category: "cpu", name: "AMD Athlon 1 GHz", tier: 6, cost: 32E4, maintenance: 7E3, release: date(11, 1, 1), discontinue: date(16, 1, 1), important: !0 },
+      { id: "cpu-pentium-iii-600", category: "cpu", vendor: "Intel", name: "Intel Pentium III 600", tier: 6, cost: 29E4, maintenance: 65E2, release: date(11, 1, 1), discontinue: date(16, 1, 1) },
+      { id: "cpu-pentium-4-24", category: "cpu", name: "Intel Pentium 4 2.4 GHz", tier: 7, cost: 48E4, maintenance: 9E3, release: date(12, 1, 1), discontinue: date(17, 1, 1), important: !0 },
+      { id: "cpu-athlon-xp-1800", category: "cpu", vendor: "AMD", name: "AMD Athlon XP 1800+", tier: 7, cost: 43E4, maintenance: 85E2, release: date(12, 1, 1), discontinue: date(17, 1, 1) },
+      { id: "cpu-athlon-64-x2", category: "cpu", name: "AMD Athlon 64 X2", tier: 8, cost: 72E4, maintenance: 12E3, release: date(16, 1, 1), discontinue: date(19, 1, 1), important: !0 },
+      { id: "cpu-core-2-duo-e6600", category: "cpu", name: "Intel Core 2 Duo E6600", tier: 9, cost: 105E4, maintenance: 16E3, release: date(17, 1, 1), discontinue: date(20, 1, 1), important: !0 },
+      { id: "cpu-core-2-quad-q6600", category: "cpu", vendor: "Intel", name: "Intel Core 2 Quad Q6600", tier: 9, cost: 12E5, maintenance: 18E3, release: date(18, 1, 1), discontinue: date(21, 1, 1) },
+      { id: "cpu-core-i7-920", category: "cpu", name: "Intel Core i7-920", tier: 10, cost: 15E5, maintenance: 22E3, release: date(19, 1, 1), discontinue: date(23, 1, 1), important: !0 },
+      { id: "cpu-core-i5-2500k", category: "cpu", vendor: "Intel", name: "Intel Core i5-2500K", tier: 10, cost: 24E5, maintenance: 29E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
+      { id: "cpu-ryzen-5-1600", category: "cpu", name: "AMD Ryzen 5 1600", tier: 11, cost: 22E5, maintenance: 28E3, release: date(25, 1, 1), discontinue: date(27, 1, 1), important: !0 },
+      { id: "cpu-core-i7-9700k", category: "cpu", name: "Intel Core i7-9700K", tier: 12, cost: 32E5, maintenance: 36E3, release: date(26, 1, 1), discontinue: date(29, 1, 1), important: !0 },
+      { id: "cpu-ryzen-7-3700x", category: "cpu", vendor: "AMD", name: "AMD Ryzen 7 3700X", tier: 12, cost: 34E5, maintenance: 38E3, release: date(26, 1, 1), discontinue: date(29, 1, 1) },
+      { id: "cpu-ryzen-9-5900x", category: "cpu", name: "AMD Ryzen 9 5900X", tier: 13, cost: 45E5, maintenance: 48E3, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "cpu-core-i9-12900k", category: "cpu", name: "Intel Core i9-12900K", tier: 14, cost: 58E5, maintenance: 58E3, release: date(28, 1, 1), discontinue: date(31, 1, 1), important: !0 },
+      { id: "cpu-ryzen-9-7950x", category: "cpu", name: "AMD Ryzen 9 7950X", tier: 15, cost: 72E5, maintenance: 7E4, release: date(29, 1, 1), discontinue: date(32, 1, 1), important: !0 },
+      { id: "cpu-core-i9-14900k", category: "cpu", name: "Intel Core i9-14900K", tier: 16, cost: 86E5, maintenance: 82E3, release: date(30, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "cpu-ryzen-9-7950x3d", category: "cpu", vendor: "AMD", name: "AMD Ryzen 9 7950X3D", tier: 16, cost: 92E5, maintenance: 86E3, release: date(30, 1, 1), discontinue: date(33, 1, 1) },
+      { id: "cpu-ryzen-9-9950x", category: "cpu", name: "AMD Ryzen 9 9950X", tier: 17, cost: 102E5, maintenance: 98E3, release: date(31, 1, 1), discontinue: date(34, 1, 1), important: !0 },
+      { id: "cpu-core-ultra-9-285k", category: "cpu", vendor: "Intel", name: "Intel Core Ultra 9 285K", tier: 17, cost: 108E5, maintenance: 102E3, release: date(31, 1, 1), discontinue: date(34, 1, 1) },
+      { id: "cpu-ryzen-9-9950x3d2", category: "cpu", name: "AMD Ryzen 9 9950X3D2", tier: 18, cost: 125E5, maintenance: 115E3, release: date(33, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "ram-basic-1", category: "ram", name: "Basic RAM", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
-      { id: "ram-8mb-fastpage", category: "ram", name: "8 MB Fast Page RAM", tier: 2, cost: 4E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "ram-32mb-edo", category: "ram", name: "32 MB EDO RAM", tier: 3, cost: 9E4, maintenance: 2E3, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "ram-128mb-sdram", category: "ram", name: "128 MB SDRAM", tier: 4, cost: 16E4, maintenance: 4E3, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "ram-256mb-pc100", category: "ram", name: "256 MB PC100 SDRAM", tier: 5, cost: 24E4, maintenance: 5E3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "ram-512mb-ddr266", category: "ram", name: "512 MB DDR-266", tier: 6, cost: 36E4, maintenance: 7E3, release: date(16, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "ram-1gb-ddr2-533", category: "ram", name: "1 GB DDR2-533", tier: 7, cost: 54E4, maintenance: 9E3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "ram-2gb-ddr2-800", category: "ram", name: "2 GB DDR2-800", tier: 8, cost: 78E4, maintenance: 12E3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "ram-4gb-ddr3-1333", category: "ram", name: "4 GB DDR3-1333", tier: 9, cost: 112E4, maintenance: 16E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "ram-8gb-ddr3-1600", category: "ram", name: "8 GB DDR3-1600", tier: 10, cost: 16E5, maintenance: 21E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
-      { id: "ram-16gb-ddr4-2666", category: "ram", name: "16 GB DDR4-2666", tier: 11, cost: 23E5, maintenance: 28E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
-      { id: "ram-32gb-ddr4-3600", category: "ram", name: "32 GB DDR4-3600", tier: 12, cost: 34E5, maintenance: 38E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
-      { id: "ram-16mb-kingston-edo", category: "ram", vendor: "Kingston", name: "16 MB Kingston EDO RAM", tier: 2, cost: 45E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
-      { id: "ram-64mb-crucial-edo", category: "ram", vendor: "Crucial", name: "64 MB Crucial EDO RAM", tier: 3, cost: 1E5, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
-      { id: "ram-256mb-corsair-sdram", category: "ram", vendor: "Corsair", name: "256 MB Corsair SDRAM", tier: 4, cost: 18E4, maintenance: 42E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
-      { id: "ram-512mb-kingston-pc133", category: "ram", vendor: "Kingston", name: "512 MB Kingston PC133", tier: 5, cost: 27E4, maintenance: 55E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
-      { id: "ram-1gb-corsair-ddr400", category: "ram", vendor: "Corsair", name: "1 GB Corsair DDR-400", tier: 6, cost: 4E5, maintenance: 75E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
-      { id: "ram-4gb-corsair-ddr2-1066", category: "ram", vendor: "Corsair", name: "4 GB Corsair DDR2-1066", tier: 8, cost: 86E4, maintenance: 13E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
-      { id: "ram-16gb-crucial-ddr3-1866", category: "ram", vendor: "Crucial", name: "16 GB Crucial DDR3-1866", tier: 10, cost: 18E5, maintenance: 23E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
-      { id: "ram-32gb-corsair-ddr4-3200", category: "ram", vendor: "Corsair", name: "32 GB Corsair DDR4-3200", tier: 11, cost: 25E5, maintenance: 31E3, release: date(26, 1, 1), discontinue: date(30, 1, 1) },
+      { id: "ram-basic-1", category: "ram", name: "Basic RAM", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(2, 1, 1) },
+      { id: "ram-2mb-simm", category: "ram", name: "2 MB SIMM RAM", tier: 2, cost: 25E3, maintenance: 700, release: date(2, 1, 1), discontinue: date(5, 1, 1), important: !0 },
+      { id: "ram-8mb-fastpage", category: "ram", name: "8 MB Fast Page RAM", tier: 3, cost: 4E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(8, 1, 1), important: !0 },
+      { id: "ram-16mb-kingston-edo", category: "ram", vendor: "Kingston", name: "16 MB Kingston EDO RAM", tier: 3, cost: 45E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(8, 1, 1) },
+      { id: "ram-32mb-edo", category: "ram", name: "32 MB EDO RAM", tier: 4, cost: 9E4, maintenance: 2E3, release: date(8, 1, 1), discontinue: date(11, 1, 1), important: !0 },
+      { id: "ram-64mb-crucial-edo", category: "ram", vendor: "Crucial", name: "64 MB Crucial EDO RAM", tier: 4, cost: 1E5, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(11, 1, 1) },
+      { id: "ram-128mb-sdram", category: "ram", name: "128 MB SDRAM", tier: 5, cost: 16E4, maintenance: 4E3, release: date(10, 1, 1), discontinue: date(14, 1, 1), important: !0 },
+      { id: "ram-256mb-corsair-sdram", category: "ram", vendor: "Corsair", name: "256 MB Corsair SDRAM", tier: 5, cost: 18E4, maintenance: 42E2, release: date(10, 1, 1), discontinue: date(14, 1, 1) },
+      { id: "ram-256mb-pc100", category: "ram", name: "256 MB PC100 SDRAM", tier: 6, cost: 24E4, maintenance: 5E3, release: date(11, 1, 1), discontinue: date(16, 1, 1), important: !0 },
+      { id: "ram-512mb-kingston-pc133", category: "ram", vendor: "Kingston", name: "512 MB Kingston PC133", tier: 6, cost: 27E4, maintenance: 55E2, release: date(11, 1, 1), discontinue: date(16, 1, 1) },
+      { id: "ram-512mb-ddr266", category: "ram", name: "512 MB DDR-266", tier: 7, cost: 36E4, maintenance: 7E3, release: date(12, 1, 1), discontinue: date(17, 1, 1), important: !0 },
+      { id: "ram-1gb-corsair-ddr400", category: "ram", vendor: "Corsair", name: "1 GB Corsair DDR-400", tier: 7, cost: 4E5, maintenance: 75E2, release: date(12, 1, 1), discontinue: date(17, 1, 1) },
+      { id: "ram-1gb-ddr2-533", category: "ram", name: "1 GB DDR2-533", tier: 8, cost: 54E4, maintenance: 9E3, release: date(16, 1, 1), discontinue: date(19, 1, 1), important: !0 },
+      { id: "ram-2gb-ddr2-800", category: "ram", name: "2 GB DDR2-800", tier: 9, cost: 78E4, maintenance: 12E3, release: date(18, 1, 1), discontinue: date(21, 1, 1), important: !0 },
+      { id: "ram-4gb-corsair-ddr2-1066", category: "ram", vendor: "Corsair", name: "4 GB Corsair DDR2-1066", tier: 9, cost: 86E4, maintenance: 13E3, release: date(18, 1, 1), discontinue: date(21, 1, 1) },
+      { id: "ram-4gb-ddr3-1333", category: "ram", name: "4 GB DDR3-1333", tier: 10, cost: 112E4, maintenance: 16E3, release: date(19, 1, 1), discontinue: date(24, 1, 1), important: !0 },
+      { id: "ram-8gb-ddr3-1600", category: "ram", name: "8 GB DDR3-1600", tier: 11, cost: 16E5, maintenance: 21E3, release: date(23, 1, 1), discontinue: date(27, 1, 1), important: !0 },
+      { id: "ram-16gb-crucial-ddr3-1866", category: "ram", vendor: "Crucial", name: "16 GB Crucial DDR3-1866", tier: 11, cost: 18E5, maintenance: 23E3, release: date(23, 1, 1), discontinue: date(27, 1, 1) },
+      { id: "ram-16gb-ddr4-2666", category: "ram", name: "16 GB DDR4-2666", tier: 12, cost: 23E5, maintenance: 28E3, release: date(25, 1, 1), discontinue: date(29, 1, 1), important: !0 },
+      { id: "ram-32gb-ddr4-3600", category: "ram", name: "32 GB DDR4-3600", tier: 13, cost: 34E5, maintenance: 38E3, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "ram-32gb-corsair-ddr4-3200", category: "ram", vendor: "Corsair", name: "32 GB Corsair DDR4-3200", tier: 13, cost: 25E5, maintenance: 31E3, release: date(26, 1, 1), discontinue: date(30, 1, 1) },
+      { id: "ram-32gb-ddr5-5200", category: "ram", name: "32 GB DDR5-5200", tier: 14, cost: 44E5, maintenance: 46E3, release: date(28, 1, 1), discontinue: date(31, 1, 1), important: !0 },
+      { id: "ram-64gb-ddr5-6000", category: "ram", name: "64 GB DDR5-6000", tier: 15, cost: 58E5, maintenance: 58E3, release: date(29, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "ram-64gb-corsair-ddr5-5600", category: "ram", vendor: "Corsair", name: "64 GB Corsair DDR5-5600", tier: 15, cost: 62E5, maintenance: 62E3, release: date(29, 1, 1), discontinue: date(33, 1, 1) },
+      { id: "ram-96gb-ddr5-6400", category: "ram", name: "96 GB DDR5-6400", tier: 16, cost: 74E5, maintenance: 72E3, release: date(30, 1, 1), discontinue: date(34, 1, 1), important: !0 },
+      { id: "ram-128gb-ddr5-7200", category: "ram", name: "128 GB DDR5-7200", tier: 17, cost: 92E5, maintenance: 9E4, release: date(31, 1, 1), discontinue: date(35, 1, 1), important: !0 },
+      { id: "ram-128gb-gskill-ddr5-6800", category: "ram", vendor: "G.Skill", name: "128 GB G.Skill DDR5-6800", tier: 17, cost: 96E5, maintenance: 94E3, release: date(31, 1, 1), discontinue: date(35, 1, 1) },
+      { id: "ram-192gb-ddr5-8000", category: "ram", name: "192 GB DDR5-8000", tier: 18, cost: 115E5, maintenance: 108E3, release: date(33, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "gpu-basic-1", category: "gpu", name: "Basic GPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
-      { id: "gpu-svga-1mb", category: "gpu", name: "SVGA 1 MB", tier: 2, cost: 5E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "gpu-voodoo-1", category: "gpu", name: "3dfx Voodoo Graphics", tier: 3, cost: 12E4, maintenance: 3E3, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "gpu-geforce-256", category: "gpu", name: "GeForce 256", tier: 4, cost: 22E4, maintenance: 5E3, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "gpu-radeon-9700-pro", category: "gpu", name: "ATI Radeon 9700 Pro", tier: 5, cost: 34E4, maintenance: 7E3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "gpu-geforce-6800-ultra", category: "gpu", name: "GeForce 6800 Ultra", tier: 6, cost: 52E4, maintenance: 1E4, release: date(16, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "gpu-geforce-8800-gtx", category: "gpu", name: "GeForce 8800 GTX", tier: 7, cost: 78E4, maintenance: 14E3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "gpu-radeon-hd-5870", category: "gpu", name: "Radeon HD 5870", tier: 8, cost: 115E4, maintenance: 19E3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "gpu-geforce-gtx-680", category: "gpu", name: "GeForce GTX 680", tier: 9, cost: 17E5, maintenance: 25E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "gpu-geforce-gtx-1080", category: "gpu", name: "GeForce GTX 1080", tier: 10, cost: 25E5, maintenance: 33E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
-      { id: "gpu-radeon-rx-6800-xt", category: "gpu", name: "Radeon RX 6800 XT", tier: 11, cost: 37E5, maintenance: 44E3, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
-      { id: "gpu-geforce-rtx-3080", category: "gpu", name: "GeForce RTX 3080", tier: 12, cost: 52E5, maintenance: 58E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
-      { id: "gpu-ati-mach64", category: "gpu", vendor: "AMD/ATI", name: "ATI Mach64", tier: 2, cost: 48E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
-      { id: "gpu-s3-virge", category: "gpu", vendor: "S3", name: "S3 ViRGE", tier: 3, cost: 11E4, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
-      { id: "gpu-riva-tnt2", category: "gpu", vendor: "NVIDIA", name: "RIVA TNT2", tier: 4, cost: 2E5, maintenance: 45E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
-      { id: "gpu-radeon-7500", category: "gpu", vendor: "AMD/ATI", name: "ATI Radeon 7500", tier: 5, cost: 31E4, maintenance: 65E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
-      { id: "gpu-geforce-fx-5900", category: "gpu", vendor: "NVIDIA", name: "GeForce FX 5900", tier: 6, cost: 49E4, maintenance: 95E2, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
-      { id: "gpu-radeon-x1900-xt", category: "gpu", vendor: "AMD/ATI", name: "Radeon X1900 XT", tier: 7, cost: 82E4, maintenance: 15E3, release: date(18, 1, 1), discontinue: date(22, 1, 1) },
-      { id: "gpu-geforce-gtx-280", category: "gpu", vendor: "NVIDIA", name: "GeForce GTX 280", tier: 8, cost: 12E5, maintenance: 2E4, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
-      { id: "gpu-radeon-rx-580", category: "gpu", vendor: "AMD/ATI", name: "Radeon RX 580", tier: 10, cost: 23E5, maintenance: 31E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
+      { id: "gpu-basic-1", category: "gpu", name: "Basic GPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(2, 1, 1) },
+      { id: "gpu-vga-256kb", category: "gpu", name: "VGA 256 KB", tier: 2, cost: 3E4, maintenance: 700, release: date(2, 1, 1), discontinue: date(5, 1, 1), important: !0 },
+      { id: "gpu-svga-1mb", category: "gpu", name: "SVGA 1 MB", tier: 3, cost: 5E4, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(8, 1, 1), important: !0 },
+      { id: "gpu-ati-mach64", category: "gpu", vendor: "AMD/ATI", name: "ATI Mach64", tier: 3, cost: 48E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(8, 1, 1) },
+      { id: "gpu-voodoo-1", category: "gpu", name: "3dfx Voodoo Graphics", tier: 4, cost: 12E4, maintenance: 3E3, release: date(8, 1, 1), discontinue: date(11, 1, 1), important: !0 },
+      { id: "gpu-s3-virge", category: "gpu", vendor: "S3", name: "S3 ViRGE", tier: 4, cost: 11E4, maintenance: 28E2, release: date(8, 1, 1), discontinue: date(11, 1, 1) },
+      { id: "gpu-geforce-256", category: "gpu", name: "GeForce 256", tier: 5, cost: 22E4, maintenance: 5E3, release: date(10, 1, 1), discontinue: date(14, 1, 1), important: !0 },
+      { id: "gpu-riva-tnt2", category: "gpu", vendor: "NVIDIA", name: "RIVA TNT2", tier: 5, cost: 2E5, maintenance: 45E2, release: date(10, 1, 1), discontinue: date(14, 1, 1) },
+      { id: "gpu-radeon-9700-pro", category: "gpu", name: "ATI Radeon 9700 Pro", tier: 6, cost: 34E4, maintenance: 7E3, release: date(12, 1, 1), discontinue: date(17, 1, 1), important: !0 },
+      { id: "gpu-radeon-7500", category: "gpu", vendor: "AMD/ATI", name: "ATI Radeon 7500", tier: 6, cost: 31E4, maintenance: 65E2, release: date(11, 1, 1), discontinue: date(16, 1, 1) },
+      { id: "gpu-geforce-6800-ultra", category: "gpu", name: "GeForce 6800 Ultra", tier: 7, cost: 52E4, maintenance: 1E4, release: date(16, 1, 1), discontinue: date(19, 1, 1), important: !0 },
+      { id: "gpu-geforce-fx-5900", category: "gpu", vendor: "NVIDIA", name: "GeForce FX 5900", tier: 7, cost: 49E4, maintenance: 95E2, release: date(13, 1, 1), discontinue: date(17, 1, 1) },
+      { id: "gpu-geforce-8800-gtx", category: "gpu", name: "GeForce 8800 GTX", tier: 8, cost: 78E4, maintenance: 14E3, release: date(17, 1, 1), discontinue: date(20, 1, 1), important: !0 },
+      { id: "gpu-radeon-x1900-xt", category: "gpu", vendor: "AMD/ATI", name: "Radeon X1900 XT", tier: 8, cost: 82E4, maintenance: 15E3, release: date(17, 1, 1), discontinue: date(20, 1, 1) },
+      { id: "gpu-radeon-hd-5870", category: "gpu", name: "Radeon HD 5870", tier: 9, cost: 115E4, maintenance: 19E3, release: date(19, 1, 1), discontinue: date(23, 1, 1), important: !0 },
+      { id: "gpu-geforce-gtx-280", category: "gpu", vendor: "NVIDIA", name: "GeForce GTX 280", tier: 9, cost: 12E5, maintenance: 2E4, release: date(19, 1, 1), discontinue: date(23, 1, 1) },
+      { id: "gpu-geforce-gtx-680", category: "gpu", name: "GeForce GTX 680", tier: 10, cost: 17E5, maintenance: 25E3, release: date(22, 1, 1), discontinue: date(25, 1, 1), important: !0 },
+      { id: "gpu-geforce-gtx-1080", category: "gpu", name: "GeForce GTX 1080", tier: 11, cost: 25E5, maintenance: 33E3, release: date(25, 1, 1), discontinue: date(27, 1, 1), important: !0 },
+      { id: "gpu-radeon-rx-580", category: "gpu", vendor: "AMD/ATI", name: "Radeon RX 580", tier: 11, cost: 23E5, maintenance: 31E3, release: date(25, 1, 1), discontinue: date(27, 1, 1) },
+      { id: "gpu-radeon-rx-6800-xt", category: "gpu", name: "Radeon RX 6800 XT", tier: 12, cost: 37E5, maintenance: 44E3, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "gpu-geforce-rtx-3080", category: "gpu", name: "GeForce RTX 3080", tier: 13, cost: 52E5, maintenance: 58E3, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "gpu-geforce-rtx-3090", category: "gpu", vendor: "NVIDIA", name: "GeForce RTX 3090", tier: 13, cost: 68E5, maintenance: 68E3, release: date(27, 1, 1), discontinue: date(30, 1, 1) },
+      { id: "gpu-geforce-rtx-4090", category: "gpu", name: "GeForce RTX 4090", tier: 15, cost: 92E5, maintenance: 86E3, release: date(29, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "gpu-radeon-rx-7900-xtx", category: "gpu", name: "Radeon RX 7900 XTX", tier: 15, cost: 84E5, maintenance: 78E3, release: date(29, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "gpu-radeon-rx-9070-xt", category: "gpu", name: "Radeon RX 9070 XT", tier: 17, cost: 112E5, maintenance: 105E3, release: date(32, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
+      { id: "gpu-geforce-rtx-5090", category: "gpu", name: "GeForce RTX 5090", tier: 18, cost: 145E5, maintenance: 125E3, release: date(32, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "storage-basic-1", category: "storage", name: "Basic Storage", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(5, 1, 1) },
-      { id: "storage-540mb-hdd", category: "storage", name: "540 MB HDD", tier: 2, cost: 35E3, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "storage-2gb-hdd", category: "storage", name: "2 GB HDD", tier: 3, cost: 8E4, maintenance: 2E3, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "storage-20gb-ide", category: "storage", name: "20 GB IDE HDD", tier: 4, cost: 15E4, maintenance: 3E3, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "storage-80gb-ide", category: "storage", name: "80 GB IDE HDD", tier: 5, cost: 23E4, maintenance: 5E3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "storage-250gb-sata", category: "storage", name: "250 GB SATA HDD", tier: 6, cost: 35E4, maintenance: 7E3, release: date(16, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "storage-500gb-sata", category: "storage", name: "500 GB SATA HDD", tier: 7, cost: 52E4, maintenance: 9E3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "storage-120gb-ssd", category: "storage", name: "120 GB SATA SSD", tier: 8, cost: 8E5, maintenance: 12E3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "storage-512gb-ssd", category: "storage", name: "512 GB SATA SSD", tier: 9, cost: 12E5, maintenance: 16E3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "storage-1tb-nvme", category: "storage", name: "1 TB NVMe SSD", tier: 10, cost: 18E5, maintenance: 22E3, release: date(24, 1, 1), discontinue: date(28, 1, 1), important: !0 },
-      { id: "storage-2tb-nvme", category: "storage", name: "2 TB NVMe SSD", tier: 11, cost: 27E5, maintenance: 3E4, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
-      { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 12, cost: 39E5, maintenance: 42E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
-      { id: "storage-wd-caviar-420mb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 420 MB", tier: 2, cost: 32E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(9, 1, 1) },
-      { id: "storage-seagate-barracuda-2gb", category: "storage", vendor: "Seagate", name: "Seagate Barracuda 2 GB", tier: 3, cost: 75E3, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(12, 1, 1) },
-      { id: "storage-ibm-deskstar-16gp", category: "storage", vendor: "IBM", name: "IBM Deskstar 16GP", tier: 4, cost: 14E4, maintenance: 35E2, release: date(11, 1, 1), discontinue: date(15, 1, 1) },
-      { id: "storage-wd-caviar-120gb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 120 GB", tier: 5, cost: 21E4, maintenance: 55E2, release: date(14, 1, 1), discontinue: date(18, 1, 1) },
-      { id: "storage-wd-raptor-74gb", category: "storage", vendor: "Western Digital", name: "Western Digital Raptor 74 GB", tier: 6, cost: 38E4, maintenance: 8E3, release: date(16, 1, 1), discontinue: date(20, 1, 1) },
-      { id: "storage-samsung-spinpoint-500gb", category: "storage", vendor: "Samsung", name: "Samsung Spinpoint 500 GB", tier: 7, cost: 5E5, maintenance: 85E2, release: date(18, 1, 1), discontinue: date(22, 1, 1) },
-      { id: "storage-intel-x25m-80gb", category: "storage", vendor: "Intel", name: "Intel X25-M 80 GB SSD", tier: 8, cost: 86E4, maintenance: 13E3, release: date(20, 1, 1), discontinue: date(24, 1, 1) },
-      { id: "storage-samsung-850-evo-500gb", category: "storage", vendor: "Samsung", name: "Samsung 850 EVO 500 GB", tier: 10, cost: 17E5, maintenance: 21E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) }
+      { id: "storage-basic-1", category: "storage", name: "Basic Storage", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(2, 1, 1) },
+      { id: "storage-80mb-hdd", category: "storage", name: "80 MB HDD", tier: 2, cost: 22E3, maintenance: 700, release: date(2, 1, 1), discontinue: date(5, 1, 1), important: !0 },
+      { id: "storage-540mb-hdd", category: "storage", name: "540 MB HDD", tier: 3, cost: 35E3, maintenance: 1E3, release: date(5, 1, 1), discontinue: date(8, 1, 1), important: !0 },
+      { id: "storage-wd-caviar-420mb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 420 MB", tier: 3, cost: 32E3, maintenance: 12E2, release: date(5, 1, 1), discontinue: date(8, 1, 1) },
+      { id: "storage-2gb-hdd", category: "storage", name: "2 GB HDD", tier: 4, cost: 8E4, maintenance: 2E3, release: date(8, 1, 1), discontinue: date(11, 1, 1), important: !0 },
+      { id: "storage-seagate-barracuda-2gb", category: "storage", vendor: "Seagate", name: "Seagate Barracuda 2 GB", tier: 4, cost: 75E3, maintenance: 22E2, release: date(8, 1, 1), discontinue: date(11, 1, 1) },
+      { id: "storage-20gb-ide", category: "storage", name: "20 GB IDE HDD", tier: 5, cost: 15E4, maintenance: 3E3, release: date(10, 1, 1), discontinue: date(14, 1, 1), important: !0 },
+      { id: "storage-ibm-deskstar-16gp", category: "storage", vendor: "IBM", name: "IBM Deskstar 16GP", tier: 5, cost: 14E4, maintenance: 35E2, release: date(10, 1, 1), discontinue: date(14, 1, 1) },
+      { id: "storage-80gb-ide", category: "storage", name: "80 GB IDE HDD", tier: 6, cost: 23E4, maintenance: 5E3, release: date(12, 1, 1), discontinue: date(17, 1, 1), important: !0 },
+      { id: "storage-wd-caviar-120gb", category: "storage", vendor: "Western Digital", name: "Western Digital Caviar 120 GB", tier: 6, cost: 21E4, maintenance: 55E2, release: date(12, 1, 1), discontinue: date(17, 1, 1) },
+      { id: "storage-250gb-sata", category: "storage", name: "250 GB SATA HDD", tier: 7, cost: 35E4, maintenance: 7E3, release: date(16, 1, 1), discontinue: date(19, 1, 1), important: !0 },
+      { id: "storage-wd-raptor-74gb", category: "storage", vendor: "Western Digital", name: "Western Digital Raptor 74 GB", tier: 7, cost: 38E4, maintenance: 8E3, release: date(16, 1, 1), discontinue: date(19, 1, 1) },
+      { id: "storage-500gb-sata", category: "storage", name: "500 GB SATA HDD", tier: 8, cost: 52E4, maintenance: 9E3, release: date(18, 1, 1), discontinue: date(21, 1, 1), important: !0 },
+      { id: "storage-samsung-spinpoint-500gb", category: "storage", vendor: "Samsung", name: "Samsung Spinpoint 500 GB", tier: 8, cost: 5E5, maintenance: 85E2, release: date(18, 1, 1), discontinue: date(21, 1, 1) },
+      { id: "storage-120gb-ssd", category: "storage", name: "120 GB SATA SSD", tier: 9, cost: 8E5, maintenance: 12E3, release: date(19, 1, 1), discontinue: date(23, 1, 1), important: !0 },
+      { id: "storage-intel-x25m-80gb", category: "storage", vendor: "Intel", name: "Intel X25-M 80 GB SSD", tier: 9, cost: 86E4, maintenance: 13E3, release: date(19, 1, 1), discontinue: date(23, 1, 1) },
+      { id: "storage-512gb-ssd", category: "storage", name: "512 GB SATA SSD", tier: 10, cost: 12E5, maintenance: 16E3, release: date(23, 1, 1), discontinue: date(27, 1, 1), important: !0 },
+      { id: "storage-1tb-nvme", category: "storage", name: "1 TB NVMe SSD", tier: 11, cost: 18E5, maintenance: 22E3, release: date(25, 1, 1), discontinue: date(29, 1, 1), important: !0 },
+      { id: "storage-samsung-850-evo-500gb", category: "storage", vendor: "Samsung", name: "Samsung 850 EVO 500 GB", tier: 11, cost: 17E5, maintenance: 21E3, release: date(24, 1, 1), discontinue: date(28, 1, 1) },
+      { id: "storage-2tb-nvme", category: "storage", name: "2 TB NVMe SSD", tier: 12, cost: 27E5, maintenance: 3E4, release: date(26, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 13, cost: 39E5, maintenance: 42E3, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "storage-8tb-nvme", category: "storage", name: "8 TB NVMe SSD", tier: 14, cost: 5E6, maintenance: 52E3, release: date(28, 1, 1), discontinue: date(32, 1, 1), important: !0 },
+      { id: "storage-sabrent-rocket-8tb", category: "storage", vendor: "Sabrent", name: "Sabrent Rocket 8 TB NVMe", tier: 14, cost: 54E5, maintenance: 56E3, release: date(28, 1, 1), discontinue: date(32, 1, 1) },
+      { id: "storage-samsung-990-pro-4tb", category: "storage", name: "Samsung 990 PRO 4 TB NVMe", tier: 15, cost: 64E5, maintenance: 64E3, release: date(29, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "storage-crucial-t700-4tb", category: "storage", name: "Crucial T700 4 TB Gen5 NVMe", tier: 16, cost: 82E5, maintenance: 8E4, release: date(30, 1, 1), discontinue: date(34, 1, 1), important: !0 },
+      { id: "storage-samsung-9100-pro-8tb", category: "storage", name: "Samsung 9100 PRO 8 TB Gen5 NVMe", tier: 18, cost: 126E5, maintenance: 116E3, release: date(32, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
     ],
     CHASSIS = [
-      { id: DEFAULT_CHASSIS_ID, name: "Basic Office Chassis", description: "A basic frame with one slot for each core component.", tierMax: 1, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 5E4, maintenance: 500, officeLevel: 1, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
-      { id: "balanced-office-chassis", name: "Balanced Office Chassis", description: "A stable staff workstation frame for early office teams.", tierMax: 2, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 16E4, maintenance: 1E3, officeLevel: 2, release: date(5, 1, 1), discontinue: date(9, 1, 1), important: !0 },
-      { id: "pro-office-chassis", name: "Pro Office Chassis", description: "A stronger frame for a growing studio.", tierMax: 3, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 3E5, maintenance: 2E3, officeLevel: 2, release: date(8, 1, 1), discontinue: date(12, 1, 1), important: !0 },
-      { id: "accelerated-3d-chassis", name: "3D Accelerated Chassis", description: "A frame with extra memory capacity for serious 3D production.", tierMax: 4, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 58E4, maintenance: 35E2, officeLevel: 2, release: date(11, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "internet-era-chassis", name: "Internet Era Chassis", description: "An expandable frame for larger engines and content pipelines.", tierMax: 5, slots: { cpu: 1, ram: 2, gpu: 2, storage: 1 }, cost: 85E4, maintenance: 5E3, officeLevel: 3, release: date(14, 1, 1), discontinue: date(18, 1, 1), important: !0 },
-      { id: "dual-core-dev-chassis", name: "Dual-Core Dev Chassis", description: "A workstation frame for parallel research and content production.", tierMax: 7, slots: { cpu: 2, ram: 2, gpu: 2, storage: 1 }, cost: 14E5, maintenance: 8E3, officeLevel: 3, release: date(18, 1, 1), discontinue: date(22, 1, 1), important: !0 },
-      { id: "hd-content-chassis", name: "HD Content Chassis", description: "A high-capacity frame for graphics-heavy projects.", tierMax: 8, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 22E5, maintenance: 12E3, officeLevel: 3, release: date(20, 1, 1), discontinue: date(24, 1, 1), important: !0 },
-      { id: "indie-pro-chassis", name: "Indie Pro Chassis", description: "A fast SSD-era frame for feature-rich multi-platform games.", tierMax: 9, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 32E5, maintenance: 18E3, officeLevel: 3, release: date(22, 1, 1), discontinue: date(26, 1, 1), important: !0 },
-      { id: "modern-studio-chassis", name: "Modern Studio Chassis", description: "An end-of-timeline frame for large teams and AAA projects.", tierMax: 12, slots: { cpu: 2, ram: 4, gpu: 3, storage: 3 }, cost: 5E6, maintenance: 26E3, officeLevel: 4, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
+      { id: DEFAULT_CHASSIS_ID, name: "Basic Office Chassis", description: "A basic frame with one slot for each core component.", tierMax: 1, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 5E4, maintenance: 500, officeLevel: 1, release: CATALOG_START_DATE, discontinue: date(2, 1, 1), important: !0 },
+      { id: "balanced-office-chassis", name: "Balanced Office Chassis", description: "A stable staff workstation frame for early office teams.", tierMax: 2, slots: { cpu: 1, ram: 1, gpu: 1, storage: 1 }, cost: 12E4, maintenance: 1E3, officeLevel: 2, release: date(2, 1, 1), discontinue: date(8, 1, 1), important: !0 },
+      { id: "pro-office-chassis", name: "Pro Office Chassis", description: "A stronger frame for a growing studio.", tierMax: 4, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 3E5, maintenance: 2E3, officeLevel: 2, release: date(8, 1, 1), discontinue: date(11, 1, 1), important: !0 },
+      { id: "accelerated-3d-chassis", name: "3D Accelerated Chassis", description: "A frame with extra memory capacity for serious 3D production.", tierMax: 5, slots: { cpu: 1, ram: 2, gpu: 1, storage: 1 }, cost: 58E4, maintenance: 35E2, officeLevel: 2, release: date(10, 1, 1), discontinue: date(14, 1, 1), important: !0 },
+      { id: "internet-era-chassis", name: "Internet Era Chassis", description: "An expandable frame for larger engines and content pipelines.", tierMax: 6, slots: { cpu: 1, ram: 2, gpu: 2, storage: 1 }, cost: 85E4, maintenance: 5E3, officeLevel: 3, release: date(11, 1, 1), discontinue: date(16, 1, 1), important: !0 },
+      { id: "dual-core-dev-chassis", name: "Dual-Core Dev Chassis", description: "A workstation frame for parallel research and content production.", tierMax: 8, slots: { cpu: 2, ram: 2, gpu: 2, storage: 1 }, cost: 14E5, maintenance: 8E3, officeLevel: 3, release: date(16, 1, 1), discontinue: date(19, 1, 1), important: !0 },
+      { id: "hd-content-chassis", name: "HD Content Chassis", description: "A high-capacity frame for graphics-heavy projects.", tierMax: 10, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 22E5, maintenance: 12E3, officeLevel: 3, release: date(19, 1, 1), discontinue: date(23, 1, 1), important: !0 },
+      { id: "indie-pro-chassis", name: "Indie Pro Chassis", description: "A fast SSD-era frame for feature-rich multi-platform games.", tierMax: 11, slots: { cpu: 2, ram: 3, gpu: 2, storage: 2 }, cost: 32E5, maintenance: 18E3, officeLevel: 3, release: date(22, 1, 1), discontinue: date(27, 1, 1), important: !0 },
+      { id: "modern-studio-chassis", name: "Modern Studio Chassis", description: "A current-generation frame for large teams and AAA projects.", tierMax: 13, slots: { cpu: 2, ram: 4, gpu: 3, storage: 3 }, cost: 5E6, maintenance: 26E3, officeLevel: 4, release: date(27, 1, 1), discontinue: date(30, 1, 1), important: !0 },
+      { id: "ddr5-studio-chassis", name: "DDR5 Studio Chassis", description: "A DDR5-era frame for high-throughput production teams.", tierMax: 15, slots: { cpu: 2, ram: 4, gpu: 3, storage: 3 }, cost: 78E5, maintenance: 38E3, officeLevel: 4, release: date(29, 1, 1), discontinue: date(32, 1, 1), important: !0 },
+      { id: "pcie5-creator-chassis", name: "PCIe 5 Creator Chassis", description: "A PCIe 5 frame with enough bandwidth for modern GPUs and Gen5 storage.", tierMax: 17, slots: { cpu: 2, ram: 4, gpu: 3, storage: 4 }, cost: 12E6, maintenance: 52E3, officeLevel: 4, release: date(31, 1, 1), discontinue: date(33, 1, 1), important: !0 },
+      { id: "ai-mega-studio-chassis", name: "AI Mega Studio Chassis", description: "A workstation frame for AI-assisted pipelines and massive asset builds.", tierMax: 18, slots: { cpu: 2, ram: 4, gpu: 4, storage: 4 }, cost: 18E6, maintenance: 72E3, officeLevel: 4, release: date(32, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ],
     PRESETS = [
       { id: DEFAULT_PRESET_ID, name: "Basic Office PC", chassisId: DEFAULT_CHASSIS_ID, parts: { cpu: ["cpu-basic-1"], ram: ["ram-basic-1"], gpu: ["gpu-basic-1"], storage: ["storage-basic-1"] } },
-      { id: "balanced-office-pc", name: "Balanced Office PC", chassisId: "balanced-office-chassis", parts: { cpu: ["cpu-486dx-66"], ram: ["ram-8mb-fastpage"], gpu: ["gpu-svga-1mb"], storage: ["storage-540mb-hdd"] } },
+      { id: "balanced-office-pc", name: "Balanced Office PC", chassisId: "balanced-office-chassis", parts: { cpu: ["cpu-286-12"], ram: ["ram-2mb-simm"], gpu: ["gpu-vga-256kb"], storage: ["storage-80mb-hdd"] } },
       { id: "pro-office-pc", name: "Powerful Workstation", chassisId: "pro-office-chassis", parts: { cpu: ["cpu-pentium-100"], ram: ["ram-32mb-edo"], gpu: ["gpu-voodoo-1"], storage: ["storage-2gb-hdd"] } },
       { id: "accelerated-3d-workstation", name: "3D Accelerated Workstation", chassisId: "accelerated-3d-chassis", parts: { cpu: ["cpu-pentium-ii-300"], ram: ["ram-128mb-sdram"], gpu: ["gpu-geforce-256"], storage: ["storage-20gb-ide"] } },
       { id: "internet-era-workstation", name: "Internet Era Workstation", chassisId: "internet-era-chassis", parts: { cpu: ["cpu-athlon-1ghz"], ram: ["ram-256mb-pc100"], gpu: ["gpu-radeon-9700-pro"], storage: ["storage-80gb-ide"] } },
       { id: "dual-core-dev-rig", name: "Dual-Core Dev Rig", chassisId: "dual-core-dev-chassis", parts: { cpu: ["cpu-athlon-64-x2"], ram: ["ram-1gb-ddr2-533"], gpu: ["gpu-geforce-6800-ultra"], storage: ["storage-250gb-sata"] } },
-      { id: "hd-content-workstation", name: "HD Content Workstation", chassisId: "hd-content-chassis", parts: { cpu: ["cpu-core-2-duo-e6600"], ram: ["ram-4gb-ddr3-1333"], gpu: ["gpu-radeon-hd-5870"], storage: ["storage-120gb-ssd"] } },
+      { id: "hd-content-workstation", name: "HD Content Workstation", chassisId: "hd-content-chassis", parts: { cpu: ["cpu-core-i7-920"], ram: ["ram-4gb-ddr3-1333"], gpu: ["gpu-radeon-hd-5870"], storage: ["storage-120gb-ssd"] } },
       { id: "indie-pro-workstation", name: "Indie Pro Workstation", chassisId: "indie-pro-chassis", parts: { cpu: ["cpu-core-i7-920"], ram: ["ram-8gb-ddr3-1600"], gpu: ["gpu-geforce-gtx-680"], storage: ["storage-512gb-ssd"] } },
-      { id: "modern-studio-workstation", name: "Modern Studio Workstation", chassisId: "modern-studio-chassis", parts: { cpu: ["cpu-ryzen-9-5900x"], ram: ["ram-32gb-ddr4-3600"], gpu: ["gpu-radeon-rx-6800-xt"], storage: ["storage-2tb-nvme"] } }
+      { id: "modern-studio-workstation", name: "Modern Studio Workstation", chassisId: "modern-studio-chassis", parts: { cpu: ["cpu-ryzen-9-5900x"], ram: ["ram-32gb-ddr4-3600"], gpu: ["gpu-geforce-rtx-3080"], storage: ["storage-4tb-nvme"] } },
+      { id: "ddr5-studio-workstation", name: "DDR5 Studio Workstation", chassisId: "ddr5-studio-chassis", parts: { cpu: ["cpu-ryzen-9-7950x"], ram: ["ram-64gb-ddr5-6000"], gpu: ["gpu-geforce-rtx-4090"], storage: ["storage-samsung-990-pro-4tb"] } },
+      { id: "pcie5-creator-workstation", name: "PCIe 5 Creator Workstation", chassisId: "pcie5-creator-chassis", parts: { cpu: ["cpu-ryzen-9-9950x"], ram: ["ram-128gb-ddr5-7200"], gpu: ["gpu-radeon-rx-9070-xt"], storage: ["storage-crucial-t700-4tb"] } },
+      { id: "ai-mega-studio-workstation", name: "AI Mega Studio Workstation", chassisId: "ai-mega-studio-chassis", parts: { cpu: ["cpu-ryzen-9-9950x3d2"], ram: ["ram-192gb-ddr5-8000"], gpu: ["gpu-geforce-rtx-5090"], storage: ["storage-samsung-9100-pro-8tb"] } }
     ];
 
   enrichPartVendors();
@@ -3226,7 +3261,7 @@ var WorkstationService = {};
     }
     for (i = 0; i < PART_CATEGORIES.length; i++) {
       category = PART_CATEGORIES[i];
-      requiredTiers[category] = Math.ceil(requiredTiers[category] + featureBonuses[category]).clamp(1, 12)
+      requiredTiers[category] = Math.ceil(requiredTiers[category] + featureBonuses[category]).clamp(1, MAX_PART_TIER)
     }
     return {
       gameSize: size,
@@ -3254,7 +3289,7 @@ var WorkstationService = {};
     }
     for (i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i];
-      requiredTiers[category] = Math.ceil(requiredTiers[category]).clamp(1, 12)
+      requiredTiers[category] = Math.ceil(requiredTiers[category]).clamp(1, MAX_PART_TIER)
     }
     return {
       kind: "engine",
@@ -3270,7 +3305,7 @@ var WorkstationService = {};
       requiredTiers = {};
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i];
-      requiredTiers[category] = Math.ceil(1 + value * weights[category] * 0.75).clamp(1, 12)
+      requiredTiers[category] = Math.ceil(1 + value * weights[category] * 0.75).clamp(1, MAX_PART_TIER)
     }
     return {
       kind: "research",
@@ -3351,35 +3386,35 @@ var WorkstationService = {};
       baselineChassis = resolveAvailableBaselineChassis(company, targetChassis),
       baselinePreset = WorkstationService.getDefaultPresetForChassis(baselineChassis.id),
       workstation = WorkstationService.getWorkstation(company, 0),
-      upgradedSlots = [];
+      upgradedSlots = [],
+      upgradedChassisSlots = [];
     workstation || (workstation = WorkstationService.createDefaultWorkstation(0, !0), company.workstations[0] = workstation);
     workstation.slot = 0;
     workstation.occupied = !0;
     workstation.state = "occupied";
-    workstation.chassisId = getStrongerChassisId(workstation.chassisId, baselineChassis.id);
-    workstation.parts = normalizePartsForChassis(workstation.parts, WorkstationService.getChassis(workstation.chassisId));
-    workstation.partCostBasis = normalizePartCostBasis(workstation.partCostBasis, workstation.parts, WorkstationService.getChassis(workstation.chassisId));
-    for (var i = 0; i < PART_CATEGORIES.length; i++) {
-      var category = PART_CATEGORIES[i],
-        baselineParts = getPartIdList(baselinePreset.parts && baselinePreset.parts[category]);
-      for (var index = 0; index < baselineParts.length; index++) {
-        var baselinePart = WorkstationService.getPart(baselineParts[index], category),
-          currentPartId = getInstalledPartId(workstation, category, index),
-          currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
-        if (!currentPart || currentPart.tier < baselinePart.tier) {
-          workstation.parts[category][index] = baselinePart.id;
-          workstation.partCostBasis[category][index] = 0;
-          upgradedSlots.push({ category: category, index: index })
-        } else workstation.parts[category][index] = currentPart.id
+    for (var slot in company.workstations)
+      if (company.workstations.hasOwnProperty(slot)) {
+        var targetWorkstation = company.workstations[slot];
+        if (!targetWorkstation) continue;
+        var currentChassis = WorkstationService.getChassis(targetWorkstation.chassisId),
+          strongerChassisId = getStrongerChassisId(targetWorkstation.chassisId, baselineChassis.id),
+          strongerChassis = WorkstationService.getChassis(strongerChassisId);
+        if (!currentChassis || currentChassis.id !== strongerChassis.id) {
+          targetWorkstation.chassisId = strongerChassis.id;
+          targetWorkstation.chassisCostBasis = 0;
+          upgradedChassisSlots.push(targetWorkstation.slot)
+        }
+        targetWorkstation.parts = normalizePartsForChassis(targetWorkstation.parts, strongerChassis);
+        targetWorkstation.partCostBasis = normalizePartCostBasis(targetWorkstation.partCostBasis, targetWorkstation.parts, strongerChassis)
       }
-    }
     return {
       ok: !0,
       level: level,
       chassis: baselineChassis,
       preset: baselinePreset,
       workstation: workstation,
-      upgradedSlots: upgradedSlots
+      upgradedSlots: upgradedSlots,
+      upgradedChassisSlots: upgradedChassisSlots
     }
   };
   WorkstationService.getMaxStaffSlot = function(company) {
