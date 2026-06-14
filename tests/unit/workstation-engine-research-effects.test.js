@@ -142,6 +142,10 @@ describe('Workstation effect cho engine/research và phạm vi activity', () => 
     expect(css).toMatch(/#buyWorkstationDialog \.workstationActionButton,\s*#workstationDialog \.workstationActionButton\s*\{[^}]*display: inline-flex;[^}]*align-items: center;[^}]*justify-content: center;[^}]*gap: 12px;[^}]*text-align: center;/s);
     expect(css).toMatch(/#buyWorkstationDialog \.workstationActionButton:before,\s*#workstationDialog \.workstationActionButton:before\s*\{[^}]*content: '';[^}]*width: 22px;[^}]*height: 22px;[^}]*flex: 0 0 22px;/s);
     expect(css).toMatch(/#workstationDialog \.workstationActionButton\s*\{[^}]*position: relative;[^}]*margin: 0 6px;[^}]*padding: 0 18px;/s);
+    expect(css).toMatch(/\.buyWorkstationButton \.hireButtonLabel\s*\{[^}]*padding-left: 24px;[^}]*background-position: 6px center;/s);
+    expect(css).toMatch(/\.workstationPresetName\s*\{[^}]*margin-right: 330px;[^}]*font-size: 13pt;/s);
+    expect(css).toMatch(/\.workstationPresetStatus\s*\{[^}]*margin-right: 330px;[^}]*font-size: 8pt;/s);
+    expect(css).toMatch(/\.workstationPresetCost\s*\{[^}]*font-size: 10pt;[^}]*line-height: 13px;[^}]*max-width: 320px;[^}]*text-align: right;[^}]*white-space: nowrap;/s);
     expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.featureSelectionContainer\s*\{[^}]*height: 350px;/s);
     expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.workstationProjectWarning\.showState \+ \.featureSelectionContainer\s*\{[^}]*height: 320px;/s);
     expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.centeredButtonWrapper\s*\{[^}]*position: absolute;[^}]*bottom: 32px;/s);
