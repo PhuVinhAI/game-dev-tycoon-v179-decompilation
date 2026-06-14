@@ -3783,16 +3783,20 @@ var WorkstationService = {};
     return data
   };
 
-  function getProjectModifiers(deficitScore, legacyScore) {
+  function getProjectModifiers(deficitScore, legacyScore, powerScore) {
     var speedPenalty = 0.08 * deficitScore + 0.06 * legacyScore,
       outputPenalty = 0.1 * deficitScore + 0.08 * legacyScore,
-      bugMultiplier = 1 + 0.25 * deficitScore + 0.35 * legacyScore;
+      bugPressure = 0.25 * deficitScore + 0.35 * legacyScore,
+      speedBonus = 0.04 * powerScore,
+      outputBonus = 0.06 * powerScore,
+      bugReduction = 0.06 * powerScore,
+      bugMultiplier = 1 + bugPressure - bugReduction;
     return {
-      speedFactor: (1 - speedPenalty).clamp(0.55, 1),
-      outputFactor: (1 - outputPenalty).clamp(0.5, 1),
-      researchFactor: (1 - outputPenalty).clamp(0.5, 1),
-      bugChanceMultiplier: bugMultiplier.clamp(1, 3),
-      bugQualityPenalty: ((bugMultiplier - 1) * 0.1).clamp(0, 0.25)
+      speedFactor: Math.max(0.05, 1 - speedPenalty + speedBonus),
+      outputFactor: Math.max(0.05, 1 - outputPenalty + outputBonus),
+      researchFactor: Math.max(0.05, 1 - outputPenalty + outputBonus),
+      bugChanceMultiplier: Math.max(0, bugMultiplier),
+      bugQualityPenalty: (bugMultiplier - 1) * 0.1
     }
   }
 
@@ -3802,6 +3806,7 @@ var WorkstationService = {};
       categoryStatus = {},
       deficitScore = 0,
       legacyScore = 0,
+      powerScore = 0,
       worstCategory = null,
       worstScore = 0;
     isNaN(slot) && (slot = 0);
@@ -3819,9 +3824,12 @@ var WorkstationService = {};
         materiallyLegacy = 0 < legacyDeficit,
         weight = void 0 !== weights[category] ? weights[category] : DEFAULT_WORK_ITEM_WEIGHTS[category],
         weightedDeficit = deficit * weight,
-        weightedLegacy = legacyDeficit * weight * 0.75;
+        weightedLegacy = legacyDeficit * weight * 0.75,
+        power = Math.max(0, actualTotalTier - slotCount),
+        weightedPower = power * weight;
       deficitScore += weightedDeficit;
       legacyScore += weightedLegacy;
+      powerScore += weightedPower;
       if (weightedDeficit + weightedLegacy > worstScore) {
         worstScore = weightedDeficit + weightedLegacy;
         worstCategory = category
@@ -3833,6 +3841,7 @@ var WorkstationService = {};
         requiredTier: requiredTier,
         requiredTotalTier: requiredTotalTier,
         deficit: deficit,
+        power: power,
         availability: 0 < legacyDeficit ? "legacy" : "active",
         materiallyLegacy: !!materiallyLegacy,
         weight: weight
@@ -3849,8 +3858,9 @@ var WorkstationService = {};
       categoryStatus: categoryStatus,
       deficitScore: deficitScore,
       legacyScore: legacyScore,
+      powerScore: powerScore,
       worstCategory: worstCategory,
-      modifiers: getProjectModifiers(deficitScore, legacyScore)
+      modifiers: getProjectModifiers(deficitScore, legacyScore, powerScore)
     }
   }
 

@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
-describe('Project Hardware Requirement và soft penalty Workstation', () => {
+describe('Project Hardware Requirement và buff Workstation', () => {
   it('tính requirement từ game size và selected features theo tier rõ ràng', () => {
     const ctx = loadWorkstationServiceRuntime();
 
@@ -59,6 +59,8 @@ describe('Project Hardware Requirement và soft penalty Workstation', () => {
     expect(weak.currentFeature.d).toBeLessThan(strong.currentFeature.d);
     expect(weak.currentFeature.t).toBeLessThan(strong.currentFeature.t);
     expect(weak.currentFeature.r).toBeLessThan(strong.currentFeature.r);
+    expect(strong.getWorkstationProjectStatus({ id: 'Graphic', type: 'focus' }).modifiers.outputFactor).toBeGreaterThan(1);
+    expect(strong.getWorkstationProjectStatus({ id: 'Graphic', type: 'focus' }).modifiers.researchFactor).toBeGreaterThan(1);
 
     weak.currentFeature = createProgressFeature();
     strong.currentFeature = createProgressFeature();
@@ -69,7 +71,32 @@ describe('Project Hardware Requirement và soft penalty Workstation', () => {
     strong._doWork(500);
 
     expect(weak.currentFeature.progress).toBeLessThan(strong.currentFeature.progress);
-    expect(strong.currentFeature.progress).toBeCloseTo(0.5, 5);
+    expect(strong.currentFeature.progress).toBeGreaterThan(0.5);
+  });
+
+  it('máy tier cao hơn tiếp tục tăng buff thay vì bị chặn ở mức đủ chuẩn', () => {
+    const ctx = loadCharacterRuntime();
+    const company = createProjectCompany(ctx, {
+      weakSlots: [],
+      strongSlots: [1],
+      game: createLarge3DGame(),
+    });
+    company.workstations[2] = ctx.WorkstationService.createWorkstation(2, 'modern-studio-chassis', null, true);
+    fillModernWorkstationParts(company.workstations[2]);
+    company.staff.push({ id: 3, slot: 2, name: 'Dev cực mạnh' });
+    ctx.GameManager.company = company;
+    ctx.GameManager.currentFeature = { id: 'Graphic', type: 'focus', duration: 1000, progress: 0 };
+
+    const strong = createCharacter(ctx, { id: 2, slot: 1, name: 'Dev mạnh' });
+    const strongest = createCharacter(ctx, { id: 3, slot: 2, name: 'Dev cực mạnh' });
+    const strongStatus = strong.getWorkstationProjectStatus({ id: 'Graphic', type: 'focus' });
+    const strongestStatus = strongest.getWorkstationProjectStatus({ id: 'Graphic', type: 'focus' });
+
+    expect(strongStatus.powerScore).toBeGreaterThan(0);
+    expect(strongestStatus.powerScore).toBeGreaterThan(strongStatus.powerScore);
+    expect(strongestStatus.modifiers.speedFactor).toBeGreaterThan(strongStatus.modifiers.speedFactor);
+    expect(strongestStatus.modifiers.outputFactor).toBeGreaterThan(strongStatus.modifiers.outputFactor);
+    expect(strongestStatus.modifiers.researchFactor).toBeGreaterThan(strongStatus.modifiers.researchFactor);
   });
 
   it('bug pressure tăng vì Workstation yếu hoặc legacy outdated nhưng skill vẫn còn tác dụng', () => {
@@ -279,6 +306,15 @@ function fillStrongWorkstationParts(workstation) {
     ram: ['ram-4gb-ddr3-1333', 'ram-4gb-ddr3-1333', 'ram-4gb-ddr3-1333'],
     gpu: ['gpu-geforce-gtx-680', 'gpu-geforce-gtx-680'],
     storage: ['storage-512gb-ssd', 'storage-512gb-ssd'],
+  };
+}
+
+function fillModernWorkstationParts(workstation) {
+  workstation.parts = {
+    cpu: ['cpu-ryzen-9-5900x', 'cpu-ryzen-9-5900x'],
+    ram: ['ram-32gb-ddr4-3600', 'ram-32gb-ddr4-3600', 'ram-32gb-ddr4-3600', 'ram-32gb-ddr4-3600'],
+    gpu: ['gpu-geforce-rtx-3080', 'gpu-geforce-rtx-3080', 'gpu-geforce-rtx-3080'],
+    storage: ['storage-4tb-nvme', 'storage-4tb-nvme', 'storage-4tb-nvme'],
   };
 }
 
