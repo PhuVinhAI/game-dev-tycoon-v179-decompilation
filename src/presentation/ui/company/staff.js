@@ -120,8 +120,8 @@
   }
   function createWorkstationPresetItem(preset) {
     var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
-      name = $('<div class="workstationPresetName"></div>').text(preset.name),
-      description = $('<div class="workstationPresetDescription"></div>').text(preset.description || ""),
+    name = $('<div class="workstationPresetName"></div>').text(preset.name.localize()),
+    description = $('<div class="workstationPresetDescription"></div>').text((preset.description || "").localize()),
       status = $('<div class="workstationPresetStatus"></div>').text(WorkstationService.getAvailabilityLabel(GameManager.company, preset, !1)),
       cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
     item.addClass("workstationStatusActive");
@@ -200,7 +200,7 @@
     item.addClass("workstationStatus" + ("discontinued" === status.status ? "Discontinued" : "Active"));
     icon.attr("src", WorkstationService.getCategoryIcon(category));
     title.text(WorkstationService.getCategoryLabel(category));
-    current.text(currentPart ? currentPart.name : "");
+    current.text(currentPart ? currentPart.name.localize() : "");
     header.append(icon);
     header.append(title);
     header.append(current);
@@ -213,7 +213,7 @@
   }
   function createWorkstationUpgradeItem(category, currentPart, part) {
     var item = $('<div class="selectableGameFeatureItem workstationUpgradeItem"></div>'),
-      name = $('<div class="workstationUpgradeName"></div>').text(part.name),
+      name = $('<div class="workstationUpgradeName"></div>').text(part.name.localize()),
       cost = $('<div class="workstationUpgradeCost"></div>').text(UI.getShortNumberString(part.cost || 0)),
       resale = $('<div class="workstationUpgradeResale"></div>').text("Resale {0}".localize().format(UI.getShortNumberString(WorkstationService.getPartResaleValue(currentPart)))),
       net = $('<div class="workstationUpgradeNet"></div>').text("Net {0}".localize().format(UI.getShortNumberString(Math.max(0, (part.cost || 0) - WorkstationService.getPartResaleValue(currentPart)))));

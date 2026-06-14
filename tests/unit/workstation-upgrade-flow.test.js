@@ -120,10 +120,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
       './images/workstation/icon_storage.svg',
     ]);
     expect(dom.findAll('.workstationCurrentPart').map((entry) => entry.textValue)).toEqual([
-      'CPU cơ bản',
-      'RAM cơ bản',
-      'GPU cơ bản',
-      'Lưu trữ cơ bản',
+      'Basic CPU',
+      'Basic RAM',
+      'Basic GPU',
+      'Basic Storage',
     ]);
 
     const cpuUpgrade = dom.findAll('.workstationUpgradeItem')[0];

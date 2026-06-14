@@ -2881,7 +2881,7 @@ var WorkstationService = {};
   // Tier/cost/maintenance dưới đây là stat gameplay để cân bằng tiến trình studio,
   // không phải benchmark phần cứng thật tuyệt đối.
   var PARTS = [
-      { id: "cpu-basic-1", category: "cpu", name: "CPU cơ bản", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
+      { id: "cpu-basic-1", category: "cpu", name: "Basic CPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
       { id: "cpu-486dx-66", category: "cpu", name: "Intel 486DX-66", tier: 2, cost: 6E4, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
       { id: "cpu-pentium-100", category: "cpu", name: "Intel Pentium 100", tier: 3, cost: 11E4, maintenance: 3E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
       { id: "cpu-pentium-ii-300", category: "cpu", name: "Intel Pentium II 300", tier: 4, cost: 2E5, maintenance: 5E3, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
@@ -2894,7 +2894,7 @@ var WorkstationService = {};
       { id: "cpu-core-i7-9700k", category: "cpu", name: "Intel Core i7-9700K", tier: 11, cost: 32E5, maintenance: 36E3, release: date(20, 8, 1), discontinue: date(27, 1, 1), important: !0 },
       { id: "cpu-ryzen-9-5900x", category: "cpu", name: "AMD Ryzen 9 5900X", tier: 12, cost: 45E5, maintenance: 48E3, release: date(24, 2, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "ram-basic-1", category: "ram", name: "RAM cơ bản", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
+      { id: "ram-basic-1", category: "ram", name: "Basic RAM", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
       { id: "ram-8mb-fastpage", category: "ram", name: "8 MB Fast Page RAM", tier: 2, cost: 4E4, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
       { id: "ram-32mb-edo", category: "ram", name: "32 MB EDO RAM", tier: 3, cost: 9E4, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
       { id: "ram-128mb-sdram", category: "ram", name: "128 MB SDRAM", tier: 4, cost: 16E4, maintenance: 4E3, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
@@ -2907,7 +2907,7 @@ var WorkstationService = {};
       { id: "ram-16gb-ddr4-2666", category: "ram", name: "16 GB DDR4-2666", tier: 11, cost: 23E5, maintenance: 28E3, release: date(21, 1, 1), discontinue: date(29, 1, 1), important: !0 },
       { id: "ram-32gb-ddr4-3600", category: "ram", name: "32 GB DDR4-3600", tier: 12, cost: 34E5, maintenance: 38E3, release: date(25, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "gpu-basic-1", category: "gpu", name: "GPU cơ bản", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
+      { id: "gpu-basic-1", category: "gpu", name: "Basic GPU", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
       { id: "gpu-svga-1mb", category: "gpu", name: "SVGA 1 MB", tier: 2, cost: 5E4, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
       { id: "gpu-voodoo-1", category: "gpu", name: "3dfx Voodoo Graphics", tier: 3, cost: 12E4, maintenance: 3E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
       { id: "gpu-geforce-256", category: "gpu", name: "GeForce 256", tier: 4, cost: 22E4, maintenance: 5E3, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
@@ -2920,7 +2920,7 @@ var WorkstationService = {};
       { id: "gpu-radeon-rx-6800-xt", category: "gpu", name: "Radeon RX 6800 XT", tier: 11, cost: 37E5, maintenance: 44E3, release: date(25, 1, 1), discontinue: date(32, 1, 1), important: !0 },
       { id: "gpu-geforce-rtx-3080", category: "gpu", name: "GeForce RTX 3080", tier: 12, cost: 52E5, maintenance: 58E3, release: date(27, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 },
 
-      { id: "storage-basic-1", category: "storage", name: "Lưu trữ cơ bản", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
+      { id: "storage-basic-1", category: "storage", name: "Basic Storage", tier: 1, cost: 0, maintenance: 0, release: CATALOG_START_DATE, discontinue: date(4, 1, 1) },
       { id: "storage-540mb-hdd", category: "storage", name: "540 MB HDD", tier: 2, cost: 35E3, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
       { id: "storage-2gb-hdd", category: "storage", name: "2 GB HDD", tier: 3, cost: 8E4, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
       { id: "storage-20gb-ide", category: "storage", name: "20 GB IDE HDD", tier: 4, cost: 15E4, maintenance: 3E3, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
@@ -2934,15 +2934,15 @@ var WorkstationService = {};
       { id: "storage-4tb-nvme", category: "storage", name: "4 TB NVMe SSD", tier: 12, cost: 39E5, maintenance: 42E3, release: date(29, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ],
     PRESETS = [
-      { id: DEFAULT_PRESET_ID, name: "Máy văn phòng cơ bản", description: "Máy cơ bản để mở một vị trí làm việc mới.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 500, release: CATALOG_START_DATE, discontinue: date(3, 1, 1), important: !0 },
-      { id: "balanced-office-pc", name: "Máy văn phòng cân bằng", description: "Cấu hình ổn định cho nhân viên mới.", parts: { cpu: "cpu-486dx-66", ram: "ram-8mb-fastpage", gpu: "gpu-svga-1mb", storage: "storage-540mb-hdd" }, tier: 2, cost: 16E4, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
-      { id: "pro-office-pc", name: "Máy trạm mạnh", description: "Máy khởi điểm tốt hơn cho studio đang phát triển.", parts: { cpu: "cpu-pentium-100", ram: "ram-32mb-edo", gpu: "gpu-voodoo-1", storage: "storage-2gb-hdd" }, tier: 3, cost: 3E5, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
-      { id: "accelerated-3d-workstation", name: "Máy trạm tăng tốc 3D", description: "Cấu hình đầu tiên phù hợp với pipeline 3D nghiêm túc.", parts: { cpu: "cpu-pentium-ii-300", ram: "ram-128mb-sdram", gpu: "gpu-geforce-256", storage: "storage-20gb-ide" }, tier: 4, cost: 58E4, maintenance: 35E2, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
-      { id: "internet-era-workstation", name: "Máy trạm thời Internet", description: "Cấu hình cân bằng cho đội làm game và engine lớn hơn.", parts: { cpu: "cpu-athlon-1ghz", ram: "ram-256mb-pc100", gpu: "gpu-radeon-9700-pro", storage: "storage-80gb-ide" }, tier: 5, cost: 85E4, maintenance: 5E3, release: date(6, 1, 1), discontinue: date(10, 1, 1), important: !0 },
-      { id: "dual-core-dev-rig", name: "Máy trạm dual-core", description: "Máy trạm cho sản xuất nội dung và research song song.", parts: { cpu: "cpu-athlon-64-x2", ram: "ram-1gb-ddr2-533", gpu: "gpu-geforce-6800-ultra", storage: "storage-250gb-sata" }, tier: 6, cost: 14E5, maintenance: 8E3, release: date(10, 1, 1), discontinue: date(15, 1, 1), important: !0 },
-      { id: "hd-content-workstation", name: "Máy trạm nội dung HD", description: "Cấu hình mạnh cho dự án hình ảnh nặng và game quy mô lớn.", parts: { cpu: "cpu-core-2-duo-e6600", ram: "ram-4gb-ddr3-1333", gpu: "gpu-radeon-hd-5870", storage: "storage-120gb-ssd" }, tier: 7, cost: 22E5, maintenance: 12E3, release: date(15, 1, 1), discontinue: date(20, 1, 1), important: !0 },
-      { id: "indie-pro-workstation", name: "Máy trạm indie pro", description: "Máy trạm SSD nhanh cho đội nhiều feature và đa nền tảng.", parts: { cpu: "cpu-core-i7-920", ram: "ram-8gb-ddr3-1600", gpu: "gpu-geforce-gtx-680", storage: "storage-512gb-ssd" }, tier: 8, cost: 32E5, maintenance: 18E3, release: date(18, 4, 1), discontinue: date(25, 1, 1), important: !0 },
-      { id: "modern-studio-workstation", name: "Máy trạm studio hiện đại", description: "Cấu hình cuối timeline cho studio nhiều nhân sự và dự án AAA.", parts: { cpu: "cpu-ryzen-9-5900x", ram: "ram-32gb-ddr4-3600", gpu: "gpu-radeon-rx-6800-xt", storage: "storage-2tb-nvme" }, tier: 9, cost: 5E6, maintenance: 26E3, release: date(25, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
+      { id: DEFAULT_PRESET_ID, name: "Basic Office PC", description: "A basic machine to open a new workspace.", parts: DEFAULT_PARTS, tier: 1, cost: 5E4, maintenance: 500, release: CATALOG_START_DATE, discontinue: date(3, 1, 1), important: !0 },
+      { id: "balanced-office-pc", name: "Balanced Office PC", description: "A stable configuration for new staff.", parts: { cpu: "cpu-486dx-66", ram: "ram-8mb-fastpage", gpu: "gpu-svga-1mb", storage: "storage-540mb-hdd" }, tier: 2, cost: 16E4, maintenance: 1E3, release: CATALOG_START_DATE, discontinue: date(4, 1, 1), important: !0 },
+      { id: "pro-office-pc", name: "Powerful Workstation", description: "A better starting machine for a growing studio.", parts: { cpu: "cpu-pentium-100", ram: "ram-32mb-edo", gpu: "gpu-voodoo-1", storage: "storage-2gb-hdd" }, tier: 3, cost: 3E5, maintenance: 2E3, release: CATALOG_START_DATE, discontinue: date(5, 1, 1), important: !0 },
+      { id: "accelerated-3d-workstation", name: "3D Accelerated Workstation", description: "The first configuration suitable for a serious 3D pipeline.", parts: { cpu: "cpu-pentium-ii-300", ram: "ram-128mb-sdram", gpu: "gpu-geforce-256", storage: "storage-20gb-ide" }, tier: 4, cost: 58E4, maintenance: 35E2, release: date(2, 7, 1), discontinue: date(7, 1, 1), important: !0 },
+      { id: "internet-era-workstation", name: "Internet Era Workstation", description: "A balanced configuration for a game development team and larger engines.", parts: { cpu: "cpu-athlon-1ghz", ram: "ram-256mb-pc100", gpu: "gpu-radeon-9700-pro", storage: "storage-80gb-ide" }, tier: 5, cost: 85E4, maintenance: 5E3, release: date(6, 1, 1), discontinue: date(10, 1, 1), important: !0 },
+      { id: "dual-core-dev-rig", name: "Dual-Core Dev Rig", description: "A workstation for content production and parallel research.", parts: { cpu: "cpu-athlon-64-x2", ram: "ram-1gb-ddr2-533", gpu: "gpu-geforce-6800-ultra", storage: "storage-250gb-sata" }, tier: 6, cost: 14E5, maintenance: 8E3, release: date(10, 1, 1), discontinue: date(15, 1, 1), important: !0 },
+      { id: "hd-content-workstation", name: "HD Content Workstation", description: "A powerful configuration for heavy graphics projects and large-scale games.", parts: { cpu: "cpu-core-2-duo-e6600", ram: "ram-4gb-ddr3-1333", gpu: "gpu-radeon-hd-5870", storage: "storage-120gb-ssd" }, tier: 7, cost: 22E5, maintenance: 12E3, release: date(15, 1, 1), discontinue: date(20, 1, 1), important: !0 },
+      { id: "indie-pro-workstation", name: "Indie Pro Workstation", description: "A fast SSD workstation for teams with many features and multi-platform targets.", parts: { cpu: "cpu-core-i7-920", ram: "ram-8gb-ddr3-1600", gpu: "gpu-geforce-gtx-680", storage: "storage-512gb-ssd" }, tier: 8, cost: 32E5, maintenance: 18E3, release: date(18, 4, 1), discontinue: date(25, 1, 1), important: !0 },
+      { id: "modern-studio-workstation", name: "Modern Studio Workstation", description: "An end-of-timeline configuration for studios with many staff and AAA projects.", parts: { cpu: "cpu-ryzen-9-5900x", ram: "ram-32gb-ddr4-3600", gpu: "gpu-radeon-rx-6800-xt", storage: "storage-2tb-nvme" }, tier: 9, cost: 5E6, maintenance: 26E3, release: date(25, 1, 1), discontinue: FAR_FUTURE_DATE, important: !0 }
     ];
 
   WorkstationService.DEFAULT_PRESET_ID = DEFAULT_PRESET_ID;
@@ -3393,7 +3393,7 @@ var WorkstationService = {};
   WorkstationService.upgradePart = function(company, slot, category, partId) {
     var result = WorkstationService.canUpgradePart(company, slot, category, partId);
     if (!result.ok) return result;
-    company.adjustCash(-result.netCost, "Workstation upgrade".localize("cash log") + ": " + result.newPart.name);
+    company.adjustCash(-result.netCost, "Workstation upgrade".localize("cash log") + ": " + result.newPart.name.localize());
     result.workstation.parts[category] = result.newPart.id;
     return result
   };
@@ -14133,8 +14133,8 @@ var UI = {};
   }
   function createWorkstationPresetItem(preset) {
     var item = $('<div class="selectableGameFeatureItem workstationPresetItem"></div>'),
-      name = $('<div class="workstationPresetName"></div>').text(preset.name),
-      description = $('<div class="workstationPresetDescription"></div>').text(preset.description || ""),
+    name = $('<div class="workstationPresetName"></div>').text(preset.name.localize()),
+    description = $('<div class="workstationPresetDescription"></div>').text((preset.description || "").localize()),
       status = $('<div class="workstationPresetStatus"></div>').text(WorkstationService.getAvailabilityLabel(GameManager.company, preset, !1)),
       cost = $('<div class="workstationPresetCost"></div>').text(UI.getShortNumberString(preset.cost));
     item.addClass("workstationStatusActive");
@@ -14213,7 +14213,7 @@ var UI = {};
     item.addClass("workstationStatus" + ("discontinued" === status.status ? "Discontinued" : "Active"));
     icon.attr("src", WorkstationService.getCategoryIcon(category));
     title.text(WorkstationService.getCategoryLabel(category));
-    current.text(currentPart ? currentPart.name : "");
+    current.text(currentPart ? currentPart.name.localize() : "");
     header.append(icon);
     header.append(title);
     header.append(current);
@@ -14226,7 +14226,7 @@ var UI = {};
   }
   function createWorkstationUpgradeItem(category, currentPart, part) {
     var item = $('<div class="selectableGameFeatureItem workstationUpgradeItem"></div>'),
-      name = $('<div class="workstationUpgradeName"></div>').text(part.name),
+      name = $('<div class="workstationUpgradeName"></div>').text(part.name.localize()),
       cost = $('<div class="workstationUpgradeCost"></div>').text(UI.getShortNumberString(part.cost || 0)),
       resale = $('<div class="workstationUpgradeResale"></div>').text("Resale {0}".localize().format(UI.getShortNumberString(WorkstationService.getPartResaleValue(currentPart)))),
       net = $('<div class="workstationUpgradeNet"></div>').text("Net {0}".localize().format(UI.getShortNumberString(Math.max(0, (part.cost || 0) - WorkstationService.getPartResaleValue(currentPart)))));

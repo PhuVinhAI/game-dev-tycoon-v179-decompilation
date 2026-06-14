@@ -7624,6 +7624,210 @@ Languages["vi"] = {
     {
       "value": "Store Error",
       "translation": "Lỗi Cửa hàng"
+    },
+    {
+      "value": "Buy Workstation",
+      "translation": "Mua máy trạm"
+    },
+    {
+      "value": "Buy",
+      "translation": "Mua"
+    },
+    {
+      "value": "Workstation",
+      "translation": "Máy trạm"
+    },
+    {
+      "value": "Workstation...",
+      "translation": "Máy trạm..."
+    },
+    {
+      "value": "Upgrade",
+      "translation": "Nâng cấp"
+    },
+    {
+      "value": "Upgraded",
+      "translation": "Đã nâng cấp"
+    },
+    {
+      "value": "Sell",
+      "translation": "Bán"
+    },
+    {
+      "value": "Slot {0}",
+      "translation": "Vị trí {0}"
+    },
+    {
+      "value": "No Workstation installed.",
+      "translation": "Chưa lắp máy trạm."
+    },
+    {
+      "value": "Expected maintenance: {0} per month",
+      "translation": "Bảo trì dự kiến: {0}/tháng"
+    },
+    {
+      "value": "No upgrades available",
+      "translation": "Không có nâng cấp khả dụng"
+    },
+    {
+      "value": "Resale {0}",
+      "translation": "Bán lại {0}"
+    },
+    {
+      "value": "Net {0}",
+      "translation": "Chênh lệch {0}"
+    },
+    {
+      "value": "Select an upgrade",
+      "translation": "Chọn linh kiện nâng cấp"
+    },
+    {
+      "value": "New: {0} | Resale: {1} | Net: {2}",
+      "translation": "Mới: {0} | Bán lại: {1} | Chênh lệch: {2}"
+    },
+    {
+      "value": "Active",
+      "translation": "Đang bán"
+    },
+    {
+      "value": "Discontinued",
+      "translation": "Ngừng bán"
+    },
+    {
+      "value": "Unreleased",
+      "translation": "Chưa ra mắt"
+    },
+    {
+      "value": "Discontinued · Legacy installed",
+      "translation": "Ngừng bán · Đã lắp cũ"
+    },
+    {
+      "value": "Workstation maintenance",
+      "translation": "Bảo trì máy trạm"
+    },
+    {
+      "value": "Workstation resale",
+      "translation": "Bán lại máy trạm"
+    },
+    {
+      "value": "Workstation upgrade",
+      "translation": "Nâng cấp máy trạm"
+    },
+    {
+      "value": "hardware",
+      "translation": "phần cứng"
+    },
+    {
+      "value": "Project hardware risk: {0}'s Workstation is below the {1} requirement.",
+      "translation": "Rủi ro phần cứng dự án: Máy trạm của {0} thấp hơn yêu cầu {1}."
+    },
+    {
+      "value": "Hardware News",
+      "translation": "Tin phần cứng"
+    },
+    {
+      "value": "A new workstation hardware generation is now available: {0}. Check the Workstation shop for upgrade options.",
+      "translation": "Thế hệ phần cứng máy trạm mới đã có: {0}. Hãy kiểm tra cửa hàng máy trạm để nâng cấp."
+    },
+    {
+      "value": "New workstation hardware is now available: {0}. Check the Workstation shop for upgrade options.",
+      "translation": "Phần cứng máy trạm mới đã có: {0}. Hãy kiểm tra cửa hàng máy trạm để nâng cấp."
+    },
+    {
+      "value": "{0} will leave the Workstation shop in two months. Installed legacy hardware will keep working, but it will no longer be sold.",
+      "translation": "{0} sẽ rời khỏi cửa hàng máy trạm trong hai tháng tới. Phần cứng đã lắp vẫn hoạt động, nhưng sẽ không còn được bán."
+    },
+    {
+      "value": "Several important workstation options will leave the shop in two months: {0}. Installed legacy hardware will keep working, but they will no longer be sold.",
+      "translation": "Một số lựa chọn máy trạm quan trọng sẽ rời khỏi cửa hàng trong hai tháng tới: {0}. Phần cứng đã lắp vẫn hoạt động, nhưng sẽ không còn được bán."
+    },
+    {
+      "value": "Basic CPU",
+      "translation": "CPU cơ bản"
+    },
+    {
+      "value": "Basic RAM",
+      "translation": "RAM cơ bản"
+    },
+    {
+      "value": "Basic GPU",
+      "translation": "GPU cơ bản"
+    },
+    {
+      "value": "Basic Storage",
+      "translation": "Lưu trữ cơ bản"
+    },
+    {
+      "value": "Basic Office PC",
+      "translation": "Máy văn phòng cơ bản"
+    },
+    {
+      "value": "A basic machine to open a new workspace.",
+      "translation": "Máy cơ bản để mở một vị trí làm việc mới."
+    },
+    {
+      "value": "Balanced Office PC",
+      "translation": "Máy văn phòng cân bằng"
+    },
+    {
+      "value": "A stable configuration for new staff.",
+      "translation": "Cấu hình ổn định cho nhân viên mới."
+    },
+    {
+      "value": "Powerful Workstation",
+      "translation": "Máy trạm mạnh"
+    },
+    {
+      "value": "A better starting machine for a growing studio.",
+      "translation": "Máy khởi điểm tốt hơn cho studio đang phát triển."
+    },
+    {
+      "value": "3D Accelerated Workstation",
+      "translation": "Máy trạm tăng tốc 3D"
+    },
+    {
+      "value": "The first configuration suitable for a serious 3D pipeline.",
+      "translation": "Cấu hình đầu tiên phù hợp với pipeline 3D nghiêm túc."
+    },
+    {
+      "value": "Internet Era Workstation",
+      "translation": "Máy trạm thời Internet"
+    },
+    {
+      "value": "A balanced configuration for a game development team and larger engines.",
+      "translation": "Cấu hình cân bằng cho đội làm game và engine lớn hơn."
+    },
+    {
+      "value": "Dual-Core Dev Rig",
+      "translation": "Máy trạm dual-core"
+    },
+    {
+      "value": "A workstation for content production and parallel research.",
+      "translation": "Máy trạm cho sản xuất nội dung và research song song."
+    },
+    {
+      "value": "HD Content Workstation",
+      "translation": "Máy trạm nội dung HD"
+    },
+    {
+      "value": "A powerful configuration for heavy graphics projects and large-scale games.",
+      "translation": "Cấu hình mạnh cho dự án hình ảnh nặng và game quy mô lớn."
+    },
+    {
+      "value": "Indie Pro Workstation",
+      "translation": "Máy trạm indie pro"
+    },
+    {
+      "value": "A fast SSD workstation for teams with many features and multi-platform targets.",
+      "translation": "Máy trạm SSD nhanh cho đội nhiều feature và đa nền tảng."
+    },
+    {
+      "value": "Modern Studio Workstation",
+      "translation": "Máy trạm studio hiện đại"
+    },
+    {
+      "value": "An end-of-timeline configuration for studios with many staff and AAA projects.",
+      "translation": "Cấu hình cuối timeline cho studio nhiều nhân sự và dự án AAA."
     }
   ]
 };
