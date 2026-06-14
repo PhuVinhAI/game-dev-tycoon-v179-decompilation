@@ -23,7 +23,7 @@ Lát cắt này chưa cần timeline discontinue đầy đủ ngoài việc dùn
 - [x] Upgrade thành công trừ đúng net cost, ghi cash log hợp lý và thay đúng part trong Workstation.
 - [x] Part cũ được auto-resell, không tạo loose part inventory.
 - [x] Save/load sau upgrade giữ đúng part mới.
-- [x] UI dùng icon tĩnh cho category part và không phụ thuộc TAG_Mod hay runtime Lucide.
+- [x] UI dùng icon tĩnh cho category part và không phụ thuộc bất kỳ mod nào hay runtime Lucide.
 - [x] Có test cho upgrade từng category, net cost, thiếu tiền, resale và save/load.
 - [x] Có smoke test UI cho Workstation detail và upgrade thành công/thất bại.
 
@@ -33,7 +33,7 @@ Lát cắt này chưa cần timeline discontinue đầy đủ ngoài việc dùn
 
 ## Implementation notes
 
-Hoàn tất luồng xem và nâng cấp linh kiện Workstation: service có catalog part theo CPU/RAM/GPU/Storage, lọc danh sách nâng cấp hợp lệ, tính resale part cũ theo hệ số 50%, tính net cost, chặn thiếu tiền/sai category/downgrade/same part và tự thay part sau khi trừ tiền. UI Workstation detail hiển thị 4 category, part đang gắn, danh sách nâng cấp, giá part mới, resale và net cost; khi thiếu tiền nhãn chi phí chuyển đỏ và nút OK bị lắc. Slot có Workstation vẫn giữ nút tuyển nhân viên chính, thêm nút icon phụ để mở detail; nhân viên có Workstation cũng có mục context menu để mở detail. Icon là SVG tĩnh copy từ `lucide-static` trong `node_modules` vào core asset, runtime không load Lucide framework và không phụ thuộc TAG_Mod.
+Hoàn tất luồng xem và nâng cấp linh kiện Workstation: service có catalog part theo CPU/RAM/GPU/Storage, lọc danh sách nâng cấp hợp lệ, tính resale part cũ theo hệ số 50%, tính net cost, chặn thiếu tiền/sai category/downgrade/same part và tự thay part sau khi trừ tiền. UI Workstation detail hiển thị 4 category, part đang gắn, danh sách nâng cấp, giá part mới, resale và net cost; khi thiếu tiền nhãn chi phí chuyển đỏ và nút OK bị lắc. Slot có Workstation vẫn giữ nút tuyển nhân viên chính, thêm nút icon phụ để mở detail; nhân viên có Workstation cũng có mục context menu để mở detail. Icon là SVG tĩnh copy từ `lucide-static` trong `node_modules` vào core asset, runtime không load Lucide framework và không phụ thuộc bất kỳ mod nào.
 
 Files created:
 

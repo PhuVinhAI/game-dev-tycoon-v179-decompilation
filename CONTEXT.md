@@ -120,13 +120,13 @@ _Tránh_: Platform shop, lab project menu
 Luồng mở UI Workstation từ slot trống trong văn phòng hoặc từ nhân viên/PC hiện có; vertical slice đầu chưa cần mục menu chính riêng cho Cửa hàng linh kiện.
 _Tránh_: main-menu-only shop, hidden staff-list-only flow
 
-**TAG_Mod-style Workstation Core UI**:
-UI Workstation là UI core duy nhất và dùng visual language của TAG_Mod ngay từ đầu, nhưng được triển khai bằng CSS/class/asset riêng trong core. TAG_Mod không phải dependency của gameplay Workstation và chỉ cần chỉnh khi override hiện có làm vỡ hoặc che sai UI Workstation.
-_Tránh_: two-track placeholder/skin UI, mod-loader-dependent core UI, tagMod namespace coupling
+**Core Workstation UI**:
+UI Workstation là UI core duy nhất và dùng hệ UI có sẵn của core; UI này không phụ thuộc mod loader, trạng thái bật/tắt mod hoặc bất kỳ asset/runtime nào từ mod.
+_Tránh_: two-track placeholder/skin UI, mod-dependent core UI, external mod UI style
 
 **Core Workstation Icons**:
-Icon Workstation dùng SVG tĩnh nằm trong core, ưu tiên copy từ Lucide vào thư mục asset core; không load Lucide framework/runtime và không lấy icon trực tiếp từ TAG_Mod.
-_Tránh_: React/Vue Lucide runtime, node_modules runtime path, TAG_Mod icon dependency
+Icon Workstation dùng SVG tĩnh nằm trong core, ưu tiên copy từ Lucide vào thư mục asset core; không load Lucide framework/runtime và không lấy icon trực tiếp từ mod.
+_Tránh_: React/Vue Lucide runtime, node_modules runtime path, mod icon dependency
 
 ## Flagged Ambiguities
 

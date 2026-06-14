@@ -9,7 +9,7 @@ Feature slug: workstation-system
 
 Người chơi muốn Game Dev Tycoon đi rõ hơn theo hướng studio công nghệ, không chỉ là vòng lặp làm game và thuê nhân viên. Hiện tại máy tính trong văn phòng chủ yếu là hình ảnh nền của slot nhân viên, nên việc studio lớn dần chưa tạo cảm giác phải đầu tư hạ tầng thật sự.
 
-Người chơi muốn mua máy trạm trước, rồi mới dùng máy đó để mở vị trí tuyển nhân viên. Sau đó người chơi có thể nâng CPU, RAM, GPU và Storage của từng máy để tăng hiệu quả làm việc, đáp ứng dự án lớn hơn, và tránh bị lỗi thời theo timeline công nghệ. Hệ thống này phải là core gameplay, không phải mod phụ, và UI phải ăn theo visual language của TAG_Mod nhưng không phụ thuộc vào TAG_Mod.
+Người chơi muốn mua máy trạm trước, rồi mới dùng máy đó để mở vị trí tuyển nhân viên. Sau đó người chơi có thể nâng CPU, RAM, GPU và Storage của từng máy để tăng hiệu quả làm việc, đáp ứng dự án lớn hơn, và tránh bị lỗi thời theo timeline công nghệ. Hệ thống này phải là core gameplay, không phải mod phụ, và UI phải dùng hệ UI có sẵn của core, không phụ thuộc bất kỳ mod nào.
 
 ## Solution
 
@@ -19,7 +19,7 @@ Workstation tác động đến phát triển game, tạo engine và research b�
 
 Cửa hàng linh kiện chỉ bán HardwarePart đang active theo Hardware Timeline. Linh kiện đã discontinued biến khỏi shop giống platform rời thị trường, nhưng Workstation đang dùng linh kiện đó vẫn load và vẫn chạy được. Nếu linh kiện cũ không còn phù hợp requirement hiện đại, penalty phải mạnh hơn để người chơi có động lực nâng cấp.
 
-UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG tĩnh copy vào core từ Lucide cho các biểu tượng như CPU, RAM, GPU, Storage, Workstation, upgrade, sell và warning. Không load Lucide runtime/framework, không lấy icon từ TAG_Mod, và TAG_Mod chỉ cần chỉnh nếu override hiện có làm hỏng UI Workstation.
+UI Workstation là UI core duy nhất. Nó dùng hệ UI có sẵn của core, dùng SVG tĩnh copy vào core từ Lucide cho các biểu tượng như CPU, RAM, GPU, Storage, Workstation, upgrade, sell và warning. Không load Lucide runtime/framework, không lấy icon từ mod, và không phụ thuộc bất kỳ mod nào.
 
 ## User Stories
 
@@ -71,7 +71,7 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 46. As a player, I want old saves to receive default Workstations without cash cost, so that existing playthroughs can continue.
 47. As a player, I want existing staff in old saves to receive valid Workstations, so that every active staff member has a machine after migration.
 48. As a player, I want Workstations stored by slot rather than by Character, so that firing, hiring and office layout stay predictable.
-49. As a player, I want the UI to look like it belongs with the richer TAG_Mod-style interface, so that the new core feature does not feel visually bolted on.
+49. As a player, I want the UI to look like it belongs with the core interface, so that the new core feature does not feel visually bolted on.
 50. As a player, I want hardware icons to be clear even without part images, so that CPU/RAM/GPU/Storage are readable at a glance.
 51. As a player, I want real hardware-style names for local play, so that the timeline feels like a recognizable technology era.
 52. As a player, I do not need every model to have a unique image, so that the MVP can ship using icons and text instead of a large asset hunt.
@@ -80,7 +80,7 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 55. As a maintainer, I want a catalog around 40-50 HardwarePart and 8-10 WorkstationPreset, so that the first slice is big enough to balance but not exhaustive.
 56. As a maintainer, I want the catalog stats to be gameplay-balanced rather than benchmark-accurate, so that real names do not force fragile real-world simulation.
 57. As a maintainer, I want the UI entry to come from office slots and existing staff/PC surfaces, so that the player discovers the system in the hiring workflow.
-58. As a maintainer, I want TAG_Mod only touched if it breaks the new core UI, so that the gameplay feature stays independent.
+58. As a maintainer, I want the Workstation UI to avoid any mod dependency, so that the gameplay feature stays independent.
 
 ## Implementation Decisions
 
@@ -138,10 +138,10 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 - Hardware Timeline News should announce new generations and upcoming discontinue events in a simple way.
 - UI Workstation entry should be available from empty office slots and from existing staff/player Workstation surfaces.
 - The MVP does not need a separate main menu item for the Cửa hàng linh kiện.
-- UI is a single core UI with TAG_Mod-style visual language. Do not build a vanilla placeholder UI plus later skin path.
+- UI is a single core UI using the existing core UI system. Do not build a vanilla placeholder UI plus later skin path.
 - Lucide is used only as a source for static SVG icons copied into core assets. Do not load Lucide as a runtime framework.
 - Core Workstation Icons should cover at least Workstation/PC, CPU, RAM, GPU, Storage, upgrade, sell, warning and confirm/cancel actions.
-- TAG_Mod is not a dependency of the Workstation feature. Modify TAG_Mod only if existing overrides break or hide Workstation UI.
+- Workstation UI must not depend on any mod, mod loader state, mod globals or mod assets.
 - Runtime code must follow the existing legacy global script style: namespace/global functions, `var`, IIFE patterns where appropriate, and current load order conventions.
 - Do not introduce ESM, runtime imports/exports, modern framework dependencies or runtime paths into `node_modules`.
 - Prefer deep, testable modules with small public interfaces:
@@ -150,7 +150,7 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
   - Workstation effect module: owns requirement calculation, per-staff comparison, speed/output/stability modifiers and outdated penalty rules.
   - Persistence integration: serializes Company Workstations, migrates old saves and defensively normalizes missing or discontinued part references.
   - Hiring/visual integration: changes slot flow so Workstation purchase precedes hiring while preserving Staff Management and office limits.
-  - UI module: renders Workstation detail, preset purchase, part upgrade, sell/vacant state and warning states in TAG_Mod-style core UI.
+  - UI module: renders Workstation detail, preset purchase, part upgrade, sell/vacant state and warning states with the existing core UI system.
   - Timeline news integration: emits simple news for new active hardware and upcoming discontinued hardware.
 
 ## Testing Decisions
@@ -172,7 +172,7 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 - Add tests around soft penalty: underpowered per-staff Workstation reduces speed/output and increases bug pressure without blocking project start.
 - Add tests around activity scope: Workstation modifiers apply to game development, engine creation and research, and do not apply to training, vacation or idle.
 - Add UI smoke tests for the core Workstation UI: empty slot purchase, occupied slot detail, part upgrade, discontinued warning and sell-vacant flow.
-- Add a compatibility smoke test with TAG_Mod enabled if TAG_Mod currently overrides shared UI containers, CSS or dialog behavior used by Workstation UI.
+- Add a smoke test proving Workstation UI works through core UI surfaces without any mod being enabled.
 - Prefer focused unit-style tests for catalog/timeline, state/service and effect modules because those modules should be deterministic and isolated.
 - Prefer integration-style tests for persistence, hiring slot flow, monthly maintenance and simulation effects because those involve existing core systems.
 
@@ -184,7 +184,7 @@ UI Workstation là UI core duy nhất. Nó dùng style gần TAG_Mod, dùng SVG 
 - Loose part inventory, manual salvage, second-hand shop or historical catalog browsing.
 - Unique image asset for every hardware model.
 - Runtime Lucide framework integration, React/Vue icon packages, or loading assets directly from `node_modules`.
-- Making TAG_Mod a dependency of Workstation gameplay.
+- Making any mod a dependency of Workstation gameplay or UI.
 - Reworking Hardware lab or console lab systems.
 - Replacing staff skill progression with hardware stats.
 - Hard-gating project start based on hardware.
@@ -272,7 +272,7 @@ Files deleted:
 
 - Không có.
 
-Issue 04 hoàn tất luồng xem và nâng cấp CPU/RAM/GPU/Storage cho từng Workstation: người chơi mở detail từ slot có máy hoặc context menu nhân vật, xem part đang gắn, chọn part đang bán theo category, thấy giá mới/resale/net cost và nâng cấp nếu đủ tiền. Upgrade tự resale part cũ, trừ đúng net cost, ghi cash log và lưu/load giữ part mới; không tạo loose part inventory. Icon category là SVG tĩnh copy từ `lucide-static` trong `node_modules` vào core asset, runtime không load Lucide framework và không phụ thuộc TAG_Mod.
+Issue 04 hoàn tất luồng xem và nâng cấp CPU/RAM/GPU/Storage cho từng Workstation: người chơi mở detail từ slot có máy hoặc context menu nhân vật, xem part đang gắn, chọn part đang bán theo category, thấy giá mới/resale/net cost và nâng cấp nếu đủ tiền. Upgrade tự resale part cũ, trừ đúng net cost, ghi cash log và lưu/load giữ part mới; không tạo loose part inventory. Icon category là SVG tĩnh copy từ `lucide-static` trong `node_modules` vào core asset, runtime không load Lucide framework và không phụ thuộc bất kỳ mod nào.
 
 Files created:
 
@@ -391,7 +391,7 @@ Files deleted:
 
 - Không có.
 
-Issue 09 hoàn tất effect Workstation cho tạo engine và research, đồng thời polish UI core để tự đứng vững khi không có TAG_Mod. Engine creation lấy speed/output modifier theo Workstation của từng nhân vật và áp thêm output factor khi tính efficiency từng engine part. Research thường lấy progress/output modifier theo Workstation của nhân vật, cộng thêm XP output nhỏ khi item có `showXPGain`, nhưng training, vacation và idle không nhận bonus hoặc penalty. UI Workstation được namespace rõ trong core CSS, bổ sung icon action tĩnh và có smoke test chống phụ thuộc TAG_Mod/Lucide/runtime `node_modules`.
+Issue 09 hoàn tất effect Workstation cho tạo engine và research, đồng thời polish UI core để tự đứng vững mà không cần mod nào. Engine creation lấy speed/output modifier theo Workstation của từng nhân vật và áp thêm output factor khi tính efficiency từng engine part. Research thường lấy progress/output modifier theo Workstation của nhân vật, cộng thêm XP output nhỏ khi item có `showXPGain`, nhưng training, vacation và idle không nhận bonus hoặc penalty. UI Workstation được namespace rõ trong core CSS, bổ sung icon action tĩnh và có smoke test chống phụ thuộc mod/Lucide/runtime `node_modules`.
 
 Files created:
 
@@ -406,7 +406,7 @@ Files modified:
 - `src/domain/models/character.js` - áp Workstation modifier vào `_doEngineWork` và `_doResearch`, giữ training/vacation/idle ngoài phạm vi effect.
 - `src/core/game-manager.js` - áp output factor vào engine part efficiency và research XP output khi hoàn tất.
 - `game/defaultBrowser.html` - thêm class action button cho Buy/Upgrade Workstation để UI core style nhất quán.
-- `game/css/layout.css` - namespace style Workstation dialog/button/icon và chống override shared selector từ TAG_Mod làm vỡ core UI.
+- `game/css/layout.css` - namespace style Workstation dialog/button/icon để UI core tự đứng vững và không phụ thuộc selector từ mod.
 - `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
 - `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map sau thay đổi runtime.
 - `.scratch/workstation-system/issues/09-engine-research-effects-and-core-ui-polish.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
