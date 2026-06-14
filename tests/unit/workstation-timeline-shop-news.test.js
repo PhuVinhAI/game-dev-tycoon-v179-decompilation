@@ -80,6 +80,22 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     expect(ctx.WorkstationService.getDynamicPriceEvents).toBeUndefined();
   });
 
+  it('shop trả thông tin Chassis bị khóa bởi cấp văn phòng khi cheat năm vượt timeline hiện tại', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompanyAtDate(20, 1, 1);
+    company.currentLevel = 2;
+
+    expect(ctx.WorkstationService.getActiveChassis(company)).toEqual([]);
+    expect(ctx.WorkstationService.getNextLockedActiveChassis(company)).toMatchObject({
+      id: 'dual-core-dev-chassis',
+      officeLevel: 3,
+    });
+    expect(ctx.WorkstationService.canPurchaseChassisForSlot(company, 2, 'dual-core-dev-chassis')).toMatchObject({
+      ok: false,
+      reason: 'office-level-locked',
+    });
+  });
+
   it('discontinued installed part vẫn load, hiện là legacy installed và không bị tự thay thế', () => {
     const ctx = loadCompanyRuntime();
     const save = createCompanySaveFixture();
@@ -150,16 +166,36 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'cpu-pentium-iii-600',
       'cpu-athlon-1ghz',
+    ]);
+
+    dom.findAll('.workstationCategoryTab')[1].handlers.click();
+    expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'ram-256mb-pc100',
       'ram-512mb-kingston-pc133',
+    ]);
+
+    dom.findAll('.workstationSlotTab')[1].handlers.click();
+    expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'ram-256mb-pc100',
       'ram-512mb-kingston-pc133',
-      'gpu-radeon-9700-pro',
+    ]);
+
+    dom.findAll('.workstationCategoryTab')[2].handlers.click();
+    expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'gpu-radeon-7500',
       'gpu-radeon-9700-pro',
+    ]);
+
+    dom.findAll('.workstationSlotTab')[1].handlers.click();
+    expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'gpu-radeon-7500',
-      'storage-80gb-ide',
+      'gpu-radeon-9700-pro',
+    ]);
+
+    dom.findAll('.workstationCategoryTab')[3].handlers.click();
+    expect(dom.findAll('.workstationUpgradeItem').map((entry) => entry.data.partId)).toEqual([
       'storage-wd-caviar-120gb',
+      'storage-80gb-ide',
     ]);
   });
 

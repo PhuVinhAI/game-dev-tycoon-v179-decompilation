@@ -7630,8 +7630,27 @@ Languages["vi"] = {
       "translation": "Mua máy trạm"
     },
     {
+      "value": "Change Workstation Chassis",
+      "comment": "workstation chassis",
+      "translation": "Đổi khung máy trạm"
+    },
+    {
       "value": "Buy",
       "translation": "Mua"
+    },
+    {
+      "value": "Change Chassis",
+      "comment": "button",
+      "translation": "Đổi khung máy"
+    },
+    {
+      "value": "Quick Upgrade",
+      "comment": "button",
+      "translation": "Nâng cấp nhanh"
+    },
+    {
+      "value": "Quick Upgrade",
+      "translation": "Nâng cấp nhanh"
     },
     {
       "value": "Workstation",
@@ -7662,12 +7681,57 @@ Languages["vi"] = {
       "translation": "Chưa lắp máy trạm."
     },
     {
+      "value": "Slots: CPU {0}, RAM {1}, GPU {2}, Storage {3} | Max tier {4}",
+      "comment": "workstation chassis",
+      "translation": "Slot: CPU {0}, RAM {1}, GPU {2}, Lưu trữ {3} | Tier tối đa {4}"
+    },
+    {
+      "value": "Includes: {0}",
+      "comment": "workstation chassis",
+      "translation": "Bao gồm: {0}"
+    },
+    {
       "value": "Expected maintenance: {0} per month",
       "translation": "Bảo trì dự kiến: {0}/tháng"
     },
     {
       "value": "No upgrades available",
       "translation": "Không có nâng cấp khả dụng"
+    },
+    {
+      "value": "No Chassis upgrades available",
+      "comment": "workstation chassis",
+      "translation": "Không có khung máy nào để nâng cấp"
+    },
+    {
+      "value": "No Workstation Chassis is available for this office. {0} is available in the current year, but requires office level {1}.",
+      "comment": "workstation chassis locked",
+      "translation": "Không có khung máy trạm nào dùng được cho văn phòng này. {0} đã có trong năm hiện tại, nhưng cần văn phòng cấp {1}."
+    },
+    {
+      "value": "No Workstation Chassis is available in the current year.",
+      "comment": "workstation chassis locked",
+      "translation": "Không có khung máy trạm nào trong năm hiện tại."
+    },
+    {
+      "value": "No Chassis available",
+      "comment": "workstation chassis locked",
+      "translation": "Không có khung máy"
+    },
+    {
+      "value": "No quick upgrades available",
+      "comment": "workstation quick upgrade",
+      "translation": "Không có nâng cấp nhanh khả dụng"
+    },
+    {
+      "value": "Quick upgrade will replace {0} part slot(s) with the newest available parts for this chassis.",
+      "comment": "workstation quick upgrade",
+      "translation": "Nâng cấp nhanh sẽ thay {0} slot linh kiện bằng linh kiện mới nhất dùng được cho khung máy này."
+    },
+    {
+      "value": "Upgraded {0} part(s)",
+      "comment": "workstation quick upgrade",
+      "translation": "Đã nâng cấp {0} linh kiện"
     },
     {
       "value": "Resale {0}",
@@ -7682,8 +7746,53 @@ Languages["vi"] = {
       "translation": "Chọn linh kiện nâng cấp"
     },
     {
+      "value": "Upgrade Parts",
+      "comment": "workstation upgrade",
+      "translation": "Nâng cấp linh kiện"
+    },
+    {
+      "value": "All",
+      "comment": "workstation vendor",
+      "translation": "Tất cả"
+    },
+    {
+      "value": "All",
+      "comment": "workstation slot tab",
+      "translation": "Tất cả"
+    },
+    {
+      "value": "Tier {0} · {1}",
+      "comment": "workstation part meta",
+      "translation": "Tier {0} · {1}"
+    },
+    {
+      "value": "Price {0}",
+      "comment": "workstation part cost",
+      "translation": "Giá {0}"
+    },
+    {
+      "value": "Trade-in {0}",
+      "comment": "workstation part cost",
+      "translation": "Thu cũ {0}"
+    },
+    {
+      "value": "No resale",
+      "comment": "workstation part cost",
+      "translation": "Không bán lại"
+    },
+    {
+      "value": "Pay {0}",
+      "comment": "workstation part cost",
+      "translation": "Trả {0}"
+    },
+    {
       "value": "New: {0} | Resale: {1} | Net: {2}",
       "translation": "Mới: {0} | Bán lại: {1} | Chênh lệch: {2}"
+    },
+    {
+      "value": "New: {0} | No resale | Net: {1}",
+      "comment": "workstation part cost",
+      "translation": "Mới: {0} | Không bán lại | Chênh lệch: {1}"
     },
     {
       "value": "Active",
@@ -7712,6 +7821,11 @@ Languages["vi"] = {
     {
       "value": "Workstation upgrade",
       "translation": "Nâng cấp máy trạm"
+    },
+    {
+      "value": "Workstation quick upgrade",
+      "comment": "cash log",
+      "translation": "Nâng cấp nhanh máy trạm"
     },
     {
       "value": "hardware",

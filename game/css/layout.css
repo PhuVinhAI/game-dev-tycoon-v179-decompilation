@@ -2227,7 +2227,25 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
+  bottom: 18px;
+  z-index: 2;
+}
+
+#workstationDialog .okButtonWrapper {
+  bottom: 14px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -ms-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  height: 64px;
+  white-space: nowrap;
 }
 
 #buyWorkstationDialog .workstationActionButton,
@@ -2242,6 +2260,20 @@ body {
   background-size: 22px 22px, auto;
 }
 
+#workstationDialog .workstationActionButton {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  display: inline-block;
+  float: none;
+  box-sizing: border-box;
+  margin: 0 6px;
+  padding: 0 10px 0 38px;
+  vertical-align: middle;
+}
+
 #buyWorkstationDialog .workstationConfirmButton {
   background-image: url("../images/workstation/icon_confirm.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
   background-image: url("../images/workstation/icon_confirm.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
@@ -2250,6 +2282,33 @@ body {
 #workstationDialog .workstationUpgradeButton {
   background-image: url("../images/workstation/icon_upgrade.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
   background-image: url("../images/workstation/icon_upgrade.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#workstationDialog .workstationQuickUpgradeButton {
+  background-image: url("../images/workstation/icon_confirm.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: url("../images/workstation/icon_confirm.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#workstationDialog .workstationChangeChassisButton {
+  background-image: url("../images/workstation/icon_workstation.svg"), -webkit-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
+  background-image: url("../images/workstation/icon_workstation.svg"), -ms-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
+}
+
+#workstationQuickUpgradeDialog .workstationQuickUpgradeMessage {
+  margin: 36px 40px 12px 40px;
+  min-height: 70px;
+  color: #333;
+  font-size: 14pt;
+  line-height: 22px;
+  text-align: center;
+}
+
+#workstationQuickUpgradeDialog .workstationQuickUpgradeCost {
+  margin: 0 40px 22px 40px;
+  color: #2f3f49;
+  font-size: 16pt;
+  font-weight: bold;
+  text-align: center;
 }
 
 .workstationPresetItem {
@@ -2300,14 +2359,31 @@ body {
   color: #555;
 }
 
+.workstationDetailBody {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 122px;
+  bottom: 108px;
+  overflow: hidden;
+}
+
 .workstationPartList {
-  margin: 10px 22px;
-  max-height: 430px;
+  height: 100%;
+  margin: 0;
   overflow-y: auto;
+  padding-right: 6px;
+  padding-bottom: 8px;
+}
+
+.workstationInstalledGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .workstationPartCategory {
-  margin: 8px 0;
+  margin: 0;
   padding: 8px 10px;
   border: 1px solid #d0d0d0;
   background: rgba(255, 255, 255, 0.65);
@@ -2385,18 +2461,56 @@ body {
   margin-top: 8px;
   padding: 7px 8px;
   border-top: 1px solid #d8e2e7;
+  cursor: pointer;
 }
 
-.workstationVendorGroup {
-  margin-top: 6px;
+.workstationPartSlot.selectedFeature {
+  border-top-color: #4a9bbb;
+  background: rgba(129, 204, 231, 0.3);
 }
 
-.workstationVendorTitle {
-  margin: 2px 0 4px 0;
-  color: #4d6875;
-  font-size: 8pt;
+.workstationUpgradePanel {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #c1d6df;
+  background: rgba(245, 251, 253, 0.9);
+}
+
+.workstationUpgradePanelHeader {
+  margin-bottom: 8px;
+  color: #2f3f49;
+  font-size: 12pt;
   font-weight: bold;
-  text-transform: uppercase;
+}
+
+.workstationCategoryTabs,
+.workstationSlotTabs,
+.workstationVendorTabs {
+  margin: 6px 0;
+}
+
+.workstationCategoryTab,
+.workstationSlotTab,
+.workstationVendorTab {
+  display: inline-block;
+  min-width: 44px;
+  margin: 0 5px 5px 0;
+  padding: 5px 10px;
+  border: 1px solid #b7cbd3;
+  background: rgba(255, 255, 255, 0.75);
+  color: #3c5965;
+  font-size: 9pt;
+  font-weight: bold;
+  text-align: center;
+  cursor: pointer;
+}
+
+.workstationCategoryTab.selectedFeature,
+.workstationSlotTab.selectedFeature,
+.workstationVendorTab.selectedFeature {
+  color: #fff;
+  border-color: #2f7c9b;
+  background: #4a9bbb;
 }
 
 .workstationUpgradeItem {
@@ -2422,7 +2536,7 @@ body {
 .workstationUpgradeNet {
   position: absolute;
   top: 8px;
-  width: 68px;
+  width: 70px;
   text-align: right;
   font-size: 9pt;
 }

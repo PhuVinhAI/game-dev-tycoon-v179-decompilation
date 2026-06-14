@@ -270,10 +270,22 @@ var WorkstationService = {};
     return parts
   };
   WorkstationService.getActiveChassis = function(company) {
-    return CHASSIS.filter(function(chassis) { return WorkstationService.isChassisActive(company, chassis) && chassis.officeLevel <= normalizeOfficeLevel(company && company.currentLevel) })
+    var officeLevel = normalizeOfficeLevel(company && company.currentLevel);
+    return CHASSIS.filter(function(chassis) { return WorkstationService.isChassisActive(company, chassis) && chassis.officeLevel <= officeLevel })
   };
   WorkstationService.getAvailableChassis = function(company) {
     return WorkstationService.getActiveChassis(company)
+  };
+  WorkstationService.getNextLockedActiveChassis = function(company) {
+    var officeLevel = normalizeOfficeLevel(company && company.currentLevel),
+      best = null;
+    for (var i = 0; i < CHASSIS.length; i++) {
+      var chassis = CHASSIS[i];
+      if (chassis.officeLevel <= officeLevel) continue;
+      if (!WorkstationService.isChassisActive(company, chassis)) continue;
+      if (!best || chassis.officeLevel < best.officeLevel || chassis.officeLevel === best.officeLevel && chassis.tierMax < best.tierMax) best = chassis
+    }
+    return best
   };
   WorkstationService.getAvailableParts = function(company, category) {
     return PARTS.filter(function(part) { return part.category === category && WorkstationService.isPartActive(company, part) })
@@ -301,7 +313,7 @@ var WorkstationService = {};
       currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
     return WorkstationService.getAvailableParts(company, category).filter(function(part) {
       return (!currentPart || part.id !== currentPart.id && part.tier > currentPart.tier) && (!chassis || part.tier <= chassis.tierMax)
-    })
+    }).sort(sortPartsByTier)
   };
   WorkstationService.isPartActive = function(company, part) {
     return "active" === WorkstationService.getAvailabilityStatus(company, part)
@@ -528,7 +540,9 @@ var WorkstationService = {};
     return {
       slot: parseInt(slot, 10),
       chassisId: chassis.id,
+      chassisCostBasis: 0,
       parts: parts,
+      partCostBasis: createEmptyPartCostBasis(chassis),
       occupied: !0 === occupied,
       state: !0 === occupied ? "occupied" : "vacant"
     }
@@ -548,6 +562,7 @@ var WorkstationService = {};
     workstation.state = "occupied";
     workstation.chassisId = getStrongerChassisId(workstation.chassisId, baselineChassis.id);
     workstation.parts = normalizePartsForChassis(workstation.parts, WorkstationService.getChassis(workstation.chassisId));
+    workstation.partCostBasis = normalizePartCostBasis(workstation.partCostBasis, workstation.parts, WorkstationService.getChassis(workstation.chassisId));
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
         baselineParts = getPartIdList(baselinePreset.parts && baselinePreset.parts[category]);
@@ -557,6 +572,7 @@ var WorkstationService = {};
           currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
         if (!currentPart || currentPart.tier < baselinePart.tier) {
           workstation.parts[category][index] = baselinePart.id;
+          workstation.partCostBasis[category][index] = 0;
           upgradedSlots.push({ category: category, index: index })
         } else workstation.parts[category][index] = currentPart.id
       }
@@ -625,7 +641,67 @@ var WorkstationService = {};
     company.workstations || (company.workstations = {});
     company.adjustCash(-result.chassis.cost, "Workstation".localize("cash log"));
     company.workstations[result.slot] = WorkstationService.createWorkstation(result.slot, result.chassis.id, result.preset ? result.preset.id : null, !1);
+    company.workstations[result.slot].chassisCostBasis = result.chassis.cost || 0;
     result.workstation = company.workstations[result.slot];
+    return result
+  };
+  WorkstationService.getAvailableReplacementChassis = function(company, slot) {
+    var workstation = WorkstationService.getWorkstation(company, slot),
+      current = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      officeLevel = normalizeOfficeLevel(company && company.currentLevel),
+      list = [];
+    if (!current) return list;
+    for (var i = 0; i < CHASSIS.length; i++) {
+      var chassis = CHASSIS[i];
+      if (chassis.id === current.id) continue;
+      if (chassis.officeLevel > officeLevel) continue;
+      if (!WorkstationService.isChassisActive(company, chassis)) continue;
+      if (chassis.tierMax < current.tierMax) continue;
+      list.push(chassis)
+    }
+    return list
+  };
+  WorkstationService.getChassisResaleValue = function(chassis) {
+    if (chassis && chassis.chassisId) return Math.floor(getChassisCostBasis(chassis) * RESALE_FACTOR);
+    if ("string" === typeof chassis) chassis = WorkstationService.getChassis(chassis);
+    return chassis ? Math.floor((chassis.cost || 0) * RESALE_FACTOR) : 0
+  };
+  WorkstationService.canChangeChassis = function(company, slot, chassisId) {
+    slot = parseInt(slot, 10);
+    var reason = null,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      currentChassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      newChassis = WorkstationService.getChassisById(chassisId),
+      resaleValue = WorkstationService.getChassisResaleValue(workstation),
+      netCost = newChassis ? Math.max(0, (newChassis.cost || 0) - resaleValue) : 0;
+    if (!company) reason = "no-company";
+    else if (!workstation) reason = "no-workstation";
+    else if (!newChassis) reason = "invalid-chassis";
+    else if (currentChassis && newChassis.id === currentChassis.id) reason = "same-chassis";
+    else if (newChassis.officeLevel > normalizeOfficeLevel(company.currentLevel)) reason = "office-level-locked";
+    else if (currentChassis && newChassis.tierMax < currentChassis.tierMax) reason = "downgrade-chassis";
+    else if (!WorkstationService.isChassisActive(company, newChassis)) reason = "chassis-not-active";
+    else if (company.cash < netCost) reason = "not-enough-cash";
+    return {
+      ok: null === reason,
+      reason: reason,
+      slot: slot,
+      workstation: workstation,
+      currentChassis: currentChassis,
+      newChassis: newChassis,
+      newCost: newChassis ? newChassis.cost || 0 : 0,
+      resaleValue: resaleValue,
+      netCost: netCost
+    }
+  };
+  WorkstationService.changeChassis = function(company, slot, chassisId) {
+    var result = WorkstationService.canChangeChassis(company, slot, chassisId);
+    if (!result.ok) return result;
+    company.adjustCash(-result.netCost, "Workstation chassis".localize("cash log") + ": " + result.newChassis.name.localize());
+    result.workstation.chassisId = result.newChassis.id;
+    result.workstation.chassisCostBasis = result.newChassis.cost || 0;
+    result.workstation.parts = normalizePartsForChassis(result.workstation.parts, result.newChassis);
+    result.workstation.partCostBasis = normalizePartCostBasis(result.workstation.partCostBasis, result.workstation.parts, result.newChassis);
     return result
   };
   WorkstationService.markSlotVacant = function(company, slot) {
@@ -635,16 +711,12 @@ var WorkstationService = {};
   };
   WorkstationService.getWorkstationResaleValue = function(workstation) {
     if (!workstation) return 0;
-    var chassis = WorkstationService.getChassis(workstation.chassisId),
-      value = chassis ? chassis.cost : 0,
+    var value = getChassisCostBasis(workstation),
       parts = workstation.parts || {};
     for (var i = 0; i < PART_CATEGORIES.length; i++) {
       var category = PART_CATEGORIES[i],
         partIds = getPartIdList(parts[category]);
-      for (var j = 0; j < partIds.length; j++) {
-        var part = partIds[j] ? WorkstationService.getPart(partIds[j], category) : null;
-        part && (value += part.cost || 0)
-      }
+      for (var j = 0; j < partIds.length; j++) value += getPartCostBasis(workstation, category, j)
     }
     return Math.floor(value * RESALE_FACTOR)
   };
@@ -670,6 +742,9 @@ var WorkstationService = {};
     if ("string" === typeof part) part = WorkstationService.getPart(part);
     return part ? Math.floor((part.cost || 0) * RESALE_FACTOR) : 0
   };
+  WorkstationService.getInstalledPartResaleValue = function(workstation, category, partIndex) {
+    return Math.floor(getPartCostBasis(workstation, category, partIndex) * RESALE_FACTOR)
+  };
   WorkstationService.canUpgradePart = function(company, slot, category, partId, partIndex) {
     slot = parseInt(slot, 10);
     partIndex = parseInt(partIndex, 10);
@@ -680,7 +755,7 @@ var WorkstationService = {};
       currentPartId = workstation && workstation.parts ? getInstalledPartId(workstation, category, partIndex) : null,
       currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null,
       newPart = WorkstationService.getPart(partId),
-      resaleValue = WorkstationService.getPartResaleValue(currentPart),
+      resaleValue = WorkstationService.getInstalledPartResaleValue(workstation, category, partIndex),
       netCost = newPart ? Math.max(0, (newPart.cost || 0) - resaleValue) : 0;
     if (!company) reason = "no-company";
     else if (-1 === PART_CATEGORIES.indexOf(category)) reason = "invalid-category";
@@ -710,29 +785,169 @@ var WorkstationService = {};
     var result = WorkstationService.canUpgradePart(company, slot, category, partId, partIndex);
     if (!result.ok) return result;
     company.adjustCash(-result.netCost, "Workstation upgrade".localize("cash log") + ": " + result.newPart.name.localize());
-    result.workstation.parts[category][result.partIndex] = result.newPart.id;
+    setInstalledPart(result.workstation, category, result.partIndex, result.newPart);
     return result
   };
-  WorkstationService.upgradePartForAllStaff = function(company, category, partId, partIndex) {
-    var result = { ok: !1, reason: "no-upgrades", category: category, partId: partId, partIndex: partIndex, upgraded: [], skipped: [] };
-    if (!company || !company.workstations) {
-      result.reason = "no-company";
-      return result
-    }
-    for (var slot in company.workstations)
-      if (company.workstations.hasOwnProperty(slot)) {
-        var numericSlot = parseInt(slot, 10);
-        if (0 === numericSlot || isNaN(numericSlot)) continue;
-        var preview = WorkstationService.canUpgradePart(company, numericSlot, category, partId, partIndex);
-        if (preview.ok) {
-          var upgrade = WorkstationService.upgradePart(company, numericSlot, category, partId, partIndex);
-          upgrade.ok ? result.upgraded.push(upgrade) : result.skipped.push(upgrade)
-        } else result.skipped.push(preview)
+  WorkstationService.canUpgradeAllParts = function(company, slot, category, partId) {
+    return createPartUpgradeBatch(company, slot, category, partId, !1, "all")
+  };
+  WorkstationService.upgradeAllParts = function(company, slot, category, partId) {
+    var result = WorkstationService.canUpgradeAllParts(company, slot, category, partId);
+    return applyPartUpgradeBatch(company, result)
+  };
+  WorkstationService.canQuickUpgradeParts = function(company, slot) {
+    return createQuickUpgradeBatch(company, slot)
+  };
+  WorkstationService.quickUpgradeParts = function(company, slot) {
+    var result = WorkstationService.canQuickUpgradeParts(company, slot);
+    return applyPartUpgradeBatch(company, result)
+  };
+  function createPartUpgradeBatch(company, slot, category, partId, quick, mode) {
+    slot = parseInt(slot, 10);
+    var reason = null,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      chassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      newPart = WorkstationService.getPart(partId),
+      operations = [],
+      newCost = 0,
+      resaleValue = 0,
+      netCost = 0;
+    if (!company) reason = "no-company";
+    else if (-1 === PART_CATEGORIES.indexOf(category)) reason = "invalid-category";
+    else if (!workstation) reason = "no-workstation";
+    else if (!newPart || newPart.category !== category) reason = "invalid-part";
+    else if (newPart.tier > chassis.tierMax) reason = "part-tier-too-high";
+    else if (!WorkstationService.isPartActive(company, newPart)) reason = "part-not-active";
+    if (null === reason) {
+      var count = getChassisSlotCount(chassis, category);
+      for (var index = 0; index < count; index++) {
+        var operation = createPartUpgradeOperation(workstation, category, index, newPart);
+        operation && operations.push(operation)
       }
-    result.ok = 0 < result.upgraded.length;
-    result.reason = result.ok ? null : result.reason;
+      if (!operations.length) reason = "no-upgrade";
+      for (var i = 0; i < operations.length; i++) {
+        newCost += operations[i].newCost;
+        resaleValue += operations[i].resaleValue;
+        netCost += operations[i].netCost
+      }
+      if (null === reason && company.cash < netCost) reason = "not-enough-cash"
+    }
+    return {
+      ok: null === reason,
+      reason: reason,
+      mode: mode || (quick ? "quick" : "all"),
+      slot: slot,
+      category: category,
+      workstation: workstation,
+      newPart: newPart,
+      operations: operations,
+      newCost: newCost,
+      resaleValue: resaleValue,
+      netCost: netCost
+    }
+  }
+  function createQuickUpgradeBatch(company, slot) {
+    slot = parseInt(slot, 10);
+    var reason = null,
+      workstation = WorkstationService.getWorkstation(company, slot),
+      chassis = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
+      operations = [],
+      newCost = 0,
+      resaleValue = 0,
+      netCost = 0;
+    if (!company) reason = "no-company";
+    else if (!workstation) reason = "no-workstation";
+    if (null === reason)
+      for (var i = 0; i < PART_CATEGORIES.length; i++) {
+        var category = PART_CATEGORIES[i],
+          count = getChassisSlotCount(chassis, category);
+        for (var index = 0; index < count; index++) {
+          var currentPartId = getInstalledPartId(workstation, category, index),
+            currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null,
+            bestPart = getLatestUpgradePart(company, chassis, category, currentPart);
+          if (bestPart) {
+            var operation = createPartUpgradeOperation(workstation, category, index, bestPart);
+            operation && operations.push(operation)
+          }
+        }
+      }
+    if (null === reason) {
+      if (!operations.length) reason = "no-upgrade";
+      for (i = 0; i < operations.length; i++) {
+        newCost += operations[i].newCost;
+        resaleValue += operations[i].resaleValue;
+        netCost += operations[i].netCost
+      }
+      if (null === reason && company.cash < netCost) reason = "not-enough-cash"
+    }
+    return {
+      ok: null === reason,
+      reason: reason,
+      mode: "quick",
+      slot: slot,
+      workstation: workstation,
+      operations: operations,
+      newCost: newCost,
+      resaleValue: resaleValue,
+      netCost: netCost
+    }
+  }
+  function createPartUpgradeOperation(workstation, category, partIndex, newPart) {
+    var currentPartId = getInstalledPartId(workstation, category, partIndex),
+      currentPart = currentPartId ? WorkstationService.getPart(currentPartId, category) : null;
+    if (currentPart && newPart.tier <= currentPart.tier) return null;
+    var resaleValue = WorkstationService.getInstalledPartResaleValue(workstation, category, partIndex),
+      netCost = Math.max(0, (newPart.cost || 0) - resaleValue);
+    return {
+      slot: workstation ? workstation.slot : null,
+      category: category,
+      partIndex: partIndex,
+      currentPart: currentPart,
+      newPart: newPart,
+      newCost: newPart.cost || 0,
+      resaleValue: resaleValue,
+      netCost: netCost
+    }
+  }
+  function applyPartUpgradeBatch(company, result) {
+    if (!result.ok) return result;
+    var label = "quick" === result.mode ? "Workstation quick upgrade".localize("cash log") : "Workstation upgrade".localize("cash log") + ": " + result.newPart.name.localize();
+    company.adjustCash(-result.netCost, label);
+    for (var i = 0; i < result.operations.length; i++) {
+      var operation = result.operations[i];
+      setInstalledPart(result.workstation, operation.category, operation.partIndex, operation.newPart)
+    }
     return result
-  };
+  }
+  function setInstalledPart(workstation, category, partIndex, part) {
+    workstation.parts || (workstation.parts = {});
+    workstation.parts[category] || (workstation.parts[category] = []);
+    workstation.parts[category][partIndex] = part.id;
+    var chassis = WorkstationService.getChassis(workstation.chassisId);
+    workstation.partCostBasis || (workstation.partCostBasis = createEmptyPartCostBasis(chassis));
+    workstation.partCostBasis = normalizePartCostBasis(workstation.partCostBasis, workstation.parts, chassis);
+    workstation.partCostBasis[category][partIndex] = part.cost || 0
+  }
+  function getLatestUpgradePart(company, chassis, category, currentPart) {
+    var parts = WorkstationService.getAvailableParts(company, category),
+      best = null;
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (part.tier > chassis.tierMax) continue;
+      if (currentPart && part.tier <= currentPart.tier) continue;
+      if (isBetterLatestPart(part, best)) best = part
+    }
+    return best
+  }
+  function isBetterLatestPart(part, best) {
+    if (!best) return !0;
+    if ((part.tier || 0) !== (best.tier || 0)) return (part.tier || 0) > (best.tier || 0);
+    var partRelease = part.release ? dateToWeek(part.release) : 0,
+      bestRelease = best.release ? dateToWeek(best.release) : 0;
+    if (partRelease !== bestRelease) return partRelease > bestRelease;
+    if ((part.cost || 0) !== (best.cost || 0)) return (part.cost || 0) > (best.cost || 0);
+    return part.name < best.name
+  }
   WorkstationService.getStaffSlots = function(company) {
     var slots = [];
     if (!company || !company.staff) return slots;
@@ -957,6 +1172,8 @@ var WorkstationService = {};
       parts = raw.parts || {},
       normalized = WorkstationService.createWorkstation(slot, chassis.id, null, !0 === raw.occupied);
     normalized.parts = normalizePartsForChassis(parts, chassis);
+    normalized.chassisCostBasis = getValidCostBasis(raw.chassisCostBasis);
+    normalized.partCostBasis = normalizePartCostBasis(raw.partCostBasis, normalized.parts, chassis);
     normalized.state = raw.state || (!0 === normalized.occupied ? "occupied" : "vacant");
     if ("occupied" === normalized.state) normalized.occupied = !0;
     if ("vacant" === normalized.state) normalized.occupied = !1;
@@ -994,12 +1211,14 @@ var WorkstationService = {};
     return {
       slot: workstation.slot,
       chassisId: workstation.chassisId,
+      chassisCostBasis: getChassisCostBasis(workstation),
       parts: {
         cpu: getPartIdList(workstation.parts.cpu),
         ram: getPartIdList(workstation.parts.ram),
         gpu: getPartIdList(workstation.parts.gpu),
         storage: getPartIdList(workstation.parts.storage)
       },
+      partCostBasis: normalizePartCostBasis(workstation.partCostBasis, workstation.parts, WorkstationService.getChassis(workstation.chassisId)),
       occupied: workstation.occupied,
       state: workstation.state
     }
@@ -1042,6 +1261,17 @@ var WorkstationService = {};
     return parts
   }
 
+  function createEmptyPartCostBasis(chassis) {
+    var basis = {};
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        count = getChassisSlotCount(chassis, category);
+      basis[category] = [];
+      for (var index = 0; index < count; index++) basis[category].push(0)
+    }
+    return basis
+  }
+
   function normalizePartsForChassis(rawParts, chassis) {
     var parts = createEmptyPartsForChassis(chassis);
     rawParts || (rawParts = {});
@@ -1056,6 +1286,35 @@ var WorkstationService = {};
       }
     }
     return parts
+  }
+
+  function normalizePartCostBasis(rawBasis, parts, chassis) {
+    var basis = createEmptyPartCostBasis(chassis);
+    rawBasis || (rawBasis = {});
+    parts || (parts = {});
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i],
+        source = getPartIdList(rawBasis[category]),
+        installed = getPartIdList(parts[category]),
+        count = getChassisSlotCount(chassis, category);
+      for (var index = 0; index < count; index++) basis[category][index] = installed[index] ? getValidCostBasis(source[index]) : 0
+    }
+    return basis
+  }
+
+  function getValidCostBasis(value) {
+    value = parseFloat(value);
+    return isNaN(value) || 0 > value ? 0 : value
+  }
+
+  function getChassisCostBasis(workstation) {
+    return workstation ? getValidCostBasis(workstation.chassisCostBasis) : 0
+  }
+
+  function getPartCostBasis(workstation, category, index) {
+    if (!workstation || !workstation.partCostBasis) return 0;
+    var values = getPartIdList(workstation.partCostBasis[category]);
+    return getValidCostBasis(values[index])
   }
 
   function getPartIdList(value) {
@@ -1082,6 +1341,12 @@ var WorkstationService = {};
 
   function getPartById(partId) {
     return PARTS.first(function(item) { return item.id === partId }) || null
+  }
+
+  function sortPartsByTier(left, right) {
+    if ((left.tier || 0) !== (right.tier || 0)) return (left.tier || 0) - (right.tier || 0);
+    if ((left.cost || 0) !== (right.cost || 0)) return (left.cost || 0) - (right.cost || 0);
+    return left.name < right.name ? -1 : left.name > right.name ? 1 : 0
   }
 
   function getInstalledTierTotal(workstation, category) {

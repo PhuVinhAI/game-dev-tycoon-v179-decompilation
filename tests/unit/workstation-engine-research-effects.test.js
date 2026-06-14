@@ -138,6 +138,9 @@ describe('Workstation effect cho engine/research và phạm vi activity', () => 
     expect(html).not.toMatch(/lucide-static|node_modules|type="module"|tagMod/);
     expect(css).toContain('#workstationDialog.windowBorder');
     expect(css).toContain('#buyWorkstationDialog .workstationActionButton');
+    expect(css).toMatch(/#workstationDialog \.okButtonWrapper\s*\{[^}]*display: flex;[^}]*justify-content: center;/s);
+    expect(css).toMatch(/#workstationDialog \.workstationActionButton\s*\{[^}]*position: relative;[^}]*display: inline-block;[^}]*margin: 0 6px;/s);
+    expect(css).toMatch(/\.workstationDetailBody\s*\{[^}]*bottom: 108px;/s);
     expect(css).toContain('icon_confirm.svg');
     expect(css).toContain('icon_upgrade.svg');
     expect(css).toContain('icon_sell.svg');

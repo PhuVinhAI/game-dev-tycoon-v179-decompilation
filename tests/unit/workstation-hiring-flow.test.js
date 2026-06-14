@@ -161,6 +161,28 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(calls).toContainEqual(['refreshHiringButtons']);
   });
 
+  it('smoke UI: modal mua Chassis không rỗng khi năm mới nhưng office chưa đủ cấp', () => {
+    const dom = createModalDomHarness();
+    const calls = [];
+    const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
+      ...createStaffUiGlobals(dom, calls),
+    });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000 });
+    ctx.GameManager.company.currentWeek = weekFromDate(20, 1, 1);
+    ctx.GameManager.company.getCurrentDate = function getCurrentDate() {
+      return dateFromWeek(this.currentWeek);
+    };
+
+    ctx.UI.showBuyWorkstationWindow(1);
+
+    expect(dom.findOne('.workstationPresetItem')).toBeUndefined();
+    expect(dom.findOne('.workstationEmptyMessage').textValue).toBe(
+      'No Workstation Chassis is available for this office. Dual-Core Dev Chassis is available in the current year, but requires office level 3.'
+    );
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('No Chassis available');
+    expect(dom.findOne('.windowCostLabel').classes.has('red')).toBe(true);
+  });
+
   it('sa thải nhân viên giữ Workstation ở slot cũ và cho phép tái tuyển không gắn máy vào Character', () => {
     const calls = [];
     const ctx = loadCharacterWorkstationRuntime(calls);
@@ -202,6 +224,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 50000 });
     company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, false);
+    company.workstations[1].chassisCostBasis = 50000;
 
     const result = ctx.WorkstationService.sellWorkstation(company, 1);
 
@@ -211,6 +234,25 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(company.workstations[1]).toBeUndefined();
     expect(ctx.WorkstationService.getFirstOpenStaffSlot(company)).toBe(1);
     expect(ctx.WorkstationService.canPurchaseChassisForSlot(company, 1, 'basic-office-chassis')).toMatchObject({ ok: true });
+  });
+
+  it('bán Workstation vừa mua không hoàn tiền cao hơn giá mua', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 200000 });
+    company.currentWeek = weekFromDate(5, 1, 1);
+    company.getCurrentDate = function getCurrentDate() {
+      return dateFromWeek(this.currentWeek);
+    };
+
+    const purchase = ctx.WorkstationService.purchaseChassisForSlot(company, 1, 'balanced-office-chassis');
+    expect(purchase).toMatchObject({ ok: true, cost: 160000 });
+    expect(company.cash).toBe(40000);
+
+    const result = ctx.WorkstationService.sellWorkstation(company, 1);
+
+    expect(result).toMatchObject({ ok: true, resaleValue: 80000 });
+    expect(company.cash).toBe(120000);
+    expect(company.cash).toBeLessThan(200000);
   });
 
   it('chặn bán Workstation của player, slot occupied và slot đang chạy staff search', () => {
@@ -276,6 +318,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     });
     ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 100000 });
     ctx.GameManager.company.workstations[1] = ctx.WorkstationService.createWorkstation(1, 'basic-office-chassis', null, false);
+    ctx.GameManager.company.workstations[1].chassisCostBasis = 50000;
 
     ctx.VisualsManager.refreshHiringButtons();
     dom.findOne('.sellWorkstationButton').handlers.click({ stopPropagation() {} });
@@ -363,6 +406,20 @@ function createCompany(options) {
     },
   };
   return company;
+}
+
+function weekFromDate(year, month, week) {
+  return 48 * (year - 1) + 4 * (month - 1) + (week - 1);
+}
+
+function dateFromWeek(week) {
+  const year = Math.floor(week / 48) + 1;
+  const yearWeek = week % 48;
+  return {
+    year,
+    month: Math.floor(yearWeek / 4) + 1,
+    week: yearWeek % 4 + 1,
+  };
 }
 
 function createVisualGlobals(dom, calls) {
