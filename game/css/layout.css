@@ -1368,6 +1368,30 @@ body {
   overflow-y: auto;
 }
 
+#gameDefinition .dialogScreen2 .featureSelectionContainer {
+  height: 350px;
+  margin-top: 36px;
+  margin-bottom: 0;
+}
+
+#gameDefinition .dialogScreen2 .workstationProjectWarning.showState + .featureSelectionContainer {
+  height: 320px;
+  margin-top: 64px;
+}
+
+#gameDefinition .dialogScreen2 .centeredButtonWrapper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  text-align: center;
+}
+
+#gameDefinition .dialogScreen2 .windowLargeOkButton {
+  height: 50px;
+  line-height: 50px;
+}
+
 .dialogNextButton {
   position: relative;
   left: 395px;
@@ -2254,10 +2278,27 @@ body {
   height: 44px;
   line-height: 44px;
   font-size: 15pt;
-  padding-left: 30px;
-  background-repeat: no-repeat, repeat;
-  background-position: 28px center, center center;
-  background-size: 22px 22px, auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  text-align: center;
+  background-repeat: repeat;
+  background-position: center center;
+  background-size: auto;
+}
+
+#buyWorkstationDialog .workstationActionButton:before,
+#workstationDialog .workstationActionButton:before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 22px 22px;
 }
 
 #workstationDialog .workstationActionButton {
@@ -2266,32 +2307,47 @@ body {
   left: auto;
   right: auto;
   bottom: auto;
-  display: inline-block;
   float: none;
   box-sizing: border-box;
   margin: 0 6px;
-  padding: 0 10px 0 38px;
+  padding: 0 18px;
   vertical-align: middle;
 }
 
 #buyWorkstationDialog .workstationConfirmButton {
-  background-image: url("../images/workstation/icon_confirm.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
-  background-image: url("../images/workstation/icon_confirm.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#buyWorkstationDialog .workstationConfirmButton:before {
+  background-image: url("../images/workstation/icon_confirm.svg");
 }
 
 #workstationDialog .workstationUpgradeButton {
-  background-image: url("../images/workstation/icon_upgrade.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
-  background-image: url("../images/workstation/icon_upgrade.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#workstationDialog .workstationUpgradeButton:before {
+  background-image: url("../images/workstation/icon_upgrade.svg");
 }
 
 #workstationDialog .workstationQuickUpgradeButton {
-  background-image: url("../images/workstation/icon_confirm.svg"), -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
-  background-image: url("../images/workstation/icon_confirm.svg"), -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -webkit-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+  background-image: -ms-linear-gradient(top, #FAA51A 0%, #F47A20 100%);
+}
+
+#workstationDialog .workstationQuickUpgradeButton:before {
+  background-image: url("../images/workstation/icon_confirm.svg");
 }
 
 #workstationDialog .workstationChangeChassisButton {
-  background-image: url("../images/workstation/icon_workstation.svg"), -webkit-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
-  background-image: url("../images/workstation/icon_workstation.svg"), -ms-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
+  background-image: -webkit-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
+  background-image: -ms-linear-gradient(top, #8AC8DF 0%, #4A9BBB 100%);
+}
+
+#workstationDialog .workstationChangeChassisButton:before {
+  background-image: url("../images/workstation/icon_workstation.svg");
 }
 
 #workstationQuickUpgradeDialog .workstationQuickUpgradeMessage {

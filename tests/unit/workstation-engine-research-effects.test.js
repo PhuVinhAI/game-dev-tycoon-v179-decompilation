@@ -139,7 +139,12 @@ describe('Workstation effect cho engine/research và phạm vi activity', () => 
     expect(css).toContain('#workstationDialog.windowBorder');
     expect(css).toContain('#buyWorkstationDialog .workstationActionButton');
     expect(css).toMatch(/#workstationDialog \.okButtonWrapper\s*\{[^}]*display: flex;[^}]*justify-content: center;/s);
-    expect(css).toMatch(/#workstationDialog \.workstationActionButton\s*\{[^}]*position: relative;[^}]*display: inline-block;[^}]*margin: 0 6px;/s);
+    expect(css).toMatch(/#buyWorkstationDialog \.workstationActionButton,\s*#workstationDialog \.workstationActionButton\s*\{[^}]*display: inline-flex;[^}]*align-items: center;[^}]*justify-content: center;[^}]*gap: 12px;[^}]*text-align: center;/s);
+    expect(css).toMatch(/#buyWorkstationDialog \.workstationActionButton:before,\s*#workstationDialog \.workstationActionButton:before\s*\{[^}]*content: '';[^}]*width: 22px;[^}]*height: 22px;[^}]*flex: 0 0 22px;/s);
+    expect(css).toMatch(/#workstationDialog \.workstationActionButton\s*\{[^}]*position: relative;[^}]*margin: 0 6px;[^}]*padding: 0 18px;/s);
+    expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.featureSelectionContainer\s*\{[^}]*height: 350px;/s);
+    expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.workstationProjectWarning\.showState \+ \.featureSelectionContainer\s*\{[^}]*height: 320px;/s);
+    expect(css).toMatch(/#gameDefinition \.dialogScreen2 \.centeredButtonWrapper\s*\{[^}]*position: absolute;[^}]*bottom: 32px;/s);
     expect(css).toMatch(/\.workstationDetailBody\s*\{[^}]*bottom: 108px;/s);
     expect(css).toContain('icon_confirm.svg');
     expect(css).toContain('icon_upgrade.svg');
