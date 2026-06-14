@@ -11676,14 +11676,21 @@ var FlippingCounter = {};
     }
   };
   // Dãy digitCount chữ số, cách nhau spacing px; fill() pad "0" vào đầu
-  counter.FlippingBox = function(digitCount, spacing) { this.container = new createjs.Container; var digits = [];
-    this.init = function() { for (var i = 0; i < digitCount; i++) { var digit = new counter.FlippingNumber(0);
+  counter.FlippingBox = function(digitCount, spacing) { this.container = new createjs.Container; var digits = [],
+      getChars = function(value) { var chars = String(value).split("").splice(0, digitCount); var padCount = digitCount - chars.length; if (0 < padCount)
+          for (var i = 0; i < padCount; i++) chars.splice(0, 0, "0"); return chars },
+      addDigit = function(box, value, index) { var digit = new counter.FlippingNumber(value);
         digit.init();
-        digit.container.x = i * (counter.rectUp.width + spacing);
-        this.container.addChild(digit.container);
-        digits.push(digit) } };
-    this.fill = function(value) { var chars = String(value).split("").splice(0, digitCount); var padCount = digitCount - chars.length; if (0 < padCount)
-        for (var i = 0; i < padCount; i++) chars.splice(0, 0, "0"); for (i = 0; i < digits.length; i++) digits[i].setNumber(!1 == counter.is_int(chars[i]) ? 0 : chars[i]) } };
+        digit.container.x = index * (counter.rectUp.width + spacing);
+        box.container.addChild(digit.container);
+        digits.push(digit) };
+    this.init = function() { for (var i = 0; i < digitCount; i++) addDigit(this, 0, i) };
+    this.fill = function(value) { for (var chars = getChars(value), i = 0; i < digits.length; i++) digits[i].setNumber(!1 == counter.is_int(chars[i]) ? 0 : chars[i]) };
+    this.fillInstant = function(value) { var chars = getChars(value);
+      this.container.removeAllChildren();
+      digits = [];
+      for (var i = 0; i < digitCount; i++) addDigit(this, !1 == counter.is_int(chars[i]) ? 0 : parseInt(chars[i], 10), i)
+    } };
   counter.is_int = function(value) {
     return parseFloat(value) !=
       parseInt(value) || isNaN(value) ? !1 : !0
@@ -12854,7 +12861,9 @@ var UI = {};
     dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
-      booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
+      booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishGameConferenceAnimation(notification.buttonText) });
+    dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
     var self = this;
     UI.showModalContent("#gameConferenceAnimationDialog", {
       disableCheckForNotifications: !0,
@@ -12923,6 +12932,7 @@ var UI = {};
     FlippingCounter._activeUITweens =
       activeTweens;
     tweenSpeedFactor = 0.9;
+    modalData.find(".skipButton").show();
     $(window).on("click", speedUpAnimations);
     var tmpB = 1200;
     activeTweens.push(createjs.Tween.get(animationLayer).wait(0).call(function() { UI.flippingBox.fill(0) }));
@@ -12946,12 +12956,26 @@ var UI = {};
     for (tmpK = 0; tmpK <= visitors; tmpK += visitorsPerStep) { var tmpB = tmpB + stepIntervalMs,
         sprite = createCrowdSprite(canvasWidth, canvasHeight, boothId);
       UI.stage.addChild(sprite);
-      activeTweens.push(createjs.Tween.get(sprite).wait(tmpB).to({ alpha: 0.15 }, 500)) } tmpK = createjs.Tween.get(animationLayer).wait(tmpB).call(function() { modalData.find(".okButton").slideDown("fast");
-      $(window).off("click", speedUpAnimations);
-      activeTweens = [];
-      FlippingCounter._activeUITweens = activeTweens;
-      tweenSpeedFactor = 0.9 });
+    activeTweens.push(createjs.Tween.get(sprite).wait(tmpB).to({ alpha: 0.15 }, 500)) } tmpK = createjs.Tween.get(animationLayer).wait(tmpB).call(function() {
+      finishGameConferenceAnimation(visitors) });
     activeTweens.push(tmpK)
+  };
+  var finishGameConferenceAnimation = function(visitors) {
+    var modalData = $(".simplemodal-data");
+    $(window).off("click", speedUpAnimations);
+    activeTweens = [];
+    FlippingCounter._activeUITweens = activeTweens;
+    tweenSpeedFactor = 0.9;
+    UI.flippingBox && UI.flippingBox.fillInstant ? UI.flippingBox.fillInstant(visitors) : UI.flippingBox && UI.flippingBox.fill(visitors);
+    if (UI.stage) {
+      for (var i = 0; i < UI.stage.children.length; i++) {
+        var child = UI.stage.children[i];
+        1 > child.alpha && (child.alpha = 0.15)
+      }
+      UI.stage.update()
+    }
+    modalData.find(".skipButton").hide();
+    modalData.find(".okButton").slideDown("fast")
   };
   // Một sprite khách: vị trí ngẫu nhiên theo layout booth, scale theo booth (booth 3/4
   // phóng to khi lệch xa tâm — giả phối cảnh), chọn hình nhìn trái/phải/thẳng theo
@@ -16097,17 +16121,18 @@ var UI = {};
   UI.showGameEnd = function(notification, onClose) { var dialog = $("#gameEndDialog");
     animationSpeed = 1;
     dialog.find(".next").hide().clickExclOnce(function() { dialog.dialog("close") });
+    dialog.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishScoreAnimation(dialog) });
     dialog.find(".companyName").text(GameManager.company.name).hide();
     $("#gameEndDialog").gdDialog({ popout: !0, onOpen: function() { populateEndStatistics(dialog);
-        buildScoreAnimation(dialog) }, onClose: function() { activeTweens = [];
-        animatedElements = [];
+        buildScoreAnimation(dialog) }, onClose: function() { clearScoreAnimationState();
         GameManager.removeFromActiveNotifications(notification);
         Media.createEndOfGameStories();
         GameManager.resume(!0);
         onClose && onClose() } }) };
   var activeTweens = [],
     animatedElements = [],
-    scoreStage, animationSpeed = 1,
+    scoreStage, scoreCounter, scoreRows = [], finalScoreValue = 0, animationCompleted = !1, animationSpeed = 1,
     speedUpAnimation = function() { animationSpeed += 0.4 },
     tickRegistered, tickEndAnimation = function(elapsedMs) {
       if (0 !== activeTweens.length || scoreStage) {
@@ -16127,7 +16152,7 @@ var UI = {};
       var canvas = document.createElement("canvas");
       canvas.width = 700;
       canvas.height = 150;
-      var scoreCounter = new FlippingCounter.FlippingBox(8, 6);
+      scoreCounter = new FlippingCounter.FlippingBox(8, 6);
       scoreCounter.init();
       scoreCounter.fill(0);
       scoreCounter.container.x = 41;
@@ -16143,6 +16168,9 @@ var UI = {};
       scoreStage.addChild(scoreContainer);
       counterContainer.append($(canvas));
       canvas = getScoreRows(company);
+      scoreRows = canvas;
+      finalScoreValue = canvas.sum(function(row) { return 1 <= row.value ? row.value : 0 });
+      animationCompleted = !1;
       counterContainer = dialog.find(".animationItemsContainer");
       counterContainer.empty();
       for (var itemTemplate = $("#gameEndAnimationItem"), timelineDelay = 0, finalScore = 0, doneTween = createjs.Tween.get(counterContainer), rowIndex = 0; rowIndex < canvas.length; rowIndex++) {
@@ -16171,18 +16199,51 @@ var UI = {};
           activeTweens.addRange([valueTween, labelTween])
         })(itemElement, canvas[rowIndex], rowIndex)
       }
-      doneTween.wait(timelineDelay).call(function() { var companyName = dialog.find(".companyName").remove();
-        counterContainer.append(companyName);
-        companyName.fadeIn();
-        dialog.find(".next").slideDown();
-        company.flags.finalScore = finalScore;
-        DataStore.setScore(company.uid, company.name, finalScore) }).wait(700).call(function() { Achievements.activate(Achievements.finishedGame);
-        company.flags.pirateMode && Achievements.activate(Achievements.againstAllOdds);
-        GameManager.checkAchievements() });
+      dialog.find(".skipButton").show();
+      doneTween.wait(timelineDelay).call(function() { finishScoreAnimation(dialog) });
       activeTweens.push(doneTween);
       $(window).on("click", speedUpAnimation);
       doneTween.wait(timelineDelay).call(function() { $(window).off("click", speedUpAnimation) });
       tickRegistered || (GameManager.addTickListener(tickEndAnimation, !1), tickRegistered = !0)
+    },
+    finishScoreAnimation = function(dialog) {
+      if (animationCompleted) return;
+      animationCompleted = !0;
+      clearScoreAnimationState();
+      var itemsContainer = dialog.find(".animationItemsContainer"),
+        company = GameManager.company,
+        companyName = dialog.find(".companyName");
+      scoreCounter && scoreCounter.fillInstant ? scoreCounter.fillInstant(Math.floor(finalScoreValue)) : scoreCounter && scoreCounter.fill(Math.floor(finalScoreValue));
+      scoreStage && scoreStage.update();
+      itemsContainer.empty();
+      for (var rowIndex = 0; rowIndex < scoreRows.length; rowIndex++) {
+        var row = scoreRows[rowIndex],
+          itemElement = $("#gameEndAnimationItem").clone().removeAttr("id"),
+          value = row.value || 0;
+        itemElement.css({ position: "absolute", left: 20, top: 130 + 30 * (scoreRows.length - 1 - rowIndex), opacity: 1, transform: "scale(1)" }).show();
+        itemElement.find(".label").text(row.label);
+        itemElement.find(".value").text(0 != value ? UI.getLongNumberString(Math.floor(value)) : "").css("opacity", 0);
+        itemsContainer.append(itemElement)
+      }
+      companyName.remove();
+      itemsContainer.append(companyName);
+      companyName.fadeIn();
+      dialog.find(".skipButton").hide();
+      dialog.find(".next").slideDown();
+      company.flags.finalScore = finalScoreValue;
+      DataStore.setScore(company.uid, company.name, finalScoreValue);
+      Achievements.activate(Achievements.finishedGame);
+      company.flags.pirateMode && Achievements.activate(Achievements.againstAllOdds);
+      GameManager.checkAchievements()
+    },
+    clearScoreAnimationState = function() {
+      $(window).off("click", speedUpAnimation);
+      Sound.stopSound("notificationTyping");
+      activeTweens = [];
+      animatedElements = [];
+      FlippingCounter._activeUITweens = activeTweens;
+      visibleScoreRows = [];
+      animationSpeed = 1
     },
     visibleScoreRows = [],
     animateScoreRow = function(itemElement, rowIndex) {
@@ -17477,8 +17538,9 @@ var UI = {};
   // Mở cửa sổ review cho notification tương ứng; onClosed chạy khi người chơi bấm OK.
   UI.showReviewWindow = function(notification, onClosed) { var windowElement = $("#reviewWindow");
     windowElement.find("#reviewAnimationContainer").empty();
-    windowElement.find(".okButton").hide().clickExclOnce(function() { activeTweens = [];
-      animatedElements = [];
+    windowElement.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishReviewAnimations() });
+    windowElement.find(".okButton").hide().clickExclOnce(function() { clearReviewAnimationState();
       UI.closeModal(onClosed) });
     UI.showModalContent("#reviewWindow", { disableCheckForNotifications: !0, onOpen: function() { renderReviews() }, onClose: function() { GameManager.company.activeNotifications.remove(notification) } }) };
   // Dựng các dòng review cho game mới nhất + chạy hiệu ứng; chạy xong hết mới hiện nút OK.
@@ -17498,13 +17560,16 @@ var UI = {};
         itemElement.textElement = itemElement.find(".text").css("opacity", 0);
         itemElement.reviewerElement = itemElement.find(".reviewer").css("opacity",
           0);
+        itemElement[0].reviewData = review;
         Localization.isRTLLanguage() ? itemElement.css({ right: 60, top: 20 + 120 * i }) : itemElement.css({ left: 60, top: 20 + 120 * i });
         animationContainer.append(itemElement);
         delayAccum += animateReviewItem(itemElement, review, delayAccum)
       }
+      modalData.find(".skipButton").show();
       tickSpeedMultiplier = 1;
       $(window).on("click", accelerateAnimations);
-      titleTween.wait(delayAccum).call(function() { $(window).off("click", accelerateAnimations);
+      titleTween.wait(delayAccum).call(function() { clearReviewAnimationState();
+        modalData.find(".skipButton").hide();
         modalData.find(".okButton").slideDown() });
       activeTweens.push(titleTween)
     },
@@ -17608,6 +17673,53 @@ var UI = {};
         })
       })(i, scoreElement);
       return totalDelay += 300
+    },
+    finishReviewAnimations = function() {
+      var modalData = $(".simplemodal-data"),
+        latestGame = GameManager.company.gameLog.last();
+      clearReviewAnimationState();
+      modalData.find(".windowTitle").text("Reviews for {0}".localize().format(latestGame.title));
+      modalData.find("#reviewAnimationContainer").find(".reviewItem").each(function(index) {
+        var review = this.reviewData || latestGame.reviews[index];
+        review && renderReviewItemImmediately($(this), review)
+      });
+      modalData.find(".skipButton").hide();
+      modalData.find(".okButton").slideDown("fast")
+    },
+    renderReviewItemImmediately = function(item, review) {
+      var isRTL = Localization.isRTLLanguage(),
+        scoreElement = item.find(".score"),
+        scoreContainer = item.find(".scoreContainer"),
+        textEl = item.find(".text"),
+        reviewerEl = item.find(".reviewer"),
+        fullStars = item.find(".star.full"),
+        halfStars = item.find(".star.half"),
+        fullStarCount = Math.min(fullStars.length, Math.floor(review.score / 2)),
+        fontSize = 19,
+        measuredHeight = 40,
+        i;
+      isRTL && (item.find(".award").attr("src", "images/misc/icon_starlarge_rtl.png"), fullStars.attr("src", "images/misc/icon_starfull_rtl.png"), halfStars.attr("src", "images/misc/icon_starhalf_rtl.png"));
+      scoreElement.text(review.score).css({ opacity: 1 });
+      scoreContainer.css({ "margin-left": 0, "margin-right": 0 });
+      8 <= review.score && (scoreElement.css("font-weight", 500), textEl.css("font-weight", 600));
+      item.find(".starsEmpty").show();
+      for (i = 0; i < fullStars.length; i++) i < fullStarCount ? $(fullStars[i]).show().css({ opacity: 1, transform: "scale(1)" }) : $(fullStars[i]).hide().css({ opacity: 0, transform: "scale(1)" });
+      for (i = 0; i < halfStars.length; i++) $(halfStars[i]).hide().css({ opacity: 0, transform: "scale(1)" });
+      0 != review.score % 2 && 10 >= review.score && $(halfStars[fullStarCount]).show().css({ opacity: 1, transform: "scale(1)" });
+      10 <= review.score ? item.find(".award").show().css("opacity", 1) : item.find(".award").hide().css("opacity", 0);
+      do fontSize -= 1, measuredHeight = UI.getMeasuredHeight(review.message, fontSize, 500); while (70 < measuredHeight && 9 < fontSize);
+      textEl.text(review.message).css({ "font-size": fontSize + "pt", opacity: 1 });
+      44 < measuredHeight ? (textEl.css("transform", "translate(0px,20px)"), reviewerEl.css("transform", "translate(0px,10px)")) : (textEl.css("transform", ""), reviewerEl.css("transform", ""));
+      isRTL ? textEl.css("margin-right", 40) : textEl.css("margin-left", 40);
+      reviewerEl.text("... {0}".format(review.reviewerName)).css("opacity", 1);
+      isRTL ? reviewerEl.css("margin-left", -30) : reviewerEl.css("margin-right", -30)
+    },
+    clearReviewAnimationState = function() {
+      $(window).off("click", accelerateAnimations);
+      Sound.stopSound("notificationTyping");
+      activeTweens = [];
+      animatedElements = [];
+      tickSpeedMultiplier = 1
     },
     tickSpeedMultiplier = 1,
     // Mỗi click trong lúc animation chạy: +0.5 tốc độ (kẹp trong [1, 3])

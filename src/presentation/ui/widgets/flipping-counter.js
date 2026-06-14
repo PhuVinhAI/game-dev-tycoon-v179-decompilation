@@ -46,14 +46,21 @@ var FlippingCounter = {};
     }
   };
   // Dãy digitCount chữ số, cách nhau spacing px; fill() pad "0" vào đầu
-  counter.FlippingBox = function(digitCount, spacing) { this.container = new createjs.Container; var digits = [];
-    this.init = function() { for (var i = 0; i < digitCount; i++) { var digit = new counter.FlippingNumber(0);
+  counter.FlippingBox = function(digitCount, spacing) { this.container = new createjs.Container; var digits = [],
+      getChars = function(value) { var chars = String(value).split("").splice(0, digitCount); var padCount = digitCount - chars.length; if (0 < padCount)
+          for (var i = 0; i < padCount; i++) chars.splice(0, 0, "0"); return chars },
+      addDigit = function(box, value, index) { var digit = new counter.FlippingNumber(value);
         digit.init();
-        digit.container.x = i * (counter.rectUp.width + spacing);
-        this.container.addChild(digit.container);
-        digits.push(digit) } };
-    this.fill = function(value) { var chars = String(value).split("").splice(0, digitCount); var padCount = digitCount - chars.length; if (0 < padCount)
-        for (var i = 0; i < padCount; i++) chars.splice(0, 0, "0"); for (i = 0; i < digits.length; i++) digits[i].setNumber(!1 == counter.is_int(chars[i]) ? 0 : chars[i]) } };
+        digit.container.x = index * (counter.rectUp.width + spacing);
+        box.container.addChild(digit.container);
+        digits.push(digit) };
+    this.init = function() { for (var i = 0; i < digitCount; i++) addDigit(this, 0, i) };
+    this.fill = function(value) { for (var chars = getChars(value), i = 0; i < digits.length; i++) digits[i].setNumber(!1 == counter.is_int(chars[i]) ? 0 : chars[i]) };
+    this.fillInstant = function(value) { var chars = getChars(value);
+      this.container.removeAllChildren();
+      digits = [];
+      for (var i = 0; i < digitCount; i++) addDigit(this, !1 == counter.is_int(chars[i]) ? 0 : parseInt(chars[i], 10), i)
+    } };
   counter.is_int = function(value) {
     return parseFloat(value) !=
       parseInt(value) || isNaN(value) ? !1 : !0

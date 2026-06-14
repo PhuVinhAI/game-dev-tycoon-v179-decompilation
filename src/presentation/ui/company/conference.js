@@ -134,7 +134,9 @@
     dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
-      booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
+      booth.fgImage ? (fgImage.show(), fgImage.attr("src", booth.fgImage)) : fgImage.hide() } dialog.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishGameConferenceAnimation(notification.buttonText) });
+    dialog.find(".okButton").unbind("click").click(UI.closeConferenceAnimationDialog).hide();
     var self = this;
     UI.showModalContent("#gameConferenceAnimationDialog", {
       disableCheckForNotifications: !0,
@@ -203,6 +205,7 @@
     FlippingCounter._activeUITweens =
       activeTweens;
     tweenSpeedFactor = 0.9;
+    modalData.find(".skipButton").show();
     $(window).on("click", speedUpAnimations);
     var tmpB = 1200;
     activeTweens.push(createjs.Tween.get(animationLayer).wait(0).call(function() { UI.flippingBox.fill(0) }));
@@ -226,12 +229,26 @@
     for (tmpK = 0; tmpK <= visitors; tmpK += visitorsPerStep) { var tmpB = tmpB + stepIntervalMs,
         sprite = createCrowdSprite(canvasWidth, canvasHeight, boothId);
       UI.stage.addChild(sprite);
-      activeTweens.push(createjs.Tween.get(sprite).wait(tmpB).to({ alpha: 0.15 }, 500)) } tmpK = createjs.Tween.get(animationLayer).wait(tmpB).call(function() { modalData.find(".okButton").slideDown("fast");
-      $(window).off("click", speedUpAnimations);
-      activeTweens = [];
-      FlippingCounter._activeUITweens = activeTweens;
-      tweenSpeedFactor = 0.9 });
+    activeTweens.push(createjs.Tween.get(sprite).wait(tmpB).to({ alpha: 0.15 }, 500)) } tmpK = createjs.Tween.get(animationLayer).wait(tmpB).call(function() {
+      finishGameConferenceAnimation(visitors) });
     activeTweens.push(tmpK)
+  };
+  var finishGameConferenceAnimation = function(visitors) {
+    var modalData = $(".simplemodal-data");
+    $(window).off("click", speedUpAnimations);
+    activeTweens = [];
+    FlippingCounter._activeUITweens = activeTweens;
+    tweenSpeedFactor = 0.9;
+    UI.flippingBox && UI.flippingBox.fillInstant ? UI.flippingBox.fillInstant(visitors) : UI.flippingBox && UI.flippingBox.fill(visitors);
+    if (UI.stage) {
+      for (var i = 0; i < UI.stage.children.length; i++) {
+        var child = UI.stage.children[i];
+        1 > child.alpha && (child.alpha = 0.15)
+      }
+      UI.stage.update()
+    }
+    modalData.find(".skipButton").hide();
+    modalData.find(".okButton").slideDown("fast")
   };
   // Một sprite khách: vị trí ngẫu nhiên theo layout booth, scale theo booth (booth 3/4
   // phóng to khi lệch xa tâm — giả phối cảnh), chọn hình nhìn trái/phải/thẳng theo

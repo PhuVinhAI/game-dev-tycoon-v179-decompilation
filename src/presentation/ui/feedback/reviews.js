@@ -11,8 +11,9 @@
   // Mở cửa sổ review cho notification tương ứng; onClosed chạy khi người chơi bấm OK.
   UI.showReviewWindow = function(notification, onClosed) { var windowElement = $("#reviewWindow");
     windowElement.find("#reviewAnimationContainer").empty();
-    windowElement.find(".okButton").hide().clickExclOnce(function() { activeTweens = [];
-      animatedElements = [];
+    windowElement.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishReviewAnimations() });
+    windowElement.find(".okButton").hide().clickExclOnce(function() { clearReviewAnimationState();
       UI.closeModal(onClosed) });
     UI.showModalContent("#reviewWindow", { disableCheckForNotifications: !0, onOpen: function() { renderReviews() }, onClose: function() { GameManager.company.activeNotifications.remove(notification) } }) };
   // Dựng các dòng review cho game mới nhất + chạy hiệu ứng; chạy xong hết mới hiện nút OK.
@@ -32,13 +33,16 @@
         itemElement.textElement = itemElement.find(".text").css("opacity", 0);
         itemElement.reviewerElement = itemElement.find(".reviewer").css("opacity",
           0);
+        itemElement[0].reviewData = review;
         Localization.isRTLLanguage() ? itemElement.css({ right: 60, top: 20 + 120 * i }) : itemElement.css({ left: 60, top: 20 + 120 * i });
         animationContainer.append(itemElement);
         delayAccum += animateReviewItem(itemElement, review, delayAccum)
       }
+      modalData.find(".skipButton").show();
       tickSpeedMultiplier = 1;
       $(window).on("click", accelerateAnimations);
-      titleTween.wait(delayAccum).call(function() { $(window).off("click", accelerateAnimations);
+      titleTween.wait(delayAccum).call(function() { clearReviewAnimationState();
+        modalData.find(".skipButton").hide();
         modalData.find(".okButton").slideDown() });
       activeTweens.push(titleTween)
     },
@@ -142,6 +146,53 @@
         })
       })(i, scoreElement);
       return totalDelay += 300
+    },
+    finishReviewAnimations = function() {
+      var modalData = $(".simplemodal-data"),
+        latestGame = GameManager.company.gameLog.last();
+      clearReviewAnimationState();
+      modalData.find(".windowTitle").text("Reviews for {0}".localize().format(latestGame.title));
+      modalData.find("#reviewAnimationContainer").find(".reviewItem").each(function(index) {
+        var review = this.reviewData || latestGame.reviews[index];
+        review && renderReviewItemImmediately($(this), review)
+      });
+      modalData.find(".skipButton").hide();
+      modalData.find(".okButton").slideDown("fast")
+    },
+    renderReviewItemImmediately = function(item, review) {
+      var isRTL = Localization.isRTLLanguage(),
+        scoreElement = item.find(".score"),
+        scoreContainer = item.find(".scoreContainer"),
+        textEl = item.find(".text"),
+        reviewerEl = item.find(".reviewer"),
+        fullStars = item.find(".star.full"),
+        halfStars = item.find(".star.half"),
+        fullStarCount = Math.min(fullStars.length, Math.floor(review.score / 2)),
+        fontSize = 19,
+        measuredHeight = 40,
+        i;
+      isRTL && (item.find(".award").attr("src", "images/misc/icon_starlarge_rtl.png"), fullStars.attr("src", "images/misc/icon_starfull_rtl.png"), halfStars.attr("src", "images/misc/icon_starhalf_rtl.png"));
+      scoreElement.text(review.score).css({ opacity: 1 });
+      scoreContainer.css({ "margin-left": 0, "margin-right": 0 });
+      8 <= review.score && (scoreElement.css("font-weight", 500), textEl.css("font-weight", 600));
+      item.find(".starsEmpty").show();
+      for (i = 0; i < fullStars.length; i++) i < fullStarCount ? $(fullStars[i]).show().css({ opacity: 1, transform: "scale(1)" }) : $(fullStars[i]).hide().css({ opacity: 0, transform: "scale(1)" });
+      for (i = 0; i < halfStars.length; i++) $(halfStars[i]).hide().css({ opacity: 0, transform: "scale(1)" });
+      0 != review.score % 2 && 10 >= review.score && $(halfStars[fullStarCount]).show().css({ opacity: 1, transform: "scale(1)" });
+      10 <= review.score ? item.find(".award").show().css("opacity", 1) : item.find(".award").hide().css("opacity", 0);
+      do fontSize -= 1, measuredHeight = UI.getMeasuredHeight(review.message, fontSize, 500); while (70 < measuredHeight && 9 < fontSize);
+      textEl.text(review.message).css({ "font-size": fontSize + "pt", opacity: 1 });
+      44 < measuredHeight ? (textEl.css("transform", "translate(0px,20px)"), reviewerEl.css("transform", "translate(0px,10px)")) : (textEl.css("transform", ""), reviewerEl.css("transform", ""));
+      isRTL ? textEl.css("margin-right", 40) : textEl.css("margin-left", 40);
+      reviewerEl.text("... {0}".format(review.reviewerName)).css("opacity", 1);
+      isRTL ? reviewerEl.css("margin-left", -30) : reviewerEl.css("margin-right", -30)
+    },
+    clearReviewAnimationState = function() {
+      $(window).off("click", accelerateAnimations);
+      Sound.stopSound("notificationTyping");
+      activeTweens = [];
+      animatedElements = [];
+      tickSpeedMultiplier = 1
     },
     tickSpeedMultiplier = 1,
     // Mỗi click trong lúc animation chạy: +0.5 tốc độ (kẹp trong [1, 3])

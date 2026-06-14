@@ -7,17 +7,18 @@
   UI.showGameEnd = function(notification, onClose) { var dialog = $("#gameEndDialog");
     animationSpeed = 1;
     dialog.find(".next").hide().clickExclOnce(function() { dialog.dialog("close") });
+    dialog.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishScoreAnimation(dialog) });
     dialog.find(".companyName").text(GameManager.company.name).hide();
     $("#gameEndDialog").gdDialog({ popout: !0, onOpen: function() { populateEndStatistics(dialog);
-        buildScoreAnimation(dialog) }, onClose: function() { activeTweens = [];
-        animatedElements = [];
+        buildScoreAnimation(dialog) }, onClose: function() { clearScoreAnimationState();
         GameManager.removeFromActiveNotifications(notification);
         Media.createEndOfGameStories();
         GameManager.resume(!0);
         onClose && onClose() } }) };
   var activeTweens = [],
     animatedElements = [],
-    scoreStage, animationSpeed = 1,
+    scoreStage, scoreCounter, scoreRows = [], finalScoreValue = 0, animationCompleted = !1, animationSpeed = 1,
     speedUpAnimation = function() { animationSpeed += 0.4 },
     tickRegistered, tickEndAnimation = function(elapsedMs) {
       if (0 !== activeTweens.length || scoreStage) {
@@ -37,7 +38,7 @@
       var canvas = document.createElement("canvas");
       canvas.width = 700;
       canvas.height = 150;
-      var scoreCounter = new FlippingCounter.FlippingBox(8, 6);
+      scoreCounter = new FlippingCounter.FlippingBox(8, 6);
       scoreCounter.init();
       scoreCounter.fill(0);
       scoreCounter.container.x = 41;
@@ -53,6 +54,9 @@
       scoreStage.addChild(scoreContainer);
       counterContainer.append($(canvas));
       canvas = getScoreRows(company);
+      scoreRows = canvas;
+      finalScoreValue = canvas.sum(function(row) { return 1 <= row.value ? row.value : 0 });
+      animationCompleted = !1;
       counterContainer = dialog.find(".animationItemsContainer");
       counterContainer.empty();
       for (var itemTemplate = $("#gameEndAnimationItem"), timelineDelay = 0, finalScore = 0, doneTween = createjs.Tween.get(counterContainer), rowIndex = 0; rowIndex < canvas.length; rowIndex++) {
@@ -81,18 +85,51 @@
           activeTweens.addRange([valueTween, labelTween])
         })(itemElement, canvas[rowIndex], rowIndex)
       }
-      doneTween.wait(timelineDelay).call(function() { var companyName = dialog.find(".companyName").remove();
-        counterContainer.append(companyName);
-        companyName.fadeIn();
-        dialog.find(".next").slideDown();
-        company.flags.finalScore = finalScore;
-        DataStore.setScore(company.uid, company.name, finalScore) }).wait(700).call(function() { Achievements.activate(Achievements.finishedGame);
-        company.flags.pirateMode && Achievements.activate(Achievements.againstAllOdds);
-        GameManager.checkAchievements() });
+      dialog.find(".skipButton").show();
+      doneTween.wait(timelineDelay).call(function() { finishScoreAnimation(dialog) });
       activeTweens.push(doneTween);
       $(window).on("click", speedUpAnimation);
       doneTween.wait(timelineDelay).call(function() { $(window).off("click", speedUpAnimation) });
       tickRegistered || (GameManager.addTickListener(tickEndAnimation, !1), tickRegistered = !0)
+    },
+    finishScoreAnimation = function(dialog) {
+      if (animationCompleted) return;
+      animationCompleted = !0;
+      clearScoreAnimationState();
+      var itemsContainer = dialog.find(".animationItemsContainer"),
+        company = GameManager.company,
+        companyName = dialog.find(".companyName");
+      scoreCounter && scoreCounter.fillInstant ? scoreCounter.fillInstant(Math.floor(finalScoreValue)) : scoreCounter && scoreCounter.fill(Math.floor(finalScoreValue));
+      scoreStage && scoreStage.update();
+      itemsContainer.empty();
+      for (var rowIndex = 0; rowIndex < scoreRows.length; rowIndex++) {
+        var row = scoreRows[rowIndex],
+          itemElement = $("#gameEndAnimationItem").clone().removeAttr("id"),
+          value = row.value || 0;
+        itemElement.css({ position: "absolute", left: 20, top: 130 + 30 * (scoreRows.length - 1 - rowIndex), opacity: 1, transform: "scale(1)" }).show();
+        itemElement.find(".label").text(row.label);
+        itemElement.find(".value").text(0 != value ? UI.getLongNumberString(Math.floor(value)) : "").css("opacity", 0);
+        itemsContainer.append(itemElement)
+      }
+      companyName.remove();
+      itemsContainer.append(companyName);
+      companyName.fadeIn();
+      dialog.find(".skipButton").hide();
+      dialog.find(".next").slideDown();
+      company.flags.finalScore = finalScoreValue;
+      DataStore.setScore(company.uid, company.name, finalScoreValue);
+      Achievements.activate(Achievements.finishedGame);
+      company.flags.pirateMode && Achievements.activate(Achievements.againstAllOdds);
+      GameManager.checkAchievements()
+    },
+    clearScoreAnimationState = function() {
+      $(window).off("click", speedUpAnimation);
+      Sound.stopSound("notificationTyping");
+      activeTweens = [];
+      animatedElements = [];
+      FlippingCounter._activeUITweens = activeTweens;
+      visibleScoreRows = [];
+      animationSpeed = 1
     },
     visibleScoreRows = [],
     animateScoreRow = function(itemElement, rowIndex) {
