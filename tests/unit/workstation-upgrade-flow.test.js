@@ -1,0 +1,605 @@
+import { describe, expect, it } from 'vitest';
+import { loadRefactorRuntime } from '../helpers/game-runtime.js';
+
+describe('Nâng cấp linh kiện Workstation', () => {
+  it('nâng từng category bằng net cost sau resale và không tạo loose part inventory', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000 });
+
+    const upgrades = [
+      ['cpu', 'cpu-486dx-66', 60000],
+      ['ram', 'ram-8mb-fastpage', 40000],
+      ['gpu', 'gpu-svga-1mb', 50000],
+      ['storage', 'storage-540mb-hdd', 35000],
+    ];
+
+    upgrades.forEach(([category, partId, netCost]) => {
+      const beforeCash = company.cash;
+      const result = ctx.WorkstationService.upgradePart(company, 1, category, partId);
+
+      expect(result).toMatchObject({
+        ok: true,
+        category,
+        netCost,
+        resaleValue: 0,
+      });
+      expect(company.cash).toBe(beforeCash - netCost);
+      expect(company.workstations[1].parts[category]).toBe(partId);
+    });
+
+    expect(company.cashLog.map((entry) => entry.label)).toEqual([
+      'Workstation upgrade: Intel 486DX-66',
+      'Workstation upgrade: 8 MB Fast Page RAM',
+      'Workstation upgrade: SVGA 1 MB',
+      'Workstation upgrade: 540 MB HDD',
+    ]);
+    expect(company.parts).toBeUndefined();
+    expect(company.partInventory).toBeUndefined();
+    expect(company.workstationParts).toBeUndefined();
+  });
+
+  it('tính net cost bằng giá part mới trừ resale part cũ', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 1000000 });
+    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66');
+
+    const preview = ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-pentium-100');
+    expect(preview).toMatchObject({
+      ok: true,
+      newCost: 110000,
+      resaleValue: 30000,
+      netCost: 80000,
+    });
+
+    const result = ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-pentium-100');
+    expect(result).toMatchObject({ ok: true, netCost: 80000, resaleValue: 30000 });
+    expect(company.cash).toBe(860000);
+    expect(company.workstations[1].parts.cpu).toBe('cpu-pentium-100');
+  });
+
+  it('chặn thiếu tiền, sai category, downgrade và same part', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 59999 });
+
+    expect(ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66')).toMatchObject({
+      ok: false,
+      reason: 'not-enough-cash',
+      netCost: 60000,
+    });
+    expect(company.workstations[1].parts.cpu).toBe('cpu-basic-1');
+    expect(company.cash).toBe(59999);
+    expect(company.cashLog).toEqual([]);
+
+    company.cash = 1000000;
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'ram-8mb-fastpage')).toMatchObject({
+      ok: false,
+      reason: 'invalid-part',
+    });
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1')).toMatchObject({
+      ok: false,
+      reason: 'same-part',
+    });
+    ctx.WorkstationService.upgradePart(company, 1, 'cpu', 'cpu-486dx-66');
+    expect(ctx.WorkstationService.canUpgradePart(company, 1, 'cpu', 'cpu-basic-1')).toMatchObject({
+      ok: false,
+      reason: 'not-upgrade',
+    });
+  });
+
+  it('save/load sau upgrade giữ đúng part mới', () => {
+    const ctx = loadWorkstationRuntime();
+    const save = createCompanySaveFixture();
+    save.workstations = {
+      0: createSavedWorkstation(0, 'occupied'),
+      1: createSavedWorkstation(1, 'occupied'),
+    };
+
+    const loaded = ctx.Company.load(save);
+    const upgrade = ctx.WorkstationService.upgradePart(loaded, 1, 'gpu', 'gpu-voodoo-1');
+    expect(upgrade.ok).toBe(true);
+
+    const reloaded = ctx.Company.load(loaded.save());
+    expect(reloaded.workstations[1].parts.gpu).toBe('gpu-voodoo-1');
+  });
+
+  it('smoke UI: detail hiển thị đủ category, icon Lucide tĩnh và nâng cấp thành công', () => {
+    const dom = createWorkstationModalDomHarness();
+    const calls = [];
+    const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
+      ...createStaffUiGlobals(dom, calls),
+    });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 60000 });
+
+    ctx.UI.showWorkstationWindow(1);
+
+    expect(dom.findAll('.workstationPartCategory').length).toBe(4);
+    expect(dom.findAll('.workstationPartIcon').map((icon) => icon.attrs.src)).toEqual([
+      './images/workstation/icon_cpu.svg',
+      './images/workstation/icon_ram.svg',
+      './images/workstation/icon_gpu.svg',
+      './images/workstation/icon_storage.svg',
+    ]);
+    expect(dom.findAll('.workstationCurrentPart').map((entry) => entry.textValue)).toEqual([
+      'CPU cơ bản',
+      'RAM cơ bản',
+      'GPU cơ bản',
+      'Lưu trữ cơ bản',
+    ]);
+
+    const cpuUpgrade = dom.findAll('.workstationUpgradeItem')[0];
+    cpuUpgrade.handlers.click();
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 60K | Resale: 0 | Net: 60K');
+    dom.findOne('.okButton').handlers.click();
+
+    expect(ctx.GameManager.company.cash).toBe(0);
+    expect(ctx.GameManager.company.workstations[1].parts.cpu).toBe('cpu-486dx-66');
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('Upgraded');
+    expect(dom.findAll('.workstationCurrentPart')[0].textValue).toBe('Intel 486DX-66');
+  });
+
+  it('smoke UI: thiếu tiền làm đỏ net cost và từ chối upgrade rõ ràng', () => {
+    const dom = createWorkstationModalDomHarness();
+    const calls = [];
+    const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
+      ...createStaffUiGlobals(dom, calls),
+    });
+    ctx.GameManager.company = createCompany({ currentLevel: 2, maxStaff: 5, cash: 59999 });
+
+    ctx.UI.showWorkstationWindow(1);
+    dom.findAll('.workstationUpgradeItem')[0].handlers.click();
+    dom.findOne('.okButton').handlers.click();
+
+    expect(dom.findOne('.windowCostLabel').textValue).toBe('New: 60K | Resale: 0 | Net: 60K');
+    expect(dom.findOne('.windowCostLabel').classes.has('red')).toBe(true);
+    expect(dom.findOne('.okButtonWrapper').effectLog).toEqual([
+      ['shake', { times: 2, distance: 5 }, 50],
+    ]);
+    expect(ctx.GameManager.company.workstations[1].parts.cpu).toBe('cpu-basic-1');
+    expect(ctx.GameManager.company.cash).toBe(59999);
+  });
+});
+
+function loadWorkstationServiceRuntime() {
+  return loadRefactorRuntime(['src/domain/workstation/workstation-service.js'], {
+    GameManager: { uiSettings: {} },
+  });
+}
+
+function loadWorkstationRuntime() {
+  return loadRefactorRuntime(
+    [
+      'src/domain/models/booth.js',
+      'src/domain/workstation/workstation-service.js',
+      'src/domain/models/character.js',
+      'src/domain/models/company.js',
+    ],
+    createRuntimeGlobals()
+  );
+}
+
+function createCompany(options) {
+  const activeNotifications = [];
+  activeNotifications.insertAt = function insertAt(index, item) {
+    this.splice(index, 0, item);
+  };
+  const staff = [{ id: 0, slot: 0 }, { id: 7, slot: 1 }];
+  staff.remove = function remove(item) {
+    const index = this.indexOf(item);
+    if (index >= 0) this.splice(index, 1);
+    return this;
+  };
+  return {
+    currentLevel: options.currentLevel,
+    maxStaff: options.maxStaff,
+    cash: options.cash,
+    cashLog: [],
+    flags: {},
+    staff,
+    activeNotifications,
+    workstations: {
+      0: createSavedWorkstation(0, 'occupied'),
+      1: createSavedWorkstation(1, 'occupied'),
+    },
+    adjustCash(amount, label) {
+      this.cash += amount;
+      if (label) this.cashLog.push({ amount, label });
+    },
+    getCurrentDate() {
+      return { year: 1, month: 1, week: 1 };
+    },
+  };
+}
+
+function createStaffUiGlobals(dom, calls) {
+  return {
+    $: dom.$,
+    jQuery: dom.$,
+    GameManager: {
+      uiSettings: {},
+      addTickListener() {},
+      company: null,
+    },
+    UI: {
+      isStaffSearchInProgress() {
+        return false;
+      },
+      getShortNumberString(value) {
+        return value >= 1000 ? Math.round(value / 1000) + 'K' : String(value);
+      },
+      maxFont(_weight, element, _size, text) {
+        if (text !== undefined) element.text(text);
+      },
+      showModalContent(selector, options) {
+        calls.push(['modal', selector]);
+        if (options && options.onOpen) options.onOpen();
+      },
+      closeModal() {
+        calls.push(['close']);
+      },
+    },
+    VisualsManager: {
+      addComputer(slot) {
+        calls.push(['addComputer', slot]);
+      },
+      refreshHiringButtons() {
+        calls.push(['refreshHiringButtons']);
+      },
+    },
+    Tutorial: {
+      hiringStaff() {},
+    },
+    Notification: function Notification() {},
+    MersenneTwister: function MersenneTwister() {},
+    TechTycoon: {
+      eventKeys: { gameplay: {} },
+      fire() {},
+    },
+  };
+}
+
+function createRuntimeGlobals() {
+  return {
+    PlatformShim: {
+      getUserName() {
+        return 'Player';
+      },
+    },
+    GameManager: {
+      getGUID() {
+        return 'guid';
+      },
+      company: { currentLevel: 1 },
+    },
+    GameFlags: { ghg6: false },
+    LevelCalculator: {
+      getXpForLevel(level) {
+        return level * 100;
+      },
+    },
+    SpawnedPointsSerializer: {
+      load(item) {
+        return item;
+      },
+      save(item) {
+        return item;
+      },
+    },
+    Notification: {
+      load(item) {
+        return {
+          save() {
+            return item;
+          },
+        };
+      },
+    },
+    PlatformsSerializer: serializerById(),
+    TopicsSerializer: serializerById(),
+    EngineSerializer: serializerById(),
+    EnginePartsSerializer: serializerById(),
+    FeatureSerializer: serializerById(),
+    Research: {
+      bigProjects: [{ id: 'BigProject' }],
+      getAllItems() {
+        return [{ id: 'FeatureA' }, { id: 'SpecialA' }, { id: 'CustomEngine' }];
+      },
+    },
+    Game: {
+      load(data) {
+        return data
+          ? {
+              title: data.title,
+              save() {
+                return data;
+              },
+            }
+          : null;
+      },
+    },
+    VisualsManager: {
+      getCharacterOverlay(staffMember) {
+        return {
+          saveState() {
+            return { owner: staffMember.id };
+          },
+        };
+      },
+    },
+  };
+}
+
+function serializerById() {
+  return {
+    load(item) {
+      return item;
+    },
+    save(item) {
+      return item;
+    },
+  };
+}
+
+function createCompanySaveFixture() {
+  return {
+    uid: 'uid',
+    name: 'Loaded Studio',
+    timePlayed: 0,
+    slot: 1,
+    cash: 1000000,
+    cashLog: [],
+    fans: 0,
+    fansChange: 0,
+    flags: {},
+    conferenceStandFactor: null,
+    notifications: [],
+    activeNotifications: [],
+    sidebarNotifications: [],
+    licencedPlatforms: [],
+    availablePlatforms: [],
+    staff: [createStaffSave(0, 'Player', 0), createStaffSave(5, 'Dev', 1)],
+    maxStaff: 2,
+    currentWeek: 10,
+    topics: [],
+    tutorialMessagesShown: [],
+    triggerNotificationsShown: [],
+    researchPoints: 0,
+    researchEnabled: false,
+    trainingEnabled: false,
+    availableResearch: [],
+    researchCompleted: [],
+    engines: [],
+    engineParts: [],
+    specialItems: [],
+    features: [],
+    topScoreAchievements: 0,
+    lastTopScore: 0,
+    lastTopScoreIncrease: 0,
+    scheduledStoriesShown: [],
+    currentLevel: 2,
+    currentGame: null,
+    gameLog: [],
+    trashedGames: [],
+    conferenceHype: 0,
+    seed: 1,
+    randomCalled: 0,
+    knowledge: {},
+    eventTriggerCounts: {},
+    mods: [],
+  };
+}
+
+function createStaffSave(id, name, slot) {
+  return {
+    id,
+    name,
+    dF: 0.5,
+    tF: 0.5,
+    speedF: 0.5,
+    qualityF: 0.5,
+    researchF: 0.5,
+    salary: id === 0 ? 0 : 100,
+    slot,
+    working: false,
+    state: 'Idle',
+    flags: {},
+    spawnedPoints: [],
+  };
+}
+
+function createSavedWorkstation(slot, state) {
+  return {
+    slot,
+    presetId: 'starter-office-pc',
+    parts: {
+      cpu: 'cpu-basic-1',
+      ram: 'ram-basic-1',
+      gpu: 'gpu-basic-1',
+      storage: 'storage-basic-1',
+    },
+    occupied: state === 'occupied',
+    state,
+  };
+}
+
+function createWorkstationModalDomHarness() {
+  const dialog = createElement('div', []);
+  const slotLabel = createElement('div', ['workstationSlotLabel']);
+  const costLabel = createElement('div', ['windowCostLabel']);
+  const list = createElement('div', ['workstationPartList']);
+  const okWrapper = createElement('div', ['okButtonWrapper']);
+  const okButton = createElement('div', ['okButton']);
+  okWrapper.effectLog = [];
+  dialog.children.push(slotLabel, costLabel, list, okWrapper);
+  slotLabel.parent = dialog;
+  costLabel.parent = dialog;
+  list.parent = dialog;
+  okWrapper.parent = dialog;
+  okWrapper.children.push(okButton);
+  okButton.parent = okWrapper;
+  const elementsById = {
+    workstationDialog: dialog,
+    buyWorkstationDialog: createElement('div', []),
+    findStaffDialog: createElement('div', []),
+  };
+  const simpleModal = dialog;
+
+  function $(input) {
+    if (input && input.__wrapper) return input;
+    if (input && input.__element) return wrap([input]);
+    if (typeof input === 'string' && input.charAt(0) === '<') return wrap([parseGenericHtml(input)]);
+    if (input === '.simplemodal-data') return wrap([simpleModal]);
+    if (typeof input === 'string' && input.charAt(0) === '#') return wrap([elementsById[input.slice(1)] || createElement('div', [input.slice(1)])]);
+    return wrap([]);
+  }
+
+  function findOne(selector) {
+    return findAll([dialog], selector)[0];
+  }
+
+  function findAllInDialog(selector) {
+    return findAll([dialog], selector);
+  }
+
+  return { $, findOne, findAll: findAllInDialog };
+}
+
+function wrap(elements) {
+  const api = {
+    __wrapper: true,
+    length: elements.length,
+    0: elements[0],
+    find(selector) {
+      return wrap(findAll(elements, selector));
+    },
+    remove() {
+      elements.forEach((element) => {
+        if (element.parent) element.parent.children = element.parent.children.filter((child) => child !== element);
+      });
+      return this;
+    },
+    append(child) {
+      const children = child && child.__wrapper ? child.__elements : [child];
+      elements.forEach((element) => {
+        children.forEach((entry) => {
+          entry.parent = element;
+          element.children.push(entry);
+        });
+      });
+      return this;
+    },
+    attr(key, value) {
+      if (!elements[0]) return value === undefined ? undefined : this;
+      if (value === undefined) return elements[0].attrs[key];
+      elements.forEach((element) => {
+        element.attrs[key] = value;
+      });
+      return this;
+    },
+    text(value) {
+      if (value === undefined) return elements[0] ? elements[0].textValue : '';
+      elements.forEach((element) => {
+        element.textValue = String(value);
+      });
+      return this;
+    },
+    empty() {
+      elements.forEach((element) => {
+        element.children = [];
+      });
+      return this;
+    },
+    data(key, value) {
+      if (!elements[0]) return value === undefined ? undefined : this;
+      if (value === undefined) return elements[0].data[key];
+      elements.forEach((element) => {
+        element.data[key] = value;
+      });
+      return this;
+    },
+    each(callback) {
+      elements.forEach((element, index) => {
+        callback.call(element, index, element);
+      });
+      return this;
+    },
+    effect(name, options, duration) {
+      elements.forEach((element) => {
+        if (element.effectLog) element.effectLog.push([name, options, duration]);
+      });
+      return this;
+    },
+    addClass(className) {
+      elements.forEach((element) => element.classes.add(className));
+      return this;
+    },
+    removeClass(className) {
+      elements.forEach((element) => element.classes.delete(className));
+      return this;
+    },
+    toggleClass(className, enabled) {
+      elements.forEach((element) => {
+        if (enabled) element.classes.add(className);
+        else element.classes.delete(className);
+      });
+      return this;
+    },
+    hasClass(className) {
+      return elements[0] ? elements[0].classes.has(className) : false;
+    },
+    clickExcl(handler) {
+      elements.forEach((element) => {
+        element.handlers.click = handler;
+      });
+      return this;
+    },
+    unbind(eventName) {
+      elements.forEach((element) => {
+        if (!eventName || eventName === 'click') delete element.handlers.click;
+      });
+      return this;
+    },
+  };
+  api.__elements = elements;
+  return api;
+}
+
+function parseGenericHtml(html) {
+  const tagMatch = /^<([a-z0-9]+)/i.exec(html);
+  const element = createElement(tagMatch ? tagMatch[1] : 'div', parseClassList(html));
+  const text = html.replace(/<[^>]+>/g, '');
+  if (text) element.textValue = text;
+  return element;
+}
+
+function parseClassList(html) {
+  const match = /class="([^"]+)"/.exec(html);
+  return match ? match[1].split(/\s+/) : [];
+}
+
+function createElement(tag, classes) {
+  return {
+    __element: true,
+    tag,
+    classes: new Set(classes || []),
+    children: [],
+    handlers: {},
+    styles: {},
+    attrs: {},
+    data: {},
+    effectLog: null,
+    textValue: '',
+    parent: null,
+  };
+}
+
+function findAll(elements, selector) {
+  const className = selector.charAt(0) === '.' ? selector.slice(1) : selector;
+  const result = [];
+  function visit(element) {
+    if (!element) return;
+    if (element.classes.has(className)) result.push(element);
+    element.children.forEach(visit);
+  }
+  elements.forEach(visit);
+  return result;
+}

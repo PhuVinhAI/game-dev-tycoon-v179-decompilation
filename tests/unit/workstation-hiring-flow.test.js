@@ -56,7 +56,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     });
   });
 
-  it('smoke UI: nút slot trống đổi từ mua Workstation sang tuyển nhân viên sau khi mua', () => {
+  it('smoke UI: nút slot trống đổi từ mua Workstation sang tuyển nhân viên và có nút xem Workstation sau khi mua', () => {
     const dom = createDomHarness();
     const calls = [];
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/visuals/visuals-manager.js'], {
@@ -78,6 +78,8 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(dom.findOne('.hireButtonLabel').textValue).toBe('Fill Position');
     button.handlers.click();
     expect(calls).toContainEqual(['find', 1]);
+    dom.findOne('.viewWorkstationButton').handlers.click({ stopPropagation() {} });
+    expect(calls).toContainEqual(['workstation', 1]);
   });
 
   it('smoke UI: staff search đang chạy khóa action slot tương ứng', () => {
@@ -246,12 +248,14 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
 
     let button = ctx.VisualsManager.createHireButton(2, 1);
     expect(button.find('.hireButtonLabel').text()).toBe('Fill Position');
+    expect(button.find('.viewWorkstationButton').length).toBe(1);
     expect(button.find('.sellWorkstationButton').length).toBe(1);
 
     ctx.GameManager.company.staff.push({ id: 7, slot: 1 });
     ctx.GameManager.company.workstations[1].occupied = true;
     ctx.GameManager.company.workstations[1].state = 'occupied';
     button = ctx.VisualsManager.createHireButton(2, 1);
+    expect(button.find('.viewWorkstationButton').length).toBe(1);
     expect(button.find('.sellWorkstationButton').length).toBe(0);
 
     ctx.GameManager.company.staff = ctx.GameManager.company.staff.filter((staff) => staff.slot !== 1);
@@ -259,6 +263,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     ctx.GameManager.uiSettings.findStaffData = { slot: 2, startWeek: 0, targetWeek: 2 };
     button = ctx.VisualsManager.createHireButton(2, 2);
     expect(button.find('.hireButtonLabel').text()).toBe('Searching...');
+    expect(button.find('.viewWorkstationButton').length).toBe(0);
     expect(button.find('.sellWorkstationButton').length).toBe(0);
     expect(button[0].handlers.click).toBeUndefined();
   });
@@ -438,6 +443,9 @@ function createVisualGlobals(dom, calls) {
       },
       showFindStaffWindow(slot) {
         calls.push(['find', slot]);
+      },
+      showWorkstationWindow(slot) {
+        calls.push(['workstation', slot]);
       },
     },
     Sound: {

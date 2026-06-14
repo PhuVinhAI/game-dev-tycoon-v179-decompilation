@@ -487,6 +487,7 @@
     x += visuals.currentXOffset;
     button.css({ position: "absolute", top: y + "px", left: x + "px" });
     button.toggleClass("buyWorkstationButton", !hasWorkstation && !staffManagementLocked && !isSearching);
+    hasWorkstation && !isSearching && button.append(createViewWorkstationButton(slot));
     sellResult && sellResult.ok && button.append(createSellWorkstationButton(slot));
     isSearching && button.removeClass("hireStaffButton");
     if (isSearching) return button;
@@ -498,6 +499,17 @@
     });
     return button
   };
+  function createViewWorkstationButton(slot) {
+    var viewButton = $(PlatformShim.toStaticHtml('<div class="viewWorkstationButton"></div>'));
+    viewButton.clickExcl(function(event) {
+      Sound.click();
+      UI.showWorkstationWindow && UI.showWorkstationWindow(slot);
+      event && event.stopPropagation && event.stopPropagation();
+      window.event && (window.event.cancelBubble = !0);
+      return !1
+    });
+    return viewButton
+  }
   function createSellWorkstationButton(slot) {
     var sellButton = $(PlatformShim.toStaticHtml('<div class="sellWorkstationButton">' + "Sell".localize("button") + "</div>"));
     sellButton.clickExcl(function(event) {

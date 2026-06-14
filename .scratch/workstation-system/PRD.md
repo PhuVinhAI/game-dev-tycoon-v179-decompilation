@@ -271,3 +271,36 @@ Files modified:
 Files deleted:
 
 - Không có.
+
+Issue 04 hoàn tất luồng xem và nâng cấp CPU/RAM/GPU/Storage cho từng Workstation: người chơi mở detail từ slot có máy hoặc context menu nhân vật, xem part đang gắn, chọn part đang bán theo category, thấy giá mới/resale/net cost và nâng cấp nếu đủ tiền. Upgrade tự resale part cũ, trừ đúng net cost, ghi cash log và lưu/load giữ part mới; không tạo loose part inventory. Icon category là SVG tĩnh copy từ `lucide-static` trong `node_modules` vào core asset, runtime không load Lucide framework và không phụ thuộc TAG_Mod.
+
+Files created:
+
+- `game/images/workstation/icon_cpu.svg` - icon CPU tĩnh copy từ `lucide-static/icons/cpu.svg`.
+- `game/images/workstation/icon_ram.svg` - icon RAM tĩnh copy từ `lucide-static/icons/memory-stick.svg`.
+- `game/images/workstation/icon_gpu.svg` - icon GPU tĩnh copy từ `lucide-static/icons/monitor-up.svg`.
+- `game/images/workstation/icon_storage.svg` - icon Storage tĩnh copy từ `lucide-static/icons/hard-drive.svg`.
+- `game/images/workstation/icon_workstation.svg` - icon Workstation tĩnh copy từ `lucide-static/icons/monitor.svg`.
+- `game/images/workstation/icon_upgrade.svg` - icon nâng cấp tĩnh copy từ `lucide-static/icons/circle-fading-arrow-up.svg`.
+- `game/images/workstation/icon_warning.svg` - icon cảnh báo tĩnh copy từ `lucide-static/icons/triangle-alert.svg`.
+- `tests/unit/workstation-upgrade-flow.test.js` - test acceptance cho upgrade từng category, net cost/resale, thiếu tiền, save/load và smoke UI detail.
+
+Files modified:
+
+- `src/domain/workstation/workstation-service.js` - thêm catalog HardwarePart nâng cấp, icon/category metadata, helper active shop, net cost/resale và API `canUpgradePart`/`upgradePart`.
+- `src/presentation/ui/company/staff.js` - thêm modal Workstation detail, render category/part/upgrade list và xử lý upgrade thành công/thất bại.
+- `src/presentation/ui/init.js` - thêm mục context menu `Workstation...` cho nhân vật đang có máy.
+- `src/presentation/visuals/visuals-manager.js` - thêm nút icon xem Workstation trên slot có máy mà vẫn giữ nút tuyển nhân viên chính.
+- `game/defaultBrowser.html` - thêm template `#workstationDialog`.
+- `game/css/layout.css` - thêm style cho detail Workstation, danh sách upgrade và nút icon xem Workstation.
+- `game/compressed/codeNw.js` - bundle runtime được build lại từ source.
+- `docs/RUNTIME_SOURCE_MAP.md` - cập nhật runtime source map sau khi thêm API/UI Workstation mới.
+- `tests/unit/workstation-hiring-flow.test.js` - cập nhật smoke test để kiểm tra nút xem Workstation phụ và giữ luồng tuyển nhân viên.
+- `package.json` - thêm `lucide-static` vào dev dependency làm nguồn icon tĩnh.
+- `package-lock.json` - cập nhật lockfile cho `lucide-static`.
+- `.scratch/workstation-system/issues/04-part-upgrade-shop-net-cost.md` - cập nhật trạng thái, checklist và ghi chú triển khai issue.
+- `.scratch/workstation-system/PRD.md` - bổ sung ghi chú triển khai PRD cho Issue 04.
+
+Files deleted:
+
+- Không có.

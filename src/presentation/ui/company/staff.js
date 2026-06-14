@@ -146,6 +146,100 @@
       costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
     }
   }
+  var selectedWorkstationDetailSlot = 0,
+    selectedWorkstationUpgrade = null;
+  UI.showWorkstationWindow = function(slot) {
+    selectedWorkstationDetailSlot = slot;
+    selectedWorkstationUpgrade = null;
+    var dialog = $("#workstationDialog");
+    renderWorkstationDetail(dialog);
+    dialog.find(".okButton").clickExcl(confirmWorkstationUpgrade);
+    UI.showModalContent("#workstationDialog", { close: !0, onOpen: function() { updateWorkstationUpgradeCostLabel() } })
+  };
+  function confirmWorkstationUpgrade() {
+    if (!selectedWorkstationUpgrade) return;
+    var result = WorkstationService.upgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId);
+    if (!result.ok) {
+      $(".simplemodal-data").find(".okButtonWrapper").effect("shake", { times: 2, distance: 5 }, 50);
+      updateWorkstationUpgradeCostLabel()
+    } else {
+      selectedWorkstationUpgrade = null;
+      renderWorkstationDetail($(".simplemodal-data"));
+      updateWorkstationUpgradeCostLabel("Upgraded".localize())
+    }
+  }
+  function renderWorkstationDetail(dialog) {
+    var workstation = WorkstationService.getWorkstation(GameManager.company, selectedWorkstationDetailSlot),
+      container = dialog.find(".workstationPartList");
+    container.empty();
+    dialog.find(".workstationSlotLabel").text("Slot {0}".localize().format(selectedWorkstationDetailSlot));
+    if (!workstation) {
+      container.append($('<div class="workstationEmptyMessage"></div>').text("No Workstation installed.".localize()));
+      return
+    }
+    var categories = WorkstationService.getPartCategories();
+    for (var i = 0; i < categories.length; i++) container.append(createWorkstationPartCategory(workstation, categories[i]))
+  }
+  function createWorkstationPartCategory(workstation, category) {
+    var currentPart = WorkstationService.getPart(workstation.parts[category], category),
+      item = $('<div class="workstationPartCategory"></div>'),
+      header = $('<div class="workstationPartHeader"></div>'),
+      icon = $('<img class="workstationPartIcon" />'),
+      title = $('<div class="workstationPartTitle"></div>'),
+      current = $('<div class="workstationCurrentPart"></div>'),
+      upgrades = $('<div class="workstationUpgradeList"></div>'),
+      parts = WorkstationService.getAvailableUpgradeParts(GameManager.company, selectedWorkstationDetailSlot, category);
+    icon.attr("src", WorkstationService.getCategoryIcon(category));
+    title.text(WorkstationService.getCategoryLabel(category));
+    current.text(currentPart ? currentPart.name : "");
+    header.append(icon);
+    header.append(title);
+    header.append(current);
+    item.append(header);
+    for (var i = 0; i < parts.length; i++) upgrades.append(createWorkstationUpgradeItem(category, currentPart, parts[i]));
+    parts.length || upgrades.append($('<div class="workstationNoUpgrade"></div>').text("No upgrades available".localize()));
+    item.append(upgrades);
+    return item
+  }
+  function createWorkstationUpgradeItem(category, currentPart, part) {
+    var item = $('<div class="selectableGameFeatureItem workstationUpgradeItem"></div>'),
+      name = $('<div class="workstationUpgradeName"></div>').text(part.name),
+      cost = $('<div class="workstationUpgradeCost"></div>').text(UI.getShortNumberString(part.cost || 0)),
+      resale = $('<div class="workstationUpgradeResale"></div>').text("Resale {0}".localize().format(UI.getShortNumberString(WorkstationService.getPartResaleValue(currentPart)))),
+      net = $('<div class="workstationUpgradeNet"></div>').text("Net {0}".localize().format(UI.getShortNumberString(Math.max(0, (part.cost || 0) - WorkstationService.getPartResaleValue(currentPart)))));
+    item.append(name);
+    item.append(cost);
+    item.append(resale);
+    item.append(net);
+    item.data("category", category);
+    item.data("partId", part.id);
+    selectedWorkstationUpgrade && selectedWorkstationUpgrade.category === category && selectedWorkstationUpgrade.partId === part.id && item.addClass("selectedFeature");
+    item.clickExcl(function() {
+      selectedWorkstationUpgrade = { category: category, partId: part.id };
+      var dialog = $(".simplemodal-data");
+      dialog.find(".workstationUpgradeItem").removeClass("selectedFeature");
+      item.addClass("selectedFeature");
+      updateWorkstationUpgradeCostLabel()
+    });
+    return item
+  }
+  function updateWorkstationUpgradeCostLabel(statusText) {
+    var modal = $(".simplemodal-data"),
+      costLabel = modal.find(".windowCostLabel");
+    if (statusText) {
+      UI.maxFont(void 0, costLabel, 18, statusText);
+      costLabel.removeClass("red");
+      return
+    }
+    if (!selectedWorkstationUpgrade) {
+      UI.maxFont(void 0, costLabel, 18, "Select an upgrade".localize());
+      costLabel.removeClass("red");
+      return
+    }
+    var result = WorkstationService.canUpgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId);
+    UI.maxFont(void 0, costLabel, 18, "New: {0} | Resale: {1} | Net: {2}".localize().format(UI.getShortNumberString(result.newCost), UI.getShortNumberString(result.resaleValue), UI.getShortNumberString(result.netCost)));
+    costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
+  }
   // Một ô bộ lọc bài test — chỉ chọn được tối đa MỘT (bấm lại = bỏ chọn).
   var createFilterItem = function(test) {
       var item = $('<div class="selectableGameFeatureItem"></div>').text(test.name);

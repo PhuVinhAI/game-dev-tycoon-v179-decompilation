@@ -157,7 +157,13 @@ var UI = {};
             UI.showStaffList() }
         }), company && company.gameLog && 0 < company.gameLog.length && items.push({ label: "Game History...".localize("menu item"), icon: "./images/context menu icons/icon_game_history.svg", action: function() { Sound.click();
             UI.showGameHistory() } }));
-      character && (character.state != CharacterState.Researching && character.state != CharacterState.Training && character.state != CharacterState.Vacation && (company.flags.patchData && company.flags.patchData.patchAvailableUntil > GameManager.gameTime && items.push({
+      character && ("undefined" != typeof WorkstationService && WorkstationService.hasWorkstation(company, character.slot) && items.push({
+        label: "Workstation...".localize("menu item"),
+        icon: "./images/workstation/icon_workstation.svg",
+        action: function() { Sound.click();
+          UI.showWorkstationWindow(character.slot);
+          GameManager.resume(!0) }
+      }), character.state != CharacterState.Researching && character.state != CharacterState.Training && character.state != CharacterState.Vacation && (company.flags.patchData && company.flags.patchData.patchAvailableUntil > GameManager.gameTime && items.push({
         label: "Develop patch ({0})".localize("menu item").format(UI.getShortNumberString(company.flags.patchData.patchCost)),
         icon: "./images/context menu icons/icon_patch.svg",
         action: function() { GameManager.uiSettings.selectedChar = character.id;
