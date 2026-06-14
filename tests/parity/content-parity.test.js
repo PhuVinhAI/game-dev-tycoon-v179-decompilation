@@ -18,6 +18,10 @@ describe('Layer 2 content parity: topics', () => {
     expect(refactorTopics.every((topic) => topic.genreWeightings.every((weighting) => weighting >= 0.6 && weighting <= 1))).toBe(true);
     expect(refactorTopics.every((topic) => !topic.missionOverrides || topic.missionOverrides.length === genreCount)).toBe(true);
     expect(refactorTopics.every((topic) => !topic.missionOverrides || topic.missionOverrides.every((row) => row.length === 9))).toBe(true);
+    expect(refactorTopics.every((topic) => /^\d+\/\d+\/\d+$/.test(topic.published))).toBe(true);
+    expect(refactorTopics.find((topic) => topic.id === 'Gacha').published).toBe('19/1/1');
+    expect(refactorTopics.find((topic) => topic.id === 'Virtual Reality').published).toBe('25/9/2');
+    expect(refactorTopics.find((topic) => topic.id === 'Live Service').published).toBe('20/12/4');
   });
 });
 
@@ -159,6 +163,7 @@ function snapshotTopics(topics) {
     audienceWeightings: topic.audienceWeightings,
     missionOverrides: topic.missionOverrides,
     iconUrl: topic.iconUrl,
+    published: topic.published,
   }));
 }
 

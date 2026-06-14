@@ -74,10 +74,10 @@
   decisions.industrialSpyTopic = {
     id: "industrialSpyTopic",
     isRandomEvent: !0,
-    // Tối đa 2 lần mỗi save; cần còn topic chưa sở hữu (>3) và đã mở research
-    trigger: function(company) { return 0 < company.cash && company.isLaterOrEqualThan(4) && company.researchEnabled && 3 < Topics.topics.except(company.topics).length && (!company.flags.industrialSpyTopic || 2 > company.flags.industrialSpyTopic) },
+    // Tối đa 2 lần mỗi save; cần còn topic đã ra thị trường nhưng chưa sở hữu (>3) và đã mở research
+    trigger: function(company) { return 0 < company.cash && company.isLaterOrEqualThan(4) && company.researchEnabled && 3 < General.getAvailableTopics(company).except(company.topics).length && (!company.flags.industrialSpyTopic || 2 > company.flags.industrialSpyTopic) },
     getNotification: function(company) {
-      var topic = Topics.topics.except(company.topics).pickRandom();
+      var topic = General.getAvailableTopics(company).except(company.topics).pickRandom();
       company.flags.industrialSpyTopicRef =
         topic.id;
       void 0 == company.flags.industrialSpyTopic ? company.flags.industrialSpyTopic = 1 : company.flags.industrialSpyTopic++;

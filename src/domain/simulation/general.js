@@ -337,12 +337,19 @@ var LOGWEEKSALES = !1,
   General.getAvailableFeaturesForConsole = function() { return General.getAvailableEngineParts(GameManager.company).filter(function(part) { return part.consolePart }) };
   // Các dự án lớn (R&D/HW lab) khả dụng theo khu vực lab.
   General.getAvailableProjects = function(company, targetZone) { return Research.bigProjects.filter(function(project) { return project.targetZone == targetZone && project.canResearch(company) }) };
+  // Topic khả dụng theo timeline thị trường: topic tương lai chưa xuất hiện trong UI/research.
+  General.getAvailableTopics = function(company) {
+    return Topics.topics.filter(function(topic) {
+      return Topics.isAvailable(topic, company)
+    })
+  };
   // Thứ tự topic của company: xáo trộn cố định theo seed của company (mỗi save
   // một thứ tự riêng). QUIRK gốc: tham số company bị tái sử dụng làm twister;
   // mảng kết quả tạo bằng slice(0, 0) (mảng rỗng kiểu minifier); topics khai báo 2 lần.
   General.getTopicOrder = function(company) {
-    if (!GameFlags.RANDOMIZE_TOPICS) return Topics.topics;
-    var topics = Topics.topics,
+    var availableTopics = General.getAvailableTopics(company);
+    if (!GameFlags.RANDOMIZE_TOPICS) return availableTopics;
+    var topics = availableTopics,
       ordered = topics.slice(0, 0),
       topics = topics.slice(0);
     for (company = new MersenneTwister(company.seed); 0 < topics.length;) {
