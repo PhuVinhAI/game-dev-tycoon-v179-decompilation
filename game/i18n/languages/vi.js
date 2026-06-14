@@ -8669,7 +8669,7 @@ Languages["vi"] = {
     {
       "value": "Visual Novel",
       "comment": "genre",
-      "translation": "Tiểu thuyết tương tác"
+      "translation": "Visual Novel"
     },
     {
       "value": "Sandbox",
@@ -8689,7 +8689,7 @@ Languages["vi"] = {
     {
       "value": "Battle Royale",
       "comment": "genre",
-      "translation": "Sinh tồn đấu trường"
+      "translation": "Battle Royale"
     },
     {
       "value": "Release a successful game in each of the core launch genres.",
