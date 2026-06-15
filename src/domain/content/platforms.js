@@ -6,14 +6,18 @@
  *   licencePrize (phí licence), published/platformRetireDate ("năm/tháng/tuần"), developmentCosts,
  *   genreWeightings theo thứ tự GameGenre.getAll(), audienceWeightings[3], techLevel.
  * Ngày khai tử "260/12/4" = không bao giờ khai tử (PC, Switch, XboxSeriesX, PS5…).
+ *
+ * Quy đổi amount: số triệu thiết bị/người chơi thực tế / 5 (vì runtime tính marketSize = 5E6 * amount).
+ * Ví dụ PS2 160M máy → unitsSold: 32, không phải 160.
+ * Nguồn: Nintendo IR, Sony SIE, VGChartz, Newzoo, StatCounter, Omdia, IDC.
  */
 var Platforms = {};
 (function() {
   var PLATFORM_ID_ALIASES = { iPhone: "iOS", iPad: "iOS", Surface: "PC", Ouya: "Android" };
   // Chuẩn hoá trọng số audience: cộng bonus theo bậc (>=0.8 +0.2, >=0.7 +0.1, còn lại +0.05)
-  Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.2 : 0.7 <= weighting ? weighting + 0.1 : weighting + 0.05 };
+  Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.20 : 0.7 <= weighting ? weighting + 0.10 : weighting + 0.05 };
   // Chuẩn hoá trọng số genre: ánh xạ bậc 0.6-1 thành 0.9-1.1 (so sánh bằng == từng mốc)
-  Platforms.getNormalizedGenreWeighting = function(weighting) { return 1 == weighting ? 1.1 : 0.9 == weighting ? 1.05 : 0.8 == weighting ? 1 : 0.7 == weighting ? 0.95 : 0.6 == weighting ? 0.9 : 1 };
+  Platforms.getNormalizedGenreWeighting = function(weighting) { return 1 == weighting ? 1.10 : 0.9 == weighting ? 1.05 : 0.8 == weighting ? 1 : 0.7 == weighting ? 0.95 : 0.6 == weighting ? 0.90 : 1 };
   // Trọng số genre đã chuẩn hoá của 1 platform; genre phụ (nếu có) tính 1/3, genre chính 2/3
   Platforms.getNormGenreWeighting = function(genreWeightings, genre, secondGenre) {
     if (void 0 === genreWeightings) return 1;
@@ -26,46 +30,38 @@ var Platforms = {};
       id: "PC",
       name: "PC",
       imageDates: ["1/1/1", "4/9/1", "16/3/1", "23/4/5"],
-      startAmount: 0.22,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
           date: "2/1/1",
-          amount: 0.24
+          amount: 1
         },
         {
           date: "4/1/1",
-          amount: 0.41
-        },
-        {
-          date: "4/10/2",
-          amount: 0.48
+          amount: 3
         },
         {
           date: "11/5/2",
-          amount: 1.1
+          amount: 20
         },
         {
           date: "16/12/1",
-          amount: 2.1
+          amount: 60
         },
         {
           date: "20/7/1",
-          amount: 2.4
-        },
-        {
-          date: "22/9/2",
-          amount: 2.6
-        },
-        {
-          date: "23/4/1",
-          amount: 4
+          amount: 100
         },
         {
           date: "26/12/4",
-          amount: 5.7
+          amount: 150
+        },
+        {
+          date: "33/12/4",
+          amount: 187.2
         }
       ],
-      unitsSold: 5.7,
+      unitsSold: 187.2,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "260/12/4",
@@ -77,22 +73,22 @@ var Platforms = {};
       id: "C64",
       name: "Commodore 64",
       company: "Commodore",
-      startAmount: 0.28,
+      startAmount: 0.07,
       marketKeyPoints: [
         {
           date: "2/5/1",
-          amount: 0.36
+          amount: 0.35
         },
         {
           date: "3/1/1",
-          amount: 0.38
+          amount: 0.85
         },
         {
           date: "4/1/1",
-          amount: 0.386
+          amount: 1.8
         }
       ],
-      unitsSold: 0.388,
+      unitsSold: 2.5,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "4/6/2",
@@ -105,22 +101,26 @@ var Platforms = {};
       id: "NES",
       name: "NES",
       company: "Nintendo",
-      startAmount: 0.356,
+      startAmount: 0.2,
       marketKeyPoints: [
         {
           date: "2/5/1",
-          amount: 0.41
+          amount: 0.8
         },
         {
           date: "3/1/1",
-          amount: 0.444
+          amount: 2.5
         },
         {
           date: "4/1/1",
-          amount: 0.46
+          amount: 7.5
+        },
+        {
+          date: "5/12/4",
+          amount: 11
         }
       ],
-      unitsSold: 0.42,
+      unitsSold: 12.382,
       licencePrize: 80000,
       published: "2/1/2",
       platformRetireDate: "6/6/2",
@@ -133,18 +133,22 @@ var Platforms = {};
       id: "MasterSystem",
       name: "Master System",
       company: "Sega",
-      startAmount: 0.43,
+      startAmount: 0.15,
       marketKeyPoints: [
         {
           date: "4/1/1",
-          amount: 0.456
+          amount: 1
         },
         {
           date: "6/6/2",
-          amount: 0.466
+          amount: 2.4
+        },
+        {
+          date: "9/1/1",
+          amount: 3.5
         }
       ],
-      unitsSold: 0.7,
+      unitsSold: 4.168,
       licencePrize: 80000,
       published: "3/2/3",
       platformRetireDate: "11/3/4",
@@ -157,8 +161,26 @@ var Platforms = {};
       id: "GameBoy",
       name: "Game Boy",
       company: "Nintendo",
-      startAmount: 0.8,
-      unitsSold: 1,
+      startAmount: 0.6,
+      marketKeyPoints: [
+        {
+          date: "5/1/1",
+          amount: 3
+        },
+        {
+          date: "8/1/1",
+          amount: 9
+        },
+        {
+          date: "11/1/1",
+          amount: 17
+        },
+        {
+          date: "14/1/1",
+          amount: 23
+        }
+      ],
+      unitsSold: 23.738,
       licencePrize: 50000,
       published: "3/9/2",
       platformRetireDate: "14/4/2",
@@ -175,8 +197,22 @@ var Platforms = {};
       id: "GameGear",
       name: "Game Gear",
       company: "Sega",
-      startAmount: 0.6,
-      unitsSold: 0.84,
+      startAmount: 0.12,
+      marketKeyPoints: [
+        {
+          date: "5/1/1",
+          amount: 0.8
+        },
+        {
+          date: "6/6/1",
+          amount: 1.5
+        },
+        {
+          date: "7/6/1",
+          amount: 2
+        }
+      ],
+      unitsSold: 2.124,
       licencePrize: 50000,
       published: "4/2/4",
       platformRetireDate: "8/4/1",
@@ -189,8 +225,22 @@ var Platforms = {};
       id: "Genesis",
       name: "Sega Genesis",
       company: "Sega",
-      startAmount: 0.62,
-      unitsSold: 0.65,
+      startAmount: 0.25,
+      marketKeyPoints: [
+        {
+          date: "6/1/1",
+          amount: 1.2
+        },
+        {
+          date: "8/1/1",
+          amount: 4.6
+        },
+        {
+          date: "10/1/1",
+          amount: 6.5
+        }
+      ],
+      unitsSold: 6.812,
       licencePrize: 100000,
       published: "5/2/4",
       platformRetireDate: "10/11/1",
@@ -203,18 +253,22 @@ var Platforms = {};
       id: "SNES",
       name: "SNES",
       company: "Nintendo",
-      startAmount: 0.65,
+      startAmount: 0.3,
       marketKeyPoints: [
         {
           date: "6/6/1",
-          amount: 0.7
+          amount: 2.2
         },
         {
-          date: "8/10/1",
-          amount: 0.73
+          date: "8/1/1",
+          amount: 7.2
+        },
+        {
+          date: "9/1/1",
+          amount: 9.3
         }
       ],
-      unitsSold: 0.8,
+      unitsSold: 9.82,
       licencePrize: 50000,
       published: "5/12/4",
       platformRetireDate: "9/8/1",
@@ -227,8 +281,22 @@ var Platforms = {};
       id: "PS1",
       name: "PlayStation",
       company: "Sony",
-      startAmount: 0.85,
-      unitsSold: 1.22,
+      startAmount: 0.6,
+      marketKeyPoints: [
+        {
+          date: "8/1/1",
+          amount: 3
+        },
+        {
+          date: "10/1/1",
+          amount: 12
+        },
+        {
+          date: "12/1/1",
+          amount: 19.5
+        }
+      ],
+      unitsSold: 20.48,
       licencePrize: 200000,
       published: "7/7/1",
       platformRetireDate: "12/11/3",
@@ -241,14 +309,22 @@ var Platforms = {};
       id: "N64",
       name: "Nintendo 64",
       company: "Nintendo",
-      startAmount: 0.7,
+      startAmount: 0.5,
       marketKeyPoints: [
         {
           date: "9/7/1",
-          amount: 0.85
+          amount: 1.7
+        },
+        {
+          date: "11/1/1",
+          amount: 4.8
+        },
+        {
+          date: "13/1/1",
+          amount: 6.4
         }
       ],
-      unitsSold: 1.25,
+      unitsSold: 6.586,
       licencePrize: 200000,
       published: "9/2/1",
       platformRetireDate: "13/5/4",
@@ -261,14 +337,22 @@ var Platforms = {};
       id: "Dreamcast",
       name: "Dreamcast",
       company: "Sega",
-      startAmount: 1.1,
+      startAmount: 0.2,
       marketKeyPoints: [
         {
           date: "11/4/2",
-          amount: 1.2
+          amount: 0.9
+        },
+        {
+          date: "12/8/1",
+          amount: 1.6
+        },
+        {
+          date: "13/8/1",
+          amount: 1.82
         }
       ],
-      unitsSold: 0.9,
+      unitsSold: 1.826,
       licencePrize: 250000,
       published: "10/8/3",
       platformRetireDate: "14/1/4",
@@ -281,8 +365,26 @@ var Platforms = {};
       id: "PS2",
       name: "PlayStation 2",
       company: "Sony",
-      startAmount: 1.3,
-      unitsSold: 2.4,
+      startAmount: 1.2,
+      marketKeyPoints: [
+        {
+          date: "12/6/1",
+          amount: 6
+        },
+        {
+          date: "14/1/1",
+          amount: 18
+        },
+        {
+          date: "16/1/1",
+          amount: 28
+        },
+        {
+          date: "18/1/1",
+          amount: 31.5
+        }
+      ],
+      unitsSold: 32,
       licencePrize: 350000,
       published: "11/5/2",
       platformRetireDate: "18/6/3",
@@ -295,18 +397,22 @@ var Platforms = {};
       id: "Xbox",
       name: "Xbox",
       company: "Microsoft",
-      startAmount: 1.35,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
           date: "12/10/1",
-          amount: 1.6
+          amount: 1.4
         },
         {
           date: "14/4/1",
-          amount: 1.7
+          amount: 3.4
+        },
+        {
+          date: "16/6/1",
+          amount: 4.8
         }
       ],
-      unitsSold: 2.1,
+      unitsSold: 4.93,
       licencePrize: 350000,
       published: "11/12/4",
       platformRetireDate: "17/2/3",
@@ -319,8 +425,22 @@ var Platforms = {};
       id: "GameCube",
       name: "GameCube",
       company: "Nintendo",
-      startAmount: 1,
-      unitsSold: 1.7,
+      startAmount: 0.3,
+      marketKeyPoints: [
+        {
+          date: "13/8/1",
+          amount: 1.6
+        },
+        {
+          date: "15/1/1",
+          amount: 3.5
+        },
+        {
+          date: "16/6/1",
+          amount: 4.2
+        }
+      ],
+      unitsSold: 4.348,
       licencePrize: 450000,
       published: "12/12/1",
       platformRetireDate: "17/2/3",
@@ -333,14 +453,26 @@ var Platforms = {};
       id: "NDS",
       name: "Nintendo DS",
       company: "Nintendo",
-      startAmount: 1.5,
+      startAmount: 0.8,
       marketKeyPoints: [
         {
-          date: "20/2/4",
-          amount: 3.8
+          date: "15/1/1",
+          amount: 4
+        },
+        {
+          date: "17/1/1",
+          amount: 14
+        },
+        {
+          date: "19/1/1",
+          amount: 25
+        },
+        {
+          date: "20/1/1",
+          amount: 30
         }
       ],
-      unitsSold: 3.8,
+      unitsSold: 30.804,
       licencePrize: 350000,
       published: "13/8/4",
       platformRetireDate: "20/2/4",
@@ -353,14 +485,26 @@ var Platforms = {};
       id: "PSP",
       name: "PSP",
       company: "Sony",
-      startAmount: 1.44,
+      startAmount: 0.6,
       marketKeyPoints: [
         {
-          date: "21/1/1",
-          amount: 3.1
+          date: "15/6/1",
+          amount: 3
+        },
+        {
+          date: "17/1/1",
+          amount: 8
+        },
+        {
+          date: "19/1/1",
+          amount: 13.5
+        },
+        {
+          date: "20/8/1",
+          amount: 15
         }
       ],
-      unitsSold: 3.1,
+      unitsSold: 15.28,
       licencePrize: 350000,
       published: "14/3/4",
       platformRetireDate: "21/1/1",
@@ -373,8 +517,26 @@ var Platforms = {};
       id: "Xbox360",
       name: "Xbox 360",
       company: "Microsoft",
-      startAmount: 2.4,
-      unitsSold: 3.7,
+      startAmount: 0.9,
+      marketKeyPoints: [
+        {
+          date: "18/1/1",
+          amount: 4
+        },
+        {
+          date: "20/1/1",
+          amount: 10
+        },
+        {
+          date: "22/1/1",
+          amount: 15.5
+        },
+        {
+          date: "24/1/1",
+          amount: 17
+        }
+      ],
+      unitsSold: 17.146,
       licencePrize: 500000,
       published: "16/8/4",
       platformRetireDate: "24/2/3",
@@ -387,8 +549,26 @@ var Platforms = {};
       id: "Wii",
       name: "Wii",
       company: "Nintendo",
-      startAmount: 2,
-      unitsSold: 2.8,
+      startAmount: 1,
+      marketKeyPoints: [
+        {
+          date: "18/1/1",
+          amount: 6
+        },
+        {
+          date: "19/6/1",
+          amount: 14
+        },
+        {
+          date: "20/12/1",
+          amount: 19
+        },
+        {
+          date: "21/6/1",
+          amount: 20.326
+        }
+      ],
+      unitsSold: 20.326,
       licencePrize: 500000,
       published: "17/4/4",
       platformRetireDate: "21/6/3",
@@ -401,8 +581,26 @@ var Platforms = {};
       id: "PS3",
       name: "PlayStation 3",
       company: "Sony",
-      startAmount: 2.5,
-      unitsSold: 3.7,
+      startAmount: 0.8,
+      marketKeyPoints: [
+        {
+          date: "19/1/1",
+          amount: 3.5
+        },
+        {
+          date: "21/1/1",
+          amount: 10
+        },
+        {
+          date: "23/1/1",
+          amount: 16
+        },
+        {
+          date: "24/6/1",
+          amount: 17.3
+        }
+      ],
+      unitsSold: 17.48,
       licencePrize: 500000,
       published: "17/12/4",
       platformRetireDate: "24/9/3",
@@ -416,22 +614,26 @@ var Platforms = {};
       name: "iOS",
       company: "Apple",
       iconUri: "",
-      startAmount: 2.3,
+      startAmount: 0.3,
       marketKeyPoints: [
         {
           date: "19/7/4",
-          amount: 3.1
+          amount: 10
+        },
+        {
+          date: "22/10/4",
+          amount: 50
         },
         {
           date: "26/12/4",
-          amount: 5.7
+          amount: 100
         },
         {
-          date: "32/12/4",
-          amount: 6.8
+          date: "33/12/4",
+          amount: 175.5
         }
       ],
-      unitsSold: 6.8,
+      unitsSold: 175.5,
       licencePrize: 500000,
       published: "18/9/1",
       platformRetireDate: "260/12/4",
@@ -445,22 +647,26 @@ var Platforms = {};
       name: "Android",
       company: "Google",
       iconUri: "",
-      startAmount: 1.8,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
+          date: "20/12/4",
+          amount: 10
+        },
+        {
           date: "22/10/4",
-          amount: 3.4
+          amount: 100
         },
         {
           date: "26/12/4",
-          amount: 5.9
+          amount: 260
         },
         {
-          date: "32/12/4",
-          amount: 7.2
+          date: "33/12/4",
+          amount: 422.16
         }
       ],
-      unitsSold: 7.2,
+      unitsSold: 422.16,
       licencePrize: 350000,
       published: "19/1/1",
       platformRetireDate: "260/12/4",
@@ -473,14 +679,22 @@ var Platforms = {};
       id: "WiiU",
       name: "Wii U",
       company: "Nintendo",
-      startAmount: 3,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
-          date: "29/12/4",
-          amount: 5
+          date: "22/1/1",
+          amount: 1.2
+        },
+        {
+          date: "24/1/1",
+          amount: 2.2
+        },
+        {
+          date: "26/1/1",
+          amount: 2.7
         }
       ],
-      unitsSold: 5,
+      unitsSold: 2.712,
       licencePrize: 1000000,
       published: "20/12/4",
       platformRetireDate: "26/5/2",
@@ -493,18 +707,26 @@ var Platforms = {};
       id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
-      startAmount: 3.6,
+      startAmount: 1,
       marketKeyPoints: [
         {
-          date: "23/9/1",
-          amount: 4.1
+          date: "24/9/1",
+          amount: 3
         },
         {
-          date: "28/12/4",
-          amount: 5.5
+          date: "26/1/1",
+          amount: 7
+        },
+        {
+          date: "28/1/1",
+          amount: 10.5
+        },
+        {
+          date: "29/12/4",
+          amount: 11.592
         }
       ],
-      unitsSold: 5.5,
+      unitsSold: 11.592,
       licencePrize: 1000000,
       published: "23/8/4",
       platformRetireDate: "29/12/4",
@@ -517,14 +739,26 @@ var Platforms = {};
       id: "PS4",
       name: "PlayStation 4",
       company: "Sony",
-      startAmount: 3.7,
+      startAmount: 1.4,
       marketKeyPoints: [
         {
-          date: "28/4/4",
-          amount: 6
+          date: "24/9/1",
+          amount: 5
+        },
+        {
+          date: "26/1/1",
+          amount: 13
+        },
+        {
+          date: "28/1/1",
+          amount: 20
+        },
+        {
+          date: "29/4/4",
+          amount: 23.44
         }
       ],
-      unitsSold: 6,
+      unitsSold: 23.44,
       licencePrize: 1000000,
       published: "23/10/4",
       platformRetireDate: "29/4/4",
@@ -538,22 +772,22 @@ var Platforms = {};
       name: "VR",
       company: "Oculus VR",
       iconUri: "",
-      startAmount: 0.55,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
           date: "27/10/4",
-          amount: 1.4
+          amount: 1
         },
         {
           date: "30/10/2",
-          amount: 2.4
+          amount: 4
         },
         {
-          date: "32/12/4",
-          amount: 3.2
+          date: "33/12/4",
+          amount: 7
         }
       ],
-      unitsSold: 3.2,
+      unitsSold: 7,
       licencePrize: 750000,
       published: "25/9/2",
       platformRetireDate: "260/12/4",
@@ -566,18 +800,30 @@ var Platforms = {};
       id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
-      startAmount: 4.5,
+      startAmount: 1,
       marketKeyPoints: [
         {
-          date: "29/12/4",
-          amount: 6
+          date: "26/6/1",
+          amount: 3
+        },
+        {
+          date: "28/1/1",
+          amount: 10
+        },
+        {
+          date: "30/1/1",
+          amount: 18
         },
         {
           date: "32/6/1",
-          amount: 6.4
+          amount: 28
+        },
+        {
+          date: "33/12/4",
+          amount: 31.184
         }
       ],
-      unitsSold: 6,
+      unitsSold: 31.184,
       licencePrize: 1250000,
       published: "25/3/1",
       platformRetireDate: "34/1/1",
@@ -590,18 +836,22 @@ var Platforms = {};
       id: "XboxSeriesX",
       name: "Xbox Series X",
       company: "Microsoft",
-      startAmount: 5.6,
+      startAmount: 0.7,
       marketKeyPoints: [
         {
           date: "28/9/1",
-          amount: 5.8
+          amount: 2.4
         },
         {
           date: "29/12/4",
-          amount: 6.6
+          amount: 4
+        },
+        {
+          date: "33/12/4",
+          amount: 6.934
         }
       ],
-      unitsSold: 6.6,
+      unitsSold: 6.934,
       licencePrize: 1500000,
       published: "27/8/4",
       platformRetireDate: "260/12/4",
@@ -614,14 +864,26 @@ var Platforms = {};
       id: "PS5",
       name: "PlayStation 5",
       company: "Sony",
-      startAmount: 5.2,
+      startAmount: 0.9,
       marketKeyPoints: [
         {
+          date: "28/9/1",
+          amount: 4
+        },
+        {
           date: "29/12/4",
-          amount: 6.4
+          amount: 10
+        },
+        {
+          date: "31/12/4",
+          amount: 16.8
+        },
+        {
+          date: "33/12/4",
+          amount: 18.6
         }
       ],
-      unitsSold: 6.4,
+      unitsSold: 18.6,
       licencePrize: 1500000,
       published: "27/10/4",
       platformRetireDate: "260/12/4",
@@ -635,14 +897,22 @@ var Platforms = {};
       name: "Steam Deck",
       company: "Valve",
       iconUri: "",
-      startAmount: 1.2,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
-          date: "32/12/4",
-          amount: 2.2
+          date: "30/1/1",
+          amount: 0.32
+        },
+        {
+          date: "31/1/1",
+          amount: 0.6
+        },
+        {
+          date: "33/12/4",
+          amount: 0.8
         }
       ],
-      unitsSold: 2.2,
+      unitsSold: 0.8,
       licencePrize: 650000,
       published: "29/2/4",
       platformRetireDate: "260/12/4",
@@ -656,14 +926,18 @@ var Platforms = {};
       name: "Nintendo Switch 2",
       company: "Nintendo",
       iconUri: "",
-      startAmount: 6.2,
+      startAmount: 0.8,
       marketKeyPoints: [
         {
+          date: "32/12/4",
+          amount: 2.8
+        },
+        {
           date: "33/12/4",
-          amount: 7
+          amount: 3.972
         }
       ],
-      unitsSold: 7,
+      unitsSold: 3.972,
       licencePrize: 1800000,
       published: "32/6/1",
       platformRetireDate: "260/12/4",
