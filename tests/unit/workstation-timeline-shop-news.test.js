@@ -92,19 +92,16 @@ describe('Timeline phần cứng Workstation, shop và news', () => {
     expect(ctx.WorkstationService.getDynamicPriceEvents).toBeUndefined();
   });
 
-  it('shop trả thông tin Chassis bị khóa bởi cấp văn phòng khi cheat năm vượt timeline hiện tại', () => {
+  it('shop không khóa Chassis theo cấp văn phòng nữa, Chassis khả dụng theo năm', () => {
     const ctx = loadWorkstationServiceRuntime();
     const company = createCompanyAtDate(16, 1, 1);
     company.currentLevel = 2;
+    company.cash = 5E6;
 
-    expect(ctx.WorkstationService.getActiveChassis(company)).toEqual([]);
-    expect(ctx.WorkstationService.getNextLockedActiveChassis(company)).toMatchObject({
-      id: 'dual-core-dev-chassis',
-      officeLevel: 3,
-    });
+    expect(ctx.WorkstationService.getActiveChassis(company).map((chassis) => chassis.id)).toContain('dual-core-dev-chassis');
+    expect(ctx.WorkstationService.getNextLockedActiveChassis(company)).toBeNull();
     expect(ctx.WorkstationService.canPurchaseChassisForSlot(company, 2, 'dual-core-dev-chassis')).toMatchObject({
-      ok: false,
-      reason: 'office-level-locked',
+      ok: true,
     });
   });
 

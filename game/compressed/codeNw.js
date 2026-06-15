@@ -3116,22 +3116,13 @@ var WorkstationService = {};
     return parts
   };
   WorkstationService.getActiveChassis = function(company) {
-    var officeLevel = normalizeOfficeLevel(company && company.currentLevel);
-    return CHASSIS.filter(function(chassis) { return WorkstationService.isChassisActive(company, chassis) && chassis.officeLevel <= officeLevel })
+    return CHASSIS.filter(function(chassis) { return WorkstationService.isChassisActive(company, chassis) })
   };
   WorkstationService.getAvailableChassis = function(company) {
     return WorkstationService.getActiveChassis(company)
   };
   WorkstationService.getNextLockedActiveChassis = function(company) {
-    var officeLevel = normalizeOfficeLevel(company && company.currentLevel),
-      best = null;
-    for (var i = 0; i < CHASSIS.length; i++) {
-      var chassis = CHASSIS[i];
-      if (chassis.officeLevel <= officeLevel) continue;
-      if (!WorkstationService.isChassisActive(company, chassis)) continue;
-      if (!best || chassis.officeLevel < best.officeLevel || chassis.officeLevel === best.officeLevel && chassis.tierMax < best.tierMax) best = chassis
-    }
-    return best
+    return null
   };
   WorkstationService.getAvailableParts = function(company, category) {
     return PARTS.filter(function(part) { return part.category === category && WorkstationService.isPartActive(company, part) })
@@ -3476,7 +3467,6 @@ var WorkstationService = {};
     else if (company.staff && company.staff.some(function(member) { return member.slot == slot })) reason = "slot-occupied";
     else if (WorkstationService.isStaffSearchLocked(slot)) reason = "staff-search-running";
     else if (!chassis) reason = "invalid-chassis";
-    else if (chassis.officeLevel > normalizeOfficeLevel(company.currentLevel)) reason = "office-level-locked";
     else if (!WorkstationService.isChassisActive(company, chassis)) reason = "chassis-not-active";
     else if (company.cash < chassis.cost) reason = "not-enough-cash";
     return { ok: null === reason, reason: reason, chassis: chassis, preset: chassis ? WorkstationService.getDefaultPresetForChassis(chassis.id) : null, slot: slot, cost: chassis ? chassis.cost : 0 }
@@ -3494,13 +3484,11 @@ var WorkstationService = {};
   WorkstationService.getAvailableReplacementChassis = function(company, slot) {
     var workstation = WorkstationService.getWorkstation(company, slot),
       current = workstation ? WorkstationService.getChassis(workstation.chassisId) : null,
-      officeLevel = normalizeOfficeLevel(company && company.currentLevel),
       list = [];
     if (!current) return list;
     for (var i = 0; i < CHASSIS.length; i++) {
       var chassis = CHASSIS[i];
       if (chassis.id === current.id) continue;
-      if (chassis.officeLevel > officeLevel) continue;
       if (!WorkstationService.isChassisActive(company, chassis)) continue;
       if (chassis.tierMax < current.tierMax) continue;
       list.push(chassis)
@@ -3524,7 +3512,6 @@ var WorkstationService = {};
     else if (!workstation) reason = "no-workstation";
     else if (!newChassis) reason = "invalid-chassis";
     else if (currentChassis && newChassis.id === currentChassis.id) reason = "same-chassis";
-    else if (newChassis.officeLevel > normalizeOfficeLevel(company.currentLevel)) reason = "office-level-locked";
     else if (currentChassis && newChassis.tierMax < currentChassis.tierMax) reason = "downgrade-chassis";
     else if (!WorkstationService.isChassisActive(company, newChassis)) reason = "chassis-not-active";
     else if (company.cash < netCost) reason = "not-enough-cash";
@@ -16621,10 +16608,8 @@ var UI = {};
     return item
   }
   function createNoWorkstationChassisMessage() {
-    var locked = WorkstationService.getNextLockedActiveChassis(GameManager.company),
-      item = $('<div class="workstationEmptyMessage"></div>');
-    if (locked) item.text("No Workstation Chassis is available for this office. {0} is available in the current year, but requires office level {1}.".localize("workstation chassis locked").format(locked.name.localize(), locked.officeLevel));
-    else item.text("No Workstation Chassis is available in the current year.".localize("workstation chassis locked"));
+    var item = $('<div class="workstationEmptyMessage"></div>');
+    item.text("No Workstation Chassis is available in the current year.".localize("workstation chassis locked"));
     return item
   }
   function selectWorkstationChassis(chassis) {

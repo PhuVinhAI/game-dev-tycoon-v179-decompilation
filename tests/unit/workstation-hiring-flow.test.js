@@ -161,7 +161,7 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
     expect(calls).toContainEqual(['refreshHiringButtons']);
   });
 
-  it('smoke UI: modal mua Chassis không rỗng khi năm mới nhưng office chưa đủ cấp', () => {
+  it('smoke UI: modal mua Chassis hiện tất cả Chassis active theo năm, không khóa theo office level', () => {
     const dom = createModalDomHarness();
     const calls = [];
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
@@ -175,12 +175,8 @@ describe('Flow mua Workstation trước khi tuyển nhân viên', () => {
 
     ctx.UI.showBuyWorkstationWindow(1);
 
-    expect(dom.findOne('.workstationPresetItem')).toBeUndefined();
-    expect(dom.findOne('.workstationEmptyMessage').textValue).toBe(
-      'No Workstation Chassis is available for this office. HD Content Chassis is available in the current year, but requires office level 3.'
-    );
-    expect(dom.findOne('.windowCostLabel').textValue).toBe('No Chassis available');
-    expect(dom.findOne('.windowCostLabel').classes.has('red')).toBe(true);
+    expect(dom.findOne('.workstationPresetItem')).not.toBeUndefined();
+    expect(dom.findOne('.workstationEmptyMessage')).toBeUndefined();
   });
 
   it('sa thải nhân viên giữ Workstation ở slot cũ và cho phép tái tuyển không gắn máy vào Character', () => {

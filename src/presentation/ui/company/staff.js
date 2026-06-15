@@ -173,10 +173,8 @@
     return item
   }
   function createNoWorkstationChassisMessage() {
-    var locked = WorkstationService.getNextLockedActiveChassis(GameManager.company),
-      item = $('<div class="workstationEmptyMessage"></div>');
-    if (locked) item.text("No Workstation Chassis is available for this office. {0} is available in the current year, but requires office level {1}.".localize("workstation chassis locked").format(locked.name.localize(), locked.officeLevel));
-    else item.text("No Workstation Chassis is available in the current year.".localize("workstation chassis locked"));
+    var item = $('<div class="workstationEmptyMessage"></div>');
+    item.text("No Workstation Chassis is available in the current year.".localize("workstation chassis locked"));
     return item
   }
   function selectWorkstationChassis(chassis) {

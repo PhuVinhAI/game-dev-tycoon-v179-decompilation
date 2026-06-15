@@ -17,7 +17,7 @@ Máy trạm làm việc của player hoặc nhân viên trong studio; một Work
 _Tránh_: Hardware lab, HW lab, console hardware
 
 **WorkstationPreset**:
-Bộ linh kiện HardwarePart mặc định đi kèm khi mua một WorkstationChassis; linh kiện trong preset nằm ở tier tối đa mà Chassis cho phép. Preset cố định theo Chassis, không đổi theo năm. Chassis cao cấp không yêu cầu research riêng, chỉ unlock theo cấp văn phòng và timeline. Người chơi mua Chassis để mở WorkstationSlot rồi có thể nâng từng linh kiện sau, nhưng không vượt tier tối đa của Chassis.
+Bộ linh kiện HardwarePart mặc định đi kèm khi mua một WorkstationChassis; linh kiện trong preset nằm ở tier tối đa mà Chassis cho phép. Preset cố định theo Chassis, không đổi theo năm. Chassis cao cấp không yêu cầu research riêng, chỉ unlock theo timeline. Người chơi mua Chassis để mở WorkstationSlot rồi có thể nâng từng linh kiện sau, nhưng không vượt tier tối đa của Chassis.
 _Tránh_: case trống, platform preset, research-locked chassis
 
 **Initial Hardware Catalog**:

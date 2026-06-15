@@ -722,7 +722,9 @@ body {
 }
 
 .notificationSkipButton {
-  display: inline-block;
+  display: block;
+  width: 300px;
+  margin: 10px auto;
 }
 
 .orangeButton {
@@ -1837,15 +1839,15 @@ body {
 }
 
 .platformReleaseOkButton {
-  position: absolute;
-  left: 90px;
-  top: 280px;
+  display: block;
+  width: 300px;
+  margin: 10px auto;
 }
 
 .platformReleaseSkipButton {
-  position: absolute;
-  left: 90px;
-  top: 280px;
+  display: block;
+  width: 300px;
+  margin: 10px auto;
 }
 
 .windowCostLabel {
