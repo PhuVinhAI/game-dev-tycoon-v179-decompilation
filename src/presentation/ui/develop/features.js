@@ -329,7 +329,7 @@
     var tmpG = UI._getSelectedFeatures(),
       existingIds = game.features.map(function(feature) { return feature.id });
     game.features.addRange(tmpG.filter(function(feature) { return -1 == existingIds.indexOf(feature.id) }));
-    3 === tmpC && (GameManager.uiSettings.selectedGameFeatures = game.features.map(function(feature) { return feature.id }));
+    GameManager.getCurrentDevStage() === (General.getMainMissionCountForGame(game) / 3) && (GameManager.uiSettings.selectedGameFeatures = game.features.map(function(feature) { return feature.id }));
     modalData.find(".featureSelectionPanel").removeClass("featureSelectionShowState").addClass("featureSelectionPanelHiddenState");
     modalData.find(".featureStaffAsignPanel").removeClass("showState").addClass("hidden");
     modalData.delay(200).queue(function() { UI.closeModal(function() { updateWorkloads(null, !0);

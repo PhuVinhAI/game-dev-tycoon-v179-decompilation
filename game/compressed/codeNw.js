@@ -1137,8 +1137,8 @@ var GameManager = { VERSION: 10 };
   manager.isIdle = function() { return manager.state === State.Idle };
   // Máy trạng thái pipeline dev. Trước khi chuyển: nếu còn notification chờ thì
   // hiện hết rồi mới chuyển (trừ khi đang ReleaseGame). Theo featureLog count:
-  // 0 = mission chuẩn bị; <=9 = 3 stage x 3 mission; <11 = pha sửa bug (sẵn sàng
-  // phát hành); >=11 = dev xong -> ReleaseGame.
+  // 0 = mission chuẩn bị; <= mainMissionCount = các stage dev; < mainMissionCount+2 = pha sửa bug;
+  // >= mainMissionCount+2 = dev xong -> ReleaseGame. mainMissionCount = 9 (Small/Medium) hoặc 12 (Large/AAA/MMO).
   // tmpG là thanh ghi: chi phí game -> danh sách staff idle -> featureLog count.
   manager.transitionToState = function(newState) {
     if (GameManager.state !=
@@ -1150,8 +1150,9 @@ var GameManager = { VERSION: 10 };
           manager.company.cash -= tmpG; // trừ thẳng cash (không qua adjustCash)
           manager.company.cashLog.push({ amount: -tmpG, label: manager.company.currentGame.title }); for (var tmpG = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle }), i = 0; i < tmpG.length; i++) tmpG[i].startWorking() } manager.state = newState;
         tmpG = manager.getDevFeatureLogCount();
+        var mainMissionCount = manager.company.currentGame ? General.getMainMissionCountForGame(manager.company.currentGame) : 9;
         0 == tmpG ? (VisualsManager.gameStatusBar.updateStatusMessage(""),
-          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), manager.executeFeatures([], Missions.PreparationMission)) : 9 >= tmpG ? manager.showFeatureList() : 11 > tmpG ? (manager.executeFeatures([], Missions.BugFixingMission), manager.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (manager.company.currentGame.flags.devCompleted = !0, manager.transitionToState(State.ReleaseGame))
+          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), manager.executeFeatures([], Missions.PreparationMission)) : mainMissionCount >= tmpG ? manager.showFeatureList() : mainMissionCount + 2 > tmpG ? (manager.executeFeatures([], Missions.BugFixingMission), manager.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (manager.company.currentGame.flags.devCompleted = !0, manager.transitionToState(State.ReleaseGame))
       }
       newState === State.ExecuteWorkItems && (manager.state = newState, manager.executeWorkItems());
       if (newState === State.ReleaseGame) {
@@ -1188,13 +1189,14 @@ var GameManager = { VERSION: 10 };
   };
   manager.currentFeature = null;
   manager.plannedFeatures = null;
-  // Stage dev hiện tại (1/2/3) theo số mission đã xong; >=9 trả undefined.
+  // Stage dev hiện tại (1/2/3/4) theo số mission đã xong; >= mainMissionCount trả undefined.
   manager.getCurrentDevStage = function() {
-    var count = manager.getDevFeatureLogCount();
-    if (3 >
-      count) return 1;
+    var count = manager.getDevFeatureLogCount(),
+      mainMissionCount = manager.company.currentGame ? General.getMainMissionCountForGame(manager.company.currentGame) : 9;
+    if (3 > count) return 1;
     if (6 > count) return 2;
-    if (9 > count) return 3
+    if (9 > count) return 3;
+    if (mainMissionCount > count) return 4
   };
   // Lên lịch các mission của stage hiện tại (missionSettings = % phân bổ từ
   // slider UI) + extraMission (Preparation/BugFixing). Đặt lại staff Working -> Idle.
@@ -1204,7 +1206,7 @@ var GameManager = { VERSION: 10 };
     for (var tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Working }), tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].state = CharacterState.Idle, tmpL[tmpD].currentFeature = null;
     tmpL = [];
     manager.plannedFeatures = [];
-    manager.company.currentGame.featureLog && (tmpD = manager.getCurrentDevStage(), 1 == tmpD ? tmpL = Missions.Stage1Missions : 2 == tmpD ? tmpL = Missions.Stage2Missions : 3 == tmpD && (tmpL = Missions.Stage3Missions));
+    manager.company.currentGame.featureLog && (tmpD = manager.getCurrentDevStage(), 1 == tmpD ? tmpL = Missions.Stage1Missions : 2 == tmpD ? tmpL = Missions.Stage2Missions : 3 == tmpD ? tmpL = Missions.Stage3Missions : 4 == tmpD && (tmpL = Missions.Stage4Missions));
     if (0 != missionSettings.length)
       for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].percentage = missionSettings[tmpD].percentage, manager.plannedFeatures.push({
         type: "focus",
@@ -1459,8 +1461,8 @@ var GameManager = { VERSION: 10 };
         (0.5 + 0.3 * GameManager.company.getRandom()) / GameManager.SECONDS_PER_WEEK;
       Tutorial.devPhases(tmpA);
       manager.company.currentGame.isStaffResponsibilityEnabled() && Tutorial.staffResponsibility(tmpA);
-      var stageMissions;
-      3 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage1Missions : 6 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage2Missions : (stageMissions = Missions.Stage3Missions, Tutorial.additionalFeatures(tmpA));
+      var stage = manager.getCurrentDevStage(), stageMissions;
+      1 == stage ? stageMissions = Missions.Stage1Missions : 2 == stage ? stageMissions = Missions.Stage2Missions : 3 == stage ? (stageMissions = Missions.Stage3Missions, Tutorial.additionalFeatures(tmpA)) : 4 == stage && (stageMissions = Missions.Stage4Missions);
       !manager.company.flags.missionHintsShown && stageMissions.some(function(item) { return Knowledge.getMissionWeightingHint(Missions.getMissionWithId(item.id), manager.company.currentGame) }) &&
         (manager.company.flags.missionHintsShown = !0, Tutorial.missionHints(tmpA));
       tmpA = new Notification("{FeatureList}", "", "", tmpA);
@@ -1697,7 +1699,7 @@ var GameManager = { VERSION: 10 };
   };
   // Cập nhật thanh tiến độ dev tổng (chỉ hiện khi đã có mission + chưa vượt số mission chính).
   manager.updateGameProgress = function() { var missionCount = manager.company.currentGame.missionLog.length;
-    1 > missionCount || missionCount / 3 > GameFlags.MAIN_MISSIONS_PER_GAME ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(manager.getCurrentGameProgress()), manager.updateCurrentHypePoints()) };
+    1 > missionCount || missionCount > General.getMainMissionCountForGame(manager.company.currentGame) ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(manager.getCurrentGameProgress()), manager.updateCurrentHypePoints()) };
   // Tiến độ dev game = tổng (duration*progress) các feature / tổng duration chuẩn.
   // LƯU Ý: vòng lặp bắt đầu từ 1 — bỏ qua entry đầu (mission chuẩn bị).
   // Thanh ghi: tmpA = 0 -> tổng duration chuẩn -> tỉ lệ tiến độ trả về.
@@ -1705,7 +1707,7 @@ var GameManager = { VERSION: 10 };
     var tmpA = 0,
       game = manager.company.currentGame;
     if (game.featureLog) {
-      for (var tmpA = Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+      for (var tmpA = Missions.BASE_DURATION * General.getMainMissionCountForGame(game) * General.getGameSizeDurationFactor(game.gameSize) *
           General.getMultiPlatformDurationFactor(game), doneDuration = 0, i = 1; i < game.featureLog.length; i++) game.featureLog[i].duration && (doneDuration += game.featureLog[i].duration * game.featureLog[i].progress);
       manager.currentFeature && (doneDuration += manager.currentFeature.duration * manager.currentFeature.progress);
       tmpA = doneDuration / tmpA
@@ -5447,7 +5449,7 @@ var SPAWN_POINTS_DURATION = 1200,
           for (var tmpM = 0; tmpM < tmpK; tmpM++) { this.spawnPoints(1, "br"); var realBugs = game.bugs - game.freeBugCount;
             0 < game.freeBugCount && (0 >= realBugs || 0.5 < company.getRandom()) ? game.freeBugCount-- : (0.3 > company.getRandom() || this.onFire) && company.getRandom() < this.getCurrentQualityFactor().clamp(0, 1) && (company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")) }
       } else if (tmpK = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
-          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
+          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier * General.getQABugReductionFactor(game)).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
         if (company.getRandom() > tmpK) this.spawnPoints(1, "b"), game.freeBugCount++;
         else if (game.flags.bugsFixedTimestamp ? (tmpK = GameManager.gameTime - game.flags.bugsFixedTimestamp, tmpM = 1E4 * General.getGameSizePointsFactor(game), tmpM = tmpK < tmpM / 2 ? 1 : Math.max(0, tmpM - tmpK) / (tmpM / 2)) : tmpM /= 8, 0 === tmpM) 0 < game.hypePoints && game.hypePoints--;
       else if (1 === tmpM || company.getRandom() < tmpM) company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")
@@ -6049,7 +6051,7 @@ var LOGWEEKSALES = !1,
   // Thời lượng 1 work item (ms logic): prep/bugfix cố định, giai đoạn dev theo %
   // slider, feature theo Research.getDuration — nhân hệ số cỡ game + đa nền tảng.
   // QUIRK gốc: biến duration ban đầu giữ mission/feature rồi mới thành số.
-  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor };
+  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor * General.getPerformanceOptimizationFactor(game, featureId) * General.getPerformanceMultiPlatformFactor(game) };
   General.getGameSizeDurationFactor =
     function(gameSize) { return "small" === gameSize ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === gameSize ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === gameSize ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === gameSize ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
   // Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
@@ -6058,12 +6060,17 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformDurationFactor = function(game, skipEngineBonus) { var platforms = game.platforms,
       factor = 1,
       optimization = 1;
-    game.engine && void 0 == skipEngineBonus && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); for (var i = 1; i < platforms.length; i++) factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization; return factor };
+    game.engine && void 0 == skipEngineBonus && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); for (var i = 1; i < platforms.length; i++) factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization; return factor * General.getPerformanceMultiPlatformFactor(game) };
   // Hệ số chi phí đa nền tảng: như duration (không tính bonus engine ở trong)
   // rồi nhân 0.5 nếu engine có MultiPlatformOptimized.
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
+  // Số mission chính theo cỡ game: Small/Medium = 3 stage x 3 mission; Large/AAA/MMO = 4 stage x 3 mission.
+  General.getMainMissionCountForGame = function(game) { return game && ("large" === game.gameSize || "aaa" === game.gameSize || game.flags && game.flags.mmo) ? 12 : 9 };
+  // Duration chuẩn của một stage (3 mission) sau khi áp hệ số cỡ game + đa nền tảng.
+  // Dùng làm mẫu số timeShare trong review để so sánh thời gian đầu tư thực tế.
+  General.getDevStageDurationBase = function(game) { return 3 * Missions.BASE_DURATION * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) };
   // Một số công nghệ mới là stage feature chứ không còn là part đóng gói vào engine.
   // Helper này giữ tên cũ vì đang phục vụ các synergy/buff đã tồn tại.
   General.hasEnginePart = function(game, partId, selectedFeatures) {
@@ -6094,6 +6101,33 @@ var LOGWEEKSALES = !1,
     return factor
   };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
+  // Stage 4 feature helpers: kiểm tra game đang dùng custom engine có part thuộc category Stage 4.
+  General.hasStage4PartCategory = function(game, category) {
+    if (!game) return !1;
+    var parts = (game.features || []).concat(game.engine && game.engine.parts ? game.engine.parts : []);
+    return parts.some(function(part) { return part && part.category === category })
+  };
+  General.hasPerformanceOptimization = function(game) { return General.hasStage4PartCategory(game, "Performance Optimization") };
+  General.hasQAPlaytesting = function(game) { return General.hasStage4PartCategory(game, "QA & Playtesting") };
+  General.hasAccessibilityLocalization = function(game) { return General.hasStage4PartCategory(game, "Accessibility & Localization") };
+  // Performance Optimization: giảm penalty chi phí/duration cho các feature hiệu năng nặng và đa nền tảng.
+  General.getPerformanceOptimizationFactor = function(game, featureId) {
+    if (!General.hasPerformanceOptimization(game)) return 1;
+    var performanceFeatureIds = ["DirectXRaytracing", "PathTracing", "DirectXNeuralRendering", "UE5Nanite", "UE5Lumen", "DLSS2", "DLSS3FrameGeneration", "DLSS4MultiFrameGeneration", "FSR", "FSR3FrameGeneration", "IntelXeSS", "ShaderExecutionReordering", "CooperativeVectors"];
+    if (-1 != performanceFeatureIds.indexOf(featureId)) return 0.9;
+    return 1
+  };
+  // Performance Optimization: giảm nhẹ chi phí/duration đa nền tảng (stack với MultiPlatformOptimized).
+  General.getPerformanceMultiPlatformFactor = function(game) { return General.hasPerformanceOptimization(game) ? 0.95 : 1 };
+  // QA & Playtesting: giảm tốc độ sinh bug và penalty bug khi review.
+  General.getQABugReductionFactor = function(game) { return General.hasQAPlaytesting(game) ? 0.7 : 1 };
+  General.getQABugPenaltyFactor = function(game) { return General.hasQAPlaytesting(game) ? 0.7 : 1 };
+  // QA & Playtesting: giảm nhẹ maintenance/support cho MMO.
+  General.getMMOMaintenanceFactor = function(game) { return game && game.flags && game.flags.mmo && General.hasQAPlaytesting(game) ? 0.9 : 1 };
+  // Accessibility & Localization: tăng nhẹ reach trên mọi platform.
+  General.getAccessibilityReachFactor = function(game) { return General.hasAccessibilityLocalization(game) ? 1.05 : 1 };
+  // Accessibility & Localization: giảm nhẹ penalty audience/platform fit.
+  General.getAccessibilityAudienceFactor = function(game) { return General.hasAccessibilityLocalization(game) ? 0.95 : 1 };
   General.getFeature = function(featureId) {
     return Research.getAllItems().first(function(item) {
       return item.id ===
@@ -6220,7 +6254,7 @@ var LOGWEEKSALES = !1,
   // Ước lượng số tuần còn lại để hoàn thành game đang dev (cho UI).
   General.getApproxWeeksToCompletion = function(game) {
     var progress = GameManager.getCurrentGameProgress();
-    return Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+    return Missions.BASE_DURATION * General.getMainMissionCountForGame(game) * General.getGameSizeDurationFactor(game.gameSize) *
       General.getMultiPlatformDurationFactor(game) * progress / (1E3 * GameManager.SECONDS_PER_WEEK)
   }
 })();
@@ -7018,7 +7052,41 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
       level: 1,
       experience: 0
     }];
-  Missions.DevMissions = Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions));
+  Missions.Stage4Missions = [{
+      id: "Performance Optimization",
+      name: "Performance Optimization".localize(),
+      description: "Optimize the game for release.".localize(),
+      technologyFactor: 0.8,
+      designFactor: 0.2,
+      genreWeightings: [1, 0.8, 0.9, 1, 1, 1, 0.9, 1, 1, 0.7, 1, 0.9, 1, 0.9, 0.7, 0.8, 1, 1, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "QA & Playtesting",
+      name: "QA & Playtesting".localize(),
+      description: "Test the game and reduce bugs.".localize(),
+      technologyFactor: 0.4,
+      designFactor: 0.6,
+      genreWeightings: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Accessibility & Localization",
+      name: "Accessibility & Localization".localize(),
+      description: "Improve accessibility and localization.".localize(),
+      technologyFactor: 0.3,
+      designFactor: 0.7,
+      genreWeightings: [0.9, 1, 1, 0.9, 0.9, 0.8, 0.9, 0.9, 0.8, 1, 0.8, 1, 1, 1, 1, 1, 0.9, 1, 0.9, 0.8],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }];
+  Missions.DevMissions = Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.Stage4Missions)));
   Missions.MarketingMissions = [{
     id: "MagazineMarketing",
     name: "Advertise in magazines".localize(),
@@ -7048,13 +7116,16 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
   Missions.Stage3Missions.forEach(function(mission) { mission.missionType = "dev";
     mission.level = 1;
     mission.experience = 0 });
+  Missions.Stage4Missions.forEach(function(mission) { mission.missionType = "dev";
+    mission.level = 1;
+    mission.experience = 0 });
   Missions.MarketingMissions.forEach(function(mission) { mission.missionType = "marketing";
     mission.level = 1;
     mission.experience = 0 });
   Missions.getAllMissions = function() {
-    return Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.MarketingMissions).concat([Missions.PreparationMission,
+    return Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.Stage4Missions.concat(Missions.MarketingMissions).concat([Missions.PreparationMission,
       Missions.BugFixingMission
-    ])))
+    ]))))
   }
 })();
 "use strict";
@@ -9628,16 +9699,15 @@ var Reviews = {};
     // tmpR = danh sách feature "mission"; tmpV = các feature hợp genre (>=0.9)
     // được đầu tư >=40% thời gian chuẩn -> thưởng; thiếu hoàn toàn -> phạt (x2 nếu MMO).
     tmpR = game.featureLog.filter(function(feature) { return "mission" === feature.missionType });
-    tmpV = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) / General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION); return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
+    tmpV = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getDevStageDurationBase(game); return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
     2 <= tmpV.length ? (modifier += 0.2, goodPoints += tmpV.length, positives.push("Their focus on {0} served this game very well.".localize().format(tmpV.map(function(feature) { return Missions.getMissionWithId(feature.id) }).pickRandom().name))) :
       1 === tmpV.length ? (modifier += 0.1, goodPoints += 1) : modifier -= 0.15 * rawScore;
     // tmpA = các feature KHÔNG hợp genre (<0.8) nhưng lại được đầu tư nhiều -> phạt.
-    var tmpA = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) / General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION); return 0.8 > Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
+    var tmpA = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getDevStageDurationBase(game); return 0.8 > Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
     2 === tmpA.length ? (tmpV = Missions.getMissionWithId(tmpA.pickRandom().id), modifier -= 0.2 * rawScore, badPoints += tmpA.length, negatives.push("Their focus on {0} is a bit odd.".localize().format(tmpV.name))) : 1 === tmpA.length && (modifier -= 0.1 * rawScore, badPoints += 1);
     // tmpA = các feature hợp genre nhưng bị bỏ bê (<=20% thời gian) -> phạt từng cái.
     tmpA = tmpR.filter(function(feature) {
-      var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) /
-        General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION);
+      var timeShare = feature.duration / General.getDevStageDurationBase(game);
       return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.2 >= timeShare
     });
     for (tmpR = 0; tmpR < tmpA.length; tmpR++) tmpV = Missions.getMissionWithId(tmpA[tmpR].id), modifier -= 0.15 * rawScore, badPoints += 1, negatives.push("They shouldn't forget about {0}.".localize().format(tmpV.name));
@@ -9675,7 +9745,7 @@ var Reviews = {};
     game.flags.mmo && 1 > GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre) && (modifier -= 0.15);
     // tmpA bị TÁI SỬ DỤNG: giờ là hệ số bug (1 = sạch bug, càng nhiều bug càng giảm).
     tmpA = 1;
-    0 < game.bugs && (tmpA = 1 - 0.8 * ((100 / (game.technologyPoints + game.designPoints) * game.bugs).clamp(0, 100) / 100), 0.6 >= tmpA ? negatives.push("Riddled with bugs.".localize()) : 0.9 > tmpA && negatives.push("Too many bugs.".localize()));
+    0 < game.bugs && (tmpA = 1 - 0.8 * General.getQABugPenaltyFactor(game) * ((100 / (game.technologyPoints + game.designPoints) * game.bugs).clamp(0, 100) / 100), 0.6 >= tmpA ? negatives.push("Riddled with bugs.".localize()) : 0.9 > tmpA && negatives.push("Too many bugs.".localize()));
     // tmpR bị TÁI SỬ DỤNG: hệ số phạt chênh lệch techLevel khi phát hành đa nền tảng
     // (bỏ qua PC khi tìm mốc; mỗi 1 bậc chênh lệch trừ 5%).
     tmpR = 1;
@@ -9952,7 +10022,9 @@ var Sales = {};
     9 >= score ? (tmpV = Math.pow(score, 3) / 100 * 0.2, 4 === company.currentLevel && (tmpR = 1.25)) : (tmpV = Math.pow(score, 3) / (100 - 35 * (score - 9)), tmpR = 6 > tmpC ? 0.65 : 4 === company.currentLevel ? 0.35 : 0.5);
     tmpV = tmpV * tmpR / 15 * 0.2 + 0.008;
     tmpV = [tmpV, tmpV, tmpV];
-    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpV[tmpR] *= Platforms.getAudienceWeighting([game.platforms[tmpR]], game.targetAudience), tmpT[tmpR] += Math.floor(tmpM[tmpR] * tmpV[tmpR]);
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpV[tmpR] *= Platforms.getAudienceWeighting([game.platforms[tmpR]], game.targetAudience) * General.getAccessibilityAudienceFactor(game), tmpT[tmpR] += Math.floor(tmpM[tmpR] * tmpV[tmpR]);
+    // Accessibility & Localization: tăng nhẹ sales reach trên mọi platform.
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] = Math.floor(tmpT[tmpR] * General.getAccessibilityReachFactor(game));
     // Hype: điểm đủ cao (>=5, hoặc >=8 nếu đã trả lời phỏng vấn) thì hype tăng
     // reach, ngược lại hype cao + game dở làm MẤT reach. tmpC = tỉ lệ hype (0..1).
     if (game.hypePoints)
@@ -10170,7 +10242,7 @@ var Sales = {};
       game.flags.royaltyRate && (game.nextSalesCash = Math.floor(game.nextSalesCash * game.flags.royaltyRate), tmpK = Math.floor(tmpK * game.flags.royaltyRate));
       // MMO: phí bảo trì = 1% doanh số tích luỹ + phần giảm dần theo số tuần đã chạy.
       game.flags.mmo && (game.maintenanceLog ||
-        (game.maintenanceLog = []), game.nextMaintenance = Math.floor((game.currentSalesCash + game.nextSalesCash) / 100), game.nextMaintenance += Math.floor(game.nextSalesCash / (Math.pow(game.maintenanceLog.length, 3) + 3)));
+        (game.maintenanceLog = []), game.nextMaintenance = Math.floor((game.currentSalesCash + game.nextSalesCash) / 100 * General.getMMOMaintenanceFactor(game)), game.nextMaintenance += Math.floor(game.nextSalesCash / (Math.pow(game.maintenanceLog.length, 3) + 3)));
       // QUIRK gốc: từ đây THAM SỐ company bị tái sử dụng làm tỉ lệ tiến độ bán,
       // THAM SỐ week bị tái sử dụng làm rank tuần sau (rank tụt dần theo tiến độ).
       0 >= game.nextSalesCash ? (game.nextSalesCash = void 0, game.nextMaintenance = void 0, game.totalSalesCash = game.currentSalesCash) : (game.flags.mmo && game.maintenanceLog.push(game.nextMaintenance), game.salesCashLog.push(game.nextSalesCash), game.totalSalesCash += Math.floor(tmpK)); - 1 != game.initialSalesRank && (company = (week - game.releaseWeek) / salesWeeks, game.packReleaseWeek && (company = (week - game.packReleaseWeek) /
@@ -12850,7 +12922,7 @@ var UI = {};
     $("#transitionOverlay").transition({ opacity: 0 }, 400).delay(400).queue(function() { $(this).hide();
       onComplete && onComplete();
       $(this).dequeue() }) };
-  UI.createDefaultUISettings = function() { return { stage1SliderValues: [50, 50, 50], stage2SliderValues: [50, 50, 50], stage3SliderValues: [50, 50, 50], selectedGameFeatures: ["Text Based", "Basic Sound"], selectedConsoleFeatures: [] } };
+  UI.createDefaultUISettings = function() { return { stage1SliderValues: [50, 50, 50], stage2SliderValues: [50, 50, 50], stage3SliderValues: [50, 50, 50], stage4SliderValues: [50, 50, 50], selectedGameFeatures: ["Text Based", "Basic Sound"], selectedConsoleFeatures: [] } };
   // Rút gọn số: 1.2M / 3.4K, dưới 1000 thì làm tròn 1 chữ số thập phân.
   UI.getShortNumberString = function(value) {
     var text;
@@ -13611,7 +13683,9 @@ var UI = {};
         return candidate.standFactor ==
           GameManager.company.conferenceStandFactor
       });
-    // QUIRK: dùng booth.id trước, if (booth) sau — guard vô dụng, giữ nguyên.
+    // Nếu conferenceStandFactor không khớp booth nào (vd nhảy thời gian hoặc save cũ),
+    // fallback về booth đầu để tránh crash đọc booth.id.
+    if (!booth) booth = GameManager.company.booths[0] || { id: 1 };
     dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
@@ -15245,7 +15319,8 @@ var UI = {};
   // "Special Items" / "DRM", sắp theo techLevel) + cập nhật chi phí, rồi
   // trượt panel feature ra.
   var showFeatureScreen = function() {
-    UI._updateFeatureListContainer({ filter: function(feature) { return void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category } }, !0);
+    var stage4Categories = Missions.Stage4Missions.map(function(mission) { return mission.id });
+    UI._updateFeatureListContainer({ filter: function(feature) { return (void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category) && -1 == stage4Categories.indexOf(feature.category) } }, !0);
     UI._updateGameDefinitionCost();
     UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, UI._getSelectedFeatures(), null);
     var panel = $(".simplemodal-data").find(".featureSelectionPanel");
@@ -15734,7 +15809,7 @@ var UI = {};
     var tmpG = UI._getSelectedFeatures(),
       existingIds = game.features.map(function(feature) { return feature.id });
     game.features.addRange(tmpG.filter(function(feature) { return -1 == existingIds.indexOf(feature.id) }));
-    3 === tmpC && (GameManager.uiSettings.selectedGameFeatures = game.features.map(function(feature) { return feature.id }));
+    GameManager.getCurrentDevStage() === (General.getMainMissionCountForGame(game) / 3) && (GameManager.uiSettings.selectedGameFeatures = game.features.map(function(feature) { return feature.id }));
     modalData.find(".featureSelectionPanel").removeClass("featureSelectionShowState").addClass("featureSelectionPanelHiddenState");
     modalData.find(".featureStaffAsignPanel").removeClass("showState").addClass("hidden");
     modalData.delay(200).queue(function() { UI.closeModal(function() { updateWorkloads(null, !0);
@@ -20193,6 +20268,186 @@ var Research = {};
   research.DirectStorage = { id: "DirectStorage", name: "DirectStorage".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && company.isLaterOrEqualThan(29) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
   research.CooperativeVectors = { id: "CooperativeVectors", name: "Cooperative Vectors".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
   research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized, research.DX12Ultimate, research.SamplerFeedbackStreaming, research.DirectStorage, research.CooperativeVectors];
+  // Stage 4 engine parts: công nghệ polish & release readiness, đưa vào custom engine
+  // và chỉ hiện như feature trong Stage 4 khi game dùng engine có part đó.
+  categoryId = "Performance Optimization";
+  categoryName = "Performance Optimization".localize();
+  research.RenderDocFrameCapture = {
+    id: "RenderDocFrameCapture",
+    name: "RenderDoc Frame Capture".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V4") || 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5")) }
+  };
+  research.PIXOnWindows = {
+    id: "PIXOnWindows",
+    name: "PIX on Windows".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }
+  };
+  research.NVIDIANsightGraphics = {
+    id: "NVIDIANsightGraphics",
+    name: "NVIDIA Nsight Graphics".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") || 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate")) }
+  };
+  research.UnrealInsights = {
+    id: "UnrealInsights",
+    name: "Unreal Insights".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "UE5Nanite") || 2 < LevelCalculator.getFeatureLevel(company, "UE5Lumen")) }
+  };
+  research.D3D12PSOCache = {
+    id: "D3D12PSOCache",
+    name: "Direct3D 12 PSO Cache".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }
+  };
+  research.NVIDIAAftermath = {
+    id: "NVIDIAAftermath",
+    name: "NVIDIA Nsight Aftermath".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }
+  };
+  research.FSR3FrameGeneration = {
+    id: "FSR3FrameGeneration",
+    name: "AMD FSR 3 Frame Generation".localize(),
+    v: 14,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "FSR") && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }
+  };
+  categoryId = "QA & Playtesting";
+  categoryName = "QA & Playtesting".localize();
+  research.GoogleTest = {
+    id: "GoogleTest",
+    name: "GoogleTest".localize(),
+    v: 6,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) }
+  };
+  research.JenkinsCI = {
+    id: "JenkinsCI",
+    name: "Jenkins CI/CD Pipeline".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "GoogleTest" }) }
+  };
+  research.Crashpad = {
+    id: "Crashpad",
+    name: "Crashpad Crash Reporting".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (company.researchCompleted.some(function(item) { return item.id === "JenkinsCI" }) || company.researchCompleted.some(function(item) { return item.id === "Internet Opportunities" })) }
+  };
+  research.UnityTestFramework = {
+    id: "UnityTestFramework",
+    name: "Unity Test Framework".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "GoogleTest" }) && company.researchCompleted.some(function(item) { return item.id === "MultiPlatform" }) }
+  };
+  research.SentryCrashAnalytics = {
+    id: "SentryCrashAnalytics",
+    name: "Sentry Crash Analytics".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "Crashpad" }) && company.researchCompleted.some(function(item) { return item.id === "Internet Opportunities" }) }
+  };
+  research.UnrealGauntlet = {
+    id: "UnrealGauntlet",
+    name: "Unreal Gauntlet Automation Framework".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "UnityTestFramework" }) && company.researchCompleted.some(function(item) { return item.id === "UnrealInsights" }) }
+  };
+  research.OpenTelemetry = {
+    id: "OpenTelemetry",
+    name: "OpenTelemetry Runtime Telemetry".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "SentryCrashAnalytics" }) && (company.researchCompleted.some(function(item) { return item.id === "Online play" }) || company.researchCompleted.some(function(item) { return item.id === "mmoSupport" })) }
+  };
+  categoryId = "Accessibility & Localization";
+  categoryName = "Accessibility & Localization".localize();
+  research.WebVTTSubtitles = {
+    id: "WebVTTSubtitles",
+    name: "WebVTT Subtitles & Closed Captions".localize(),
+    v: 6,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) && 5 <= LevelCalculator.getMissionLevel("Dialogs") }
+  };
+  research.SteamInputAPI = {
+    id: "SteamInputAPI",
+    name: "Steam Input API".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "MultiPlatform" }) }
+  };
+  research.ICULocalization = {
+    id: "ICULocalization",
+    name: "ICU Unicode Localization".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) && company.researchCompleted.some(function(item) { return item.id === "Better dialogues" }) }
+  };
+  research.XLIFFPipeline = {
+    id: "XLIFFPipeline",
+    name: "XLIFF Localization Pipeline".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "ICULocalization" }) }
+  };
+  research.HarfBuzzTextShaping = {
+    id: "HarfBuzzTextShaping",
+    name: "HarfBuzz Text Shaping".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "ICULocalization" }) }
+  };
+  research.XboxAccessibilityGuidelines = {
+    id: "XboxAccessibilityGuidelines",
+    name: "Xbox Accessibility Guidelines (XAG)".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "WebVTTSubtitles" }) && company.researchCompleted.some(function(item) { return item.id === "SteamInputAPI" }) }
+  };
+  research.MGATS = {
+    id: "MGATS",
+    name: "Microsoft Gaming Accessibility Testing Service".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) {
+      if (!company.researchCompleted.some(function(item) { return item.id === "XboxAccessibilityGuidelines" })) return !1;
+      return company.researchCompleted.some(function(item) { return item.category === "QA & Playtesting" || item.category === "Performance Optimization" })
+    }
+  };
+  research.stage4EngineItems = [research.RenderDocFrameCapture, research.PIXOnWindows, research.NVIDIANsightGraphics, research.UnrealInsights, research.D3D12PSOCache, research.NVIDIAAftermath, research.FSR3FrameGeneration, research.GoogleTest, research.JenkinsCI, research.Crashpad, research.UnityTestFramework, research.SentryCrashAnalytics, research.UnrealGauntlet, research.OpenTelemetry, research.WebVTTSubtitles, research.SteamInputAPI, research.ICULocalization, research.XLIFFPipeline, research.HarfBuzzTextShaping, research.XboxAccessibilityGuidelines, research.MGATS];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
   research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
@@ -20377,7 +20632,7 @@ var Research = {};
   research.DRMV6 = { id: "DRMV6", name: "Always-online DRM".localize(), v: 12, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV5") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
   research.DRMItems = [research.DRMV1, research.DRMV2, research.DRMV3, research.DRMV4, research.DRMV5, research.DRMV6];
   // Quirk gốc: ProductPlacement1 không phải mảng nên concat đẩy thẳng object vào danh sách
-  research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
+  research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.stage4EngineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
   // Lọc các feature dùng được cho game này (không có canUse = luôn dùng được)
   research.getUsableFeatureList = function(game, features) { for (var usable = [], i = 0; i < features.length; i++) { var feature = features[i];
       (void 0 === feature.canUse || feature.canUse(game)) && usable.push(feature) } return usable };
@@ -20399,7 +20654,7 @@ var Research = {};
   // Chi phí đưa feature vào game; truyền game thì nhân theo cỡ game + số platform
   Research.getDevCost = function(item, game, selectedFeatures) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
     cost = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
-    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id, selectedFeatures) * General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
+    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id, selectedFeatures) * General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures) * General.getPerformanceOptimizationFactor(game, item.id) * General.getPerformanceMultiPlatformFactor(game), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
   Research.getResearchCost = function(item) { return item.cost ? item.cost : 4 * Research.getDevCost(item) };
   // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
   Research.getEnginePoints = function(item) {

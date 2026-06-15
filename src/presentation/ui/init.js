@@ -23,7 +23,7 @@ var UI = {};
     $("#transitionOverlay").transition({ opacity: 0 }, 400).delay(400).queue(function() { $(this).hide();
       onComplete && onComplete();
       $(this).dequeue() }) };
-  UI.createDefaultUISettings = function() { return { stage1SliderValues: [50, 50, 50], stage2SliderValues: [50, 50, 50], stage3SliderValues: [50, 50, 50], selectedGameFeatures: ["Text Based", "Basic Sound"], selectedConsoleFeatures: [] } };
+  UI.createDefaultUISettings = function() { return { stage1SliderValues: [50, 50, 50], stage2SliderValues: [50, 50, 50], stage3SliderValues: [50, 50, 50], stage4SliderValues: [50, 50, 50], selectedGameFeatures: ["Text Based", "Basic Sound"], selectedConsoleFeatures: [] } };
   // Rút gọn số: 1.2M / 3.4K, dưới 1000 thì làm tròn 1 chữ số thập phân.
   UI.getShortNumberString = function(value) {
     var text;

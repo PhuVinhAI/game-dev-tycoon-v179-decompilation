@@ -291,7 +291,7 @@ var LOGWEEKSALES = !1,
   // Thời lượng 1 work item (ms logic): prep/bugfix cố định, giai đoạn dev theo %
   // slider, feature theo Research.getDuration — nhân hệ số cỡ game + đa nền tảng.
   // QUIRK gốc: biến duration ban đầu giữ mission/feature rồi mới thành số.
-  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor };
+  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor * General.getPerformanceOptimizationFactor(game, featureId) * General.getPerformanceMultiPlatformFactor(game) };
   General.getGameSizeDurationFactor =
     function(gameSize) { return "small" === gameSize ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === gameSize ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === gameSize ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === gameSize ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
   // Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
@@ -300,12 +300,17 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformDurationFactor = function(game, skipEngineBonus) { var platforms = game.platforms,
       factor = 1,
       optimization = 1;
-    game.engine && void 0 == skipEngineBonus && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); for (var i = 1; i < platforms.length; i++) factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization; return factor };
+    game.engine && void 0 == skipEngineBonus && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); for (var i = 1; i < platforms.length; i++) factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization; return factor * General.getPerformanceMultiPlatformFactor(game) };
   // Hệ số chi phí đa nền tảng: như duration (không tính bonus engine ở trong)
   // rồi nhân 0.5 nếu engine có MultiPlatformOptimized.
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
+  // Số mission chính theo cỡ game: Small/Medium = 3 stage x 3 mission; Large/AAA/MMO = 4 stage x 3 mission.
+  General.getMainMissionCountForGame = function(game) { return game && ("large" === game.gameSize || "aaa" === game.gameSize || game.flags && game.flags.mmo) ? 12 : 9 };
+  // Duration chuẩn của một stage (3 mission) sau khi áp hệ số cỡ game + đa nền tảng.
+  // Dùng làm mẫu số timeShare trong review để so sánh thời gian đầu tư thực tế.
+  General.getDevStageDurationBase = function(game) { return 3 * Missions.BASE_DURATION * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) };
   // Một số công nghệ mới là stage feature chứ không còn là part đóng gói vào engine.
   // Helper này giữ tên cũ vì đang phục vụ các synergy/buff đã tồn tại.
   General.hasEnginePart = function(game, partId, selectedFeatures) {
@@ -336,6 +341,33 @@ var LOGWEEKSALES = !1,
     return factor
   };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
+  // Stage 4 feature helpers: kiểm tra game đang dùng custom engine có part thuộc category Stage 4.
+  General.hasStage4PartCategory = function(game, category) {
+    if (!game) return !1;
+    var parts = (game.features || []).concat(game.engine && game.engine.parts ? game.engine.parts : []);
+    return parts.some(function(part) { return part && part.category === category })
+  };
+  General.hasPerformanceOptimization = function(game) { return General.hasStage4PartCategory(game, "Performance Optimization") };
+  General.hasQAPlaytesting = function(game) { return General.hasStage4PartCategory(game, "QA & Playtesting") };
+  General.hasAccessibilityLocalization = function(game) { return General.hasStage4PartCategory(game, "Accessibility & Localization") };
+  // Performance Optimization: giảm penalty chi phí/duration cho các feature hiệu năng nặng và đa nền tảng.
+  General.getPerformanceOptimizationFactor = function(game, featureId) {
+    if (!General.hasPerformanceOptimization(game)) return 1;
+    var performanceFeatureIds = ["DirectXRaytracing", "PathTracing", "DirectXNeuralRendering", "UE5Nanite", "UE5Lumen", "DLSS2", "DLSS3FrameGeneration", "DLSS4MultiFrameGeneration", "FSR", "FSR3FrameGeneration", "IntelXeSS", "ShaderExecutionReordering", "CooperativeVectors"];
+    if (-1 != performanceFeatureIds.indexOf(featureId)) return 0.9;
+    return 1
+  };
+  // Performance Optimization: giảm nhẹ chi phí/duration đa nền tảng (stack với MultiPlatformOptimized).
+  General.getPerformanceMultiPlatformFactor = function(game) { return General.hasPerformanceOptimization(game) ? 0.95 : 1 };
+  // QA & Playtesting: giảm tốc độ sinh bug và penalty bug khi review.
+  General.getQABugReductionFactor = function(game) { return General.hasQAPlaytesting(game) ? 0.7 : 1 };
+  General.getQABugPenaltyFactor = function(game) { return General.hasQAPlaytesting(game) ? 0.7 : 1 };
+  // QA & Playtesting: giảm nhẹ maintenance/support cho MMO.
+  General.getMMOMaintenanceFactor = function(game) { return game && game.flags && game.flags.mmo && General.hasQAPlaytesting(game) ? 0.9 : 1 };
+  // Accessibility & Localization: tăng nhẹ reach trên mọi platform.
+  General.getAccessibilityReachFactor = function(game) { return General.hasAccessibilityLocalization(game) ? 1.05 : 1 };
+  // Accessibility & Localization: giảm nhẹ penalty audience/platform fit.
+  General.getAccessibilityAudienceFactor = function(game) { return General.hasAccessibilityLocalization(game) ? 0.95 : 1 };
   General.getFeature = function(featureId) {
     return Research.getAllItems().first(function(item) {
       return item.id ===
@@ -462,7 +494,7 @@ var LOGWEEKSALES = !1,
   // Ước lượng số tuần còn lại để hoàn thành game đang dev (cho UI).
   General.getApproxWeeksToCompletion = function(game) {
     var progress = GameManager.getCurrentGameProgress();
-    return Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+    return Missions.BASE_DURATION * General.getMainMissionCountForGame(game) * General.getGameSizeDurationFactor(game.gameSize) *
       General.getMultiPlatformDurationFactor(game) * progress / (1E3 * GameManager.SECONDS_PER_WEEK)
   }
 })();

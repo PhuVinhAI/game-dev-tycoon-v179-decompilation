@@ -1869,6 +1869,114 @@ Languages["vi"] = {
       "translation": "Âm thanh"
     },
     {
+      "value": "Performance Optimization",
+      "translation": "Tối ưu hiệu năng"
+    },
+    {
+      "value": "QA & Playtesting",
+      "translation": "QA & chơi thử"
+    },
+    {
+      "value": "Accessibility & Localization",
+      "translation": "Tiếp cận & bản địa hóa"
+    },
+    {
+      "value": "Optimize the game for release.",
+      "translation": "Tối ưu game trước khi phát hành."
+    },
+    {
+      "value": "Test the game and reduce bugs.",
+      "translation": "Kiểm thử game và giảm bug."
+    },
+    {
+      "value": "Improve accessibility and localization.",
+      "translation": "Cải thiện khả năng tiếp cận và bản địa hóa."
+    },
+    {
+      "value": "RenderDoc Frame Capture",
+      "translation": "Chụp khung hình RenderDoc"
+    },
+    {
+      "value": "PIX on Windows",
+      "translation": "PIX trên Windows"
+    },
+    {
+      "value": "NVIDIA Nsight Graphics",
+      "translation": "NVIDIA Nsight Graphics"
+    },
+    {
+      "value": "Unreal Insights",
+      "translation": "Unreal Insights"
+    },
+    {
+      "value": "Direct3D 12 PSO Cache",
+      "translation": "Bộ nhớ đệm PSO Direct3D 12"
+    },
+    {
+      "value": "NVIDIA Nsight Aftermath",
+      "translation": "NVIDIA Nsight Aftermath"
+    },
+    {
+      "value": "AMD FSR 3 Frame Generation",
+      "translation": "AMD FSR 3 Frame Generation"
+    },
+    {
+      "value": "GoogleTest",
+      "translation": "GoogleTest"
+    },
+    {
+      "value": "Jenkins CI/CD Pipeline",
+      "translation": "Đường ống CI/CD Jenkins"
+    },
+    {
+      "value": "Crashpad Crash Reporting",
+      "translation": "Báo cáo sự cố Crashpad"
+    },
+    {
+      "value": "Unity Test Framework",
+      "translation": "Unity Test Framework"
+    },
+    {
+      "value": "Sentry Crash Analytics",
+      "translation": "Phân tích sự cố Sentry"
+    },
+    {
+      "value": "Unreal Gauntlet Automation Framework",
+      "translation": "Khung tự động hóa Unreal Gauntlet"
+    },
+    {
+      "value": "OpenTelemetry Runtime Telemetry",
+      "translation": "Telemetry runtime OpenTelemetry"
+    },
+    {
+      "value": "WebVTT Subtitles & Closed Captions",
+      "translation": "Phụ đề & chú thích đóng WebVTT"
+    },
+    {
+      "value": "Steam Input API",
+      "translation": "API đầu vào Steam"
+    },
+    {
+      "value": "ICU Unicode Localization",
+      "translation": "Bản địa hóa Unicode ICU"
+    },
+    {
+      "value": "XLIFF Localization Pipeline",
+      "translation": "Đường ống bản địa hóa XLIFF"
+    },
+    {
+      "value": "HarfBuzz Text Shaping",
+      "translation": "Tạo hình văn bản HarfBuzz"
+    },
+    {
+      "value": "Xbox Accessibility Guidelines (XAG)",
+      "translation": "Hướng dẫn tiếp cận Xbox (XAG)"
+    },
+    {
+      "value": "Microsoft Gaming Accessibility Testing Service",
+      "translation": "Dịch vụ kiểm tra tiếp cận Microsoft Gaming"
+    },
+    {
       "value": "Advertise in magazines",
       "translation": "Quảng cáo trên tạp chí"
     },

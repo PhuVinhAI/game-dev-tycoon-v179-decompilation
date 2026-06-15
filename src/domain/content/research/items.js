@@ -243,6 +243,186 @@ var Research = {};
   research.DirectStorage = { id: "DirectStorage", name: "DirectStorage".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && company.isLaterOrEqualThan(29) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
   research.CooperativeVectors = { id: "CooperativeVectors", name: "Cooperative Vectors".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
   research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized, research.DX12Ultimate, research.SamplerFeedbackStreaming, research.DirectStorage, research.CooperativeVectors];
+  // Stage 4 engine parts: công nghệ polish & release readiness, đưa vào custom engine
+  // và chỉ hiện như feature trong Stage 4 khi game dùng engine có part đó.
+  categoryId = "Performance Optimization";
+  categoryName = "Performance Optimization".localize();
+  research.RenderDocFrameCapture = {
+    id: "RenderDocFrameCapture",
+    name: "RenderDoc Frame Capture".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V4") || 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5")) }
+  };
+  research.PIXOnWindows = {
+    id: "PIXOnWindows",
+    name: "PIX on Windows".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }
+  };
+  research.NVIDIANsightGraphics = {
+    id: "NVIDIANsightGraphics",
+    name: "NVIDIA Nsight Graphics".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") || 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate")) }
+  };
+  research.UnrealInsights = {
+    id: "UnrealInsights",
+    name: "Unreal Insights".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (2 < LevelCalculator.getFeatureLevel(company, "UE5Nanite") || 2 < LevelCalculator.getFeatureLevel(company, "UE5Lumen")) }
+  };
+  research.D3D12PSOCache = {
+    id: "D3D12PSOCache",
+    name: "Direct3D 12 PSO Cache".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }
+  };
+  research.NVIDIAAftermath = {
+    id: "NVIDIAAftermath",
+    name: "NVIDIA Nsight Aftermath".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }
+  };
+  research.FSR3FrameGeneration = {
+    id: "FSR3FrameGeneration",
+    name: "AMD FSR 3 Frame Generation".localize(),
+    v: 14,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && 2 < LevelCalculator.getFeatureLevel(company, "FSR") && 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }
+  };
+  categoryId = "QA & Playtesting";
+  categoryName = "QA & Playtesting".localize();
+  research.GoogleTest = {
+    id: "GoogleTest",
+    name: "GoogleTest".localize(),
+    v: 6,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) }
+  };
+  research.JenkinsCI = {
+    id: "JenkinsCI",
+    name: "Jenkins CI/CD Pipeline".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "GoogleTest" }) }
+  };
+  research.Crashpad = {
+    id: "Crashpad",
+    name: "Crashpad Crash Reporting".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && (company.researchCompleted.some(function(item) { return item.id === "JenkinsCI" }) || company.researchCompleted.some(function(item) { return item.id === "Internet Opportunities" })) }
+  };
+  research.UnityTestFramework = {
+    id: "UnityTestFramework",
+    name: "Unity Test Framework".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "GoogleTest" }) && company.researchCompleted.some(function(item) { return item.id === "MultiPlatform" }) }
+  };
+  research.SentryCrashAnalytics = {
+    id: "SentryCrashAnalytics",
+    name: "Sentry Crash Analytics".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "Crashpad" }) && company.researchCompleted.some(function(item) { return item.id === "Internet Opportunities" }) }
+  };
+  research.UnrealGauntlet = {
+    id: "UnrealGauntlet",
+    name: "Unreal Gauntlet Automation Framework".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "UnityTestFramework" }) && company.researchCompleted.some(function(item) { return item.id === "UnrealInsights" }) }
+  };
+  research.OpenTelemetry = {
+    id: "OpenTelemetry",
+    name: "OpenTelemetry Runtime Telemetry".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "SentryCrashAnalytics" }) && (company.researchCompleted.some(function(item) { return item.id === "Online play" }) || company.researchCompleted.some(function(item) { return item.id === "mmoSupport" })) }
+  };
+  categoryId = "Accessibility & Localization";
+  categoryName = "Accessibility & Localization".localize();
+  research.WebVTTSubtitles = {
+    id: "WebVTTSubtitles",
+    name: "WebVTT Subtitles & Closed Captions".localize(),
+    v: 6,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) && 5 <= LevelCalculator.getMissionLevel("Dialogs") }
+  };
+  research.SteamInputAPI = {
+    id: "SteamInputAPI",
+    name: "Steam Input API".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "MultiPlatform" }) }
+  };
+  research.ICULocalization = {
+    id: "ICULocalization",
+    name: "ICU Unicode Localization".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "LargeGames" }) && company.researchCompleted.some(function(item) { return item.id === "Better dialogues" }) }
+  };
+  research.XLIFFPipeline = {
+    id: "XLIFFPipeline",
+    name: "XLIFF Localization Pipeline".localize(),
+    v: 8,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "ICULocalization" }) }
+  };
+  research.HarfBuzzTextShaping = {
+    id: "HarfBuzzTextShaping",
+    name: "HarfBuzz Text Shaping".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "ICULocalization" }) }
+  };
+  research.XboxAccessibilityGuidelines = {
+    id: "XboxAccessibilityGuidelines",
+    name: "Xbox Accessibility Guidelines (XAG)".localize(),
+    v: 10,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) { return company.canDevelopEngine() && company.researchCompleted.some(function(item) { return item.id === "WebVTTSubtitles" }) && company.researchCompleted.some(function(item) { return item.id === "SteamInputAPI" }) }
+  };
+  research.MGATS = {
+    id: "MGATS",
+    name: "Microsoft Gaming Accessibility Testing Service".localize(),
+    v: 12,
+    category: categoryId,
+    categoryDisplayName: categoryName,
+    canResearch: function(company) {
+      if (!company.researchCompleted.some(function(item) { return item.id === "XboxAccessibilityGuidelines" })) return !1;
+      return company.researchCompleted.some(function(item) { return item.category === "QA & Playtesting" || item.category === "Performance Optimization" })
+    }
+  };
+  research.stage4EngineItems = [research.RenderDocFrameCapture, research.PIXOnWindows, research.NVIDIANsightGraphics, research.UnrealInsights, research.D3D12PSOCache, research.NVIDIAAftermath, research.FSR3FrameGeneration, research.GoogleTest, research.JenkinsCI, research.Crashpad, research.UnityTestFramework, research.SentryCrashAnalytics, research.UnrealGauntlet, research.OpenTelemetry, research.WebVTTSubtitles, research.SteamInputAPI, research.ICULocalization, research.XLIFFPipeline, research.HarfBuzzTextShaping, research.XboxAccessibilityGuidelines, research.MGATS];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
   research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
@@ -427,7 +607,7 @@ var Research = {};
   research.DRMV6 = { id: "DRMV6", name: "Always-online DRM".localize(), v: 12, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV5") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
   research.DRMItems = [research.DRMV1, research.DRMV2, research.DRMV3, research.DRMV4, research.DRMV5, research.DRMV6];
   // Quirk gốc: ProductPlacement1 không phải mảng nên concat đẩy thẳng object vào danh sách
-  research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
+  research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.stage4EngineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
   // Lọc các feature dùng được cho game này (không có canUse = luôn dùng được)
   research.getUsableFeatureList = function(game, features) { for (var usable = [], i = 0; i < features.length; i++) { var feature = features[i];
       (void 0 === feature.canUse || feature.canUse(game)) && usable.push(feature) } return usable };
@@ -449,7 +629,7 @@ var Research = {};
   // Chi phí đưa feature vào game; truyền game thì nhân theo cỡ game + số platform
   Research.getDevCost = function(item, game, selectedFeatures) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
     cost = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
-    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id, selectedFeatures) * General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
+    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id, selectedFeatures) * General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures) * General.getPerformanceOptimizationFactor(game, item.id) * General.getPerformanceMultiPlatformFactor(game), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
   Research.getResearchCost = function(item) { return item.cost ? item.cost : 4 * Research.getDevCost(item) };
   // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
   Research.getEnginePoints = function(item) {

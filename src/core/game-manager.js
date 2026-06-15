@@ -249,8 +249,8 @@ var GameManager = { VERSION: 10 };
   manager.isIdle = function() { return manager.state === State.Idle };
   // Máy trạng thái pipeline dev. Trước khi chuyển: nếu còn notification chờ thì
   // hiện hết rồi mới chuyển (trừ khi đang ReleaseGame). Theo featureLog count:
-  // 0 = mission chuẩn bị; <=9 = 3 stage x 3 mission; <11 = pha sửa bug (sẵn sàng
-  // phát hành); >=11 = dev xong -> ReleaseGame.
+  // 0 = mission chuẩn bị; <= mainMissionCount = các stage dev; < mainMissionCount+2 = pha sửa bug;
+  // >= mainMissionCount+2 = dev xong -> ReleaseGame. mainMissionCount = 9 (Small/Medium) hoặc 12 (Large/AAA/MMO).
   // tmpG là thanh ghi: chi phí game -> danh sách staff idle -> featureLog count.
   manager.transitionToState = function(newState) {
     if (GameManager.state !=
@@ -262,8 +262,9 @@ var GameManager = { VERSION: 10 };
           manager.company.cash -= tmpG; // trừ thẳng cash (không qua adjustCash)
           manager.company.cashLog.push({ amount: -tmpG, label: manager.company.currentGame.title }); for (var tmpG = manager.company.staff.filter(function(item) { return item.state === CharacterState.Idle }), i = 0; i < tmpG.length; i++) tmpG[i].startWorking() } manager.state = newState;
         tmpG = manager.getDevFeatureLogCount();
+        var mainMissionCount = manager.company.currentGame ? General.getMainMissionCountForGame(manager.company.currentGame) : 9;
         0 == tmpG ? (VisualsManager.gameStatusBar.updateStatusMessage(""),
-          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), manager.executeFeatures([], Missions.PreparationMission)) : 9 >= tmpG ? manager.showFeatureList() : 11 > tmpG ? (manager.executeFeatures([], Missions.BugFixingMission), manager.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (manager.company.currentGame.flags.devCompleted = !0, manager.transitionToState(State.ReleaseGame))
+          VisualsManager.gameStatusBar.startDevelopment(), VisualsManager.putConsoleToPedestal(), manager.executeFeatures([], Missions.PreparationMission)) : mainMissionCount >= tmpG ? manager.showFeatureList() : mainMissionCount + 2 > tmpG ? (manager.executeFeatures([], Missions.BugFixingMission), manager.company.currentGame.flags.releaseReady = !0, Tutorial.finishingPhase(0.2), VisualsManager.updateReleaseReadyButton()) : (manager.company.currentGame.flags.devCompleted = !0, manager.transitionToState(State.ReleaseGame))
       }
       newState === State.ExecuteWorkItems && (manager.state = newState, manager.executeWorkItems());
       if (newState === State.ReleaseGame) {
@@ -300,13 +301,14 @@ var GameManager = { VERSION: 10 };
   };
   manager.currentFeature = null;
   manager.plannedFeatures = null;
-  // Stage dev hiện tại (1/2/3) theo số mission đã xong; >=9 trả undefined.
+  // Stage dev hiện tại (1/2/3/4) theo số mission đã xong; >= mainMissionCount trả undefined.
   manager.getCurrentDevStage = function() {
-    var count = manager.getDevFeatureLogCount();
-    if (3 >
-      count) return 1;
+    var count = manager.getDevFeatureLogCount(),
+      mainMissionCount = manager.company.currentGame ? General.getMainMissionCountForGame(manager.company.currentGame) : 9;
+    if (3 > count) return 1;
     if (6 > count) return 2;
-    if (9 > count) return 3
+    if (9 > count) return 3;
+    if (mainMissionCount > count) return 4
   };
   // Lên lịch các mission của stage hiện tại (missionSettings = % phân bổ từ
   // slider UI) + extraMission (Preparation/BugFixing). Đặt lại staff Working -> Idle.
@@ -316,7 +318,7 @@ var GameManager = { VERSION: 10 };
     for (var tmpL = manager.company.staff.filter(function(item) { return item.state === CharacterState.Working }), tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].state = CharacterState.Idle, tmpL[tmpD].currentFeature = null;
     tmpL = [];
     manager.plannedFeatures = [];
-    manager.company.currentGame.featureLog && (tmpD = manager.getCurrentDevStage(), 1 == tmpD ? tmpL = Missions.Stage1Missions : 2 == tmpD ? tmpL = Missions.Stage2Missions : 3 == tmpD && (tmpL = Missions.Stage3Missions));
+    manager.company.currentGame.featureLog && (tmpD = manager.getCurrentDevStage(), 1 == tmpD ? tmpL = Missions.Stage1Missions : 2 == tmpD ? tmpL = Missions.Stage2Missions : 3 == tmpD ? tmpL = Missions.Stage3Missions : 4 == tmpD && (tmpL = Missions.Stage4Missions));
     if (0 != missionSettings.length)
       for (tmpD = 0; tmpD < tmpL.length; tmpD++) tmpL[tmpD].percentage = missionSettings[tmpD].percentage, manager.plannedFeatures.push({
         type: "focus",
@@ -571,8 +573,8 @@ var GameManager = { VERSION: 10 };
         (0.5 + 0.3 * GameManager.company.getRandom()) / GameManager.SECONDS_PER_WEEK;
       Tutorial.devPhases(tmpA);
       manager.company.currentGame.isStaffResponsibilityEnabled() && Tutorial.staffResponsibility(tmpA);
-      var stageMissions;
-      3 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage1Missions : 6 > manager.getDevFeatureLogCount() ? stageMissions = Missions.Stage2Missions : (stageMissions = Missions.Stage3Missions, Tutorial.additionalFeatures(tmpA));
+      var stage = manager.getCurrentDevStage(), stageMissions;
+      1 == stage ? stageMissions = Missions.Stage1Missions : 2 == stage ? stageMissions = Missions.Stage2Missions : 3 == stage ? (stageMissions = Missions.Stage3Missions, Tutorial.additionalFeatures(tmpA)) : 4 == stage && (stageMissions = Missions.Stage4Missions);
       !manager.company.flags.missionHintsShown && stageMissions.some(function(item) { return Knowledge.getMissionWeightingHint(Missions.getMissionWithId(item.id), manager.company.currentGame) }) &&
         (manager.company.flags.missionHintsShown = !0, Tutorial.missionHints(tmpA));
       tmpA = new Notification("{FeatureList}", "", "", tmpA);
@@ -809,7 +811,7 @@ var GameManager = { VERSION: 10 };
   };
   // Cập nhật thanh tiến độ dev tổng (chỉ hiện khi đã có mission + chưa vượt số mission chính).
   manager.updateGameProgress = function() { var missionCount = manager.company.currentGame.missionLog.length;
-    1 > missionCount || missionCount / 3 > GameFlags.MAIN_MISSIONS_PER_GAME ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(manager.getCurrentGameProgress()), manager.updateCurrentHypePoints()) };
+    1 > missionCount || missionCount > General.getMainMissionCountForGame(manager.company.currentGame) ? VisualsManager.gameStatusBar.updateProgress(!1) : (VisualsManager.gameStatusBar.updateProgress(manager.getCurrentGameProgress()), manager.updateCurrentHypePoints()) };
   // Tiến độ dev game = tổng (duration*progress) các feature / tổng duration chuẩn.
   // LƯU Ý: vòng lặp bắt đầu từ 1 — bỏ qua entry đầu (mission chuẩn bị).
   // Thanh ghi: tmpA = 0 -> tổng duration chuẩn -> tỉ lệ tiến độ trả về.
@@ -817,7 +819,7 @@ var GameManager = { VERSION: 10 };
     var tmpA = 0,
       game = manager.company.currentGame;
     if (game.featureLog) {
-      for (var tmpA = Missions.BASE_DURATION * GameFlags.MAIN_MISSIONS_PER_GAME * General.getGameSizeDurationFactor(game.gameSize) *
+      for (var tmpA = Missions.BASE_DURATION * General.getMainMissionCountForGame(game) * General.getGameSizeDurationFactor(game.gameSize) *
           General.getMultiPlatformDurationFactor(game), doneDuration = 0, i = 1; i < game.featureLog.length; i++) game.featureLog[i].duration && (doneDuration += game.featureLog[i].duration * game.featureLog[i].progress);
       manager.currentFeature && (doneDuration += manager.currentFeature.duration * manager.currentFeature.progress);
       tmpA = doneDuration / tmpA

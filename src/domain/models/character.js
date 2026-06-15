@@ -456,7 +456,7 @@ var SPAWN_POINTS_DURATION = 1200,
           for (var tmpM = 0; tmpM < tmpK; tmpM++) { this.spawnPoints(1, "br"); var realBugs = game.bugs - game.freeBugCount;
             0 < game.freeBugCount && (0 >= realBugs || 0.5 < company.getRandom()) ? game.freeBugCount-- : (0.3 > company.getRandom() || this.onFire) && company.getRandom() < this.getCurrentQualityFactor().clamp(0, 1) && (company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")) }
       } else if (tmpK = (0.44 + 0.5 * this.getCurrentQualityFactor().clamp(0, 1) - workstationModifiers.bugQualityPenalty).clamp(WorkstationService.PROJECT_BUG_QUALITY_MIN, WorkstationService.PROJECT_FACTOR_MAX), tmpM = (0.5 * this.getCurrentQualityFactor() * this.getBoostFactor()).clamp(0,
-          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
+          1) / 2, company.getRandom() < (tmpM * workstationModifiers.bugChanceMultiplier * General.getQABugReductionFactor(game)).clamp(WorkstationService.PROJECT_FACTOR_MIN, WorkstationService.PROJECT_FACTOR_MAX))
         if (company.getRandom() > tmpK) this.spawnPoints(1, "b"), game.freeBugCount++;
         else if (game.flags.bugsFixedTimestamp ? (tmpK = GameManager.gameTime - game.flags.bugsFixedTimestamp, tmpM = 1E4 * General.getGameSizePointsFactor(game), tmpM = tmpK < tmpM / 2 ? 1 : Math.max(0, tmpM - tmpK) / (tmpM / 2)) : tmpM /= 8, 0 === tmpM) 0 < game.hypePoints && game.hypePoints--;
       else if (1 === tmpM || company.getRandom() < tmpM) company.getRandom() < designRatio ? this.spawnPoints(1, "d") : this.spawnPoints(1, "t")

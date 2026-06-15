@@ -216,12 +216,149 @@
     return engine;
   }
 
+  function getChassisSlotCount(chassis, category) {
+    return chassis && chassis.slots && 0 < chassis.slots[category] ? chassis.slots[category] : 1;
+  }
+
+  function getBestWorkstationChassis() {
+    var chassisList = typeof WorkstationService !== "undefined" && WorkstationService.getAllChassis ? WorkstationService.getAllChassis() : [];
+    var best = null;
+    for (var i = 0; i < chassisList.length; i++) {
+      var chassis = chassisList[i];
+      if (!chassis) continue;
+      var totalSlots = 0;
+      var categories = WorkstationService.getPartCategories();
+      for (var c = 0; c < categories.length; c++) totalSlots += getChassisSlotCount(chassis, categories[c]);
+      if (!best) {
+        best = chassis;
+        continue;
+      }
+      var bestSlots = 0;
+      for (var b = 0; b < categories.length; b++) bestSlots += getChassisSlotCount(best, categories[b]);
+      if (chassis.tierMax > best.tierMax || chassis.tierMax === best.tierMax && totalSlots > bestSlots || chassis.tierMax === best.tierMax && totalSlots === bestSlots && (chassis.cost || 0) > (best.cost || 0)) best = chassis;
+    }
+    return best;
+  }
+
+  function getBestPartForCategory(category, tierMax) {
+    var parts = typeof WorkstationService !== "undefined" && WorkstationService.getAllParts ? WorkstationService.getAllParts() : [];
+    var best = null;
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (!part || part.category !== category) continue;
+      if (part.tier > tierMax) continue;
+      if (!best) {
+        best = part;
+        continue;
+      }
+      if (part.tier > best.tier || part.tier === best.tier && (part.cost || 0) > (best.cost || 0) || part.tier === best.tier && (part.cost || 0) === (best.cost || 0) && part.name < best.name) best = part;
+    }
+    return best;
+  }
+
+  function getBestPartsForChassis(chassis, category) {
+    var count = getChassisSlotCount(chassis, category),
+      best = getBestPartForCategory(category, chassis.tierMax),
+      ids = [],
+      costs = [];
+    for (var i = 0; i < count; i++) {
+      ids.push(best ? best.id : null);
+      costs.push(best ? best.cost || 0 : 0);
+    }
+    return { ids: ids, costs: costs };
+  }
+
+  function replaceAllWorkstationsWithBest() {
+    var company = getCompany();
+    if (!company) {
+      showToast("Chưa có công ty đang chạy. Hãy bắt đầu hoặc load game trước.");
+      return;
+    }
+    if (typeof WorkstationService === "undefined" || !WorkstationService.getAllChassis || !WorkstationService.getAllParts) {
+      showToast("WorkstationService chưa sẵn sàng.");
+      return;
+    }
+    var bestChassis = getBestWorkstationChassis();
+    if (!bestChassis) {
+      showToast("Không tìm thấy chassis khả dụng.");
+      return;
+    }
+    var categories = WorkstationService.getPartCategories();
+    company.workstations = WorkstationService.normalizeCompanyWorkstations(company);
+    var maxSlot = WorkstationService.getMaxStaffSlot(company);
+    var count = 0;
+    for (var slot = 0; slot <= maxSlot; slot++) {
+      var occupied = slot === 0 || WorkstationService.isSlotOccupied(company, slot);
+      var workstation = WorkstationService.createWorkstation(slot, bestChassis.id, null, occupied);
+      workstation.parts = {};
+      workstation.partCostBasis = {};
+      for (var i = 0; i < categories.length; i++) {
+        var category = categories[i];
+        var partsData = getBestPartsForChassis(bestChassis, category);
+        workstation.parts[category] = partsData.ids;
+        workstation.partCostBasis[category] = partsData.costs;
+      }
+      workstation.chassisCostBasis = bestChassis.cost || 0;
+      company.workstations[slot] = workstation;
+      count++;
+    }
+    refreshStatusBar();
+    if (typeof VisualsManager !== "undefined" && VisualsManager.loadStage) VisualsManager.loadStage(true);
+    showToast("Đã thay " + count + " máy trạm thành " + bestChassis.name.localize() + " với linh kiện tối đa.");
+  }
+
+  function seedReleasedGamesIfNeeded(company, desiredCount) {
+    desiredCount = desiredCount || 3;
+    var existing = (company.gameLog || []).length;
+    if (existing >= desiredCount) return 0;
+    var toCreate = desiredCount - existing;
+    var created = 0;
+    var topics = company.topics && company.topics.length ? company.topics : (typeof Topics !== "undefined" && Topics.topics ? Topics.topics : []);
+    var genres = typeof GameGenre !== "undefined" && GameGenre.getAll ? GameGenre.getAll() : [];
+    var platforms = company.licencedPlatforms && company.licencedPlatforms.length ? company.licencedPlatforms : (typeof Platforms !== "undefined" && Platforms.allPlatforms ? Platforms.allPlatforms : []);
+    var engines = company.engines || [];
+    var savedConferenceHype = company.conferenceHype;
+    for (var i = 0; i < toCreate; i++) {
+      var game = new Game(company);
+      game.title = "Dev Game " + (existing + i + 1);
+      game.state = GameState.released;
+      game.releaseWeek = Math.max(0, Math.floor(company.currentWeek || 0) - 10 * (i + 1));
+      game.score = Math.floor(7 + Math.random() * 4);
+      game.reviews = [{ score: game.score, text: "Good".localize() }];
+      game.gameSize = "small";
+      game.targetAudience = "everyone";
+      game.topic = topics.length ? topics[Math.floor(Math.random() * topics.length)] : void 0;
+      game.genre = genres.length ? genres[Math.floor(Math.random() * genres.length)] : void 0;
+      game.platforms = platforms.length ? [platforms[Math.floor(Math.random() * platforms.length)]] : [];
+      game.engine = engines.length ? engines[Math.floor(Math.random() * engines.length)] : void 0;
+      game.totalSalesCash = 1e6;
+      game.currentSalesCash = 1e6;
+      game.unitsSold = 1e5;
+      game.revenue = 1e6;
+      game.soldOut = true;
+      game.costs = 5e4;
+      game.technologyPoints = 100;
+      game.designPoints = 100;
+      game.bugs = 0;
+      game.hypePoints = 0;
+      game.flags = {};
+      game.features = [];
+      game.missionLog = [];
+      game.featureLog = [];
+      company.gameLog.push(game);
+      created++;
+    }
+    company.conferenceHype = savedConferenceHype;
+    return created;
+  }
+
   function unlockAllFeaturesAndCreateEngine() {
     var company = getCompany();
     var researchCount;
     var topicCount;
     var platformCount;
     var engine;
+    var seededGames;
     if (!company) {
       showToast("Chưa có công ty đang chạy. Hãy bắt đầu hoặc load game trước.");
       return;
@@ -231,8 +368,9 @@
     platformCount = unlockAllPlatforms();
     unlockLabs();
     engine = createFullEngine();
+    seededGames = seedReleasedGamesIfNeeded(company, 3);
     refreshStatusBar();
-    showToast("Đã mở khóa: " + researchCount + " research, " + topicCount + " chủ đề, " + platformCount + " nền tảng" + (engine ? ", engine đầy đủ: " + engine.name : "."));
+    showToast("Đã mở khóa: " + researchCount + " research, " + topicCount + " chủ đề, " + platformCount + " nền tảng" + (engine ? ", engine đầy đủ: " + engine.name : ".") + (seededGames ? " Tạo thêm " + seededGames + " game đã phát hành." : ""));
   }
 
   function unlockCoreProgression() {
@@ -297,6 +435,7 @@
       refreshStatusBar();
       showToast(engine ? "Đã tạo engine đầy đủ: " + engine.name : "Không tạo được engine đầy đủ.");
     });
+    addButton(dialog, "devModMaxWorkstations", "Thay toàn bộ máy trạm thành xịn nhất", replaceAllWorkstationsWithBest);
     addButton(dialog, "devModUnlockResearch", "Mở khóa toàn bộ research", function () {
       showToast("Đã mở khóa " + unlockAllResearch() + " research.");
       refreshStatusBar();

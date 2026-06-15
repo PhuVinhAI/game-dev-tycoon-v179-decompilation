@@ -291,7 +291,8 @@
   // "Special Items" / "DRM", sắp theo techLevel) + cập nhật chi phí, rồi
   // trượt panel feature ra.
   var showFeatureScreen = function() {
-    UI._updateFeatureListContainer({ filter: function(feature) { return void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category } }, !0);
+    var stage4Categories = Missions.Stage4Missions.map(function(mission) { return mission.id });
+    UI._updateFeatureListContainer({ filter: function(feature) { return (void 0 != feature.techLevel || "Special Items" === feature.category || "DRM" == feature.category) && -1 == stage4Categories.indexOf(feature.category) } }, !0);
     UI._updateGameDefinitionCost();
     UI.updateWorkstationProjectWarning($(".simplemodal-data"), GameManager.company.currentGame, UI._getSelectedFeatures(), null);
     var panel = $(".simplemodal-data").find(".featureSelectionPanel");

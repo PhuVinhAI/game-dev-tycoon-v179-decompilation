@@ -166,7 +166,41 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
       level: 1,
       experience: 0
     }];
-  Missions.DevMissions = Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions));
+  Missions.Stage4Missions = [{
+      id: "Performance Optimization",
+      name: "Performance Optimization".localize(),
+      description: "Optimize the game for release.".localize(),
+      technologyFactor: 0.8,
+      designFactor: 0.2,
+      genreWeightings: [1, 0.8, 0.9, 1, 1, 1, 0.9, 1, 1, 0.7, 1, 0.9, 1, 0.9, 0.7, 0.8, 1, 1, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "QA & Playtesting",
+      name: "QA & Playtesting".localize(),
+      description: "Test the game and reduce bugs.".localize(),
+      technologyFactor: 0.4,
+      designFactor: 0.6,
+      genreWeightings: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 1],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }, {
+      id: "Accessibility & Localization",
+      name: "Accessibility & Localization".localize(),
+      description: "Improve accessibility and localization.".localize(),
+      technologyFactor: 0.3,
+      designFactor: 0.7,
+      genreWeightings: [0.9, 1, 1, 0.9, 0.9, 0.8, 0.9, 0.9, 0.8, 1, 0.8, 1, 1, 1, 1, 1, 0.9, 1, 0.9, 0.8],
+      percentage: 33.333333333333336,
+      missionType: "dev",
+      level: 1,
+      experience: 0
+    }];
+  Missions.DevMissions = Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.Stage4Missions)));
   Missions.MarketingMissions = [{
     id: "MagazineMarketing",
     name: "Advertise in magazines".localize(),
@@ -196,13 +230,16 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
   Missions.Stage3Missions.forEach(function(mission) { mission.missionType = "dev";
     mission.level = 1;
     mission.experience = 0 });
+  Missions.Stage4Missions.forEach(function(mission) { mission.missionType = "dev";
+    mission.level = 1;
+    mission.experience = 0 });
   Missions.MarketingMissions.forEach(function(mission) { mission.missionType = "marketing";
     mission.level = 1;
     mission.experience = 0 });
   Missions.getAllMissions = function() {
-    return Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.MarketingMissions).concat([Missions.PreparationMission,
+    return Missions.Stage1Missions.concat(Missions.Stage2Missions.concat(Missions.Stage3Missions.concat(Missions.Stage4Missions.concat(Missions.MarketingMissions).concat([Missions.PreparationMission,
       Missions.BugFixingMission
-    ])))
+    ]))))
   }
 })();
 "use strict";

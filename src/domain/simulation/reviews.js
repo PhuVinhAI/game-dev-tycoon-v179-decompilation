@@ -121,16 +121,15 @@ var Reviews = {};
     // tmpR = danh sách feature "mission"; tmpV = các feature hợp genre (>=0.9)
     // được đầu tư >=40% thời gian chuẩn -> thưởng; thiếu hoàn toàn -> phạt (x2 nếu MMO).
     tmpR = game.featureLog.filter(function(feature) { return "mission" === feature.missionType });
-    tmpV = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) / General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION); return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
+    tmpV = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getDevStageDurationBase(game); return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
     2 <= tmpV.length ? (modifier += 0.2, goodPoints += tmpV.length, positives.push("Their focus on {0} served this game very well.".localize().format(tmpV.map(function(feature) { return Missions.getMissionWithId(feature.id) }).pickRandom().name))) :
       1 === tmpV.length ? (modifier += 0.1, goodPoints += 1) : modifier -= 0.15 * rawScore;
     // tmpA = các feature KHÔNG hợp genre (<0.8) nhưng lại được đầu tư nhiều -> phạt.
-    var tmpA = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) / General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION); return 0.8 > Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
+    var tmpA = tmpR.filter(function(feature) { var timeShare = feature.duration / General.getDevStageDurationBase(game); return 0.8 > Missions.getGenreWeighting(feature, game) && 0.4 <= timeShare });
     2 === tmpA.length ? (tmpV = Missions.getMissionWithId(tmpA.pickRandom().id), modifier -= 0.2 * rawScore, badPoints += tmpA.length, negatives.push("Their focus on {0} is a bit odd.".localize().format(tmpV.name))) : 1 === tmpA.length && (modifier -= 0.1 * rawScore, badPoints += 1);
     // tmpA = các feature hợp genre nhưng bị bỏ bê (<=20% thời gian) -> phạt từng cái.
     tmpA = tmpR.filter(function(feature) {
-      var timeShare = feature.duration / General.getGameSizeDurationFactor(game.gameSize) /
-        General.getMultiPlatformDurationFactor(game) / (3 * Missions.BASE_DURATION);
+      var timeShare = feature.duration / General.getDevStageDurationBase(game);
       return 0.9 <= Missions.getGenreWeighting(feature, game) && 0.2 >= timeShare
     });
     for (tmpR = 0; tmpR < tmpA.length; tmpR++) tmpV = Missions.getMissionWithId(tmpA[tmpR].id), modifier -= 0.15 * rawScore, badPoints += 1, negatives.push("They shouldn't forget about {0}.".localize().format(tmpV.name));
@@ -168,7 +167,7 @@ var Reviews = {};
     game.flags.mmo && 1 > GameGenre.getGenreWeighting(game.topic.genreWeightings, game.genre, game.secondGenre) && (modifier -= 0.15);
     // tmpA bị TÁI SỬ DỤNG: giờ là hệ số bug (1 = sạch bug, càng nhiều bug càng giảm).
     tmpA = 1;
-    0 < game.bugs && (tmpA = 1 - 0.8 * ((100 / (game.technologyPoints + game.designPoints) * game.bugs).clamp(0, 100) / 100), 0.6 >= tmpA ? negatives.push("Riddled with bugs.".localize()) : 0.9 > tmpA && negatives.push("Too many bugs.".localize()));
+    0 < game.bugs && (tmpA = 1 - 0.8 * General.getQABugPenaltyFactor(game) * ((100 / (game.technologyPoints + game.designPoints) * game.bugs).clamp(0, 100) / 100), 0.6 >= tmpA ? negatives.push("Riddled with bugs.".localize()) : 0.9 > tmpA && negatives.push("Too many bugs.".localize()));
     // tmpR bị TÁI SỬ DỤNG: hệ số phạt chênh lệch techLevel khi phát hành đa nền tảng
     // (bỏ qua PC khi tìm mốc; mỗi 1 bậc chênh lệch trừ 5%).
     tmpR = 1;

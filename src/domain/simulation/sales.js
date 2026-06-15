@@ -113,7 +113,9 @@ var Sales = {};
     9 >= score ? (tmpV = Math.pow(score, 3) / 100 * 0.2, 4 === company.currentLevel && (tmpR = 1.25)) : (tmpV = Math.pow(score, 3) / (100 - 35 * (score - 9)), tmpR = 6 > tmpC ? 0.65 : 4 === company.currentLevel ? 0.35 : 0.5);
     tmpV = tmpV * tmpR / 15 * 0.2 + 0.008;
     tmpV = [tmpV, tmpV, tmpV];
-    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpV[tmpR] *= Platforms.getAudienceWeighting([game.platforms[tmpR]], game.targetAudience), tmpT[tmpR] += Math.floor(tmpM[tmpR] * tmpV[tmpR]);
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpV[tmpR] *= Platforms.getAudienceWeighting([game.platforms[tmpR]], game.targetAudience) * General.getAccessibilityAudienceFactor(game), tmpT[tmpR] += Math.floor(tmpM[tmpR] * tmpV[tmpR]);
+    // Accessibility & Localization: tăng nhẹ sales reach trên mọi platform.
+    for (tmpR = 0; tmpR < game.platforms.length; tmpR++) tmpT[tmpR] = Math.floor(tmpT[tmpR] * General.getAccessibilityReachFactor(game));
     // Hype: điểm đủ cao (>=5, hoặc >=8 nếu đã trả lời phỏng vấn) thì hype tăng
     // reach, ngược lại hype cao + game dở làm MẤT reach. tmpC = tỉ lệ hype (0..1).
     if (game.hypePoints)
@@ -331,7 +333,7 @@ var Sales = {};
       game.flags.royaltyRate && (game.nextSalesCash = Math.floor(game.nextSalesCash * game.flags.royaltyRate), tmpK = Math.floor(tmpK * game.flags.royaltyRate));
       // MMO: phí bảo trì = 1% doanh số tích luỹ + phần giảm dần theo số tuần đã chạy.
       game.flags.mmo && (game.maintenanceLog ||
-        (game.maintenanceLog = []), game.nextMaintenance = Math.floor((game.currentSalesCash + game.nextSalesCash) / 100), game.nextMaintenance += Math.floor(game.nextSalesCash / (Math.pow(game.maintenanceLog.length, 3) + 3)));
+        (game.maintenanceLog = []), game.nextMaintenance = Math.floor((game.currentSalesCash + game.nextSalesCash) / 100 * General.getMMOMaintenanceFactor(game)), game.nextMaintenance += Math.floor(game.nextSalesCash / (Math.pow(game.maintenanceLog.length, 3) + 3)));
       // QUIRK gốc: từ đây THAM SỐ company bị tái sử dụng làm tỉ lệ tiến độ bán,
       // THAM SỐ week bị tái sử dụng làm rank tuần sau (rank tụt dần theo tiến độ).
       0 >= game.nextSalesCash ? (game.nextSalesCash = void 0, game.nextMaintenance = void 0, game.totalSalesCash = game.currentSalesCash) : (game.flags.mmo && game.maintenanceLog.push(game.nextMaintenance), game.salesCashLog.push(game.nextSalesCash), game.totalSalesCash += Math.floor(tmpK)); - 1 != game.initialSalesRank && (company = (week - game.releaseWeek) / salesWeeks, game.packReleaseWeek && (company = (week - game.packReleaseWeek) /

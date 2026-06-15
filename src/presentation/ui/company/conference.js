@@ -130,7 +130,9 @@
         return candidate.standFactor ==
           GameManager.company.conferenceStandFactor
       });
-    // QUIRK: dùng booth.id trước, if (booth) sau — guard vô dụng, giữ nguyên.
+    // Nếu conferenceStandFactor không khớp booth nào (vd nhảy thời gian hoặc save cũ),
+    // fallback về booth đầu để tránh crash đọc booth.id.
+    if (!booth) booth = GameManager.company.booths[0] || { id: 1 };
     dialog.find(".windowTitle").text(4 != booth.id ? "Game Convention: E3".localize("heading") : "{0} Convention".localize("heading").format(GameManager.company.name));
     if (booth) { dialog.find(".conventionImageFloor").attr("src", booth.floorImage);
       dialog.find(".conventionImageBg").attr("src", booth.bgImage); var fgImage = dialog.find(".conventionImageFg");
