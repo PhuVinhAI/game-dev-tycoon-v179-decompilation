@@ -144,9 +144,9 @@ var ProjectContracts = {};
           basePoints = Math.floor(basePoints),
           payment = 1E3 * payment,
           payment = payment / 1E3,
-          payment = 1E3 * Math.floor(payment),
-          "enterprise" === sizeName && (payment *= 2),
-          weeksToFinish = Math.floor(3 + 7 * rng.random());
+          payment = 1E3 * Math.floor(payment);
+        "enterprise" === sizeName && (payment *= 2);
+        var weeksToFinish = Math.floor(3 + 7 * rng.random());
         "small" === sizeName && (weeksToFinish = Math.floor(3 + 3 * rng.random()));
         "enterprise" === sizeName && (weeksToFinish = Math.floor(5 + 10 * rng.random()));
         // rng bị TÁI SỬ DỤNG làm tiền phạt (quirk gốc): 20-50% tiền thưởng, tròn nghìn.
