@@ -176,6 +176,9 @@ var SPAWN_POINTS_DURATION = 1200,
   proto.getWorkstationResearchStatus = function() {
     return WorkstationService.getStaffResearchHardwareStatus(GameManager.company, this, this.currentResearch)
   };
+  proto.getWorkstationContractStatus = function() {
+    return WorkstationService.getStaffContractHardwareStatus(GameManager.company, this, GameManager.currentContract)
+  };
   proto.startAnimations = function() {
     var overlay = VisualsManager.getCharacterOverlay(this, !0);
     overlay && (this.currentAnimation =
@@ -328,9 +331,9 @@ var SPAWN_POINTS_DURATION = 1200,
     }
   };
   // Tick làm contract generic: sinh điểm D/T theo yêu cầu còn thiếu (+40% nếu chỉ
-  // còn 1 loại), kèm điểm R phụ. BUG GỐC GIỮ NGUYÊN: điều kiện `this.isWorking`
-  // KHÔNG có () — tham chiếu hàm luôn truthy, nên không chặn lúc ngồi chơi
-  // (các _do* khác đều gọi this.isWorking()).
+  // còn 1 loại), kèm điểm R phụ. Áp dụng workstation buffs (speedFactor, outputFactor,
+  // researchFactor) giống các hoạt động khác. BUG GỐC GIỮ NGUYÊN: điều kiện
+  // `this.isWorking` KHÔNG có () — tham chiếu hàm luôn truthy.
   // QUIRK: elapsed tái sử dụng làm điểm cơ sở; company tái sử dụng làm lượng R;
   // tmpD = cờ cần-D -> mốc tiến độ cũ/diff của D, T rồi R; tmpK = cờ cần-T -> lượng điểm T.
   proto._doContractWork = function(elapsed) {
@@ -338,23 +341,25 @@ var SPAWN_POINTS_DURATION = 1200,
       var contract = GameManager.currentContract,
         company = GameManager.company;
       if (contract && company) {
+        var contractWorkstation = this.getWorkstationContractStatus(),
+          contractModifiers = contractWorkstation.modifiers;
         elapsed /= Missions.BASE_ENGINE_DURATION;
-        elapsed = Missions.BASE_POINTS * this.getCurrentQualityFactor() * elapsed * this.efficiency;
+        elapsed = Missions.BASE_POINTS * this.getCurrentQualityFactor() * elapsed * this.efficiency * contractModifiers.speedFactor;
         elapsed /= 2;
         var tmpD = 0 < contract.requiredD - contract.spawnedD,
           tmpK = 0 < contract.requiredT - contract.spawnedT;
         if (tmpD || tmpK) {
           tmpD && tmpK || (elapsed += 0.4 * elapsed);
           if (tmpD) {
-            var designGain = elapsed * this.designFactor,
+            var designGain = elapsed * this.designFactor * contractModifiers.outputFactor,
               designGain = designGain + 0.2 * designGain * company.getRandom(),
               tmpD = this.contractProgress.d;
             this.contractProgress.d += designGain;
             Math.floor(this.contractProgress.d) >
               Math.floor(tmpD) && (tmpD = Math.floor(this.contractProgress.d) - Math.floor(tmpD), contract.remainingD < tmpD && (tmpD = contract.remainingD), 0 != tmpD && (this.spawnPoints(tmpD, "d"), contract.remainingD -= tmpD, contract.spawnedD += tmpD))
           }
-          tmpK && (tmpK = elapsed * this.technologyFactor, tmpK += 0.2 * tmpK * company.getRandom(), tmpD = this.contractProgress.t, this.contractProgress.t += tmpK, Math.floor(this.contractProgress.t) > Math.floor(tmpD) && (tmpD = Math.floor(this.contractProgress.t) - Math.floor(tmpD), contract.remainingT < tmpD && (tmpD = contract.remainingT), 0 != tmpD && (this.spawnPoints(tmpD, "t"), contract.remainingT -= tmpD, contract.spawnedT += tmpD)));
-          company = elapsed * this.researchFactor / 6;
+          tmpK && (tmpK = elapsed * this.technologyFactor * contractModifiers.outputFactor, tmpK += 0.2 * tmpK * company.getRandom(), tmpD = this.contractProgress.t, this.contractProgress.t += tmpK, Math.floor(this.contractProgress.t) > Math.floor(tmpD) && (tmpD = Math.floor(this.contractProgress.t) - Math.floor(tmpD), contract.remainingT < tmpD && (tmpD = contract.remainingT), 0 != tmpD && (this.spawnPoints(tmpD, "t"), contract.remainingT -= tmpD, contract.spawnedT += tmpD)));
+          company = elapsed * this.researchFactor / 6 * contractModifiers.researchFactor;
           contract.rF &&
             (company *= contract.rF);
           tmpD = this.contractProgress.r;

@@ -52,6 +52,11 @@ var WorkstationService = {};
       large: { cpu: 6, ram: 6, gpu: 5, storage: 5 },
       aaa: { cpu: 9, ram: 9, gpu: 8, storage: 8 }
     },
+    CONTRACT_SIZE_REQUIREMENTS = {
+      small: { cpu: 1, ram: 1, gpu: 1, storage: 1 },
+      medium: { cpu: 2, ram: 2, gpu: 1, storage: 1 },
+      large: { cpu: 4, ram: 3, gpu: 2, storage: 2 }
+    },
     FEATURE_REQUIREMENT_WEIGHTS = {
       Graphic: { cpu: 0.08, ram: 0.1, gpu: 0.3, storage: 0.08 },
       Sound: { cpu: 0.04, ram: 0.08, gpu: 0.04, storage: 0.18 },
@@ -79,6 +84,7 @@ var WorkstationService = {};
     },
     ENGINE_WORK_ITEM_WEIGHTS = { cpu: 0.45, ram: 0.25, gpu: 0.2, storage: 0.1 },
     RESEARCH_WORK_ITEM_WEIGHTS = { cpu: 0.3, ram: 0.3, gpu: 0.1, storage: 0.3 },
+    CONTRACT_WORK_ITEM_WEIGHTS = { cpu: 0.3, ram: 0.25, gpu: 0.2, storage: 0.25 },
     DEFAULT_WORK_ITEM_WEIGHTS = { cpu: 0.25, ram: 0.25, gpu: 0.25, storage: 0.25 },
     PROJECT_FACTOR_MIN = 0,
     PROJECT_FACTOR_MAX = 1,
@@ -527,6 +533,26 @@ var WorkstationService = {};
   WorkstationService.getStaffResearchHardwareStatus = function(company, staffMember, research) {
     var status = getHardwareStatus(company, staffMember, WorkstationService.getResearchHardwareRequirement(research), RESEARCH_WORK_ITEM_WEIGHTS);
     status.kind = "research";
+    return status
+  };
+  WorkstationService.getContractHardwareRequirement = function(contract) {
+    var size = contract && contract.size ? contract.size : "small",
+      base = CONTRACT_SIZE_REQUIREMENTS[size] || CONTRACT_SIZE_REQUIREMENTS.small,
+      requiredTiers = copyCategoryValues(base);
+    for (var i = 0; i < PART_CATEGORIES.length; i++) {
+      var category = PART_CATEGORIES[i];
+      requiredTiers[category] = requiredTiers[category].clamp(1, MAX_PART_TIER)
+    }
+    return {
+      kind: "contract",
+      contractSize: size,
+      requiredTiers: requiredTiers,
+      selectedFeatureCount: 0
+    }
+  };
+  WorkstationService.getStaffContractHardwareStatus = function(company, staffMember, contract) {
+    var status = getHardwareStatus(company, staffMember, WorkstationService.getContractHardwareRequirement(contract), CONTRACT_WORK_ITEM_WEIGHTS);
+    status.kind = "contract";
     return status
   };
   WorkstationService.getProjectHardwareWarnings = function(company, game, selectedFeatures, workItems) {
