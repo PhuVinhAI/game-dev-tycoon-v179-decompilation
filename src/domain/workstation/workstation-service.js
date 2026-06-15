@@ -244,6 +244,7 @@ var WorkstationService = {};
   WorkstationService.RESALE_FACTOR = RESALE_FACTOR;
   WorkstationService.VACANT_MAINTENANCE_FACTOR = VACANT_MAINTENANCE_FACTOR;
   WorkstationService.TIMELINE_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
+  WorkstationService.PROACTIVE_LEGACY_WARNING_WEEKS = TIMELINE_WARNING_WEEKS;
   WorkstationService.PART_MAINTENANCE_FACTOR = PART_MAINTENANCE_FACTOR;
   WorkstationService.PROJECT_FACTOR_MIN = PROJECT_FACTOR_MIN;
   WorkstationService.PROJECT_FACTOR_MAX = PROJECT_FACTOR_MAX;
@@ -445,6 +446,46 @@ var WorkstationService = {};
         events.push(groups[key])
       }
     return events
+  };
+  WorkstationService.getProactiveLegacyWarnings = function(company) {
+    if (!company) return [];
+    company.flags || (company.flags = {});
+    company.flags.workstationProactiveLegacyShown || (company.flags.workstationProactiveLegacyShown = []);
+    company.workstations = WorkstationService.normalizeCompanyWorkstations(company);
+    var now = getCompanyWeek(company);
+    if (null === now || 0 === now) return [];
+    var shown = company.flags.workstationProactiveLegacyShown,
+      warningWeeks = WorkstationService.PROACTIVE_LEGACY_WARNING_WEEKS,
+      groups = {};
+    for (var slot in company.workstations)
+      if (company.workstations.hasOwnProperty(slot)) {
+        var workstation = company.workstations[slot];
+        if (!workstation || !workstation.parts) continue;
+        for (var i = 0; i < PART_CATEGORIES.length; i++) {
+          var category = PART_CATEGORIES[i],
+            partIds = getPartIdList(workstation.parts[category]);
+          for (var j = 0; j < partIds.length; j++) {
+            var partId = partIds[j];
+            if (!partId) continue;
+            var part = WorkstationService.getPart(partId, category);
+            if (!part || !part.discontinue) continue;
+            var discontinueWeek = dateToWeek(part.discontinue);
+            if (now < discontinueWeek && now >= discontinueWeek - warningWeeks) {
+              var id = "workstation-proactive-legacy-" + part.id;
+              if (-1 !== shown.indexOf(id)) continue;
+              groups[id] || (groups[id] = { id: id, part: part, category: category, slots: [] });
+              groups[id].slots.push(parseInt(slot, 10))
+            }
+          }
+        }
+      }
+    var warnings = [];
+    for (var key in groups)
+      if (groups.hasOwnProperty(key) && -1 === shown.indexOf(key)) {
+        shown.push(key);
+        warnings.push(groups[key])
+      }
+    return warnings
   };
   WorkstationService.getProjectHardwareRequirement = function(game, selectedFeatures) {
     game && game.currentGame && !game.gameSize && (game = game.currentGame);

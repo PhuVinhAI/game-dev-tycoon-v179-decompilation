@@ -30,6 +30,7 @@ var Media = {};
       story.getNotification ? notifications.push(story.getNotification(company)) : notifications.push(story.notification) } company.triggerNotificationsShown.addRange(notifications.map(function(notification) { return notification.id }));
     notifications.addRange(Media.getScheduledNotifications(company));
     notifications.addRange(Media.getWorkstationTimelineNotifications(company));
+    notifications.addRange(Media.getProactiveLegacyNotifications(company));
     return notifications };
   Media.getWorkstationTimelineNotifications = function(company) {
     if ("undefined" == typeof WorkstationService || !WorkstationService.getTimelineNewsEvents) return [];
@@ -45,6 +46,19 @@ var Media = {};
     else if ("release" === event.type) text = 1 === names.length ? "A new workstation hardware generation is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names[0]) : "New workstation hardware is now available: {0}. Check the Workstation shop for upgrade options.".localize().format(names.join(", "));
     else text = 1 === names.length ? "{0} will leave the Workstation shop in two months. Installed legacy hardware will keep working, but it will no longer be sold.".localize().format(names[0]) : "Several important workstation options will leave the shop in two months: {0}. Installed legacy hardware will keep working, but they will no longer be sold.".localize().format(names.join(", "));
     return new Notification("Hardware News".localize("heading"), text, { type: NotificationType.IndustryNews, previewImage: "./images/workstation/icon_workstation.svg" })
+  };
+  Media.getProactiveLegacyNotifications = function(company) {
+    if ("undefined" == typeof WorkstationService || !WorkstationService.getProactiveLegacyWarnings) return [];
+    var warnings = WorkstationService.getProactiveLegacyWarnings(company),
+      notifications = [];
+    for (var i = 0; i < warnings.length; i++) notifications.push(Media.createProactiveLegacyNotification(warnings[i]));
+    return notifications
+  };
+  Media.createProactiveLegacyNotification = function(warning) {
+    var part = warning.part,
+      slotCount = warning.slots.length,
+      text = slotCount > 1 ? "Your company's workstations are using {0} which will leave the Workstation shop in two months. Consider upgrading to avoid hardware penalties on future projects.".localize("proactive legacy warning for multiple workstations").format(part.name) : "Your workstation is using {0} which will leave the Workstation shop in two months. Consider upgrading to avoid hardware penalties on future projects.".localize("proactive legacy warning for single workstation").format(part.name);
+    return new Notification("Hardware News".localize("heading"), text, { type: NotificationType.IndustryNews, previewImage: "./images/workstation/icon_warning.svg" })
   };
   // Tin theo lịch đến hạn tuần này (so tuần tuyệt đối, có tính gameLengthModifier
   // trừ khi story đặt ignoreGameLengthModifier).

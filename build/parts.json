@@ -48,6 +48,7 @@
   "src/domain/content/decisions/office-upgrades.js",
   "src/domain/content/decisions/console-endgame.js",
   "src/domain/content/decisions/interviews-finance.js",
+  "src/domain/content/decisions/workstation-events.js",
   "src/domain/simulation/project-contracts.js",
   "src/presentation/ui/widgets/flipping-counter.js",
   "src/domain/simulation/knowledge.js",

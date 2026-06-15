@@ -8049,6 +8049,126 @@ Languages["vi"] = {
       "translation": "Một số lựa chọn máy trạm quan trọng sẽ rời khỏi cửa hàng trong hai tháng tới: {0}. Phần cứng đã lắp vẫn hoạt động, nhưng sẽ không còn được bán."
     },
     {
+      "value": "Your workstation is using {0} which will leave the Workstation shop in two months. Consider upgrading to avoid hardware penalties on future projects.",
+      "comment": "proactive legacy warning for single workstation",
+      "translation": "Máy trạm của bạn đang dùng {0}, phần cứng này sẽ rời khỏi cửa hàng máy trạm trong hai tháng tới. Hãy cân nhắc nâng cấp để tránh bị phạt phần cứng trong các dự án sau."
+    },
+    {
+      "value": "Your company's workstations are using {0} which will leave the Workstation shop in two months. Consider upgrading to avoid hardware penalties on future projects.",
+      "comment": "proactive legacy warning for multiple workstations",
+      "translation": "Các máy trạm của công ty đang dùng {0}, phần cứng này sẽ rời khỏi cửa hàng máy trạm trong hai tháng tới. Hãy cân nhắc nâng cấp để tránh bị phạt phần cứng trong các dự án sau."
+    },
+    {
+      "value": "Hello from {0}! We have a special limited-time offer just for you. Upgrade to our {1} at a {2}% discount — only {3} instead of {4}. This offer is only available right now!{n}Would you like to take advantage of this deal?",
+      "comment": "workstation vendor offer notification text",
+      "translation": "Xin chào từ {0}! Chúng tôi có ưu đãi đặc biệt dành riêng cho bạn. Nâng cấp lên {1} với giảm giá {2}% — chỉ còn {3} thay vì {4}. Ưu đãi này chỉ có ngay bây giờ!{n}Bạn có muốn nhận ưu đãi này không?"
+    },
+    {
+      "value": "Thank you for your purchase! Your {0} has been installed.",
+      "comment": "workstation vendor offer accepted",
+      "translation": "Cảm ơn bạn đã mua hàng! {0} đã được lắp đặt."
+    },
+    {
+      "value": "No problem. Maybe next time!",
+      "comment": "workstation vendor offer declined",
+      "translation": "Không sao. Có lẽ lần sau vậy!"
+    },
+    {
+      "value": "Vendor",
+      "comment": "heading",
+      "translation": "Nhà cung cấp"
+    },
+    {
+      "value": "Vendor offer",
+      "comment": "cash log",
+      "translation": "Ưu đãi nhà cung cấp"
+    },
+    {
+      "value": "Technical Alert",
+      "comment": "heading",
+      "translation": "Cảnh báo kỹ thuật"
+    },
+    {
+      "value": "Your technician reports that {0} out of {1} workstations are running on discontinued hardware. This is causing increased bug rates and slower development.{n}Upgrading all legacy workstations would resolve these issues. Should we proceed?",
+      "comment": "workstation legacy crisis notification text",
+      "translation": "Kỹ thuật viên báo cáo rằng {0} trong số {1} máy trạm đang chạy trên phần cứng đã ngừng bán. Điều này gây tăng tỷ lệ bug và làm chậm tiến độ phát triển.{n}Nâng cấp tất cả máy trạm cũ sẽ giải quyết vấn đề. Tiếp tục không?"
+    },
+    {
+      "value": "{0} workstation(s) upgraded successfully for {1}. Bug rates should improve noticeably.",
+      "comment": "workstation legacy crisis upgraded",
+      "translation": "Đã nâng cấp thành công {0} máy trạm với chi phí {1}. Tỷ lệ bug sẽ cải thiện rõ rệt."
+    },
+    {
+      "value": "Understood. Note that running legacy hardware may increase bug rates in your projects.",
+      "comment": "workstation legacy crisis declined",
+      "translation": "Đã rõ. Lưu ý rằng chạy phần cứng cũ có thể làm tăng tỷ lệ bug trong các dự án."
+    },
+    {
+      "value": "Boss, my {0} just crashed and my workstation is down! I can't work like this. We need to get it repaired immediately.{n}The repair will cost {1}. Alternatively I could take a break for a couple of weeks until a replacement arrives.",
+      "comment": "workstation repair emergency notification text",
+      "translation": "Sếp ơi, {0} của em vừa bị hỏng và máy trạm không hoạt động! Em không thể làm việc thế này. Cần sửa ngay lập tức.{n}Chi phí sửa chữa là {1}. Hoặc em có thể nghỉ vài tuần chờ linh kiện thay thế."
+    },
+    {
+      "value": "Great, the repair team is on it. My workstation should be back up shortly. Thanks Boss!",
+      "comment": "workstation repair emergency accepted",
+      "translation": "Tuyệt, đội sửa chữa đang xử lý. Máy trạm của em sẽ sớm hoạt động lại. Cảm ơn Sếp!"
+    },
+    {
+      "value": "Okay, I'll take a short break. Hope it doesn't set us back too much...",
+      "comment": "workstation repair emergency declined",
+      "translation": "Được rồi, em sẽ nghỉ một lúc. Mong là không làm chậm tiến độ quá nhiều..."
+    },
+    {
+      "value": "Emergency repair",
+      "comment": "cash log",
+      "translation": "Sửa chữa khẩn cấp"
+    },
+    {
+      "value": "Bulk Deal",
+      "comment": "heading",
+      "translation": "Hợp đồng sỉ"
+    },
+    {
+      "value": "A hardware distributor is offering a 15% discount if you purchase {0} workstations at once!{n}Normal price: {1}{n}Bundle price: {2}{n}Would you like to take the bulk deal?",
+      "comment": "workstation bulk deal notification text",
+      "translation": "Nhà phân phối phần cứng đang giảm giá 15% nếu bạn mua {0} máy trạm cùng lúc!{n}Giá thường: {1}{n}Giá gói sỉ: {2}{n}Bạn có muốn nhận hợp đồng sỉ không?"
+    },
+    {
+      "value": "{0} workstation(s) have been set up and are ready for new staff!",
+      "comment": "workstation bulk deal accepted",
+      "translation": "Đã lắp đặt {0} máy trạm và sẵn sàng cho nhân viên mới!"
+    },
+    {
+      "value": "Alright, you can always purchase workstations individually from the Workstation shop.",
+      "comment": "workstation bulk deal declined",
+      "translation": "Được rồi, bạn vẫn có thể mua máy trạm lẻ tại cửa hàng máy trạm."
+    },
+    {
+      "value": "Bulk workstation deal",
+      "comment": "cash log",
+      "translation": "Hợp đồng máy trạm sỉ"
+    },
+    {
+      "value": "Upgrade all",
+      "comment": "decision action button",
+      "translation": "Nâng cấp tất cả"
+    },
+    {
+      "value": "Not now",
+      "comment": "decision action button",
+      "translation": "Để sau"
+    },
+    {
+      "value": "Take a break",
+      "comment": "decision action button",
+      "translation": "Nghỉ một lúc"
+    },
+    {
+      "value": "Buy individually",
+      "comment": "decision action button",
+      "translation": "Mua lẻ"
+    },
+    {
       "value": "Basic CPU",
       "translation": "CPU cơ bản"
     },
