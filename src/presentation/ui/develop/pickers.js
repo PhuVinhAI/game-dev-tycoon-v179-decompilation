@@ -48,6 +48,7 @@
         row = 0,
         topics = General.getTopicOrder(GameManager.company),
         researchableTopics = isResearch ? General.getTopicsAvailableForResearch(GameManager.company) : [];
+      topics = topics.filter(function(t) { return -1 != GameManager.company.topics.indexOf(t) }).concat(topics.filter(function(t) { return -1 == GameManager.company.topics.indexOf(t) }));
       if (void 0 == UI.pickTopicFontSize) { for (var tmpQ = [], i = 0; i < topics.length; i++) tmpQ.push(topics[i].name);
         UI.pickTopicFontSize = UI._getMaxFontSize("{0}pt {1}", UI.IS_SEGOE_UI_INSTALLED ? "Segoe UI" : "Open Sans", 16, 10, 175, 50, tmpQ) }
       for (i = 0; i < topics.length; i++) {
