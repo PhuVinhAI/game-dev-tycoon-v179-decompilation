@@ -5590,6 +5590,11 @@ Languages["vi"] = {
       "translation": "Tạo báo cáo game..."
     },
     {
+      "value": "Create Report",
+      "comment": "sales card button",
+      "translation": "Tạo báo cáo"
+    },
+    {
       "value": "Remove Platform",
       "translation": "Xóa nền tảng"
     },

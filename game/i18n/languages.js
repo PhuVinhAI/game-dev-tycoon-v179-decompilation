@@ -115174,7 +115174,6 @@ Languages["uk_topContributors"] = "Vladyslav Tymofeievych 'Terkel', Arsenii Yavo
 Languages["uk_moderators"] = "Oleksandr Shpalerchuk 'Chester', Stanislav Boiko 'Deluxeman', Vladyslav Yushka 'MrChicagogogo'";
 Languages["uk_qualityAssurance"] = "Roman Salomatin 'Zorelit', Olha Toms 'Astra', Inga Yushka 'LadyChicagogogo', 'PTAmoyensis'";
 // vi localization pack. Generated from game/i18n/languages.js; edit this file for translations.
-
 Languages["vi"] = {
   "values": [
     {
@@ -120763,6 +120762,11 @@ Languages["vi"] = {
       "value": "Generate game report...",
       "comment": "menu item",
       "translation": "Tạo báo cáo game..."
+    },
+    {
+      "value": "Create Report",
+      "comment": "sales card button",
+      "translation": "Tạo báo cáo"
     },
     {
       "value": "Remove Platform",

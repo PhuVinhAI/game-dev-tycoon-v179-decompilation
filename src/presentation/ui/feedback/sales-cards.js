@@ -57,7 +57,11 @@
       title.canvas.height = 51;
       title.canvas.width = 223;
       card.on("click", function(event) { UI.salesContainerClick(event, id) });
-      return { id: id, stage: title, card: card, currentSalesRank: rank, unitsSold: unitsSold }
+      var reportButton = card.find(".gameSalesCardReportButton");
+      var reportGame = GameManager.company.getGameById(id);
+      reportGame && reportGame.canDoPostMortem && reportGame.canDoPostMortem() && reportButton.show();
+      reportButton.on("click", function(event) { event.stopPropagation(); UI.salesCardReportClick(id) });
+      return { id: id, stage: title, card: card, currentSalesRank: rank, unitsSold: unitsSold, reportButton: reportButton }
     },
     // (gốc: var c) Dựng lại card từ salesCashLog (khi load save): vẽ tĩnh mỗi
     // tuần 1 cột, cao theo tỉ lệ với tuần lớn nhất; có bảo trì thì vẽ xen kẽ
@@ -112,6 +116,10 @@
       state.currentRankText != rankText && (card.rankElement.text(rankText), state.currentRankText = rankText);
       state.currentUnitsText != unitsText && (card.unitsElement.text(unitsText), state.currentUnitsText = unitsText)
     };
+    var updateReportButton = function(cardObj) {
+      var game = GameManager.company.getGameById(cardObj.id);
+      game && game.canDoPostMortem && game.canDoPostMortem() ? cardObj.reportButton.show() : cardObj.reportButton.hide()
+    };
   // Cập nhật card mỗi tuần: nén các cột cũ lại (tween 500ms), thêm cột mới mọc
   // dần (tween 7500ms), tween bộ đếm unit; có bảo trì thì thêm cột đỏ tương ứng
   // (cột thấp hơn vẽ sau để nằm trên).
@@ -153,6 +161,7 @@
         barHeight = 51 * (maintenanceLog.last() / maxCash);
         activeTweens.push(createjs.Tween.get(unitsSold).wait(500).to({ y: 51 - barHeight, scaleY: barHeight / 51 }, 7500))
       } else rank.addChild(newBar)
+      updateReportButton(nextMaintenance)
     }
   };
   // Gỡ toàn bộ card (về menu/load game khác).
@@ -170,4 +179,18 @@
   // QUIRK gốc: GameManager chỉ truyền 1 đối số nên skipFlag luôn undefined
   // (điều kiện !skipFlag luôn đúng); mảng activeTweens không bao giờ được dọn.
   GameManager.addTickListener(function(deltaTime, skipFlag) { if (activeTweens && 0 < activeTweens.length && !skipFlag) { for (var i = 0; i < activeTweens.length; i++) activeTweens[i].tick(deltaTime, !1); for (i = 0; i < salesCards.length; i++) salesCards[i].stage.update(), updateCardLabels(salesCards[i].card, salesCards[i].currentSalesRank, salesCards[i].unitsSold, salesCards[i]) } }, !0)
+  UI.salesCardReportClick = function(gameId) {
+    var game = GameManager.company.getGameById(gameId);
+    if (!game || !game.canDoPostMortem()) return;
+    var freeStaff = GameManager.company.staff.first(function(s) { return s.state === CharacterState.Idle });
+    if (!freeStaff) return;
+    Sound.click();
+    GameManager.uiSettings.selectedChar = freeStaff.id;
+    freeStaff.flags.postMortemGameId = gameId;
+    var pm = Training.postMortem;
+    pm.duration = pm.baseDuration * General.getGameSizeDurationFactor(game.gameSize);
+    GameManager.research(pm, "training");
+    var cardObj = salesCards.first(function(c) { return c.id === gameId });
+    cardObj && cardObj.reportButton && cardObj.reportButton.hide()
+  };
 })();

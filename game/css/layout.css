@@ -213,6 +213,18 @@ body {
   word-spacing: 0em;
 }
 
+.selectorButton.gameSalesCardReportButton {
+  width: auto;
+  height: auto;
+  text-align: center;
+  font-size: 8pt;
+  padding: 1px 0;
+  margin: 0 8px 3px;
+  cursor: pointer;
+  line-height: 1;
+  box-shadow: none;
+}
+
 #trendContainer {
   position: relative;
   font-size: 12pt;

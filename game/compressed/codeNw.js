@@ -15043,6 +15043,8 @@ var UI = {};
     dialog.find(".releaseGameNameDisplay").text("{0}".localize("{0} game name").format(game.title));
     dialog.find(".releaseGameNameInput").attr("value", "{0}".localize("{0} game name").format(game.title));
     dialog.find(".okButton").hide();
+    dialog.find(".skipButton").hide().clickExclOnce(function() { Sound.click();
+      finishReleaseGameAnimationsFn && finishReleaseGameAnimationsFn() });
     dialog.find(".trashGameButton").unbind("click").click(UI.trashGameClick).hide();
     dialog.find(".releaseGameNameEditButton").unbind("click").click(UI.releaseGameNameEditButtonClick);
     dialog.find(".releaseGameNameEditOKButton").unbind("click").click(UI.releaseGameNameEditOKButtonClick);
@@ -15085,7 +15087,9 @@ var UI = {};
   // applyXpGains: closure áp XP (gán ở _startReleaseGameDialogAnimations, gọi một lần
   // duy nhất từ OK hoặc xác nhận vứt game rồi set null).
   var speedUpAnimations = function() { tweenSpeedFactor = 5 },
-    applyXpGains;
+    applyXpGains,
+    animationCompleted = !1,
+    finishReleaseGameAnimationsFn = null;
   // Registers (minifier tái sử dụng — phase đánh dấu inline):
   // tmpP: (1) seed RNG (lastUpdate featureLog đầu) → (2) phần tử .technologyPoints
   //       → (3) chỉ số các vòng lặp → (4) hệ số thời lượng gameSize (rồi lại chỉ số).
@@ -15107,6 +15111,7 @@ var UI = {};
     featuresContainer.empty();
     activeTweens = [];
     tweenSpeedFactor = 1;
+    animationCompleted = !1;
     var totalDelay = 0,
       game = company.currentGame,
       tmpP = game.featureLog.first().lastUpdate,
@@ -15251,9 +15256,67 @@ var UI = {};
       }(tmpW, tmpR);
     applyXpGains = function() { for (var i = 0; i < xpBars.length; i++) { var record = xpBars[i];
         record.apply ? record.apply() : xpBars[i].originalItem.experience += xpBars[i].xpGain } };
+    modalData.find(".skipButton").show();
+    finishReleaseGameAnimationsFn = function() {
+      if (animationCompleted) return;
+      animationCompleted = !0;
+      $(window).off("click", speedUpAnimations);
+      Sound.stopSound("pointCount");
+      activeTweens = [];
+      tweenSpeedFactor = 1;
+      modalData.find(".technologyPoints").text(game.technologyPoints).css("opacity", 1);
+      modalData.find(".designPoints").text(game.designPoints).css("opacity", 1);
+      if (techRecord) { modalData.find(".technologyPointsNewRecord").show();
+        modalData.find(".pointDisplayContainer").css("height", 120);
+        modalData.find(".featuresContainer").css("height", 250) }
+      if (designRecord) { modalData.find(".designPointsNewRecord").show();
+        modalData.find(".pointDisplayContainer").css("height", 120);
+        modalData.find(".featuresContainer").css("height", 250) }
+      var bonusEntries = [], bonusValues = [];
+      game.flags.isNewTopic && (bonusEntries.push("New Topic".localize()), bonusValues.push(0.2));
+      game.flags.isNewCombination && (bonusEntries.push("New Combo".localize()), bonusValues.push(0.3));
+      game.isStaffResponsibilityEnabled() && (company.staff.count(function(member) { return game.getRatioWorked(member) && 101 <= General.getEffectiveWorkload(member, game) }) || (bonusEntries.push("Good Management".localize()), bonusValues.push(0.3)));
+      if (0 < bonusEntries.length) { var bonusOnlyMultiplier = 1;
+        for (var bi = 0; bi < bonusValues.length; bi++) bonusOnlyMultiplier += bonusValues[bi];
+        bonusModifierEl.text("(Bonus: x{0} - {1})".localize("{0} bonusMultiplier, {1} label").format(Math.roundToDecimals(bonusOnlyMultiplier, 2), bonusEntries.join(", "))).show() }
+      featuresContainer.empty();
+      var cardTpl = $(".releaseGameFeatureTemplate");
+      for (var xi = 0; xi < xpBars.length; xi++) { var xRecord = xpBars[xi],
+          xCard = cardTpl.clone();
+        void 0 != tmpC && xCard.css("font-size", tmpC + "pt");
+        xCard.find(".featureName").text(xRecord.name);
+        xCard.find(".featureLevel").text("Lvl. ".localize() + (xRecord.newLevel != xRecord.level ? xRecord.newLevel : xRecord.level));
+        xCard.find(".featureProgress").css({ width: xRecord.progress - 1 + "%" }).css({ "background-color": xRecord.progressColor });
+        xCard.find(".featureProgressGain").css({ width: xRecord.progressGain + "%" }).css({ "background-color": xRecord.progressGainColor });
+        xCard.find(".featureGainCaption").text(0 < xRecord.xpGain ? "+" + Math.floor(xRecord.xpGain) : Math.floor(xRecord.xpGain));
+        xRecord.cssClass && xCard.addClass(xRecord.cssClass);
+        xRecord.newLevel != xRecord.level ? (xCard.find(".featureLevelUp").show(), xCard.css("font-weight", "bold")) : xCard.find(".featureLevelUp").hide();
+        xCard.show();
+        featuresContainer.append(xCard) }
+      UI.createDraggable(featuresContainer);
+      modalData.find(".okButton").slideDown("fast").click(function() {
+        Sound.click();
+        applyXpGains && (applyXpGains(), applyXpGains = null);
+        if (0 < salaryRaises.length) {
+          for (var message = "Due to increase in experience the following staff have earned a raise:".localize() + "\n", j = 0; j < salaryRaises.length; j++) var tmpC2 = salaryRaises[j],
+            member = tmpC2.staff,
+            message = message + "{0}{1}: {2} + {3} = {4}".format(4 == j ? "{n}" : "\n", member.name, UI.getShortNumberString(member.salary -
+              tmpC2.value), UI.getShortNumberString(tmpC2.value), UI.getShortNumberString(member.salary));
+          company.notifications.push(new Notification("Salary increase".localize("heading"), message, { type: NotificationType.AutoPopup }))
+        }
+        if (0 < lvl5Staff.length) { message = "Special training available for:".localize() + "\n"; for (j = 0; j < lvl5Staff.length; j++) tmpC2 = lvl5Staff[j], message += "{0}{1}".format(4 == j ? "{n}" : "\n", tmpC2.name);
+          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal();
+        General.releaseGame(GameManager.company);
+        GameManager.autoSave()
+      });
+      modalData.find(".trashGameButton").fadeIn();
+      modalData.find(".skipButton").hide()
+    };
     // Tween kết thúc: mở OK — bấm OK áp XP, gom thông báo tăng lương + special training
     // (tmpC trong handler: (1) record tăng lương → (2) nhân viên lvl 5), phát hành game.
     tmpM = createjs.Tween.get(featuresContainer).wait(totalDelay).call(function() {
+      if (animationCompleted) return;
+      animationCompleted = !0;
       UI.createDraggable(featuresContainer);
       modalData.find(".okButton").slideDown("fast").click(function() {
         Sound.click();
@@ -15271,6 +15334,7 @@ var UI = {};
         GameManager.autoSave()
       });
       modalData.find(".trashGameButton").fadeIn();
+      modalData.find(".skipButton").hide();
       $(window).off("click", speedUpAnimations);
       activeTweens = [];
       tweenSpeedFactor = 1
@@ -15675,7 +15739,11 @@ var UI = {};
       title.canvas.height = 51;
       title.canvas.width = 223;
       card.on("click", function(event) { UI.salesContainerClick(event, id) });
-      return { id: id, stage: title, card: card, currentSalesRank: rank, unitsSold: unitsSold }
+      var reportButton = card.find(".gameSalesCardReportButton");
+      var reportGame = GameManager.company.getGameById(id);
+      reportGame && reportGame.canDoPostMortem && reportGame.canDoPostMortem() && reportButton.show();
+      reportButton.on("click", function(event) { event.stopPropagation(); UI.salesCardReportClick(id) });
+      return { id: id, stage: title, card: card, currentSalesRank: rank, unitsSold: unitsSold, reportButton: reportButton }
     },
     // (gốc: var c) Dựng lại card từ salesCashLog (khi load save): vẽ tĩnh mỗi
     // tuần 1 cột, cao theo tỉ lệ với tuần lớn nhất; có bảo trì thì vẽ xen kẽ
@@ -15730,6 +15798,10 @@ var UI = {};
       state.currentRankText != rankText && (card.rankElement.text(rankText), state.currentRankText = rankText);
       state.currentUnitsText != unitsText && (card.unitsElement.text(unitsText), state.currentUnitsText = unitsText)
     };
+    var updateReportButton = function(cardObj) {
+      var game = GameManager.company.getGameById(cardObj.id);
+      game && game.canDoPostMortem && game.canDoPostMortem() ? cardObj.reportButton.show() : cardObj.reportButton.hide()
+    };
   // Cập nhật card mỗi tuần: nén các cột cũ lại (tween 500ms), thêm cột mới mọc
   // dần (tween 7500ms), tween bộ đếm unit; có bảo trì thì thêm cột đỏ tương ứng
   // (cột thấp hơn vẽ sau để nằm trên).
@@ -15771,6 +15843,7 @@ var UI = {};
         barHeight = 51 * (maintenanceLog.last() / maxCash);
         activeTweens.push(createjs.Tween.get(unitsSold).wait(500).to({ y: 51 - barHeight, scaleY: barHeight / 51 }, 7500))
       } else rank.addChild(newBar)
+      updateReportButton(nextMaintenance)
     }
   };
   // Gỡ toàn bộ card (về menu/load game khác).
@@ -15788,6 +15861,20 @@ var UI = {};
   // QUIRK gốc: GameManager chỉ truyền 1 đối số nên skipFlag luôn undefined
   // (điều kiện !skipFlag luôn đúng); mảng activeTweens không bao giờ được dọn.
   GameManager.addTickListener(function(deltaTime, skipFlag) { if (activeTweens && 0 < activeTweens.length && !skipFlag) { for (var i = 0; i < activeTweens.length; i++) activeTweens[i].tick(deltaTime, !1); for (i = 0; i < salesCards.length; i++) salesCards[i].stage.update(), updateCardLabels(salesCards[i].card, salesCards[i].currentSalesRank, salesCards[i].unitsSold, salesCards[i]) } }, !0)
+  UI.salesCardReportClick = function(gameId) {
+    var game = GameManager.company.getGameById(gameId);
+    if (!game || !game.canDoPostMortem()) return;
+    var freeStaff = GameManager.company.staff.first(function(s) { return s.state === CharacterState.Idle });
+    if (!freeStaff) return;
+    Sound.click();
+    GameManager.uiSettings.selectedChar = freeStaff.id;
+    freeStaff.flags.postMortemGameId = gameId;
+    var pm = Training.postMortem;
+    pm.duration = pm.baseDuration * General.getGameSizeDurationFactor(game.gameSize);
+    GameManager.research(pm, "training");
+    var cardObj = salesCards.first(function(c) { return c.id === gameId });
+    cardObj && cardObj.reportButton && cardObj.reportButton.hide()
+  };
 })();
 
 /**
