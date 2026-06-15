@@ -127,7 +127,7 @@ var ProjectContracts = {};
           difficulty = rng.random();
         0.8 < rng.random() && (difficulty += rng.random());
         var basePoints = 11;
-        "medium" == sizeName ? basePoints = 30 : "large" == sizeName ? basePoints = 100 : "enterprise" == sizeName && (basePoints = 250);
+        "medium" == sizeName ? basePoints = 30 : "large" == sizeName ? basePoints = 100 : "enterprise" == sizeName && (basePoints = 500);
         // QUIRK gốc: basePoints không bao giờ bằng 12 (11/30/100) — nhánh chết.
         12 == basePoints && 2 < GameManager.company.staff.length && (basePoints += 6);
         // payment (gốc: J) lần lượt là: hệ số năm -> tổng điểm -> tiền thưởng;
@@ -145,6 +145,7 @@ var ProjectContracts = {};
           payment = 1E3 * payment,
           payment = payment / 1E3,
           payment = 1E3 * Math.floor(payment),
+          "enterprise" === sizeName && (payment *= 2),
           weeksToFinish = Math.floor(3 + 7 * rng.random());
         "small" === sizeName && (weeksToFinish = Math.floor(3 + 3 * rng.random()));
         "enterprise" === sizeName && (weeksToFinish = Math.floor(5 + 10 * rng.random()));
