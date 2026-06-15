@@ -110,42 +110,6 @@ export function loadRefactorRuntime(paths, extraGlobals = {}) {
   return sandbox;
 }
 
-export function loadMonolithRuntime(moduleNames, extraGlobals = {}) {
-  const sandbox = createGameSandbox(extraGlobals);
-  // Monolith gốc vẫn gọi global GDT. Shim này chỉ dùng trong test parity
-  // để đối chiếu hành vi lịch sử; runtime refactor không nhận lại global GDT.
-  if (!sandbox.GDT && sandbox.TechTycoon) sandbox.GDT = sandbox.TechTycoon;
-  const source = readFileSync(join(repoRoot, 'src/_monolith/beautified.js'), 'utf8');
-  for (const moduleName of moduleNames) {
-    vm.runInContext(extractMonolithModule(source, moduleName), sandbox, {
-      filename: `src/_monolith/beautified.js#${moduleName}`,
-    });
-  }
-  return sandbox;
-}
-
-export function getRuntimePair({ refactorPaths, monolithModules, extraGlobals }) {
-  return [
-    { name: 'refactor', ctx: loadRefactorRuntime(refactorPaths, extraGlobals) },
-    { name: 'monolith', ctx: loadMonolithRuntime(monolithModules, extraGlobals) },
-  ];
-}
-
-export function extractMonolithModule(source, moduleName) {
-  const startRe = new RegExp(`(?:^|\\n)var ${escapeRegExp(moduleName)}\\b`);
-  const startMatch = startRe.exec(source);
-  if (!startMatch) throw new Error(`Cannot find monolith module ${moduleName}`);
-  const start = startMatch.index + (startMatch[0].startsWith('\n') ? 1 : 0);
-  const nextMatch = /\nvar [A-Za-z_$][\w$]*\b/g;
-  nextMatch.lastIndex = start + 1;
-  let match;
-  while ((match = nextMatch.exec(source))) {
-    const candidate = match.index + 1;
-    if (candidate > start) return source.slice(start, candidate);
-  }
-  return source.slice(start);
-}
-
 function createJQueryStub() {
   function jquery() {
     return Object.create(jquery.fn);
@@ -178,6 +142,3 @@ function createJQueryStub() {
   return jquery;
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}

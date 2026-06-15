@@ -10,9 +10,9 @@
  * - publisherContracts: hợp đồng làm game cho publisher (topic/genre/platform/
  *   audience chỉ định, điểm review tối thiểu, tiền thưởng + royalty, phạt nếu fail).
  *
- * QUIRK gốc đáng chú ý (giữ nguyên):
+ * Lưu ý đáng chú ý (giữ nguyên):
  * - buildGenericContracts: dòng "m = contract = {...}" tạo IMPLICIT GLOBAL
- *   `contract` (không var) — giữ nguyên hành vi monolith.
+ *   `contract` (không var) — giữ nguyên.
  * - randomCount luôn trả về max-1 (floor(roll*max) <= max-1) nhưng vẫn tiêu thụ
  *   1 số ngẫu nhiên của twister (giữ để không lệch chuỗi random).
  * - Nhánh "12 == C" trong buildGenericContracts không bao giờ chạy (C là 11/30/100).

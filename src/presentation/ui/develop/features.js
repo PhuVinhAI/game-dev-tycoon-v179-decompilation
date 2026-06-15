@@ -11,7 +11,7 @@
  * - 5 lời gọi UI.maxFont trong onOpen truyền SAI THỨ TỰ đối số — `find("bolder", …)`/
  *   `find(void 0, …)` (tìm thẻ <bolder>!) trả jQuery RỖNG vào chỗ fontWeight, còn
  *   element nhận số 34/16/22 → guard `0 < element.length` của maxFont chặn → cả 5
- *   đều NO-OP (monolith y hệt — 4 hit find("bolder")).
+ *   đều NO-OP (4 hit find("bolder")).
  * - updateWorkloads tham chiếu biến toàn cục `workloads` KHÔNG TỒN TẠI (beautified
  *   9162) trong nhánh ternary CHẾT — newWorkloads[id] luôn falsy lúc đọc vì mỗi
  *   nhân viên chỉ được duyệt một lần mỗi lượt gọi.

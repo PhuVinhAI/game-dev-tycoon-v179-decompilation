@@ -4,10 +4,6 @@
  *   - securityUpgrade: nhân viên đề nghị nâng cấp an ninh (random event).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * LƯU Ý LỊCH SỬ: monolith gốc gom mọi decisions vào MỘT IIFE; 2 hàm đảo tên công ty
- * (trước là `f`/`d`) từng nằm ở đây nhưng chỉ được scam1 (random-events.js) và
- * gameInterviewQ2 (interviews-finance.js) dùng. Sau khi tách file, scope vỡ nên 2 hàm
- * được chuyển/sao chép về đúng file sử dụng — file này không còn giữ bản nào.
  */
 (function() {
   var decisions = DecisionNotifications;

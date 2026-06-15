@@ -124,9 +124,9 @@ var Company = function(companyName) {
   proto.hasTopicWithId = function(topicId) { return this.topics.some(function(topic) { return topic.id === topicId }) };
   proto.canDevelopEngine = function() { return -1 != this.researchCompleted.indexOf(Research.CustomEngine) };
   // RNG có thể tua lại được: đếm số lần gọi để Company.load replay đúng vị trí.
-  // QUIRK gốc: company mới không khởi tạo randomCalled (undefined) → thành NaN
+  // Lưu ý: company mới không khởi tạo randomCalled (undefined) → thành NaN
   // sau lần gọi đầu; JSON lưu NaN thành null nên phiên chơi ĐẦU TIÊN không được
-  // tua lại chính xác khi load (hành vi monolith y hệt).
+  // tua lại chính xác khi load.
   proto.getRandom = function() { this.randomCalled += 1; return this._mersenneTwister.random() };
   // Cộng dồn thay đổi fan vào fansChange (áp dụng dần ở tick tuần);
   // chặn không cho tổng fan âm: tối đa chỉ mất sạch số fan hiện có.

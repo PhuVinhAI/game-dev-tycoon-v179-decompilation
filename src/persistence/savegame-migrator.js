@@ -17,7 +17,7 @@
  * Global: `SavegameMigrator`.
  * BUG GỐC GIỮ NGUYÊN: nhánh airCon trong v2→3 gọi `isNan(...)` (sai chính tả
  * isNaN) — nếu save v2 có notification airCon1/2Callback sẽ ném ReferenceError
- * (monolith y hệt, đã xác minh).
+ * (giữ nguyên).
  */
 var SavegameMigrator = {};
 (function() {

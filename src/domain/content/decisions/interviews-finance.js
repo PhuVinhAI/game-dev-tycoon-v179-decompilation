@@ -6,8 +6,7 @@
  *   - buySharesOffer / buyBackShares: bán & mua lại cổ phần (chỉ pirate mode).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * SỬA LỖI TÁCH FILE (khôi phục hành vi monolith): cặp hàm tên công ty (gốc là `f`/`d`,
- * nằm chung IIFE decisions trong monolith, dòng ~5690) được gameInterviewQ2 gọi qua `f()`.
+ * SỬA LỖI TÁCH FILE: cặp hàm tên công ty được gameInterviewQ2 gọi trực tiếp.
  * Khi tách mỗi file một IIFE, scope vỡ → ReferenceError lúc trả lời phỏng vấn Q2.
  * Cả hai hàm được chép lại tại đây y nguyên logic gốc (random-events.js giữ bản sao
  * scrambleName riêng cho scam1).

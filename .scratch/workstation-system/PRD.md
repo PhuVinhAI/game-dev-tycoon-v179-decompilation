@@ -7,7 +7,7 @@ Feature slug: workstation-system
 
 ## Problem Statement
 
-Người chơi muốn Game Dev Tycoon đi rõ hơn theo hướng studio công nghệ, không chỉ là vòng lặp làm game và thuê nhân viên. Hiện tại máy tính trong văn phòng chủ yếu là hình ảnh nền của slot nhân viên, nên việc studio lớn dần chưa tạo cảm giác phải đầu tư hạ tầng thật sự.
+Người chơi muốn Tech Industry Tycoon đi rõ hơn theo hướng studio công nghệ, không chỉ là vòng lặp làm game và thuê nhân viên. Hiện tại máy tính trong văn phòng chủ yếu là hình ảnh nền của slot nhân viên, nên việc studio lớn dần chưa tạo cảm giác phải đầu tư hạ tầng thật sự.
 
 Người chơi muốn mua máy trạm trước, rồi mới dùng máy đó để mở vị trí tuyển nhân viên. Sau đó người chơi có thể nâng CPU, RAM, GPU và Storage của từng máy để tăng hiệu quả làm việc, đáp ứng dự án lớn hơn, và tránh bị lỗi thời theo timeline công nghệ. Hệ thống này phải là core gameplay, không phải mod phụ, và UI phải dùng hệ UI có sẵn của core, không phụ thuộc bất kỳ mod nào.
 

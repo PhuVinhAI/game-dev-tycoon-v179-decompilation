@@ -52,12 +52,12 @@ GameFlags = Object.freeze(GameFlags);
 
 /**
  * boot/polyfills.js — Mở rộng prototype (Number/String/Array/Math/Date) + helper jQuery
- * dùng chung cho toàn bộ game. Tách từ monolith (Phase 2).
+ * dùng chung cho toàn bộ game.
  *
  * Lưu ý quan trọng:
  * - Array.pickRandom/shuffle ưu tiên RNG của company (deterministic theo seed của save) —
  *   thay đổi sẽ làm lệch kết quả mô phỏng.
- * - Các quirk gốc (tái sử dụng biến, giá trị trả về bất thường…) được giữ nguyên, xem comment tại chỗ.
+ * - Các điểm đặc biệt (tái sử dụng biến, giá trị trả về bất thường…) được giữ nguyên, xem comment tại chỗ.
  */
 (function () {
   // Polyfill Number.toLocaleString về dạng "1,000.00" cho môi trường thiếu locale.
@@ -4396,9 +4396,9 @@ var Company = function(companyName) {
   proto.hasTopicWithId = function(topicId) { return this.topics.some(function(topic) { return topic.id === topicId }) };
   proto.canDevelopEngine = function() { return -1 != this.researchCompleted.indexOf(Research.CustomEngine) };
   // RNG có thể tua lại được: đếm số lần gọi để Company.load replay đúng vị trí.
-  // QUIRK gốc: company mới không khởi tạo randomCalled (undefined) → thành NaN
+  // Lưu ý: company mới không khởi tạo randomCalled (undefined) → thành NaN
   // sau lần gọi đầu; JSON lưu NaN thành null nên phiên chơi ĐẦU TIÊN không được
-  // tua lại chính xác khi load (hành vi monolith y hệt).
+  // tua lại chính xác khi load.
   proto.getRandom = function() { this.randomCalled += 1; return this._mersenneTwister.random() };
   // Cộng dồn thay đổi fan vào fansChange (áp dụng dần ở tick tuần);
   // chặn không cho tổng fan âm: tối đa chỉ mất sạch số fan hiện có.
@@ -5703,7 +5703,7 @@ SaveGameData.parseFromHeaderData = function(slot, headerData) { if ("string" == 
  * - getR: nhánh "feature" trả về `General.getFeature(b.id), 0` — tra cứu xong
  *   VỨT KẾT QUẢ, luôn trả 0 (feature không sinh điểm research).
  * - Nhãn cash log "MSCDPN_88" (creditCardStolen) là chuỗi thô, không localize.
- * - "use strict"; cuối file nằm NGOÀI IIFE (ranh giới phần kế tiếp monolith).
+ * - "use strict"; cuối file nằm NGOÀI IIFE — vô tác dụng nhưng giữ nguyên vị trí.
  */
 var LOGWEEKSALES = !1,
   General = {};
@@ -5711,7 +5711,7 @@ var LOGWEEKSALES = !1,
   // Mỗi tick (1/10 tuần) trừ dần đồng hồ weeksUntilFired của mọi notification.
   General.updateNotifications = function(company) { for (var i = 0; i < company.notifications.length; i++) company.notifications[i].weeksUntilFired -= 0.1 };
   // Tick MỖI TUẦN. weekOverride: ép chạy cho tuần chỉ định (dùng khi tua nhiều tuần).
-  // QUIRK gốc: biến date bị tái sử dụng làm booth rồi làm chỉ số vòng lặp;
+  // Lưu ý: biến date bị tái sử dụng làm booth rồi làm chỉ số vòng lặp;
   // tmpG lần lượt là: cash trước khi bán -> lợi nhuận/cổ tức -> platform -> notification.
   General.proceedOneWeek = function(company, weekOverride) {
     var week = company.currentWeek;
@@ -5730,8 +5730,8 @@ var LOGWEEKSALES = !1,
       GameTrends.updateTrends(company);
       // Hội chợ game: tháng 5 tuần 1 (từ năm 7, level 2+) mở chọn booth — hoặc dùng
       // convention riêng (booth id 4); tháng 6 tuần 2 thì diễn ra (runConference).
-      // QUIRK gốc: date bị tái sử dụng làm booth; isCustomConference/customConference
-      // được gán chồng chéo đúng như monolith.
+      // Lưu ý: date bị tái sử dụng làm booth; isCustomConference/customConference
+      // được gán chồng chéo.
       1 < company.currentLevel && 5 === date.month && 1 === date.week && 7 < date.year ? GameFlags.CONFERENCE_DISABLED || (company.flags.customConference ? (date = company.booths.first(function(booth) { return 4 === booth.id }), company.conferenceStandFactor = date.standFactor, company.flags.customConference = !1, company.notifications.push(new Notification("News".localize("heading"),
         "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), company.flags.isCustomConference = !0, company.flags.customConference = !1) : company.notifications.push(new Notification("{BoothPicker}"))) : 6 === date.month && 2 === date.week && company.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(company);
       TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.weekProceeded, { company: company })
@@ -6118,7 +6118,7 @@ var LOGWEEKSALES = !1,
       General.getMultiPlatformDurationFactor(game) * progress / (1E3 * GameManager.SECONDS_PER_WEEK)
   }
 })();
-// QUIRK gốc: "use strict" này nằm NGOÀI IIFE (ranh giới phần kế tiếp của monolith).
+// "use strict" này nằm NGOÀI IIFE — vô tác dụng, giữ nguyên vị trí.
 "use strict";
 
 /**
@@ -9129,15 +9129,14 @@ Topics.topicReleaseDates = {
  *   game ..." luôn in undefined.
  * - rateGame dùng các biến "thanh ghi" bị minifier tái sử dụng cho nhiều nghĩa
  *   khác nhau (đặt tên tmpR/tmpV/tmpA/tmpB/tmpW, chú thích tại từng giai đoạn).
- * - "use strict"; cuối file nằm NGOÀI IIFE (ranh giới phần kế tiếp trong
- *   monolith) — vô tác dụng nhưng giữ nguyên vị trí.
+ * - "use strict"; cuối file nằm NGOÀI IIFE — vô tác dụng nhưng giữ nguyên vị trí.
  */
 var Reviews = {};
 (function() {
   // (gốc: var a) Điểm "đỉnh" mục tiêu hiện tại của company — đỉnh cũ cộng mức
   // tăng kỳ vọng (x1.15 trước năm 6, x1.2 năm 6..23, x1.1 sau năm 23), tăng dần
   // (ramp) trong ~6-15 tuần sau lần đạt đỉnh trước. Chưa có đỉnh -> 20 điểm.
-  // QUIRK gốc: biến target khai báo 2 lần (hệ số tăng trưởng -> điểm mục tiêu).
+  // Lưu ý: biến target khai báo 2 lần (hệ số tăng trưởng -> điểm mục tiêu).
   var getTopScoreTarget = function(company) { if (company.lastTopScore) { var target = 6 >= company.getCurrentDate().year ? 1.15 : 23 < company.getCurrentDate().year ? 1.1 : 1.2,
           baseline = company.previousTopScore ? company.previousTopScore : 20,
           target = Math.floor(company.lastTopScore + company.lastTopScoreIncrease * target),
@@ -9441,7 +9440,7 @@ var Reviews = {};
     throw "score cannot be " + score;
   }
 })();
-// QUIRK gốc: "use strict" này nằm NGOÀI IIFE (ranh giới phần kế tiếp của monolith).
+// "use strict" này nằm NGOÀI IIFE — vô tác dụng, giữ nguyên vị trí.
 "use strict";
 
 /**
@@ -10454,10 +10453,6 @@ var DecisionNotifications = {};
  *   - securityUpgrade: nhân viên đề nghị nâng cấp an ninh (random event).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * LƯU Ý LỊCH SỬ: monolith gốc gom mọi decisions vào MỘT IIFE; 2 hàm đảo tên công ty
- * (trước là `f`/`d`) từng nằm ở đây nhưng chỉ được scam1 (random-events.js) và
- * gameInterviewQ2 (interviews-finance.js) dùng. Sau khi tách file, scope vỡ nên 2 hàm
- * được chuyển/sao chép về đúng file sử dụng — file này không còn giữ bản nào.
  */
 (function() {
   var decisions = DecisionNotifications;
@@ -10516,8 +10511,7 @@ var DecisionNotifications = {};
  *   - industrialSpyTopic / industrialSabotage: gián điệp công nghiệp (mua topic lậu / phá hoại đối thủ).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * SỬA LỖI TÁCH FILE (khôi phục hành vi monolith): hàm đảo ký tự tên công ty (gốc là `d`,
- * nằm chung IIFE decisions trong monolith, dòng ~5692) được scam1 gọi qua `d(a.name)`.
+ * SỬA LỖI TÁCH FILE: hàm đảo ký tự tên công ty được scam1 gọi trực tiếp.
  * Khi tách mỗi file một IIFE, scope vỡ → ReferenceError lúc scam1 nổ. Hàm được chép lại
  * tại đây y nguyên logic gốc (interviews-finance.js cũng có bản sao riêng cho phần của nó).
  */
@@ -11112,8 +11106,7 @@ var DecisionNotifications = {};
  *   - buySharesOffer / buyBackShares: bán & mua lại cổ phần (chỉ pirate mode).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * SỬA LỖI TÁCH FILE (khôi phục hành vi monolith): cặp hàm tên công ty (gốc là `f`/`d`,
- * nằm chung IIFE decisions trong monolith, dòng ~5690) được gameInterviewQ2 gọi qua `f()`.
+ * SỬA LỖI TÁCH FILE: cặp hàm tên công ty được gameInterviewQ2 gọi trực tiếp.
  * Khi tách mỗi file một IIFE, scope vỡ → ReferenceError lúc trả lời phỏng vấn Q2.
  * Cả hai hàm được chép lại tại đây y nguyên logic gốc (random-events.js giữ bản sao
  * scrambleName riêng cho scam1).
@@ -11367,9 +11360,9 @@ var DecisionNotifications = {};
  * - publisherContracts: hợp đồng làm game cho publisher (topic/genre/platform/
  *   audience chỉ định, điểm review tối thiểu, tiền thưởng + royalty, phạt nếu fail).
  *
- * QUIRK gốc đáng chú ý (giữ nguyên):
+ * Lưu ý đáng chú ý (giữ nguyên):
  * - buildGenericContracts: dòng "m = contract = {...}" tạo IMPLICIT GLOBAL
- *   `contract` (không var) — giữ nguyên hành vi monolith.
+ *   `contract` (không var) — giữ nguyên.
  * - randomCount luôn trả về max-1 (floor(roll*max) <= max-1) nhưng vẫn tiêu thụ
  *   1 số ngẫu nhiên của twister (giữ để không lệch chuỗi random).
  * - Nhánh "12 == C" trong buildGenericContracts không bao giờ chạy (C là 11/30/100).
@@ -12502,8 +12495,8 @@ var UI = {};
     grid.empty();
     Draggable.get(grid) && Draggable.get(grid).kill();
     var cellWidth = 515,
-      cellWidth = cellWidth / 2; // QUIRK gốc: khai báo 515 rồi chia đôi ngay (bề rộng một cột)
-    h = 46; // QUIRK gốc: h là IMPLICIT GLOBAL (chiều cao hàng) — GIỮ NGUYÊN (đã xác minh monolith)
+      cellWidth = cellWidth / 2; // Lưu ý: khai báo 515 rồi chia đôi ngay (bề rộng một cột)
+    h = 46; // Lưu ý: h là IMPLICIT GLOBAL (chiều cao hàng) — GIỮ NGUYÊN
     var rowCount = 0,
       typeKeys = [],
       tmpN = [], // tmpN pha 1: danh sách nhãn hiển thị (đo cỡ chữ)
@@ -14693,7 +14686,7 @@ var UI = {};
  * - 5 lời gọi UI.maxFont trong onOpen truyền SAI THỨ TỰ đối số — `find("bolder", …)`/
  *   `find(void 0, …)` (tìm thẻ <bolder>!) trả jQuery RỖNG vào chỗ fontWeight, còn
  *   element nhận số 34/16/22 → guard `0 < element.length` của maxFont chặn → cả 5
- *   đều NO-OP (monolith y hệt — 4 hit find("bolder")).
+ *   đều NO-OP (4 hit find("bolder")).
  * - updateWorkloads tham chiếu biến toàn cục `workloads` KHÔNG TỒN TẠI (beautified
  *   9162) trong nhánh ternary CHẾT — newWorkloads[id] luôn falsy lúc đọc vì mỗi
  *   nhân viên chỉ được duyệt một lần mỗi lượt gọi.
@@ -15652,10 +15645,10 @@ var UI = {};
  * Tham số updateSalesCard (9): id, unitsSold, nextSalesCash, salesCashLog,
  *   unitPrice, currentSalesRank, nextMaintenance, maintenanceLog, royaltyRate.
  *
- * QUIRK gốc đáng chú ý (giữ nguyên):
+ * Lưu ý đáng chú ý (giữ nguyên):
  * - BUG GỐC trong rebuildCard: nhánh cắt log >=40 cột tham chiếu biến toàn cục
  *   KHÔNG TỒN TẠI `stageObject` -> ReferenceError khi load save có game/MMO đã
- *   bán >= 40 tuần (monolith cũng y hệt — không sửa để giữ 1:1).
+ *   bán >= 40 tuần (không sửa để giữ nguyên).
  * - updateSalesCard: tham số nextMaintenance bị ghi đè ngay làm card object
  *   (giá trị bảo trì thật không bao giờ được đọc trong update).
  * - removeSalesCard: tham số thứ 2 (animate) không được dùng.
@@ -15667,7 +15660,7 @@ var UI = {};
   // shapes[], maintenanceShapes[] } (gốc: var a)
   var salesCards = [];
   // Tạo card mới (tuần bán đầu tiên) hoặc dựng lại từ log (load save).
-  // QUIRK gốc: id bị tái sử dụng làm card object; title bị tái sử dụng làm cột
+  // Lưu ý: id bị tái sử dụng làm card object; title bị tái sử dụng làm cột
   // doanh số/cột bảo trì; currentSalesCash bị tái sử dụng làm phần-tuần-còn-lại
   // rồi làm mốc unit đích của tween.
   UI.addSalesCard = function(id, title, currentSalesCash, totalSalesCash, unitsSold, currentSalesRank, salesCashLog, nextSalesCash, unitPrice, nextMaintenance, maintenanceLog, royaltyRate) {
@@ -15680,7 +15673,7 @@ var UI = {};
       7500)), nextMaintenance && (title = createBarShape("maintenance"), id.stage.addChild(title), title.y = 51, title.width = 223, id.maintenanceShapes = [title], activeTweens.push(createjs.Tween.get(title).to({ y: 51 - nextMaintenance / unitPrice / currentSalesCash * 51, height: nextMaintenance / unitPrice / currentSalesCash * 51 }, 7500)))) : 1 < salesCashLog.length && rebuildCard(id, title, currentSalesRank, unitsSold, salesCashLog, unitPrice, maintenanceLog, royaltyRate)
   };
   // (gốc: var b) Tạo DOM card từ template + createjs.Stage trên canvas 223x51.
-  // QUIRK gốc: tham số title bị tái sử dụng làm canvas rồi làm stage.
+  // Lưu ý: tham số title bị tái sử dụng làm canvas rồi làm stage.
   var createCard = function(id, title, rank, unitsSold) {
       var container = $("#gameSalesContainer"),
         card = $("#gameSalesCardTemplate").clone();
@@ -15700,10 +15693,10 @@ var UI = {};
     // (gốc: var c) Dựng lại card từ salesCashLog (khi load save): vẽ tĩnh mỗi
     // tuần 1 cột, cao theo tỉ lệ với tuần lớn nhất; có bảo trì thì vẽ xen kẽ
     // (cột thấp hơn vẽ sau để nằm trên).
-    // QUIRK gốc: id bị tái sử dụng làm card object; title làm giá trị max của
+    // Lưu ý: id bị tái sử dụng làm card object; title làm giá trị max của
     // log; rank làm số cột; unitsSold làm mảng cột; royaltyRate làm biến lặp.
     // BUG GỐC: nhánh cắt log >=40 dùng biến toàn cục không tồn tại `stageObject`
-    // -> ReferenceError (xem đầu file) — GIỮ NGUYÊN 1:1 với monolith.
+    // -> ReferenceError (xem đầu file) — GIỮ NGUYÊN.
     rebuildCard = function(id, title, rank, unitsSold, salesCashLog, unitPrice, maintenanceLog, royaltyRate) {
       id = createCard(id, title, rank, unitsSold);
       40 <= salesCashLog.length && (stageObject.stage.removeChild(stageObject.shapes[0]), stageObject.shapes.remove(stageObject.shapes[0]), salesCashLog.splice(0, 1), maintenanceLog && (stageObject.stage.removeChild(stageObject.maintenanceShapes[0]), stageObject.maintenanceShapes.remove(stageObject.maintenanceShapes[0]), maintenanceLog.splice(0,
@@ -22640,7 +22633,7 @@ var ProgressBarVisual = function() { this.initialize() };
  * và overlay đào tạo kỹ năng (panel DOM do VisualsManager.refreshTrainingOverlays gắn
  * vào this.trainingOverlay). Trạng thái animation save/load qua character.visualData.
  *
- * QUIRK GIỮ NGUYÊN (đã đối chiếu monolith):
+ * QUIRK GIỮ NGUYÊN:
  * - saveState ghi pong vào key "pong" nhưng loadState đọc "pongAnimation" → trạng thái
  *   pong không bao giờ được khôi phục.
  * - spawnBugRemovePoint: tham số thứ 2 (call site truyền point.type) bị ghi đè ngay làm RNG.
@@ -22992,7 +22985,7 @@ var CharacterOverlay = function(character) {
   };
   // Gói trạng thái mọi animation để lưu vào character.visualData (đi vào save game).
   // BUG GỐC GIỮ NGUYÊN: pong lưu vào key "pong" nhưng loadState đọc "pongAnimation"
-  // → trạng thái pong không bao giờ được khôi phục (monolith y hệt, đã xác minh).
+  // → trạng thái pong không bao giờ được khôi phục.
   proto.saveState = function() {
     var state = {};
     state.typingAnimation =
@@ -23569,7 +23562,7 @@ var LevelCalculator = {};
  * Global: `SavegameMigrator`.
  * BUG GỐC GIỮ NGUYÊN: nhánh airCon trong v2→3 gọi `isNan(...)` (sai chính tả
  * isNaN) — nếu save v2 có notification airCon1/2Callback sẽ ném ReferenceError
- * (monolith y hệt, đã xác minh).
+ * (giữ nguyên).
  */
 var SavegameMigrator = {};
 (function() {
@@ -23925,5 +23918,3 @@ var FeatureRegistry = {};
     });
   };
 })();
-
-﻿// split complete — all modules extracted

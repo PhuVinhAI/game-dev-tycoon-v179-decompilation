@@ -397,8 +397,8 @@ var UI = {};
     grid.empty();
     Draggable.get(grid) && Draggable.get(grid).kill();
     var cellWidth = 515,
-      cellWidth = cellWidth / 2; // QUIRK gốc: khai báo 515 rồi chia đôi ngay (bề rộng một cột)
-    h = 46; // QUIRK gốc: h là IMPLICIT GLOBAL (chiều cao hàng) — GIỮ NGUYÊN (đã xác minh monolith)
+      cellWidth = cellWidth / 2; // Lưu ý: khai báo 515 rồi chia đôi ngay (bề rộng một cột)
+    h = 46; // Lưu ý: h là IMPLICIT GLOBAL (chiều cao hàng) — GIỮ NGUYÊN
     var rowCount = 0,
       typeKeys = [],
       tmpN = [], // tmpN pha 1: danh sách nhãn hiển thị (đo cỡ chữ)

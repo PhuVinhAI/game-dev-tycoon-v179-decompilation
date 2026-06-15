@@ -44,7 +44,6 @@ const VENDOR_GLOBALS = new Set([
 
 const ROLE_OVERRIDES = new Map([
   ['src/domain/content/research/console.js', 'Khởi tạo `Research.consoleItems` rỗng; dữ liệu console tự chế được đổ lúc runtime.'],
-  ['src/_monolith/remainder.js', 'Marker cho biết quá trình tách monolith đã hoàn tất; không chứa logic runtime đáng kể.']
 ]);
 
 function main() {

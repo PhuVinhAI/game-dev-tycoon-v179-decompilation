@@ -11,5 +11,5 @@
   },
   "skipNames": ["credits.html"],
   "copyLocales": true,
-  "fallbackEnvVar": "GDT_RUNTIME_ROOT"
+  "fallbackEnvVar": "TIT_RUNTIME_ROOT"
 }

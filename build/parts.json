@@ -116,6 +116,5 @@
   "src/domain/simulation/level-calculator.js",
   "src/persistence/savegame-migrator.js",
   "src/persistence/savegame-converter.js",
-  "src/framework/feature-registry.js",
-  "src/_monolith/remainder.js"
+  "src/framework/feature-registry.js"
 ]

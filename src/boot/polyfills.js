@@ -1,11 +1,11 @@
 /**
  * boot/polyfills.js — Mở rộng prototype (Number/String/Array/Math/Date) + helper jQuery
- * dùng chung cho toàn bộ game. Tách từ monolith (Phase 2).
+ * dùng chung cho toàn bộ game.
  *
  * Lưu ý quan trọng:
  * - Array.pickRandom/shuffle ưu tiên RNG của company (deterministic theo seed của save) —
  *   thay đổi sẽ làm lệch kết quả mô phỏng.
- * - Các quirk gốc (tái sử dụng biến, giá trị trả về bất thường…) được giữ nguyên, xem comment tại chỗ.
+ * - Các điểm đặc biệt (tái sử dụng biến, giá trị trả về bất thường…) được giữ nguyên, xem comment tại chỗ.
  */
 (function () {
   // Polyfill Number.toLocaleString về dạng "1,000.00" cho môi trường thiếu locale.

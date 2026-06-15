@@ -5,11 +5,13 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const gameRoot = resolve(__dirname, '..', 'game');
 const codeBundle = join(gameRoot, 'compressed', 'codeNw.js');
-const fallbackSource = join(__dirname, '..', 'src', '_monolith', 'codeNw.source.js');
-
 const paths = new Set();
 const skipped = [];
-const source = readFileSync(existsSync(codeBundle) ? codeBundle : fallbackSource, 'utf8');
+if (!existsSync(codeBundle)) {
+  console.error('Không tìm thấy bundle:', codeBundle);
+  process.exit(1);
+}
+const source = readFileSync(codeBundle, 'utf8');
 
 const re = /["'](\.\/(?:images|audio|animations|fonts|css)[^"']+)["']/g;
 let m;

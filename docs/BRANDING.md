@@ -9,7 +9,7 @@
 - Quick test mod: `techtycoon-quickTest`
 - Thư mục mod Android ngoài app: `/sdcard/Tech Industry Tycoon/mods`
 
-Không cần giữ tương thích save hoặc mod cũ dùng `GDT`, vì dự án đã đổi định danh sang brand mới.
+Không giữ tương thích save hoặc mod cũ dùng `GDT`; dự án dùng định danh mới hoàn toàn.
 
 ## Hướng Icon
 
@@ -36,4 +36,4 @@ Prompt biến thể nếu muốn nghiêng về "toàn bộ nền công nghệ":
 
 ## Ghi Chú Attribution
 
-Một số file license, third-party readme hoặc asset nguồn gốc có thể vẫn nhắc tới Game Dev Tycoon, Greenheart Games hoặc license gốc. Đó là thông tin pháp lý/attribution lịch sử, không phải tên brand runtime. Khi thay asset chính thức mới, cập nhật license tương ứng thay vì xoá attribution cũ một cách cơ học.
+Khi thay asset chính thức mới, cập nhật license tương ứng.

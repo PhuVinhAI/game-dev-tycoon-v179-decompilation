@@ -1,6 +1,6 @@
 // tools/check-free-vars.mjs — Phát hiện biến "tự do" đáng ngờ trong từng file src.
 //
-// Bối cảnh: monolith gốc có những IIFE lớn bị tách thành nhiều file, mỗi file lại được
+// Bối cảnh: code gốc có những IIFE lớn bị tách thành nhiều file, mỗi file lại được
 // bọc IIFE riêng. Nếu file A dùng biến cục bộ khai báo ở file B (cùng IIFE gốc) thì sau
 // khi tách sẽ thành ReferenceError lúc chạy. Script này parse từng file bằng acorn,
 // gom mọi binding (var/function/param/catch) theo scope, rồi báo các identifier được
@@ -22,10 +22,10 @@ const showAll = process.argv.includes('--all');
 // Global của trình duyệt/NW.js + global do chính game bundle định nghĩa (file khác định nghĩa là hợp lệ)
 const KNOWN = new Set(`undefined NaN Infinity Object Function Array String Number Boolean Date RegExp Error TypeError RangeError JSON Math parseInt parseFloat isNaN isFinite decodeURIComponent encodeURIComponent unescape escape eval arguments console window document navigator location history localStorage setTimeout setInterval clearTimeout clearInterval alert confirm prompt XMLHttpRequest Image Audio FileReader Blob URL require process global Buffer module exports Promise Symbol Map Set WeakMap Proxy Reflect Intl performance requestAnimationFrame cancelAnimationFrame addEventListener removeEventListener toStaticHTML MSApp Windows WinJS jQuery $ createjs TweenMax TweenLite TimelineMax Linear Elastic Back Bounce Quad MersenneTwister moment Localytics ga
 GameFlags GameDev GameManager GameGenre Genre GameState State UI VisualsManager CanvasManager Sound Logger Localization LanguageManager PlatformShim ErrorReporting Analytics DataStore SaveGameData SavegameMigrator SavegameConverter LevelCalculator General Media Missions Reviews Sales SalesEvents ProjectContracts Knowledge Tutorial Achievements GameTrends DecisionNotifications Topics Platforms Research Training Character Company Game Notification NotificationType Booth CharacterState CompanyFeature SpawnedPoints PointsSpawner WindowsIntegration SupportPacks UpdateChecker UpdateNotifications CustomAlert SplashScreen Startup ModSupport TechTycoon FeatureRegistry CompanyNames Engine EngineParts SpriteSheetX PointColors ResourceKeys SettingsGameplay rm ghg4 ANALYTICS_ENABLED SOUND_DISABLED VERSION ISLOWRES labelText splashScreen showing showConfirmDismissBanner headerText speed preload i length msg h x y`.split(/\s+/).filter(Boolean));
-// h/x/y: implicit global trong UI._populateMessagesGrid — quirk có sẵn trong monolith gốc (dòng 7315),
+// h/x/y: implicit global trong UI._populateMessagesGrid — quirk có sẵn trong code gốc (dòng 7315),
 // không phải lỗi tách file. msg: implicit global trong OldEngine (decisions).
 
-// Quirk gốc đã xác minh trong monolith — báo dạng thông tin, không tính là lỗi.
+// Quirk gốc đã xác minh — báo dạng thông tin, không tính là lỗi.
 const KNOWN_ORIGINAL_BUGS = new Map();
 
 let totalIssues = 0;

@@ -5,8 +5,7 @@
  *   - industrialSpyTopic / industrialSabotage: gián điệp công nghiệp (mua topic lậu / phá hoại đối thủ).
  * Đăng ký vào DecisionNotifications (xem decisions/core.js).
  *
- * SỬA LỖI TÁCH FILE (khôi phục hành vi monolith): hàm đảo ký tự tên công ty (gốc là `d`,
- * nằm chung IIFE decisions trong monolith, dòng ~5692) được scam1 gọi qua `d(a.name)`.
+ * SỬA LỖI TÁCH FILE: hàm đảo ký tự tên công ty được scam1 gọi trực tiếp.
  * Khi tách mỗi file một IIFE, scope vỡ → ReferenceError lúc scam1 nổ. Hàm được chép lại
  * tại đây y nguyên logic gốc (interviews-finance.js cũng có bản sao riêng cho phần của nó).
  */

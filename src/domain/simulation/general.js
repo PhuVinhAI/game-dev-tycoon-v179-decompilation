@@ -22,7 +22,7 @@
  * - getR: nhánh "feature" trả về `General.getFeature(b.id), 0` — tra cứu xong
  *   VỨT KẾT QUẢ, luôn trả 0 (feature không sinh điểm research).
  * - Nhãn cash log "MSCDPN_88" (creditCardStolen) là chuỗi thô, không localize.
- * - "use strict"; cuối file nằm NGOÀI IIFE (ranh giới phần kế tiếp monolith).
+ * - "use strict"; cuối file nằm NGOÀI IIFE — vô tác dụng nhưng giữ nguyên vị trí.
  */
 var LOGWEEKSALES = !1,
   General = {};
@@ -30,7 +30,7 @@ var LOGWEEKSALES = !1,
   // Mỗi tick (1/10 tuần) trừ dần đồng hồ weeksUntilFired của mọi notification.
   General.updateNotifications = function(company) { for (var i = 0; i < company.notifications.length; i++) company.notifications[i].weeksUntilFired -= 0.1 };
   // Tick MỖI TUẦN. weekOverride: ép chạy cho tuần chỉ định (dùng khi tua nhiều tuần).
-  // QUIRK gốc: biến date bị tái sử dụng làm booth rồi làm chỉ số vòng lặp;
+  // Lưu ý: biến date bị tái sử dụng làm booth rồi làm chỉ số vòng lặp;
   // tmpG lần lượt là: cash trước khi bán -> lợi nhuận/cổ tức -> platform -> notification.
   General.proceedOneWeek = function(company, weekOverride) {
     var week = company.currentWeek;
@@ -49,8 +49,8 @@ var LOGWEEKSALES = !1,
       GameTrends.updateTrends(company);
       // Hội chợ game: tháng 5 tuần 1 (từ năm 7, level 2+) mở chọn booth — hoặc dùng
       // convention riêng (booth id 4); tháng 6 tuần 2 thì diễn ra (runConference).
-      // QUIRK gốc: date bị tái sử dụng làm booth; isCustomConference/customConference
-      // được gán chồng chéo đúng như monolith.
+      // Lưu ý: date bị tái sử dụng làm booth; isCustomConference/customConference
+      // được gán chồng chéo.
       1 < company.currentLevel && 5 === date.month && 1 === date.week && 7 < date.year ? GameFlags.CONFERENCE_DISABLED || (company.flags.customConference ? (date = company.booths.first(function(booth) { return 4 === booth.id }), company.conferenceStandFactor = date.standFactor, company.flags.customConference = !1, company.notifications.push(new Notification("News".localize("heading"),
         "Our own game convention is taking place in 4 weeks!".localize(), { type: NotificationType.Others, previewImage: "./images/notificationIcons/icon_notification_new_office.png" })), company.flags.isCustomConference = !0, company.flags.customConference = !1) : company.notifications.push(new Notification("{BoothPicker}"))) : 6 === date.month && 2 === date.week && company.conferenceStandFactor && !GameFlags.CONFERENCE_DISABLED && General.runConference(company);
       TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.weekProceeded, { company: company })
@@ -437,5 +437,5 @@ var LOGWEEKSALES = !1,
       General.getMultiPlatformDurationFactor(game) * progress / (1E3 * GameManager.SECONDS_PER_WEEK)
   }
 })();
-// QUIRK gốc: "use strict" này nằm NGOÀI IIFE (ranh giới phần kế tiếp của monolith).
+// "use strict" này nằm NGOÀI IIFE — vô tác dụng, giữ nguyên vị trí.
 "use strict";

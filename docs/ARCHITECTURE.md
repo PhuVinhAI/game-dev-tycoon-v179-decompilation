@@ -49,7 +49,7 @@ js/modSupport.js
 
 ## Hợp Đồng Phát Triển
 
-Dự án hiện phát triển trực tiếp trên core trong `src/`. Test mới mô tả hành vi core/runtime mong muốn, kèm ràng buộc tương thích save, mod API và public globals. Source active là runtime local-only: Steam, Greenworks, Steam Cloud và Workshop chỉ còn là ngữ cảnh lịch sử trong monolith gốc, không phải đường chạy hiện tại.
+Dự án hiện phát triển trực tiếp trên core trong `src/`. Test mới mô tả hành vi core/runtime mong muốn, kèm ràng buộc tương thích save, mod API và public globals. Source active là runtime local-only: Steam, Greenworks, Steam Cloud và Workshop không phải đường chạy hiện tại.
 
 Khi thay đổi một bề mặt tương thích, cần có migration/default handling và test:
 

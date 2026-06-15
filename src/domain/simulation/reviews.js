@@ -16,15 +16,14 @@
  *   game ..." luôn in undefined.
  * - rateGame dùng các biến "thanh ghi" bị minifier tái sử dụng cho nhiều nghĩa
  *   khác nhau (đặt tên tmpR/tmpV/tmpA/tmpB/tmpW, chú thích tại từng giai đoạn).
- * - "use strict"; cuối file nằm NGOÀI IIFE (ranh giới phần kế tiếp trong
- *   monolith) — vô tác dụng nhưng giữ nguyên vị trí.
+ * - "use strict"; cuối file nằm NGOÀI IIFE — vô tác dụng nhưng giữ nguyên vị trí.
  */
 var Reviews = {};
 (function() {
   // (gốc: var a) Điểm "đỉnh" mục tiêu hiện tại của company — đỉnh cũ cộng mức
   // tăng kỳ vọng (x1.15 trước năm 6, x1.2 năm 6..23, x1.1 sau năm 23), tăng dần
   // (ramp) trong ~6-15 tuần sau lần đạt đỉnh trước. Chưa có đỉnh -> 20 điểm.
-  // QUIRK gốc: biến target khai báo 2 lần (hệ số tăng trưởng -> điểm mục tiêu).
+  // Lưu ý: biến target khai báo 2 lần (hệ số tăng trưởng -> điểm mục tiêu).
   var getTopScoreTarget = function(company) { if (company.lastTopScore) { var target = 6 >= company.getCurrentDate().year ? 1.15 : 23 < company.getCurrentDate().year ? 1.1 : 1.2,
           baseline = company.previousTopScore ? company.previousTopScore : 20,
           target = Math.floor(company.lastTopScore + company.lastTopScoreIncrease * target),
@@ -328,5 +327,5 @@ var Reviews = {};
     throw "score cannot be " + score;
   }
 })();
-// QUIRK gốc: "use strict" này nằm NGOÀI IIFE (ranh giới phần kế tiếp của monolith).
+// "use strict" này nằm NGOÀI IIFE — vô tác dụng, giữ nguyên vị trí.
 "use strict";

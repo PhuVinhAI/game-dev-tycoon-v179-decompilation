@@ -1,4 +1,4 @@
-# Game Dev Tycoon Core
+# Tech Industry Tycoon Core
 
 Ngữ cảnh này mô tả các thuật ngữ gameplay đặc thù của core runtime để tránh trộn lẫn giữa phát triển game, phòng lab và hệ thống công nghệ studio.
 

@@ -14,10 +14,10 @@
  * Tham số updateSalesCard (9): id, unitsSold, nextSalesCash, salesCashLog,
  *   unitPrice, currentSalesRank, nextMaintenance, maintenanceLog, royaltyRate.
  *
- * QUIRK gốc đáng chú ý (giữ nguyên):
+ * Lưu ý đáng chú ý (giữ nguyên):
  * - BUG GỐC trong rebuildCard: nhánh cắt log >=40 cột tham chiếu biến toàn cục
  *   KHÔNG TỒN TẠI `stageObject` -> ReferenceError khi load save có game/MMO đã
- *   bán >= 40 tuần (monolith cũng y hệt — không sửa để giữ 1:1).
+ *   bán >= 40 tuần (không sửa để giữ nguyên).
  * - updateSalesCard: tham số nextMaintenance bị ghi đè ngay làm card object
  *   (giá trị bảo trì thật không bao giờ được đọc trong update).
  * - removeSalesCard: tham số thứ 2 (animate) không được dùng.
@@ -29,7 +29,7 @@
   // shapes[], maintenanceShapes[] } (gốc: var a)
   var salesCards = [];
   // Tạo card mới (tuần bán đầu tiên) hoặc dựng lại từ log (load save).
-  // QUIRK gốc: id bị tái sử dụng làm card object; title bị tái sử dụng làm cột
+  // Lưu ý: id bị tái sử dụng làm card object; title bị tái sử dụng làm cột
   // doanh số/cột bảo trì; currentSalesCash bị tái sử dụng làm phần-tuần-còn-lại
   // rồi làm mốc unit đích của tween.
   UI.addSalesCard = function(id, title, currentSalesCash, totalSalesCash, unitsSold, currentSalesRank, salesCashLog, nextSalesCash, unitPrice, nextMaintenance, maintenanceLog, royaltyRate) {
@@ -42,7 +42,7 @@
       7500)), nextMaintenance && (title = createBarShape("maintenance"), id.stage.addChild(title), title.y = 51, title.width = 223, id.maintenanceShapes = [title], activeTweens.push(createjs.Tween.get(title).to({ y: 51 - nextMaintenance / unitPrice / currentSalesCash * 51, height: nextMaintenance / unitPrice / currentSalesCash * 51 }, 7500)))) : 1 < salesCashLog.length && rebuildCard(id, title, currentSalesRank, unitsSold, salesCashLog, unitPrice, maintenanceLog, royaltyRate)
   };
   // (gốc: var b) Tạo DOM card từ template + createjs.Stage trên canvas 223x51.
-  // QUIRK gốc: tham số title bị tái sử dụng làm canvas rồi làm stage.
+  // Lưu ý: tham số title bị tái sử dụng làm canvas rồi làm stage.
   var createCard = function(id, title, rank, unitsSold) {
       var container = $("#gameSalesContainer"),
         card = $("#gameSalesCardTemplate").clone();
@@ -62,10 +62,10 @@
     // (gốc: var c) Dựng lại card từ salesCashLog (khi load save): vẽ tĩnh mỗi
     // tuần 1 cột, cao theo tỉ lệ với tuần lớn nhất; có bảo trì thì vẽ xen kẽ
     // (cột thấp hơn vẽ sau để nằm trên).
-    // QUIRK gốc: id bị tái sử dụng làm card object; title làm giá trị max của
+    // Lưu ý: id bị tái sử dụng làm card object; title làm giá trị max của
     // log; rank làm số cột; unitsSold làm mảng cột; royaltyRate làm biến lặp.
     // BUG GỐC: nhánh cắt log >=40 dùng biến toàn cục không tồn tại `stageObject`
-    // -> ReferenceError (xem đầu file) — GIỮ NGUYÊN 1:1 với monolith.
+    // -> ReferenceError (xem đầu file) — GIỮ NGUYÊN.
     rebuildCard = function(id, title, rank, unitsSold, salesCashLog, unitPrice, maintenanceLog, royaltyRate) {
       id = createCard(id, title, rank, unitsSold);
       40 <= salesCashLog.length && (stageObject.stage.removeChild(stageObject.shapes[0]), stageObject.shapes.remove(stageObject.shapes[0]), salesCashLog.splice(0, 1), maintenanceLog && (stageObject.stage.removeChild(stageObject.maintenanceShapes[0]), stageObject.maintenanceShapes.remove(stageObject.maintenanceShapes[0]), maintenanceLog.splice(0,

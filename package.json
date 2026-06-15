@@ -17,8 +17,7 @@
     "build:mobile": "node tools/build-mobile.mjs",
     "mobile:sync": "npm run build:mobile && npx cap sync android",
     "apk:debug": "npm run mobile:sync && cd android && gradlew.bat assembleDebug",
-    "beautify": "node tools/beautify.mjs",
-    "build:i18n": "node tools/build-i18n.mjs",
+"build:i18n": "node tools/build-i18n.mjs",
     "docs:runtime-map": "node tools/update-runtime-source-map.mjs",
     "docs:runtime-map:check": "node tools/update-runtime-source-map.mjs --check",
     "validate-assets": "node tools/validate-assets.mjs",
@@ -32,7 +31,6 @@
     "acorn": "^8.16.0",
     "acorn-walk": "^8.3.5",
     "esbuild": "^0.25.0",
-    "js-beautify": "^1.15.4",
     "lucide-static": "^1.18.0",
     "nw": "^0.112.0",
     "vitest": "^3.2.4"

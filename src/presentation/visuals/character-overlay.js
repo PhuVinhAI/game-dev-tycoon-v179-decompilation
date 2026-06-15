@@ -6,7 +6,7 @@
  * và overlay đào tạo kỹ năng (panel DOM do VisualsManager.refreshTrainingOverlays gắn
  * vào this.trainingOverlay). Trạng thái animation save/load qua character.visualData.
  *
- * QUIRK GIỮ NGUYÊN (đã đối chiếu monolith):
+ * QUIRK GIỮ NGUYÊN:
  * - saveState ghi pong vào key "pong" nhưng loadState đọc "pongAnimation" → trạng thái
  *   pong không bao giờ được khôi phục.
  * - spawnBugRemovePoint: tham số thứ 2 (call site truyền point.type) bị ghi đè ngay làm RNG.
@@ -358,7 +358,7 @@ var CharacterOverlay = function(character) {
   };
   // Gói trạng thái mọi animation để lưu vào character.visualData (đi vào save game).
   // BUG GỐC GIỮ NGUYÊN: pong lưu vào key "pong" nhưng loadState đọc "pongAnimation"
-  // → trạng thái pong không bao giờ được khôi phục (monolith y hệt, đã xác minh).
+  // → trạng thái pong không bao giờ được khôi phục.
   proto.saveState = function() {
     var state = {};
     state.typingAnimation =
