@@ -1,0 +1,8 @@
+{
+  "id": "gdtx-runtime",
+  "name": "GDTX Runtime",
+  "version": "0.1.0",
+  "author": "GDTX",
+  "description": "Runtime hook helpers for Game Dev Tycoon mods.",
+  "main": "./main.js"
+}

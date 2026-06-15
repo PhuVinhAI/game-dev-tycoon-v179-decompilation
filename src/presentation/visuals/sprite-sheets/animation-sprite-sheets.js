@@ -3,8 +3,8 @@
  * thiết bị (images, frames, animations, targetFPS, baseImage) — SpriteSheetX và
  * BitmapAnimationX đọc các định nghĩa này theo tên.
  *
- * File này chỉ khai báo namespace/API chung. Hai file data lowres/hires tự bọc IIFE
- * riêng và tự kiểm tra PlatformShim.ISLOWRES, nên không còn fragment vắt qua file.
+ * File này chỉ khai báo namespace/API chung. Hai file data lowres/hires tự bọc
+ * IIFE riêng và tự kiểm tra PlatformShim.ISLOWRES.
  *
  * QUIRK GIỮ NGUYÊN: getAllImages trả mảng RỖNG — ảnh animation không được preload
  * qua ResourceManager (FlippingCounter.getAllImages thì trả danh sách thật).

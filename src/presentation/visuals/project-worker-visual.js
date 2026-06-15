@@ -1,25 +1,6 @@
 /**
- * Hai visual của phòng lab (file gồm 2 class + 2 IIFE):
- * 1) ProjectWorkerVisual — nhân viên VÔ DANH trong Hardware lab (zone 0) / R&D lab
- *    (zone 2): animation ngồi làm việc theo slot id (0-12) + zone, thanh efficiency dọc,
- *    chấm điểm bay tại chỗ. getCurrentProject/getAffordanceFactor KHÔNG định nghĩa ở đây —
- *    VisualsManager.refreshLabCrew gắn vào từng worker theo ngân sách lab; efficiency
- *    hồi/tụt dần theo affordance, worker mờ/hiện theo efficiency và bật/tắt máy in & TV
- *    của LevelOverlay. _doWork: trừ maintenancePoints console custom (HW lab) hoặc
- *    remainingPoints dự án lab, cộng research/hype — chạy độc lập với Character thật.
- *    save()/load() đi qua company.hwCrew/rndCrew trong save game (key = format save).
- * 2) IsometricCompanyNameVisual — tên công ty vẽ nghiêng (skewY 30°) lên tường văn phòng
- *    level 2-4. IMPLICIT GLOBAL (gán không có var) — giữ nguyên.
- *
- * QUIRK GIỮ NGUYÊN:
- * - RNG điểm bay dùng chung MersenneTwister(0) mức module — seed cố định cho mọi worker.
- * - _spawnPoint dựng mảng tween nhưng không dùng/trả về (khác CharacterOverlay.spawnPoint).
- * - _doWork: gặp console cần bảo trì là return thoát hẳn — điểm dư của tick bị bỏ.
- * - updateVisual: textBaseline = "alphabetical" (giá trị không hợp lệ, chuẩn là "alphabetic").
- * - setRndLabPosition chèn case id 11 giữa 5 và 6, không có nhánh mặc định (hw lab có).
- * - Nhiều biến/tham số bị minifier tái sử dụng — đặt tên tmpX + comment từng giai đoạn.
+ * ProjectWorkerVisual vẽ worker vô danh của Hardware/R&D lab và hiệu ứng điểm.
  */
-// Khởi tạo worker từ trạng thái đã lưu (company.hwCrew/rndCrew truyền visualData; tạo mới thì undefined).
 var ProjectWorkerVisual = function(visualData) { this.state = { progressF: 0 };
   this.efficiency = 0;
   createjs.Container.apply(this, arguments);
@@ -203,33 +184,5 @@ var ProjectWorkerVisual = function(visualData) { this.state = { progressF: 0 };
     tmpD.push(createjs.Tween.get(pointShape).to({ y: -80 - 60 * pointRng.random() }, 600, createjs.Ease.backIn));
     tmpD.push(createjs.Tween.get(pointShape).to({ alpha: 1 }, 150).wait(300).to({ alpha: 0 }, 150).call(function() { self.removeChild(pointShape) }));
     tmpD.push(createjs.Tween.get(pointShape).to({ scaleX: 1, scaleY: 1 }, 300, createjs.Ease.backOut))
-  }
-})();
-// IsometricCompanyNameVisual — IMPLICIT GLOBAL (gán không có var) — giữ nguyên.
-IsometricCompanyNameVisual = function() { createjs.Container.apply(this, arguments) };
-(function() {
-  IsometricCompanyNameVisual.prototype = new createjs.Container;
-  // Vẽ lại tên công ty: useFlatStyle (tường level 2) → 1 lớp xám (HSL 41) alpha 0.8;
-  // ngược lại 5 lớp dịch chéo (x+i, y-i) tối dần chèn xuống dưới → hiệu ứng đùn khối.
-  // Do-while giảm cỡ chữ từ 54 (bước 2, sàn 10) tới khi đo vừa 600px thiết kế; các lớp
-  // thật luôn vẽ "32pt" rồi bù bằng scale = cỡ-tìm-được / 32. Nghiêng skewY 30°.
-  IsometricCompanyNameVisual.prototype.updateVisual = function(useFlatStyle) {
-    this.removeAllChildren();
-    // tmpC: bề rộng tối đa (600 thiết kế) → tỉ lệ scale (cỡ chữ vừa / 32).
-    // tmpF: cỡ chữ đang dò → số lớp vẽ (flat 1 / nổi 5).
-    // tmpD: chuỗi font → Text đo thử → màu HSL từng lớp → Text từng lớp.
-    var companyName = GameManager.company.name,
-      tmpC = VisualsManager.toScreenCoordinates(600, CanvasManager.globalScaleIgnoringLowResBackground),
-      tmpF = 54;
-    do var tmpD = "{0}pt {1}".format(tmpF, "Calibri"),
-      tmpD = new createjs.Text(companyName, tmpD, "black"),
-      tmpF = tmpF - 2; while (tmpD.getMeasuredWidth() > tmpC && 10 < tmpF);
-    // QUIRK: textBaseline = "alphabetical" — giá trị không hợp lệ (chuẩn là "alphabetic") — giữ.
-    for (var tmpC = tmpF / 32, tmpF = useFlatStyle ? 1 : 5, i = 0; i < tmpF; i++) tmpD = createjs.Graphics.getHSL(0, 0, 0 == i ? 70 : 60 / i), useFlatStyle && (tmpD = createjs.Graphics.getHSL(0,
-      0, 41)), tmpD = new createjs.Text(companyName, "32pt {0}".format("Calibri"), tmpD), tmpD.textAlign = "center", tmpD.textBaseline = "alphabetical", tmpD.x += 1 * i, tmpD.y -= 1 * i, this.addChildAt(tmpD, 0);
-    this.skewY = 30;
-    this.scaleX = tmpC * CanvasManager.globalScale;
-    this.scaleY = tmpC * CanvasManager.globalScale;
-    this.alpha = useFlatStyle ? 0.8 : 1
   }
 })();

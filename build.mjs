@@ -1,12 +1,11 @@
 /**
- * Build pipeline — outputs ../compressed/codeNw.js
+ * Pipeline build core readable ra ../compressed/codeNw.js.
  *
- * Modes:
- *   split (default) — concat modules from build/parts.json
- *   passthrough — copy codeNw.source.js verbatim
+ * Chế độ:
+ *   concat (mặc định) - nối module readable theo build/parts.json
+ *   passthrough - copy nguyên codeNw.source.js
  */
 import * as esbuild from 'esbuild';
-import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -25,7 +24,7 @@ const args = new Set(process.argv.slice(2));
 const forcePassthrough = args.has('--passthrough');
 const isProd = args.has('--prod');
 
-function splitBuildAvailable() {
+function concatBuildAvailable() {
   return SPLIT_PARTS.length > 0 && SPLIT_PARTS.every((p) => existsSync(join(__dirname, p)));
 }
 
@@ -34,9 +33,9 @@ function buildConcat() {
   const chunks = SPLIT_PARTS.map((p) => readFileSync(join(__dirname, p), 'utf8'));
   const combined = chunks.join('\n');
   writeFileSync(outFile, combined, 'utf8');
-  console.log('[split concat]');
+  console.log('[concat]');
   SPLIT_PARTS.forEach((p) => console.log(`  + ${p}`));
-  console.log(`         → ${outFile} (${combined.length} bytes)`);
+  console.log(`         -> ${outFile} (${combined.length} bytes)`);
   return combined;
 }
 
@@ -47,7 +46,7 @@ async function minifyOutput(source) {
     legalComments: 'inline',
   });
   writeFileSync(outFile, result.code, 'utf8');
-  console.log(`[minify] → ${outFile} (${result.code.length} bytes)`);
+  console.log(`[minify] -> ${outFile} (${result.code.length} bytes)`);
 }
 
 function passthroughCopy() {
@@ -55,36 +54,20 @@ function passthroughCopy() {
   const source = readFileSync(monolithSource, 'utf8');
   writeFileSync(outFile, source, 'utf8');
   console.log(`[passthrough] ${monolithSource}`);
-  console.log(`         → ${outFile} (${source.length} bytes)`);
-}
-
-function deployDevMods() {
-  const script = join(__dirname, 'tools', 'deploy-dev-mods.mjs');
-  const result = spawnSync(process.execPath, [script], {
-    cwd: __dirname,
-    stdio: 'inherit',
-  });
-  if (result.status !== 0) {
-    throw new Error('deploy-dev-mods failed');
-  }
+  console.log(`         -> ${outFile} (${source.length} bytes)`);
 }
 
 async function main() {
-  if (!forcePassthrough && splitBuildAvailable()) {
+  if (!forcePassthrough && concatBuildAvailable()) {
     const combined = buildConcat();
     if (isProd) {
       await minifyOutput(combined);
     }
   } else {
-    if (!forcePassthrough && !splitBuildAvailable()) {
-      console.warn('[warn] build/parts.json missing or incomplete — falling back to passthrough.');
-      console.warn('       Run: npm run migrate:rename');
+    if (!forcePassthrough && !concatBuildAvailable()) {
+      console.warn('[warn] build/parts.json missing or incomplete - falling back to passthrough.');
     }
     passthroughCopy();
-  }
-
-  if (!args.has('--no-deploy')) {
-    deployDevMods();
   }
 }
 

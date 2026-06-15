@@ -1,91 +1,105 @@
-# gdt-core — Game Dev Tycoon v1.7.9 decompile workspace
+# gdt-core
 
-Fork of the game core for gradual decompilation into maintainable modules.
+Workspace đọc core Game Dev Tycoon v1.7.9 để viết mod thường nhóm 2.
 
-## Quick start
+Repo này không phải fork phát triển game. `src/` là bản core đã được tách file,
+đặt tên, và comment để modder đọc được runtime thật của game rồi viết mod trong
+thư mục `mods/` như game hỗ trợ sẵn.
 
-```bash
-cd gdt-core
+## Mục Tiêu Chính
+
+Đường chính của repo là mod nhóm 2:
+
+- mod nằm trong thư mục `mods/` của game;
+- bật/tắt bằng UI Mods gốc của game;
+- load sau `compressed/codeNw.js`, `js/GDT.js`, và `js/modSupport.js`;
+- can thiệp runtime bằng cách patch global, prototype, hàm UI, DOM, canvas
+  stage, save data, và state đang chạy.
+
+Cách sạch là wrap các hàm/runtime surface đã expose. Nếu không đủ, vẫn giữ dạng
+mod thường nhưng dùng patch bẩn hơn: thay hàm cha lớn hơn, dựng lại UI/state sau
+khi core chạy, lưu shadow state trong save data của mod, hoặc ép flow liên quan
+refresh/re-run.
+
+## Repo Này Dùng Để
+
+- Đọc source core đã đặt tên trong `src/`.
+- Tìm điểm hook mà mod thường có thể patch.
+- Viết mod trong `mods-src/` rồi deploy vào game bằng một lệnh.
+- Tra loader, Mod API, CSS, libs gốc trong `game-reference/`.
+- Kiểm tra source readable vẫn build được bằng `npm run build -- --no-deploy`.
+
+## Repo Này Không Dùng Để
+
+- Xem sửa core là đường mod mặc định.
+- Tiếp tục checklist dịch ngược/refactor cũ.
+- Đổi tên property public, save key, hoặc API gốc của game.
+- Biến docs thành nơi ghi từng mẹo patch cụ thể. Muốn chi tiết thì đọc `src/`.
+
+## Thứ Tự Load Runtime
+
+```text
+defaultBrowser.html
+  -> compressed/codeNw.js
+  -> js/GDT.js
+  -> js/modSupport.js
+  -> mod đã bật
+```
+
+Mod thường không sửa ngược được logic đã chạy xong trong quá khứ, trừ khi nó tự
+dựng lại hoặc chạy lại state/flow liên quan. Với mọi thứ người chơi gặp sau khi
+mod load, phạm vi can thiệp là rất sâu.
+
+## Lệnh Hay Dùng
+
+```powershell
 npm install
-npm run setup      # beautify + module index
-npm run build      # → ../compressed/codeNw.js + deploy dev-mods
+npm run check
+npm run reference:sync
+npm run mods:deploy
+npm run mods:run
+npm run build -- --no-deploy
 ```
 
-Each `npm run build` also copies `dev-mods/*` → `../mods/` (for decompile smoke testing).
-Skip mod deploy: `node build.mjs --no-deploy`
+`npm run reference:sync` copy các file loader/API/CSS/libs hữu ích từ thư mục
+game cha vào `game-reference/`.
 
-Launch the game from parent folder: `GameDevTycoon.exe` or `nw.exe`.
+`npm run mods:deploy` copy toàn bộ mod trong `mods-src/*` vào `../mods/*` của
+game. Dùng `npm run mods:deploy -- gdtx-runtime` để deploy một mod.
 
-### Split build (complete)
+`npm run mods:run` deploy mod local rồi chạy `GameDevTycoon.exe` ở thư mục game
+cha.
 
-`npm run build` reads **`build/parts.json`** (126 semantic paths) and concatenates into `../compressed/codeNw.js`.
+`npm run build -- --no-deploy` chỉ dùng để kiểm tra source readable vẫn nối lại
+được; khi viết mod thường thì không cần thay core bundle.
 
-First-time setup after pulling splits:
+## Bố Cục Source
 
-```bash
-npm run extract-remainder
-npm run build
+```text
+src/
+  boot/                    flags, polyfills, splash
+  core/                    GameManager, state, sound, resources
+  domain/
+    models/                Company, Game, Character, Notification
+    simulation/            General, Reviews, Sales, Missions, Knowledge
+    content/               Topics, Platforms, Research, Training, Decisions
+  persistence/             DataStore, save data, migrator, serializers
+  platform/                Steam, Greenworks, Windows integration
+  presentation/
+    ui/                    dialog, menu, staff, màn phát triển game
+    visuals/               canvas, văn phòng, nhân vật, điểm, overlay
+  framework/               helper nhỏ cho extension
 ```
 
-Fallback: `npm run build -- --passthrough` copies vanilla monolith.
+Thư mục phụ:
 
-## Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run build` | Passthrough copy (Phase 0) or esbuild bundle (later) |
-| `npm run build:dev` | Dev build with sourcemap (when split modules enabled) |
-| `npm run build:prod` | Minified production bundle |
-| `npm run beautify` | `src/_monolith/beautified.js` |
-| `npm run index` | `docs/MODULE_INDEX.md` |
-| `npm run validate-assets` | Check image/audio paths exist |
-| `npm run split-phase7` | Re-run taxonomy splits (character, missions, etc.) |
-| `npm run split-ui` | Re-split UI monolith from beautified |
-
-## Layout
-
-```
-gdt-core/
-├── src/
-│   ├── _monolith/
-│   │   ├── codeNw.source.js   # frozen vanilla snapshot
-│   │   └── beautified.js      # generated
-│   ├── bootstrap.js           # reserved future esbuild entry (USE_SPLIT_MODULES)
-│   ├── boot/                  # copyright, game-flags, polyfills, splash-startup
-│   ├── core/                  # game-manager, state-machine, sound, i18n, logger…
-│   ├── platform/              # steam, greenworks, windows
-│   ├── framework/             # feature-registry (mod extension point)
-│   ├── domain/
-│   │   ├── models/            # company, game, character, notification…
-│   │   ├── simulation/        # general, sales, media, level-calculator…
-│   │   └── content/           # platforms, topics, research/, decisions/
-│   ├── presentation/
-│   │   ├── ui/                # init, modals +
-│   │   │   ├── shell/         # main-menu, new-game-load-save, cloud-save…
-│   │   │   ├── develop/       # game-definition, features, pickers, release…
-│   │   │   ├── company/       # staff, contracts, marketing, conference…
-│   │   │   ├── feedback/      # reviews, status-bar, notifications, panels…
-│   │   │   └── widgets/       # custom-alert, flipping-counter, context-menu…
-│   │   └── visuals/           # visuals-manager, canvas-manager, overlays +
-│   │       └── sprite-sheets/ # animation sprite-sheet data (lowres/hires)
-│   └── persistence/           # data-store, save-game-data, migrator, converter +
-│       └── serializers/       # topics, platforms, engine, feature…
-│   build/parts.json           # concat order (single source of truth)
-├── docs/
-├── tools/
-├── build.mjs
-└── CHECKLIST.md               # manual smoke test
+```text
+game-reference/            bản copy loader/Mod API/CSS/libs để tra cứu
+mods-src/                  workspace mod thường, deploy bằng một lệnh
 ```
 
-## Workflow
+## Tài Liệu
 
-1. Split one module from `beautified.js` → `src/core/xxx.js`
-2. `npm run build`
-3. Run `CHECKLIST.md`
-4. Commit (optional)
-
-When split modules are wired, set `USE_SPLIT_MODULES = true` in `src/bootstrap.js`.
-
-File placement rule: file name = global it defines (`game-manager.js` → `GameManager`);
-folder = layer it belongs to. Moving a file never changes the build — order lives in
-`build/parts.json` only (verify with the output hash: it must stay byte-identical).
+- [Kiến trúc](docs/ARCHITECTURE.md)
+- [Hướng dẫn mod](docs/MODDING_GUIDE.md)
+- [Điểm hook](docs/HOOK_POINTS.md)

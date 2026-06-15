@@ -2,31 +2,17 @@
   "name": "gdt-core",
   "version": "0.1.0",
   "private": true,
-  "description": "Decompiled Game Dev Tycoon v1.7.9 core — build pipeline",
+  "description": "Workspace đọc core Game Dev Tycoon v1.7.9 để viết mod thường",
   "scripts": {
     "build": "node build.mjs",
-    "build:dev": "node build.mjs --dev",
     "build:prod": "node build.mjs --prod",
-    "deploy-mods": "node tools/deploy-dev-mods.mjs",
-    "beautify": "node tools/beautify.mjs",
-    "index": "node tools/extract-module-index.mjs",
-    "validate-assets": "node tools/validate-assets.mjs",
-    "extract-remainder": "node tools/extract-remainder.mjs",
-    "extract-lines": "node tools/extract-lines.mjs",
-    "rebuild-remainder": "node tools/rebuild-remainder.mjs",
-    "split-ui": "node tools/extract-lines.mjs ui/38-ui.js 6956 12052 && node tools/split-ui-iife.mjs",
-    "split-phase7": "node tools/split-phase7.mjs",
-    "migrate:rename": "node tools/migrate-rename-files.mjs",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "setup": "npm run beautify && npm run index",
-    "split:init": "npm run extract-remainder"
+    "mods:deploy": "node tools/deploy-mods.mjs",
+    "mods:dev": "node tools/deploy-mods.mjs",
+    "mods:run": "node tools/deploy-mods.mjs && node tools/run-game.mjs",
+    "reference:sync": "node tools/sync-game-reference.mjs",
+    "check": "node --check build.mjs && node --check tools/deploy-mods.mjs && node --check tools/run-game.mjs && node --check tools/sync-game-reference.mjs && node --check mods-src/gdtx-runtime/main.js && node --check src/presentation/ui/widgets/jquery-typewrite.js && node --check src/presentation/ui/feedback/post-mortem-report.js && node --check src/presentation/visuals/canvas-manager.js && node --check src/core/game-manager-lab-projects.js && node --check src/core/game-manager-contracts.js && node --check src/presentation/visuals/visuals-manager.js && node --check src/presentation/visuals/lab-visuals-manager.js && node --check src/presentation/visuals/project-worker-visual.js && node --check src/presentation/visuals/isometric-company-name-visual.js && node --check src/presentation/visuals/bitmap-animation-factory.js && node --check src/presentation/visuals/bitmap-animation-x.js && node --check src/presentation/visuals/character-name-visual.js"
   },
   "devDependencies": {
-    "acorn": "^8.16.0",
-    "acorn-walk": "^8.3.5",
-    "esbuild": "^0.25.0",
-    "js-beautify": "^1.15.4",
-    "vitest": "^3.2.4"
+    "esbuild": "^0.25.0"
   }
 }
