@@ -76,8 +76,8 @@ var GameManager = { VERSION: 10 };
   manager.ghg1 = function() { return !1 };
   manager.isSupporter = function() { return !manager.ghg2() };
   manager.ghg2 = function() { return !1 };
-  // Phím tắt: ←/→ cuộn zone; `(192) pause; 1/2/3 tốc độ (cần cheat ghg141 hoặc
-  // debug); 4/5 tốc độ siêu nhanh, R test save/load, S save, L load (chỉ debug ghg6).
+  // Phím tắt chính: ←/→ cuộn zone; `(192) pause; 1/2/3/4 đổi tốc độ game.
+  // Phím debug còn lại: 5 tốc độ 100x, R test save/load, S save, L load.
   manager._initKeyboardShortcuts = function() {
     window.onkeyup = function(event) {
       if (!event.srcElement || "INPUT" !== event.srcElement.nodeName) {
@@ -86,23 +86,22 @@ var GameManager = { VERSION: 10 };
             VisualsManager.scrollToNextZone(-1); break;
           case 39:
             VisualsManager.scrollToNextZone(1) }
-        var isDebug = GameFlags.ghg6,
-          allowSpeedKeys = isDebug || GameManager.company && GameManager.company.flags.ghg141;
+        var isDebug = GameFlags.ghg6;
         switch (event.which) {
           case 192:
-            allowSpeedKeys && GameManager.togglePause(!0);
+            GameManager.togglePause(!0);
             break;
           case 49:
-            allowSpeedKeys && GameManager.setGameSpeed("slow");
+            GameManager.setGameSpeed("slow");
             break;
           case 50:
-            allowSpeedKeys && GameManager.setGameSpeed("normal");
+            GameManager.setGameSpeed("normal");
             break;
           case 51:
-            allowSpeedKeys && GameManager.setGameSpeed("fast");
+            GameManager.setGameSpeed("fast");
             break;
           case 52:
-            isDebug && GameManager.setGameSpeed("super-fast");
+            GameManager.setGameSpeed("super-fast");
             break;
           case 53:
             isDebug && GameManager.setGameSpeed("extra-fast");
@@ -590,26 +589,48 @@ var GameManager = { VERSION: 10 };
       manager._timeModifier
   };
   manager.togglePause = function(system) { UI.isModalContentOpen() && system || (manager.isPaused(system) ? manager.resume(system) : manager.pause(system)) };
-  // Tốc độ game: slow 0.5x, normal 1x, fast 2.5x; super/extra (10x/100x) chỉ khi debug ghg6.
+  manager.getGameSpeedName = function() {
+    var modifier = 0 === manager._timeModifier ? manager._oldTimeModifier : manager._timeModifier;
+    if (0.5 === modifier) return "slow";
+    if (1 === modifier) return "normal";
+    if (2.5 === modifier) return "fast";
+    if (10 === modifier) return "super-fast";
+    if (100 === modifier) return "extra-fast";
+    return "custom"
+  };
+  manager.getGameSpeedLabel = function() {
+    var speedName = manager.getGameSpeedName();
+    if ("slow" === speedName) return "0.5x";
+    if ("normal" === speedName) return "1x";
+    if ("fast" === speedName) return "2.5x";
+    if ("super-fast" === speedName) return "10x";
+    if ("extra-fast" === speedName) return "100x";
+    return "{0}x".format(manager._timeModifier)
+  };
+  // Tốc độ game: slow 0.5x, normal 1x, fast 2.5x, super 10x; extra 100x giữ cho debug.
   manager.setGameSpeed = function(speedName) { var modifier; if ("slow" === speedName) modifier = 0.5;
     else if ("normal" === speedName) modifier = 1;
     else if ("fast" === speedName) modifier = 2.5;
-    else if ("super-fast" === speedName) { if (!GameFlags.ghg6) return;
-      modifier = 10 } else if ("extra-fast" === speedName) { if (!GameFlags.ghg6) return;
-      modifier = 100 } if (manager.isPaused(!0)) { if (UI.isModalContentOpen()) { manager._oldTimeModifier = modifier; return } manager.resume(!0) } manager._timeModifier = modifier };
+    else if ("super-fast" === speedName) modifier = 10;
+    else if ("extra-fast" === speedName) { if (!GameFlags.ghg6) return;
+      modifier = 100 } if (manager.isPaused(!0)) { if (UI.isModalContentOpen()) { manager._oldTimeModifier = modifier;
+        UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator(); return } manager.resume(!0) } manager._timeModifier = modifier;
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator() };
   // Pause: system (modal/hệ thống) hay player (người chơi bấm); showOverlay = hiện chữ "paused".
   manager.pause = function(system, showOverlay) {
     system && showOverlay && ($(document).find("#gamePausedOverlay").css("top",
       CanvasManager.backgroundCanvas.height / 2 - 150), $(document).find("#gamePausedOverlay").css("opacity", 0).show().transit({ opacity: 1 }));
     system ? manager.systemPause = !0 : manager.playerPause = !0;
-    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0)
+    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0);
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator()
   };
   // Resume: chỉ chạy lại thời gian khi không còn modal + cả 2 loại pause đều tắt.
   manager.resume = function(system, hideOverlay) {
     var panelOpen = UI.isPanelOpen();
     !manager.playerPause && system && hideOverlay && !panelOpen && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
     system && !panelOpen ? manager.systemPause = !1 : manager.playerPause = !1;
-    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier)
+    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier);
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator()
   };
   // Save vào slot hiện tại của company, kèm overlay "game saved" mờ dần.
   manager.saveActualGame = function() { manager.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), manager.save(manager.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };

@@ -124,8 +124,9 @@
       notification.image ? (content.find(".notificationImage").attr("src", notification.image), content.find(".notificationImageContainer").show()) : content.find(".notificationImageContainer").hide();
       // tmpP: (1) bề rộng text đo được → (2) cỡ chữ đã scale về tối đa 22pt
       // (lặp lại cặp nghĩa này cho từng nút option).
-      var buttons = content.find(".notificationButton").css({ opacity: 0 }).text(notification.buttonText),
-        visibleButtons = [buttons[0]];
+      var buttons = content.find(".notificationButton").hide().css({ opacity: 0 }).text(notification.buttonText),
+        visibleButtons = [buttons[0]],
+        skipButton = content.find(".notificationSkipButton").show();
       if (notification.options) {
         var maxButtonWidth = 290,
           tmpP = measureButtonWidth(notification.options[0]),
@@ -151,18 +152,28 @@
       // option (0/1, không khớp class nào thì mặc định 2), rồi nối chuỗi:
       // còn notification active → đóng và mở tiếp; hết → đóng + gọi onDone.
       var onButtonClick = function(event) { Sound.click();
-        GameManager.removeFromActiveNotifications(notification); var optionIndex;
-        notification.sourceId && (optionIndex = $(event.srcElement).hasClass("notificationOption1") ? 0 : $(event.srcElement).hasClass("notificationOption2") ? 1 : 2);
-        General.notificationShown(notification, optionIndex);
-        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : onDone ? UI.closeModal(function() { onDone && onDone() }) : UI.closeModal()) };
-      content.find(".notificationText").text(tmpL).typewrite({
+          GameManager.removeFromActiveNotifications(notification); var optionIndex;
+          notification.sourceId && (optionIndex = $(event.srcElement).hasClass("notificationOption1") ? 0 : $(event.srcElement).hasClass("notificationOption2") ? 1 : 2);
+          General.notificationShown(notification, optionIndex);
+        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : onDone ? UI.closeModal(function() { onDone && onDone() }) : UI.closeModal()) },
+        buttonsShown = !1,
+        showButtons = function() {
+          if (buttonsShown) return;
+          buttonsShown = !0;
+          skipButton.hide();
+          "{noButton}" === notification.buttonText || $(visibleButtons).show().transition({ opacity: 1 }, "fast").clickExclOnce(function(event) { onButtonClick(event) })
+        },
+        notificationText = content.find(".notificationText");
+      skipButton.clickExclOnce(function() { Sound.click();
+        notificationText.finishTypewrite() });
+      notificationText.text(tmpL).typewrite({
         delay: 20,
         extra_char: "",
         replace_br: !0,
         speedUpOnClick: !0,
         soundLoop: "notificationTyping",
         volume: 0.12,
-        callback: function() { $(visibleButtons).transition({ opacity: 1 }, "fast").clickExclOnce(function(event) { onButtonClick(event) }) }
+        callback: showButtons
       });
       UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
       "{noButton}" === notification.buttonText && buttons.hide();
@@ -182,11 +193,22 @@
     for (var platform, tmpG = 0; tmpG < Platforms.allPlatforms.length; tmpG++)
       if (Platforms.allPlatforms[tmpG].id === notification.text) { platform = Platforms.allPlatforms[tmpG]; break } tmpG = "Today the new game platform {0} by {1} has been released.".localize().format(platform.name, platform.company);
     content.find(".platformRelaseNewsImage").attr("src", Platforms.getPlatformImage(platform, GameManager.company.currentWeek));
-    var okButton = content.find(".platformReleaseOkButton").css({ opacity: 0 }).text(notification.buttonText),
+    var okButton = content.find(".platformReleaseOkButton").hide().css({ opacity: 0 }).text(notification.buttonText),
+      skipButton = content.find(".platformReleaseSkipButton").show(),
       onOkClick = function() { Sound.click();
         GameManager.removeFromActiveNotifications(notification);
-        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : UI.closeModal(function() { onDone && onDone() }) };
-    content.find(".notificationText").text(tmpG).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: function() { okButton.transition({ opacity: 1 }, "fast").clickExclOnce(onOkClick) } });
+        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : UI.closeModal(function() { onDone && onDone() }) },
+      okButtonShown = !1,
+      showOkButton = function() {
+        if (okButtonShown) return;
+        okButtonShown = !0;
+        skipButton.hide();
+        okButton.show().transition({ opacity: 1 }, "fast").clickExclOnce(onOkClick)
+      },
+      newsText = content.find(".notificationText");
+    skipButton.clickExclOnce(function() { Sound.click();
+      newsText.finishTypewrite() });
+    newsText.text(tmpG).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: showOkButton });
     UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
     container.append(content);
     UI.showModalContent("#platformReleaseNewsContent", { disableCheckForNotifications: !0, close: !1 })

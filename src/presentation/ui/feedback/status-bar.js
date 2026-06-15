@@ -20,6 +20,7 @@
       var dateText = "Y{0} M{1} W{2}".localize("date display").format(currentDate.year, currentDate.month, currentDate.week);
       dateElement || (dateElement = $("#date"));
       dateElement && dateElement.text(dateText);
+      UI.updateGameSpeedIndicator();
       weekProgressElement || (weekProgressElement = $("#weekProgression"));
       // 4 chấm tiến độ trong tuần: sáng dần theo phần lẻ của currentWeek
       if (weekProgressElement) { var weekFraction = GameManager.company.currentWeek % 4 + 1;
@@ -35,7 +36,17 @@
         trendContainer.text(trendContainer.trend.label).addClass("statusBar").show() : trendContainer.removeClass("statusBar").hide()) : trendContainer.hide()
     }
   };
-  var trendContainer, cashLogTweens = [];
+  UI.updateGameSpeedIndicator = function() {
+    (!speedIndicatorElement || 0 === speedIndicatorElement.length) && (speedIndicatorElement = $("#speedIndicator"));
+    if (!speedIndicatorElement || 0 === speedIndicatorElement.length) return;
+    var paused = GameManager.isGamePaused && GameManager.isGamePaused(),
+      speedName = GameManager.getGameSpeedName ? GameManager.getGameSpeedName() : "normal",
+      label = GameManager.getGameSpeedLabel ? GameManager.getGameSpeedLabel() : "";
+    speedIndicatorElement.removeClass("paused slow normal fast super-fast extra-fast custom").addClass(paused ? "paused" : speedName);
+    speedIndicatorElement.find(".gameSpeedValue").text(paused ? "0x" : label)
+  };
+  var trendContainer, cashLogTweens = [],
+    speedIndicatorElement;
   // Mỗi tick: đồng bộ opacity do Tween điều khiển vào CSS thật của phần tử
   (function() { GameManager.addTickListener(function() { if (0 != cashLogTweens.length)
         for (var i = 0; i < cashLogTweens.length; i++) { var target = cashLogTweens[i]._target;

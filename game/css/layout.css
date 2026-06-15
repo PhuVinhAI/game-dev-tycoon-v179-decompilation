@@ -721,6 +721,10 @@ body {
   font-size: 22pt;
 }
 
+.notificationSkipButton {
+  display: inline-block;
+}
+
 .orangeButton {
   color: black;
   border: solid 1px #b7b7b7;
@@ -1833,6 +1837,12 @@ body {
 }
 
 .platformReleaseOkButton {
+  position: absolute;
+  left: 90px;
+  top: 280px;
+}
+
+.platformReleaseSkipButton {
   position: absolute;
   left: 90px;
   top: 280px;
@@ -3721,25 +3731,15 @@ body {
 }
 
 .contextMenuItem.hideState {
-  opacity: 0.2;
-  -ms-transform-origin: 0% 50%;
-  -ms-transform: perspective(700px) scale(0.85) rotateY(90deg);
-  -ms-transition: 0.3s;
-  -webkit-backface-visibility: hidden;
-  -webkit-transform-origin: 0% 50%;
-  -webkit-transform: perspective(700px) scale(0.85) rotateY(90deg);
-  -webkit-transition: 0.3s;
+  opacity: 1;
+  -ms-transform: none;
+  -webkit-transform: none;
 }
 
 .contextMenuItem.showState {
   opacity: 1;
-  -ms-transform-origin: 0% 50%;
-  -ms-transform: perspective(700px) scale(1) rotateY(0deg);
-  -ms-transition: 0.3s;
-  -webkit-backface-visibility: hidden;
-  -webkit-transform-origin: 0% 50%;
-  -webkit-transform: perspective(700px) scale(1) rotateY(0deg);
-  -webkit-transition: 0.3s;
+  -ms-transform: none;
+  -webkit-transform: none;
 }
 
 .contextMenuItem:hover {
@@ -3793,6 +3793,73 @@ body {
 }
 
 #weekProgression {}
+
+.gameSpeedIndicator {
+  min-width: 44px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #f4f4f4;
+  color: #333;
+  font-size: 10pt;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.gameSpeedIndicator .gameSpeedIcon {
+  display: inline-block;
+  width: 8px;
+  height: 10px;
+  margin-right: 3px;
+  position: relative;
+  top: 1px;
+}
+
+.gameSpeedIndicator .gameSpeedIcon:before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #555;
+}
+
+.gameSpeedIndicator.paused {
+  background: #fff0c8;
+  border-color: #b07a00;
+  color: #5b3c00;
+}
+
+.gameSpeedIndicator.paused .gameSpeedIcon:before {
+  width: 3px;
+  height: 10px;
+  border: 0;
+  border-left: 3px solid #8a5a00;
+  border-right: 3px solid #8a5a00;
+}
+
+.gameSpeedIndicator.slow {
+  background: #eef5ff;
+  border-color: #6e93bf;
+}
+
+.gameSpeedIndicator.fast,
+.gameSpeedIndicator.super-fast,
+.gameSpeedIndicator.extra-fast {
+  background: #eaffea;
+  border-color: #4a9d58;
+}
+
+.gameSpeedIndicator.super-fast,
+.gameSpeedIndicator.extra-fast {
+  color: #145c20;
+  font-weight: bold;
+}
 
 .weekProgress {
   border-radius: 50%;

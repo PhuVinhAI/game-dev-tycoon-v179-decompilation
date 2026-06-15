@@ -30,9 +30,31 @@
   // delta × speedFactor — tween KHÔNG nằm trong hệ tick mặc định createjs.
   var activeTweens = [],
     speedFactor;
+  var finishTypewriteState = function(target, state, revealText) {
+    if (!state || state.finished) return;
+    state.finished = !0;
+    state.timer && clearTimeout(state.timer);
+    revealText && state.tween && state.tween.setPaused && state.tween.setPaused(!0);
+    (revealText || state.removeFromActiveTweens) && -1 != activeTweens.indexOf(state.tween) && activeTweens.remove(state.tween);
+    state.onSpeedUpClick && $(window).off("click", state.onSpeedUpClick);
+    state.soundLoop && Sound.stopSound(state.soundLoop);
+    if (revealText) {
+      target.find("span").css({ opacity: 1 });
+      target.parent()[0] && target.parent().scrollTop(target.parent()[0].scrollHeight)
+    }
+    target.removeData("typewriteState");
+    state.callback && state.callback()
+  };
   GameManager.addTickListener(function(delta) { if (0 != activeTweens.length) { if (isNaN(speedFactor) || 0 === speedFactor) speedFactor = 1;
       delta *= speedFactor; if (0 !== delta)
         for (var i = 0; i < activeTweens.length; i++) activeTweens[i].tick(delta, !1) } }, !1);
+  $.fn.finishTypewrite = function() {
+    return this.each(function() {
+      var target = $(this),
+        state = target.data("typewriteState");
+      finishTypewriteState(target, state, !0)
+    })
+  };
   /* options: { delay, speedUpOnClick, callback, animateScroll, scrollPadding,
    * scrollPollIntervalInChars, wait, soundLoop, volume, type }.
    * type === "return-tween": trả tween cho caller tự quản (không tự đẩy vào
@@ -96,7 +118,8 @@
     });
     // Build chuỗi tween: mỗi ký tự = wait(delay × tmpD) + call(reveal).
     // Gặp marker pause: tắt tiếng gõ → wait → bật lại tiếng → reveal.
-    var tween = createjs.Tween.get(target);
+    var tween = createjs.Tween.get(target),
+      typewriteState = { tween: null, timer: null, onSpeedUpClick: onSpeedUpClick, soundLoop: options.soundLoop, callback: settings.callback, finished: !1, removeFromActiveTweens: "return-tween" != options.type };
     options.wait && (tween = tween.wait(options.wait));
     options.soundLoop && (tween = tween.call(function() { Sound.playSoundLoop(options.soundLoop, options.volume) }));
     tmpD = 1;
@@ -106,11 +129,12 @@
           markers[i].type && (tmpD = "slow" == markers[i].value ? 10 : 1);
       tween = tween.wait(settings.delay * tmpD).call(revealFns[i])
     }
-    tween.call(function() { options.soundLoop && Sound.stopSound(options.soundLoop); "return-tween" != options.type && -1 != activeTweens.indexOf(tween) && activeTweens.remove(tween);
-      settings.callback && settings.callback() });
+    typewriteState.tween = tween;
+    target.data("typewriteState", typewriteState);
+    tween.call(function() { finishTypewriteState(target, typewriteState, !1) });
     if ("return-tween" === options.type) return tween;
     // Đợi 1 nhịp delay rồi mới đẩy vào activeTweens + đăng ký click tăng tốc.
-    setTimeout(function() { activeTweens.push(tween); if (settings.speedUpOnClick) $(window).on("click", onSpeedUpClick) }, settings.delay)
+    typewriteState.timer = setTimeout(function() { typewriteState.finished || (activeTweens.push(tween), settings.speedUpOnClick && $(window).on("click", onSpeedUpClick)) }, settings.delay)
   }
 })(jQuery);
 (function() {

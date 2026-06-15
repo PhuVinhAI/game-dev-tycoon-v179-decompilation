@@ -964,8 +964,8 @@ var GameManager = { VERSION: 10 };
   manager.ghg1 = function() { return !1 };
   manager.isSupporter = function() { return !manager.ghg2() };
   manager.ghg2 = function() { return !1 };
-  // Phím tắt: ←/→ cuộn zone; `(192) pause; 1/2/3 tốc độ (cần cheat ghg141 hoặc
-  // debug); 4/5 tốc độ siêu nhanh, R test save/load, S save, L load (chỉ debug ghg6).
+  // Phím tắt chính: ←/→ cuộn zone; `(192) pause; 1/2/3/4 đổi tốc độ game.
+  // Phím debug còn lại: 5 tốc độ 100x, R test save/load, S save, L load.
   manager._initKeyboardShortcuts = function() {
     window.onkeyup = function(event) {
       if (!event.srcElement || "INPUT" !== event.srcElement.nodeName) {
@@ -974,23 +974,22 @@ var GameManager = { VERSION: 10 };
             VisualsManager.scrollToNextZone(-1); break;
           case 39:
             VisualsManager.scrollToNextZone(1) }
-        var isDebug = GameFlags.ghg6,
-          allowSpeedKeys = isDebug || GameManager.company && GameManager.company.flags.ghg141;
+        var isDebug = GameFlags.ghg6;
         switch (event.which) {
           case 192:
-            allowSpeedKeys && GameManager.togglePause(!0);
+            GameManager.togglePause(!0);
             break;
           case 49:
-            allowSpeedKeys && GameManager.setGameSpeed("slow");
+            GameManager.setGameSpeed("slow");
             break;
           case 50:
-            allowSpeedKeys && GameManager.setGameSpeed("normal");
+            GameManager.setGameSpeed("normal");
             break;
           case 51:
-            allowSpeedKeys && GameManager.setGameSpeed("fast");
+            GameManager.setGameSpeed("fast");
             break;
           case 52:
-            isDebug && GameManager.setGameSpeed("super-fast");
+            GameManager.setGameSpeed("super-fast");
             break;
           case 53:
             isDebug && GameManager.setGameSpeed("extra-fast");
@@ -1478,26 +1477,48 @@ var GameManager = { VERSION: 10 };
       manager._timeModifier
   };
   manager.togglePause = function(system) { UI.isModalContentOpen() && system || (manager.isPaused(system) ? manager.resume(system) : manager.pause(system)) };
-  // Tốc độ game: slow 0.5x, normal 1x, fast 2.5x; super/extra (10x/100x) chỉ khi debug ghg6.
+  manager.getGameSpeedName = function() {
+    var modifier = 0 === manager._timeModifier ? manager._oldTimeModifier : manager._timeModifier;
+    if (0.5 === modifier) return "slow";
+    if (1 === modifier) return "normal";
+    if (2.5 === modifier) return "fast";
+    if (10 === modifier) return "super-fast";
+    if (100 === modifier) return "extra-fast";
+    return "custom"
+  };
+  manager.getGameSpeedLabel = function() {
+    var speedName = manager.getGameSpeedName();
+    if ("slow" === speedName) return "0.5x";
+    if ("normal" === speedName) return "1x";
+    if ("fast" === speedName) return "2.5x";
+    if ("super-fast" === speedName) return "10x";
+    if ("extra-fast" === speedName) return "100x";
+    return "{0}x".format(manager._timeModifier)
+  };
+  // Tốc độ game: slow 0.5x, normal 1x, fast 2.5x, super 10x; extra 100x giữ cho debug.
   manager.setGameSpeed = function(speedName) { var modifier; if ("slow" === speedName) modifier = 0.5;
     else if ("normal" === speedName) modifier = 1;
     else if ("fast" === speedName) modifier = 2.5;
-    else if ("super-fast" === speedName) { if (!GameFlags.ghg6) return;
-      modifier = 10 } else if ("extra-fast" === speedName) { if (!GameFlags.ghg6) return;
-      modifier = 100 } if (manager.isPaused(!0)) { if (UI.isModalContentOpen()) { manager._oldTimeModifier = modifier; return } manager.resume(!0) } manager._timeModifier = modifier };
+    else if ("super-fast" === speedName) modifier = 10;
+    else if ("extra-fast" === speedName) { if (!GameFlags.ghg6) return;
+      modifier = 100 } if (manager.isPaused(!0)) { if (UI.isModalContentOpen()) { manager._oldTimeModifier = modifier;
+        UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator(); return } manager.resume(!0) } manager._timeModifier = modifier;
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator() };
   // Pause: system (modal/hệ thống) hay player (người chơi bấm); showOverlay = hiện chữ "paused".
   manager.pause = function(system, showOverlay) {
     system && showOverlay && ($(document).find("#gamePausedOverlay").css("top",
       CanvasManager.backgroundCanvas.height / 2 - 150), $(document).find("#gamePausedOverlay").css("opacity", 0).show().transit({ opacity: 1 }));
     system ? manager.systemPause = !0 : manager.playerPause = !0;
-    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0)
+    0 < manager._timeModifier && (manager._oldTimeModifier = manager._timeModifier, manager._timeModifier = 0);
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator()
   };
   // Resume: chỉ chạy lại thời gian khi không còn modal + cả 2 loại pause đều tắt.
   manager.resume = function(system, hideOverlay) {
     var panelOpen = UI.isPanelOpen();
     !manager.playerPause && system && hideOverlay && !panelOpen && $(document).find("#gamePausedOverlay").transit({ opacity: 0 }, function() { $("#gamePausedOverlay").hide() });
     system && !panelOpen ? manager.systemPause = !1 : manager.playerPause = !1;
-    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier)
+    UI.isModalContentOpen() || manager.systemPause || manager.playerPause || (manager._timeModifier = manager._oldTimeModifier);
+    UI.updateGameSpeedIndicator && UI.updateGameSpeedIndicator()
   };
   // Save vào slot hiện tại của company, kèm overlay "game saved" mờ dần.
   manager.saveActualGame = function() { manager.company && ($("#gameSavedOverlay").css("top", CanvasManager.backgroundCanvas.height / 2 - 50), $("#gameSavedOverlay").css("opacity", 0).show().transit({ opacity: 1 }), manager.save(manager.company.slot, function() { $("#gameSavedOverlay").transit({ opacity: 0 }, 600, function() { $("#gameSavedOverlay").hide() }) })) };
@@ -12678,6 +12699,7 @@ var UI = {};
       var dateText = "Y{0} M{1} W{2}".localize("date display").format(currentDate.year, currentDate.month, currentDate.week);
       dateElement || (dateElement = $("#date"));
       dateElement && dateElement.text(dateText);
+      UI.updateGameSpeedIndicator();
       weekProgressElement || (weekProgressElement = $("#weekProgression"));
       // 4 chấm tiến độ trong tuần: sáng dần theo phần lẻ của currentWeek
       if (weekProgressElement) { var weekFraction = GameManager.company.currentWeek % 4 + 1;
@@ -12693,7 +12715,17 @@ var UI = {};
         trendContainer.text(trendContainer.trend.label).addClass("statusBar").show() : trendContainer.removeClass("statusBar").hide()) : trendContainer.hide()
     }
   };
-  var trendContainer, cashLogTweens = [];
+  UI.updateGameSpeedIndicator = function() {
+    (!speedIndicatorElement || 0 === speedIndicatorElement.length) && (speedIndicatorElement = $("#speedIndicator"));
+    if (!speedIndicatorElement || 0 === speedIndicatorElement.length) return;
+    var paused = GameManager.isGamePaused && GameManager.isGamePaused(),
+      speedName = GameManager.getGameSpeedName ? GameManager.getGameSpeedName() : "normal",
+      label = GameManager.getGameSpeedLabel ? GameManager.getGameSpeedLabel() : "";
+    speedIndicatorElement.removeClass("paused slow normal fast super-fast extra-fast custom").addClass(paused ? "paused" : speedName);
+    speedIndicatorElement.find(".gameSpeedValue").text(paused ? "0x" : label)
+  };
+  var trendContainer, cashLogTweens = [],
+    speedIndicatorElement;
   // Mỗi tick: đồng bộ opacity do Tween điều khiển vào CSS thật của phần tử
   (function() { GameManager.addTickListener(function() { if (0 != cashLogTweens.length)
         for (var i = 0; i < cashLogTweens.length; i++) { var target = cashLogTweens[i]._target;
@@ -13677,8 +13709,9 @@ var UI = {};
       notification.image ? (content.find(".notificationImage").attr("src", notification.image), content.find(".notificationImageContainer").show()) : content.find(".notificationImageContainer").hide();
       // tmpP: (1) bề rộng text đo được → (2) cỡ chữ đã scale về tối đa 22pt
       // (lặp lại cặp nghĩa này cho từng nút option).
-      var buttons = content.find(".notificationButton").css({ opacity: 0 }).text(notification.buttonText),
-        visibleButtons = [buttons[0]];
+      var buttons = content.find(".notificationButton").hide().css({ opacity: 0 }).text(notification.buttonText),
+        visibleButtons = [buttons[0]],
+        skipButton = content.find(".notificationSkipButton").show();
       if (notification.options) {
         var maxButtonWidth = 290,
           tmpP = measureButtonWidth(notification.options[0]),
@@ -13704,18 +13737,28 @@ var UI = {};
       // option (0/1, không khớp class nào thì mặc định 2), rồi nối chuỗi:
       // còn notification active → đóng và mở tiếp; hết → đóng + gọi onDone.
       var onButtonClick = function(event) { Sound.click();
-        GameManager.removeFromActiveNotifications(notification); var optionIndex;
-        notification.sourceId && (optionIndex = $(event.srcElement).hasClass("notificationOption1") ? 0 : $(event.srcElement).hasClass("notificationOption2") ? 1 : 2);
-        General.notificationShown(notification, optionIndex);
-        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : onDone ? UI.closeModal(function() { onDone && onDone() }) : UI.closeModal()) };
-      content.find(".notificationText").text(tmpL).typewrite({
+          GameManager.removeFromActiveNotifications(notification); var optionIndex;
+          notification.sourceId && (optionIndex = $(event.srcElement).hasClass("notificationOption1") ? 0 : $(event.srcElement).hasClass("notificationOption2") ? 1 : 2);
+          General.notificationShown(notification, optionIndex);
+        GameManager.company && (0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : onDone ? UI.closeModal(function() { onDone && onDone() }) : UI.closeModal()) },
+        buttonsShown = !1,
+        showButtons = function() {
+          if (buttonsShown) return;
+          buttonsShown = !0;
+          skipButton.hide();
+          "{noButton}" === notification.buttonText || $(visibleButtons).show().transition({ opacity: 1 }, "fast").clickExclOnce(function(event) { onButtonClick(event) })
+        },
+        notificationText = content.find(".notificationText");
+      skipButton.clickExclOnce(function() { Sound.click();
+        notificationText.finishTypewrite() });
+      notificationText.text(tmpL).typewrite({
         delay: 20,
         extra_char: "",
         replace_br: !0,
         speedUpOnClick: !0,
         soundLoop: "notificationTyping",
         volume: 0.12,
-        callback: function() { $(visibleButtons).transition({ opacity: 1 }, "fast").clickExclOnce(function(event) { onButtonClick(event) }) }
+        callback: showButtons
       });
       UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
       "{noButton}" === notification.buttonText && buttons.hide();
@@ -13735,11 +13778,22 @@ var UI = {};
     for (var platform, tmpG = 0; tmpG < Platforms.allPlatforms.length; tmpG++)
       if (Platforms.allPlatforms[tmpG].id === notification.text) { platform = Platforms.allPlatforms[tmpG]; break } tmpG = "Today the new game platform {0} by {1} has been released.".localize().format(platform.name, platform.company);
     content.find(".platformRelaseNewsImage").attr("src", Platforms.getPlatformImage(platform, GameManager.company.currentWeek));
-    var okButton = content.find(".platformReleaseOkButton").css({ opacity: 0 }).text(notification.buttonText),
+    var okButton = content.find(".platformReleaseOkButton").hide().css({ opacity: 0 }).text(notification.buttonText),
+      skipButton = content.find(".platformReleaseSkipButton").show(),
       onOkClick = function() { Sound.click();
         GameManager.removeFromActiveNotifications(notification);
-        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : UI.closeModal(function() { onDone && onDone() }) };
-    content.find(".notificationText").text(tmpG).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: function() { okButton.transition({ opacity: 1 }, "fast").clickExclOnce(onOkClick) } });
+        0 < GameManager.company.activeNotifications.length ? UI.closeModal(function() { UI._showNotification(GameManager.company.activeNotifications[0], onDone) }) : UI.closeModal(function() { onDone && onDone() }) },
+      okButtonShown = !1,
+      showOkButton = function() {
+        if (okButtonShown) return;
+        okButtonShown = !0;
+        skipButton.hide();
+        okButton.show().transition({ opacity: 1 }, "fast").clickExclOnce(onOkClick)
+      },
+      newsText = content.find(".notificationText");
+    skipButton.clickExclOnce(function() { Sound.click();
+      newsText.finishTypewrite() });
+    newsText.text(tmpG).typewrite({ delay: 20, extra_char: "", replace_br: !0, speedUpOnClick: !0, soundLoop: "notificationTyping", volume: 0.12, callback: showOkButton });
     UI.IS_SEGOE_UI_INSTALLED || content.find(".notificationText").addClass("fallback");
     container.append(content);
     UI.showModalContent("#platformReleaseNewsContent", { disableCheckForNotifications: !0, close: !1 })
@@ -17745,9 +17799,8 @@ var UI = {};
 
 /**
  * Context menu (chuột phải lên nhân vật/đồ vật) — dựng menu động từ danh sách
- * item { label, icon?, action }, hiện cạnh vị trí click (kẹp trong màn hình),
- * animate từng item theo kiểu xếp tầng. Icon SVG nội bộ được inline hóa
- * để CSS tô màu được.
+ * item { label, icon?, action }, hiện cạnh vị trí click (kẹp trong màn hình).
+ * Icon SVG nội bộ được inline hóa để CSS tô màu được.
  */
 (function() {
   var openMenu;
@@ -17766,7 +17819,7 @@ var UI = {};
       top = top.clamp(0, body.height() - menuHeight);
       menu.css({ position: "absolute", left: left, top: top });
       menu.show();
-      animateMenuItems(menu, !0) } };
+      showMenuItems(menu) } };
   // Clone template cho từng item, gắn icon + action (click nào cũng đóng menu trước)
   var buildMenuItems = function(menu, items) {
       for (var template = $("#contextMenuItemTemplate"), i = 0; i < items.length; i++) {
@@ -17795,17 +17848,14 @@ var UI = {};
         imgElement.replaceWith(svg)
       }, "xml")
     },
-    // Animate các item hiện/ẩn lần lượt (ẩn thì đảo thứ tự); xong gọi onDone
-    animateMenuItems = function(menu, isShowing, onDone) { var children = $.makeArray(menu.children());
-      isShowing || children.reverse(); for (var i = 0; i < children.length; i++)(function(child) { menu.delay(100).queue(function() { isShowing ? child.removeClass("hideState").addClass("showState") : child.removeClass("showState").addClass("hideState");
-          $(this).dequeue() }) })($(children[i]));
-      onDone && menu.delay(600).queue(function() { onDone();
-        $(this).dequeue() });
-      isShowing && (openMenu = menu) };
+    showMenuItems = function(menu) {
+      menu.children().removeClass("hideState").addClass("showState");
+      openMenu = menu
+    };
   UI.closeContextMenu = function(menu,
     unused) { menu || (menu = openMenu);
     openMenu === menu && (openMenu = null);
-    menu && animateMenuItems(menu, !1, function() { menu.remove() }) }
+    menu && menu.remove() }
 })();
 
 /* ============================================================
@@ -17840,9 +17890,31 @@ var UI = {};
   // delta × speedFactor — tween KHÔNG nằm trong hệ tick mặc định createjs.
   var activeTweens = [],
     speedFactor;
+  var finishTypewriteState = function(target, state, revealText) {
+    if (!state || state.finished) return;
+    state.finished = !0;
+    state.timer && clearTimeout(state.timer);
+    revealText && state.tween && state.tween.setPaused && state.tween.setPaused(!0);
+    (revealText || state.removeFromActiveTweens) && -1 != activeTweens.indexOf(state.tween) && activeTweens.remove(state.tween);
+    state.onSpeedUpClick && $(window).off("click", state.onSpeedUpClick);
+    state.soundLoop && Sound.stopSound(state.soundLoop);
+    if (revealText) {
+      target.find("span").css({ opacity: 1 });
+      target.parent()[0] && target.parent().scrollTop(target.parent()[0].scrollHeight)
+    }
+    target.removeData("typewriteState");
+    state.callback && state.callback()
+  };
   GameManager.addTickListener(function(delta) { if (0 != activeTweens.length) { if (isNaN(speedFactor) || 0 === speedFactor) speedFactor = 1;
       delta *= speedFactor; if (0 !== delta)
         for (var i = 0; i < activeTweens.length; i++) activeTweens[i].tick(delta, !1) } }, !1);
+  $.fn.finishTypewrite = function() {
+    return this.each(function() {
+      var target = $(this),
+        state = target.data("typewriteState");
+      finishTypewriteState(target, state, !0)
+    })
+  };
   /* options: { delay, speedUpOnClick, callback, animateScroll, scrollPadding,
    * scrollPollIntervalInChars, wait, soundLoop, volume, type }.
    * type === "return-tween": trả tween cho caller tự quản (không tự đẩy vào
@@ -17906,7 +17978,8 @@ var UI = {};
     });
     // Build chuỗi tween: mỗi ký tự = wait(delay × tmpD) + call(reveal).
     // Gặp marker pause: tắt tiếng gõ → wait → bật lại tiếng → reveal.
-    var tween = createjs.Tween.get(target);
+    var tween = createjs.Tween.get(target),
+      typewriteState = { tween: null, timer: null, onSpeedUpClick: onSpeedUpClick, soundLoop: options.soundLoop, callback: settings.callback, finished: !1, removeFromActiveTweens: "return-tween" != options.type };
     options.wait && (tween = tween.wait(options.wait));
     options.soundLoop && (tween = tween.call(function() { Sound.playSoundLoop(options.soundLoop, options.volume) }));
     tmpD = 1;
@@ -17916,11 +17989,12 @@ var UI = {};
           markers[i].type && (tmpD = "slow" == markers[i].value ? 10 : 1);
       tween = tween.wait(settings.delay * tmpD).call(revealFns[i])
     }
-    tween.call(function() { options.soundLoop && Sound.stopSound(options.soundLoop); "return-tween" != options.type && -1 != activeTweens.indexOf(tween) && activeTweens.remove(tween);
-      settings.callback && settings.callback() });
+    typewriteState.tween = tween;
+    target.data("typewriteState", typewriteState);
+    tween.call(function() { finishTypewriteState(target, typewriteState, !1) });
     if ("return-tween" === options.type) return tween;
     // Đợi 1 nhịp delay rồi mới đẩy vào activeTweens + đăng ký click tăng tốc.
-    setTimeout(function() { activeTweens.push(tween); if (settings.speedUpOnClick) $(window).on("click", onSpeedUpClick) }, settings.delay)
+    typewriteState.timer = setTimeout(function() { typewriteState.finished || (activeTweens.push(tween), settings.speedUpOnClick && $(window).on("click", onSpeedUpClick)) }, settings.delay)
   }
 })(jQuery);
 (function() {

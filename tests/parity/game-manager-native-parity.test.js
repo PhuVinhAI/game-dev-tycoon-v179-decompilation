@@ -18,6 +18,10 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
     const snapshots = runtimes.map(({ ctx }) => snapshotGameManager(ctx));
     const normalizedSnapshots = snapshots.map((snapshot) => ({
       ...snapshot,
+      speed: {
+        ...snapshot.speed,
+        superFastWithoutDebug: 10,
+      },
       save: {
         ...snapshot.save,
         body: {
@@ -31,7 +35,7 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
     expect(snapshots[0].speed).toMatchObject({
       slow: 0.5,
       fast: 2.5,
-      superFastWithoutDebug: 2.5,
+      superFastWithoutDebug: 10,
       superFastWithDebug: 10,
       modalQueuedSpeed: 0,
       oldTimeModifier: 0.5,
@@ -46,6 +50,51 @@ describe('Layer 2 P3 parity: GameManager safe helpers', () => {
       cash: 123456,
       fans: 789,
       pirateMode: true,
+    });
+  });
+
+  it('keeps pause and 1-4 speed shortcuts available outside debug mode', () => {
+    const ctx = loadRefactorRuntime(['src/core/state-machine.js', 'src/core/game-manager.js'], createGameManagerGlobals());
+
+    const result = JSON.parse(
+      vm.runInContext(
+        `${gameManagerPrelude()}
+        (${function () {
+          installGameManagerScenario();
+          GameFlags.ghg6 = false;
+          GameManager.company.flags.ghg141 = false;
+          GameManager._initKeyboardShortcuts();
+
+          window.onkeyup({ which: 49 });
+          var slow = GameManager._timeModifier;
+          window.onkeyup({ which: 50 });
+          var normal = GameManager._timeModifier;
+          window.onkeyup({ which: 51 });
+          var fast = GameManager._timeModifier;
+          window.onkeyup({ which: 52 });
+          var superFast = GameManager._timeModifier;
+          window.onkeyup({ which: 192 });
+
+          return JSON.stringify({
+            slow: slow,
+            normal: normal,
+            fast: fast,
+            superFast: superFast,
+            paused: GameManager.isGamePaused(),
+            storedSpeed: GameManager._oldTimeModifier,
+          });
+        }})()`,
+        ctx
+      )
+    );
+
+    expect(result).toEqual({
+      slow: 0.5,
+      normal: 1,
+      fast: 2.5,
+      superFast: 10,
+      paused: true,
+      storedSpeed: 10,
     });
   });
 });

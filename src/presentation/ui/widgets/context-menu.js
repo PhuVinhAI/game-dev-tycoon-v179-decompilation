@@ -1,8 +1,7 @@
 /**
  * Context menu (chuột phải lên nhân vật/đồ vật) — dựng menu động từ danh sách
- * item { label, icon?, action }, hiện cạnh vị trí click (kẹp trong màn hình),
- * animate từng item theo kiểu xếp tầng. Icon SVG nội bộ được inline hóa
- * để CSS tô màu được.
+ * item { label, icon?, action }, hiện cạnh vị trí click (kẹp trong màn hình).
+ * Icon SVG nội bộ được inline hóa để CSS tô màu được.
  */
 (function() {
   var openMenu;
@@ -21,7 +20,7 @@
       top = top.clamp(0, body.height() - menuHeight);
       menu.css({ position: "absolute", left: left, top: top });
       menu.show();
-      animateMenuItems(menu, !0) } };
+      showMenuItems(menu) } };
   // Clone template cho từng item, gắn icon + action (click nào cũng đóng menu trước)
   var buildMenuItems = function(menu, items) {
       for (var template = $("#contextMenuItemTemplate"), i = 0; i < items.length; i++) {
@@ -50,15 +49,12 @@
         imgElement.replaceWith(svg)
       }, "xml")
     },
-    // Animate các item hiện/ẩn lần lượt (ẩn thì đảo thứ tự); xong gọi onDone
-    animateMenuItems = function(menu, isShowing, onDone) { var children = $.makeArray(menu.children());
-      isShowing || children.reverse(); for (var i = 0; i < children.length; i++)(function(child) { menu.delay(100).queue(function() { isShowing ? child.removeClass("hideState").addClass("showState") : child.removeClass("showState").addClass("hideState");
-          $(this).dequeue() }) })($(children[i]));
-      onDone && menu.delay(600).queue(function() { onDone();
-        $(this).dequeue() });
-      isShowing && (openMenu = menu) };
+    showMenuItems = function(menu) {
+      menu.children().removeClass("hideState").addClass("showState");
+      openMenu = menu
+    };
   UI.closeContextMenu = function(menu,
     unused) { menu || (menu = openMenu);
     openMenu === menu && (openMenu = null);
-    menu && animateMenuItems(menu, !1, function() { menu.remove() }) }
+    menu && menu.remove() }
 })();
