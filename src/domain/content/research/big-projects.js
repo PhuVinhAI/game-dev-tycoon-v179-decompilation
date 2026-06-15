@@ -75,7 +75,7 @@
   };
   research.ThreeDGraphicsV6Project = {
     id: "3D Graphics V6 Project",
-    name: "3D Graphics V6".localize(),
+    name: "DirectX 11 Tessellation".localize(),
     pointsCost: 1200,
     canResearch: function(company) { return !company.flags.graphicsV6 && 3 < LevelCalculator.getEnginePartLevel(company, "3D Graphics V5") },
     iconUri: "./images/projectIcons/superb/graphics-v6.png",
@@ -95,7 +95,7 @@
   };
   research.ThreeDGraphicsV7PRoject = {
     id: "3D Graphics V7 Project",
-    name: "3D Graphics V7".localize(),
+    name: "Deferred Rendering Pipeline".localize(),
     pointsCost: 1600,
     canResearch: function(company) { return !company.flags.graphicsV7 && 3 < LevelCalculator.getEnginePartLevel(company, "3D Graphics V6") },
     iconUri: "./images/projectIcons/superb/graphics-v7.png",

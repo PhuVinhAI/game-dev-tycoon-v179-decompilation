@@ -6049,7 +6049,7 @@ var LOGWEEKSALES = !1,
   // Thời lượng 1 work item (ms logic): prep/bugfix cố định, giai đoạn dev theo %
   // slider, feature theo Research.getDuration — nhân hệ số cỡ game + đa nền tảng.
   // QUIRK gốc: biến duration ban đầu giữ mission/feature rồi mới thành số.
-  General.getDuration = function(game, workItem) { var duration = 0; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) };
+  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor };
   General.getGameSizeDurationFactor =
     function(gameSize) { return "small" === gameSize ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === gameSize ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === gameSize ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === gameSize ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
   // Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
@@ -6064,6 +6064,29 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
+  General.hasEnginePart = function(game, partId) { return game.engine && game.engine.parts.some(function(part) { return partId === part.id }) };
+  General.getRaytracingCostFactor = function(game, featureId) {
+    if (!game.engine) return 1;
+    var isRT = "DirectXRaytracing" === featureId || "PathTracing" === featureId || "DirectXNeuralRendering" === featureId;
+    if (!isRT) return 1;
+    var factor = 1;
+    if (General.hasEnginePart(game, "DLSS2")) factor *= 0.8;
+    if (General.hasEnginePart(game, "FSR")) factor *= 0.85;
+    if (General.hasEnginePart(game, "IntelXeSS")) factor *= 0.85;
+    if (General.hasEnginePart(game, "ShaderExecutionReordering")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS3FrameGeneration")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration")) factor *= 0.85;
+    if (General.hasEnginePart(game, "CooperativeVectors") && General.hasEnginePart(game, "DirectXNeuralRendering")) factor *= 0.9;
+    return factor
+  };
+  General.getDirectStorageBenefitFactor = function(game, featureId) {
+    if (!game.engine || !General.hasEnginePart(game, "DirectStorage")) return 1;
+    var isStreamingFeature = "DirectStorage" === featureId || "SamplerFeedbackStreaming" === featureId || "UE5WorldPartition" === featureId;
+    if (!isStreamingFeature) return 1;
+    var factor = 0.9;
+    if (General.hasEnginePart(game, "UE5WorldPartition") && "UE5WorldPartition" !== featureId) factor = 0.85;
+    return factor
+  };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
   General.getFeature = function(featureId) {
     return Research.getAllItems().first(function(item) {
@@ -7038,14 +7061,18 @@ var Missions = { BASE_POINTS: 5, BASE_RESEARCH_POINTS: 1.5, BASE_DURATION: 1800,
  *   licencePrize (phí licence), published/platformRetireDate ("năm/tháng/tuần"), developmentCosts,
  *   genreWeightings theo thứ tự GameGenre.getAll(), audienceWeightings[3], techLevel.
  * Ngày khai tử "260/12/4" = không bao giờ khai tử (PC, Switch, XboxSeriesX, PS5…).
+ *
+ * Quy đổi amount: số triệu thiết bị/người chơi thực tế / 5 (vì runtime tính marketSize = 5E6 * amount).
+ * Ví dụ PS2 160M máy → unitsSold: 32, không phải 160.
+ * Nguồn: Nintendo IR, Sony SIE, VGChartz, Newzoo, StatCounter, Omdia, IDC.
  */
 var Platforms = {};
 (function() {
   var PLATFORM_ID_ALIASES = { iPhone: "iOS", iPad: "iOS", Surface: "PC", Ouya: "Android" };
   // Chuẩn hoá trọng số audience: cộng bonus theo bậc (>=0.8 +0.2, >=0.7 +0.1, còn lại +0.05)
-  Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.2 : 0.7 <= weighting ? weighting + 0.1 : weighting + 0.05 };
+  Platforms.getNormalizedAudienceWeighting = function(weighting) { return 0.8 <= weighting ? weighting + 0.20 : 0.7 <= weighting ? weighting + 0.10 : weighting + 0.05 };
   // Chuẩn hoá trọng số genre: ánh xạ bậc 0.6-1 thành 0.9-1.1 (so sánh bằng == từng mốc)
-  Platforms.getNormalizedGenreWeighting = function(weighting) { return 1 == weighting ? 1.1 : 0.9 == weighting ? 1.05 : 0.8 == weighting ? 1 : 0.7 == weighting ? 0.95 : 0.6 == weighting ? 0.9 : 1 };
+  Platforms.getNormalizedGenreWeighting = function(weighting) { return 1 == weighting ? 1.10 : 0.9 == weighting ? 1.05 : 0.8 == weighting ? 1 : 0.7 == weighting ? 0.95 : 0.6 == weighting ? 0.90 : 1 };
   // Trọng số genre đã chuẩn hoá của 1 platform; genre phụ (nếu có) tính 1/3, genre chính 2/3
   Platforms.getNormGenreWeighting = function(genreWeightings, genre, secondGenre) {
     if (void 0 === genreWeightings) return 1;
@@ -7058,46 +7085,38 @@ var Platforms = {};
       id: "PC",
       name: "PC",
       imageDates: ["1/1/1", "4/9/1", "16/3/1", "23/4/5"],
-      startAmount: 0.22,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
           date: "2/1/1",
-          amount: 0.24
+          amount: 1
         },
         {
           date: "4/1/1",
-          amount: 0.41
-        },
-        {
-          date: "4/10/2",
-          amount: 0.48
+          amount: 3
         },
         {
           date: "11/5/2",
-          amount: 1.1
+          amount: 20
         },
         {
           date: "16/12/1",
-          amount: 2.1
+          amount: 60
         },
         {
           date: "20/7/1",
-          amount: 2.4
-        },
-        {
-          date: "22/9/2",
-          amount: 2.6
-        },
-        {
-          date: "23/4/1",
-          amount: 4
+          amount: 100
         },
         {
           date: "26/12/4",
-          amount: 5.7
+          amount: 150
+        },
+        {
+          date: "33/12/4",
+          amount: 187.2
         }
       ],
-      unitsSold: 5.7,
+      unitsSold: 187.2,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "260/12/4",
@@ -7109,22 +7128,22 @@ var Platforms = {};
       id: "C64",
       name: "Commodore 64",
       company: "Commodore",
-      startAmount: 0.28,
+      startAmount: 0.07,
       marketKeyPoints: [
         {
           date: "2/5/1",
-          amount: 0.36
+          amount: 0.35
         },
         {
           date: "3/1/1",
-          amount: 0.38
+          amount: 0.85
         },
         {
           date: "4/1/1",
-          amount: 0.386
+          amount: 1.8
         }
       ],
-      unitsSold: 0.388,
+      unitsSold: 2.5,
       licencePrize: 0,
       published: "1/1/1",
       platformRetireDate: "4/6/2",
@@ -7137,22 +7156,26 @@ var Platforms = {};
       id: "NES",
       name: "NES",
       company: "Nintendo",
-      startAmount: 0.356,
+      startAmount: 0.2,
       marketKeyPoints: [
         {
           date: "2/5/1",
-          amount: 0.41
+          amount: 0.8
         },
         {
           date: "3/1/1",
-          amount: 0.444
+          amount: 2.5
         },
         {
           date: "4/1/1",
-          amount: 0.46
+          amount: 7.5
+        },
+        {
+          date: "5/12/4",
+          amount: 11
         }
       ],
-      unitsSold: 0.42,
+      unitsSold: 12.382,
       licencePrize: 80000,
       published: "2/1/2",
       platformRetireDate: "6/6/2",
@@ -7165,18 +7188,22 @@ var Platforms = {};
       id: "MasterSystem",
       name: "Master System",
       company: "Sega",
-      startAmount: 0.43,
+      startAmount: 0.15,
       marketKeyPoints: [
         {
           date: "4/1/1",
-          amount: 0.456
+          amount: 1
         },
         {
           date: "6/6/2",
-          amount: 0.466
+          amount: 2.4
+        },
+        {
+          date: "9/1/1",
+          amount: 3.5
         }
       ],
-      unitsSold: 0.7,
+      unitsSold: 4.168,
       licencePrize: 80000,
       published: "3/2/3",
       platformRetireDate: "11/3/4",
@@ -7189,8 +7216,26 @@ var Platforms = {};
       id: "GameBoy",
       name: "Game Boy",
       company: "Nintendo",
-      startAmount: 0.8,
-      unitsSold: 1,
+      startAmount: 0.6,
+      marketKeyPoints: [
+        {
+          date: "5/1/1",
+          amount: 3
+        },
+        {
+          date: "8/1/1",
+          amount: 9
+        },
+        {
+          date: "11/1/1",
+          amount: 17
+        },
+        {
+          date: "14/1/1",
+          amount: 23
+        }
+      ],
+      unitsSold: 23.738,
       licencePrize: 50000,
       published: "3/9/2",
       platformRetireDate: "14/4/2",
@@ -7207,8 +7252,22 @@ var Platforms = {};
       id: "GameGear",
       name: "Game Gear",
       company: "Sega",
-      startAmount: 0.6,
-      unitsSold: 0.84,
+      startAmount: 0.12,
+      marketKeyPoints: [
+        {
+          date: "5/1/1",
+          amount: 0.8
+        },
+        {
+          date: "6/6/1",
+          amount: 1.5
+        },
+        {
+          date: "7/6/1",
+          amount: 2
+        }
+      ],
+      unitsSold: 2.124,
       licencePrize: 50000,
       published: "4/2/4",
       platformRetireDate: "8/4/1",
@@ -7221,8 +7280,22 @@ var Platforms = {};
       id: "Genesis",
       name: "Sega Genesis",
       company: "Sega",
-      startAmount: 0.62,
-      unitsSold: 0.65,
+      startAmount: 0.25,
+      marketKeyPoints: [
+        {
+          date: "6/1/1",
+          amount: 1.2
+        },
+        {
+          date: "8/1/1",
+          amount: 4.6
+        },
+        {
+          date: "10/1/1",
+          amount: 6.5
+        }
+      ],
+      unitsSold: 6.812,
       licencePrize: 100000,
       published: "5/2/4",
       platformRetireDate: "10/11/1",
@@ -7235,18 +7308,22 @@ var Platforms = {};
       id: "SNES",
       name: "SNES",
       company: "Nintendo",
-      startAmount: 0.65,
+      startAmount: 0.3,
       marketKeyPoints: [
         {
           date: "6/6/1",
-          amount: 0.7
+          amount: 2.2
         },
         {
-          date: "8/10/1",
-          amount: 0.73
+          date: "8/1/1",
+          amount: 7.2
+        },
+        {
+          date: "9/1/1",
+          amount: 9.3
         }
       ],
-      unitsSold: 0.8,
+      unitsSold: 9.82,
       licencePrize: 50000,
       published: "5/12/4",
       platformRetireDate: "9/8/1",
@@ -7259,8 +7336,22 @@ var Platforms = {};
       id: "PS1",
       name: "PlayStation",
       company: "Sony",
-      startAmount: 0.85,
-      unitsSold: 1.22,
+      startAmount: 0.6,
+      marketKeyPoints: [
+        {
+          date: "8/1/1",
+          amount: 3
+        },
+        {
+          date: "10/1/1",
+          amount: 12
+        },
+        {
+          date: "12/1/1",
+          amount: 19.5
+        }
+      ],
+      unitsSold: 20.48,
       licencePrize: 200000,
       published: "7/7/1",
       platformRetireDate: "12/11/3",
@@ -7273,14 +7364,22 @@ var Platforms = {};
       id: "N64",
       name: "Nintendo 64",
       company: "Nintendo",
-      startAmount: 0.7,
+      startAmount: 0.5,
       marketKeyPoints: [
         {
           date: "9/7/1",
-          amount: 0.85
+          amount: 1.7
+        },
+        {
+          date: "11/1/1",
+          amount: 4.8
+        },
+        {
+          date: "13/1/1",
+          amount: 6.4
         }
       ],
-      unitsSold: 1.25,
+      unitsSold: 6.586,
       licencePrize: 200000,
       published: "9/2/1",
       platformRetireDate: "13/5/4",
@@ -7293,14 +7392,22 @@ var Platforms = {};
       id: "Dreamcast",
       name: "Dreamcast",
       company: "Sega",
-      startAmount: 1.1,
+      startAmount: 0.2,
       marketKeyPoints: [
         {
           date: "11/4/2",
-          amount: 1.2
+          amount: 0.9
+        },
+        {
+          date: "12/8/1",
+          amount: 1.6
+        },
+        {
+          date: "13/8/1",
+          amount: 1.82
         }
       ],
-      unitsSold: 0.9,
+      unitsSold: 1.826,
       licencePrize: 250000,
       published: "10/8/3",
       platformRetireDate: "14/1/4",
@@ -7313,8 +7420,26 @@ var Platforms = {};
       id: "PS2",
       name: "PlayStation 2",
       company: "Sony",
-      startAmount: 1.3,
-      unitsSold: 2.4,
+      startAmount: 1.2,
+      marketKeyPoints: [
+        {
+          date: "12/6/1",
+          amount: 6
+        },
+        {
+          date: "14/1/1",
+          amount: 18
+        },
+        {
+          date: "16/1/1",
+          amount: 28
+        },
+        {
+          date: "18/1/1",
+          amount: 31.5
+        }
+      ],
+      unitsSold: 32,
       licencePrize: 350000,
       published: "11/5/2",
       platformRetireDate: "18/6/3",
@@ -7327,18 +7452,22 @@ var Platforms = {};
       id: "Xbox",
       name: "Xbox",
       company: "Microsoft",
-      startAmount: 1.35,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
           date: "12/10/1",
-          amount: 1.6
+          amount: 1.4
         },
         {
           date: "14/4/1",
-          amount: 1.7
+          amount: 3.4
+        },
+        {
+          date: "16/6/1",
+          amount: 4.8
         }
       ],
-      unitsSold: 2.1,
+      unitsSold: 4.93,
       licencePrize: 350000,
       published: "11/12/4",
       platformRetireDate: "17/2/3",
@@ -7351,8 +7480,22 @@ var Platforms = {};
       id: "GameCube",
       name: "GameCube",
       company: "Nintendo",
-      startAmount: 1,
-      unitsSold: 1.7,
+      startAmount: 0.3,
+      marketKeyPoints: [
+        {
+          date: "13/8/1",
+          amount: 1.6
+        },
+        {
+          date: "15/1/1",
+          amount: 3.5
+        },
+        {
+          date: "16/6/1",
+          amount: 4.2
+        }
+      ],
+      unitsSold: 4.348,
       licencePrize: 450000,
       published: "12/12/1",
       platformRetireDate: "17/2/3",
@@ -7365,14 +7508,26 @@ var Platforms = {};
       id: "NDS",
       name: "Nintendo DS",
       company: "Nintendo",
-      startAmount: 1.5,
+      startAmount: 0.8,
       marketKeyPoints: [
         {
-          date: "20/2/4",
-          amount: 3.8
+          date: "15/1/1",
+          amount: 4
+        },
+        {
+          date: "17/1/1",
+          amount: 14
+        },
+        {
+          date: "19/1/1",
+          amount: 25
+        },
+        {
+          date: "20/1/1",
+          amount: 30
         }
       ],
-      unitsSold: 3.8,
+      unitsSold: 30.804,
       licencePrize: 350000,
       published: "13/8/4",
       platformRetireDate: "20/2/4",
@@ -7385,14 +7540,26 @@ var Platforms = {};
       id: "PSP",
       name: "PSP",
       company: "Sony",
-      startAmount: 1.44,
+      startAmount: 0.6,
       marketKeyPoints: [
         {
-          date: "21/1/1",
-          amount: 3.1
+          date: "15/6/1",
+          amount: 3
+        },
+        {
+          date: "17/1/1",
+          amount: 8
+        },
+        {
+          date: "19/1/1",
+          amount: 13.5
+        },
+        {
+          date: "20/8/1",
+          amount: 15
         }
       ],
-      unitsSold: 3.1,
+      unitsSold: 15.28,
       licencePrize: 350000,
       published: "14/3/4",
       platformRetireDate: "21/1/1",
@@ -7405,8 +7572,26 @@ var Platforms = {};
       id: "Xbox360",
       name: "Xbox 360",
       company: "Microsoft",
-      startAmount: 2.4,
-      unitsSold: 3.7,
+      startAmount: 0.9,
+      marketKeyPoints: [
+        {
+          date: "18/1/1",
+          amount: 4
+        },
+        {
+          date: "20/1/1",
+          amount: 10
+        },
+        {
+          date: "22/1/1",
+          amount: 15.5
+        },
+        {
+          date: "24/1/1",
+          amount: 17
+        }
+      ],
+      unitsSold: 17.146,
       licencePrize: 500000,
       published: "16/8/4",
       platformRetireDate: "24/2/3",
@@ -7419,8 +7604,26 @@ var Platforms = {};
       id: "Wii",
       name: "Wii",
       company: "Nintendo",
-      startAmount: 2,
-      unitsSold: 2.8,
+      startAmount: 1,
+      marketKeyPoints: [
+        {
+          date: "18/1/1",
+          amount: 6
+        },
+        {
+          date: "19/6/1",
+          amount: 14
+        },
+        {
+          date: "20/12/1",
+          amount: 19
+        },
+        {
+          date: "21/6/1",
+          amount: 20.326
+        }
+      ],
+      unitsSold: 20.326,
       licencePrize: 500000,
       published: "17/4/4",
       platformRetireDate: "21/6/3",
@@ -7433,8 +7636,26 @@ var Platforms = {};
       id: "PS3",
       name: "PlayStation 3",
       company: "Sony",
-      startAmount: 2.5,
-      unitsSold: 3.7,
+      startAmount: 0.8,
+      marketKeyPoints: [
+        {
+          date: "19/1/1",
+          amount: 3.5
+        },
+        {
+          date: "21/1/1",
+          amount: 10
+        },
+        {
+          date: "23/1/1",
+          amount: 16
+        },
+        {
+          date: "24/6/1",
+          amount: 17.3
+        }
+      ],
+      unitsSold: 17.48,
       licencePrize: 500000,
       published: "17/12/4",
       platformRetireDate: "24/9/3",
@@ -7448,22 +7669,26 @@ var Platforms = {};
       name: "iOS",
       company: "Apple",
       iconUri: "",
-      startAmount: 2.3,
+      startAmount: 0.3,
       marketKeyPoints: [
         {
           date: "19/7/4",
-          amount: 3.1
+          amount: 10
+        },
+        {
+          date: "22/10/4",
+          amount: 50
         },
         {
           date: "26/12/4",
-          amount: 5.7
+          amount: 100
         },
         {
-          date: "32/12/4",
-          amount: 6.8
+          date: "33/12/4",
+          amount: 175.5
         }
       ],
-      unitsSold: 6.8,
+      unitsSold: 175.5,
       licencePrize: 500000,
       published: "18/9/1",
       platformRetireDate: "260/12/4",
@@ -7477,22 +7702,26 @@ var Platforms = {};
       name: "Android",
       company: "Google",
       iconUri: "",
-      startAmount: 1.8,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
+          date: "20/12/4",
+          amount: 10
+        },
+        {
           date: "22/10/4",
-          amount: 3.4
+          amount: 100
         },
         {
           date: "26/12/4",
-          amount: 5.9
+          amount: 260
         },
         {
-          date: "32/12/4",
-          amount: 7.2
+          date: "33/12/4",
+          amount: 422.16
         }
       ],
-      unitsSold: 7.2,
+      unitsSold: 422.16,
       licencePrize: 350000,
       published: "19/1/1",
       platformRetireDate: "260/12/4",
@@ -7505,14 +7734,22 @@ var Platforms = {};
       id: "WiiU",
       name: "Wii U",
       company: "Nintendo",
-      startAmount: 3,
+      startAmount: 0.4,
       marketKeyPoints: [
         {
-          date: "29/12/4",
-          amount: 5
+          date: "22/1/1",
+          amount: 1.2
+        },
+        {
+          date: "24/1/1",
+          amount: 2.2
+        },
+        {
+          date: "26/1/1",
+          amount: 2.7
         }
       ],
-      unitsSold: 5,
+      unitsSold: 2.712,
       licencePrize: 1000000,
       published: "20/12/4",
       platformRetireDate: "26/5/2",
@@ -7525,18 +7762,26 @@ var Platforms = {};
       id: "XboxOne",
       name: "Xbox One",
       company: "Microsoft",
-      startAmount: 3.6,
+      startAmount: 1,
       marketKeyPoints: [
         {
-          date: "23/9/1",
-          amount: 4.1
+          date: "24/9/1",
+          amount: 3
         },
         {
-          date: "28/12/4",
-          amount: 5.5
+          date: "26/1/1",
+          amount: 7
+        },
+        {
+          date: "28/1/1",
+          amount: 10.5
+        },
+        {
+          date: "29/12/4",
+          amount: 11.592
         }
       ],
-      unitsSold: 5.5,
+      unitsSold: 11.592,
       licencePrize: 1000000,
       published: "23/8/4",
       platformRetireDate: "29/12/4",
@@ -7549,14 +7794,26 @@ var Platforms = {};
       id: "PS4",
       name: "PlayStation 4",
       company: "Sony",
-      startAmount: 3.7,
+      startAmount: 1.4,
       marketKeyPoints: [
         {
-          date: "28/4/4",
-          amount: 6
+          date: "24/9/1",
+          amount: 5
+        },
+        {
+          date: "26/1/1",
+          amount: 13
+        },
+        {
+          date: "28/1/1",
+          amount: 20
+        },
+        {
+          date: "29/4/4",
+          amount: 23.44
         }
       ],
-      unitsSold: 6,
+      unitsSold: 23.44,
       licencePrize: 1000000,
       published: "23/10/4",
       platformRetireDate: "29/4/4",
@@ -7570,22 +7827,22 @@ var Platforms = {};
       name: "VR",
       company: "Oculus VR",
       iconUri: "",
-      startAmount: 0.55,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
           date: "27/10/4",
-          amount: 1.4
+          amount: 1
         },
         {
           date: "30/10/2",
-          amount: 2.4
+          amount: 4
         },
         {
-          date: "32/12/4",
-          amount: 3.2
+          date: "33/12/4",
+          amount: 7
         }
       ],
-      unitsSold: 3.2,
+      unitsSold: 7,
       licencePrize: 750000,
       published: "25/9/2",
       platformRetireDate: "260/12/4",
@@ -7598,18 +7855,30 @@ var Platforms = {};
       id: "Switch",
       name: "Nintendo Switch",
       company: "Nintendo",
-      startAmount: 4.5,
+      startAmount: 1,
       marketKeyPoints: [
         {
-          date: "29/12/4",
-          amount: 6
+          date: "26/6/1",
+          amount: 3
+        },
+        {
+          date: "28/1/1",
+          amount: 10
+        },
+        {
+          date: "30/1/1",
+          amount: 18
         },
         {
           date: "32/6/1",
-          amount: 6.4
+          amount: 28
+        },
+        {
+          date: "33/12/4",
+          amount: 31.184
         }
       ],
-      unitsSold: 6,
+      unitsSold: 31.184,
       licencePrize: 1250000,
       published: "25/3/1",
       platformRetireDate: "34/1/1",
@@ -7622,18 +7891,22 @@ var Platforms = {};
       id: "XboxSeriesX",
       name: "Xbox Series X",
       company: "Microsoft",
-      startAmount: 5.6,
+      startAmount: 0.7,
       marketKeyPoints: [
         {
           date: "28/9/1",
-          amount: 5.8
+          amount: 2.4
         },
         {
           date: "29/12/4",
-          amount: 6.6
+          amount: 4
+        },
+        {
+          date: "33/12/4",
+          amount: 6.934
         }
       ],
-      unitsSold: 6.6,
+      unitsSold: 6.934,
       licencePrize: 1500000,
       published: "27/8/4",
       platformRetireDate: "260/12/4",
@@ -7646,14 +7919,26 @@ var Platforms = {};
       id: "PS5",
       name: "PlayStation 5",
       company: "Sony",
-      startAmount: 5.2,
+      startAmount: 0.9,
       marketKeyPoints: [
         {
+          date: "28/9/1",
+          amount: 4
+        },
+        {
           date: "29/12/4",
-          amount: 6.4
+          amount: 10
+        },
+        {
+          date: "31/12/4",
+          amount: 16.8
+        },
+        {
+          date: "33/12/4",
+          amount: 18.6
         }
       ],
-      unitsSold: 6.4,
+      unitsSold: 18.6,
       licencePrize: 1500000,
       published: "27/10/4",
       platformRetireDate: "260/12/4",
@@ -7667,14 +7952,22 @@ var Platforms = {};
       name: "Steam Deck",
       company: "Valve",
       iconUri: "",
-      startAmount: 1.2,
+      startAmount: 0.1,
       marketKeyPoints: [
         {
-          date: "32/12/4",
-          amount: 2.2
+          date: "30/1/1",
+          amount: 0.32
+        },
+        {
+          date: "31/1/1",
+          amount: 0.6
+        },
+        {
+          date: "33/12/4",
+          amount: 0.8
         }
       ],
-      unitsSold: 2.2,
+      unitsSold: 0.8,
       licencePrize: 650000,
       published: "29/2/4",
       platformRetireDate: "260/12/4",
@@ -7688,14 +7981,18 @@ var Platforms = {};
       name: "Nintendo Switch 2",
       company: "Nintendo",
       iconUri: "",
-      startAmount: 6.2,
+      startAmount: 0.8,
       marketKeyPoints: [
         {
+          date: "32/12/4",
+          amount: 2.8
+        },
+        {
           date: "33/12/4",
-          amount: 7
+          amount: 3.972
         }
       ],
-      unitsSold: 7,
+      unitsSold: 3.972,
       licencePrize: 1800000,
       published: "32/6/1",
       platformRetireDate: "260/12/4",
@@ -19684,14 +19981,13 @@ var Research = {};
   categoryId = "Graphic";
   categoryName = "Graphic".localize();
   groupId = "graphic-type";
-  research.textGraphics = { id: "Text Based", name: "Text based".localize(), devCost: 2E3, v: 1, techLevel: 0, category: categoryId, categoryDisplayName: categoryName, group: groupId };
-  var nameTemplate = "2D Graphics V{0}".localize();
-  research.TwoDGraphicsV1 = { id: "2D Graphics V1", name: nameTemplate.format(1), engineCost: 1E4, devCost: 15E3, v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 1 };
-  research.TwoDGraphicsV2 = { id: "2D Graphics V2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
-  research.TwoDGraphicsV3 = { id: "2D Graphics V3", name: nameTemplate.format(3), v: 6, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.textGraphics = { id: "Text Based", name: "Text Parser".localize(), devCost: 2E3, v: 1, techLevel: 0, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  research.TwoDGraphicsV1 = { id: "2D Graphics V1", name: "Tilemap Renderer".localize(), engineCost: 1E4, devCost: 15E3, v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 1 };
+  research.TwoDGraphicsV2 = { id: "2D Graphics V2", name: "Sprite Animation System".localize(), v: 4, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.TwoDGraphicsV3 = { id: "2D Graphics V3", name: "Parallax Scrolling".localize(), v: 6, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
   research.TwoDGraphicsV4 = {
     id: "2D Graphics V4",
-    name: nameTemplate.format(4),
+    name: "Alpha Blending & Scaling".localize(),
     v: 8,
     canResearch: function(company) {
       return 2 < LevelCalculator.getFeatureLevel(company,
@@ -19704,11 +20000,10 @@ var Research = {};
     techLevel: 3,
     showXPGain: !0
   };
-  research.TwoDGraphicsV5 = { id: "2D Graphics V5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 3, showXPGain: !0 };
-  nameTemplate = "3D Graphics V{0}".localize();
+  research.TwoDGraphicsV5 = { id: "2D Graphics V5", name: "Hardware-Accelerated 2D".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 3, showXPGain: !0 };
   research.ThreeDGraphicsV1 = {
     id: "3D Graphics V1",
-    name: nameTemplate.format(1),
+    name: "Flat-Shaded Polygon Renderer".localize(),
     v: 2,
     canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "2D Graphics V2") },
     category: categoryId,
@@ -19718,10 +20013,10 @@ var Research = {};
     techLevel: 1,
     showXPGain: !0
   };
-  research.ThreeDGraphicsV2 = { id: "3D Graphics V2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
+  research.ThreeDGraphicsV2 = { id: "3D Graphics V2", name: "Texture Mapping".localize(), v: 4, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 2, showXPGain: !0 };
   research.ThreeDGraphicsV3 = {
     id: "3D Graphics V3",
-    name: nameTemplate.format(3),
+    name: "Z-Buffering & Gouraud Shading".localize(),
     v: 6,
     canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V2") },
     category: categoryId,
@@ -19731,10 +20026,10 @@ var Research = {};
     techLevel: 3,
     showXPGain: !0
   };
-  research.ThreeDGraphicsV4 = { id: "3D Graphics V4", name: nameTemplate.format(4), v: 8, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V3") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 4, showXPGain: !0 };
-  research.ThreeDGraphicsV5 = { id: "3D Graphics V5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 5, showXPGain: !0 };
-  research.ThreeDGraphicsV6 = { id: "3D Graphics V6", name: nameTemplate.format(6), v: 12, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 6, showXPGain: !0 };
-  research.ThreeDGraphicsV7 = { id: "3D Graphics V7", name: nameTemplate.format(7), v: 14, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 7, showXPGain: !0 };
+  research.ThreeDGraphicsV4 = { id: "3D Graphics V4", name: "Programmable Shaders".localize(), v: 8, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V3") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 4, showXPGain: !0 };
+  research.ThreeDGraphicsV5 = { id: "3D Graphics V5", name: "Physically Based Rendering (PBR)".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 5, showXPGain: !0 };
+  research.ThreeDGraphicsV6 = { id: "3D Graphics V6", name: "DirectX 11 Tessellation".localize(), v: 12, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 6, showXPGain: !0 };
+  research.ThreeDGraphicsV7 = { id: "3D Graphics V7", name: "Deferred Rendering Pipeline".localize(), v: 14, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0, techLevel: 7, showXPGain: !0 };
   research.stereoScopic3D = {
     id: "Stereoscopic 3D",
     name: "Advanced Stereoscopic 3D".localize(),
@@ -19746,17 +20041,31 @@ var Research = {};
     categoryDisplayName: categoryName,
     consolePart: !0
   };
+  research.VariableRateShading = { id: "VariableRateShading", name: "Variable Rate Shading (VRS)".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 5, showXPGain: !0 };
+  research.MeshShaders = { id: "MeshShaders", name: "Mesh Shaders".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 5, showXPGain: !0 };
+  research.DirectXRaytracing = { id: "DirectXRaytracing", name: "DirectX Raytracing (DXR)".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0 };
+  research.DLSS2 = { id: "DLSS2", name: "NVIDIA DLSS 2 Super Resolution".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 6, showXPGain: !0 };
+  research.FSR = { id: "FSR", name: "AMD FidelityFX Super Resolution (FSR)".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") || 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 5, showXPGain: !0 };
+  research.IntelXeSS = { id: "IntelXeSS", name: "Intel XeSS".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 6, showXPGain: !0 };
+  research.UE5Nanite = { id: "UE5Nanite", name: "Unreal Engine 5 Nanite".localize(), v: 12, enginePoints: 240, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MeshShaders") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.06 : 1 } };
+  research.UE5Lumen = { id: "UE5Lumen", name: "Unreal Engine 5 Lumen".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") || (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && 2 < LevelCalculator.getFeatureLevel(company, "UE5Nanite")) }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0, getEfficiency: function(game) { if (!game || !game.features) return 1; var hasDynamic = game.features.some(function(f) { return "Dynamic World" === f.id || "Day/Night Cycle" === f.id || "Realistic Weather" === f.id }); return hasDynamic ? 1.06 : 1 } };
+  research.ShaderExecutionReordering = { id: "ShaderExecutionReordering", name: "Shader Execution Reordering (SER)".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
+  research.DLSS3FrameGeneration = { id: "DLSS3FrameGeneration", name: "NVIDIA DLSS 3 Frame Generation".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS2") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 7, showXPGain: !0 };
+  research.PathTracing = { id: "PathTracing", name: "Path Tracing".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") && 2 < LevelCalculator.getFeatureLevel(company, "ShaderExecutionReordering") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
+  research.DirectXNeuralRendering = { id: "DirectXNeuralRendering", name: "DirectX Neural Rendering".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && (2 < LevelCalculator.getFeatureLevel(company, "DLSS2") || 2 < LevelCalculator.getFeatureLevel(company, "IntelXeSS")) }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
+  research.DLSS4MultiFrameGeneration = { id: "DLSS4MultiFrameGeneration", name: "NVIDIA DLSS 4 Multi Frame Generation".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS3FrameGeneration") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 7, showXPGain: !0 };
   research.graphicItems = [research.textGraphics, research.TwoDGraphicsV1, research.TwoDGraphicsV2, research.TwoDGraphicsV3, research.TwoDGraphicsV4, research.TwoDGraphicsV5, research.ThreeDGraphicsV1, research.ThreeDGraphicsV2, research.ThreeDGraphicsV3, research.ThreeDGraphicsV4, research.ThreeDGraphicsV5, research.ThreeDGraphicsV6, research.ThreeDGraphicsV7,
-    research.stereoScopic3D
+    research.stereoScopic3D,
+    research.VariableRateShading, research.MeshShaders, research.DirectXRaytracing, research.DLSS2, research.FSR, research.IntelXeSS, research.UE5Nanite, research.UE5Lumen, research.DLSS3FrameGeneration, research.DLSS4MultiFrameGeneration, research.PathTracing, research.DirectXNeuralRendering, research.ShaderExecutionReordering
   ];
   categoryId = "Sound";
   categoryName = "Sound".localize();
   groupId = "Sound";
-  research.simpleSounds = { id: "Basic Sound", name: "Basic sounds".localize(), devCost: 1E3, v: 1, category: categoryId, categoryDisplayName: categoryName, group: groupId };
-  research.mono = { id: "Mono sound", name: "Mono sound".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  research.simpleSounds = { id: "Basic Sound", name: "PSG / PCM Sound".localize(), devCost: 1E3, v: 1, category: categoryId, categoryDisplayName: categoryName, group: groupId };
+  research.mono = { id: "Mono sound", name: "Mono PCM Audio".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId };
   research.stereo = {
     id: "Stereo sound",
-    name: "Stereo sound".localize(),
+    name: "Stereo PCM Audio".localize(),
     v: 4,
     canResearch: function(company) { return 3 < LevelCalculator.getMissionLevel("Sound") },
     category: categoryId,
@@ -19764,34 +20073,35 @@ var Research = {};
     group: groupId,
     consolePart: !0
   };
-  research.soundTrack = { id: "Soundtrack", name: "Soundtrack".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: "soundtrack", consolePart: !0 };
-  research.surround = { id: "Surround sound", name: "Surround sound".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0 };
+  research.soundTrack = { id: "Soundtrack", name: "MIDI Soundtrack".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: "soundtrack", consolePart: !0 };
+  research.surround = { id: "Surround sound", name: "Dolby Digital 5.1".localize(), v: 6, canResearch: function(company) { return 5 < LevelCalculator.getMissionLevel("Sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, consolePart: !0 };
   research.orchestralSoundtrack = {
     id: "Orchestral Soundtrack",
-    name: "Orchestral soundtrack".localize(),
+    name: "Live Orchestral Recording".localize(),
     v: 8,
     canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("Sound") },
     category: categoryId,
     categoryDisplayName: categoryName,
     group: "soundtrack"
   };
-  research.soundItems = [research.simpleSounds, research.mono, research.stereo, research.soundTrack, research.surround, research.orchestralSoundtrack];
+  research.DolbyAtmos = { id: "DolbyAtmos", name: "Dolby Atmos".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Surround sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.05 : 1 } };
+  research.soundItems = [research.simpleSounds, research.mono, research.stereo, research.soundTrack, research.surround, research.orchestralSoundtrack, research.DolbyAtmos];
   categoryId = "AI";
   categoryName = "A.I.".localize();
   research.simpleAI = { id: "simpleAI", name: "Simple A.I.".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 1 < LevelCalculator.getMissionLevel("AI") }, category: categoryId, categoryDisplayName: categoryName, group: "ai" };
   research.AI = {
     id: "AI",
-    name: "Better A.I.".localize(),
+    name: "Behavior Trees".localize(),
     v: 4,
     canResearch: function(company) { return company.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("AI") },
     category: categoryId,
     categoryDisplayName: categoryName,
     group: "ai"
   };
-  research.AICompanions = { id: "AI Companions", name: "A.I. Companions".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("AI") }, category: categoryId, categoryDisplayName: categoryName };
+  research.AICompanions = { id: "AI Companions", name: "Companion AI".localize(), v: 4, canResearch: function(company) { return 4 < LevelCalculator.getMissionLevel("AI") }, category: categoryId, categoryDisplayName: categoryName };
   research.SelfLearningAI = {
     id: "Self learning AI",
-    name: "Self-learning A.I.".localize(),
+    name: "Reinforcement Learning NPCs".localize(),
     v: 10,
     canResearch: function(company) { return 8 < LevelCalculator.getMissionLevel("AI") },
     category: categoryId,
@@ -19820,33 +20130,34 @@ var Research = {};
     categoryDisplayName: categoryName
   };
   research.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
-  research.vrHeadset = { id: "vrHeadset", name: "Oculus Rift Support".localize(), v: 8, canResearch: function(company) { return company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
-  research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset];
+  research.vrHeadset = { id: "vrHeadset", name: "OpenXR".localize(), v: 8, canResearch: function(company) { return company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.OpenXR10 = { id: "OpenXR10", name: "OpenXR 1.0".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "vrHeadset") || company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset, research.OpenXR10];
   categoryId = "Engine";
   categoryName = "Engine".localize();
   research.saveGame = { id: "Savegame", name: "Savegame".localize(), v: 1, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "savegame" };
   research.Multiplayer = { id: "Multiplayer", name: "Multiplayer".localize(), v: 2, canResearch: function(company) { return company.canDevelopEngine() && 3 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !0 };
-  research.VideoPlayback = { id: "Video playback", name: "Video playback".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 4 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
-  research.BasicPhysics = { id: "Basic physics", name: "Basic physics".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.VideoPlayback = { id: "Video playback", name: "MPEG-1 FMV Playback".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 4 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.BasicPhysics = { id: "Basic physics", name: "Rigid Body Physics".localize(), v: 4, canResearch: function(company) { return company.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.ModSupport = {
     id: "Mod support",
-    name: "Mod support".localize(),
+    name: "Lua Scripting API".localize(),
     v: 2,
     canResearch: function(company) { return company.canDevelopEngine() && 5 < LevelCalculator.getMissionLevel("Engine") },
     category: categoryId,
     categoryDisplayName: categoryName
   };
-  research.OnlinePlay = { id: "Online play", name: "Online play".localize(), v: 6, canResearch: function(company) { return company.canDevelopEngine() && 6 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !0 };
+  research.OnlinePlay = { id: "Online play", name: "Client-Server Netcode".localize(), v: 6, canResearch: function(company) { return company.canDevelopEngine() && 6 < LevelCalculator.getMissionLevel("Engine") }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !0 };
   research.AdvancedPhysics = {
     id: "Advanced Physics",
-    name: "Advanced physics".localize(),
+    name: "Havok Physics".localize(),
     v: 8,
     canResearch: function(company) { return company.canDevelopEngine() && 8 < LevelCalculator.getMissionLevel("Engine") },
     category: categoryId,
     categoryDisplayName: categoryName,
     consolePart: !0
   };
-  research.MMOSupport = { id: "mmoSupport", name: "MMO Support".localize(), v: 10, canResearch: function(company) { return company.canDevelopMMOGames() }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !1, canUse: function(game) { return !1 } };
+  research.MMOSupport = { id: "mmoSupport", name: "Sharded MMO Server Architecture".localize(), v: 10, canResearch: function(company) { return company.canDevelopMMOGames() }, category: categoryId, categoryDisplayName: categoryName, group: "multiplayer", consolePart: !1, canUse: function(game) { return !1 } };
   research.sdk = {
     id: "SDK",
     name: "Software Development Kit".localize(),
@@ -19861,7 +20172,7 @@ var Research = {};
   };
   research.MultiPlatformOptimized = {
     id: "MultiPlatformOptimized",
-    name: "Multi-Platform optimized".localize(),
+    name: "SDL 2 Platform Layer".localize(),
     pointsCost: 100,
     duration: 1E4,
     enginePoints: 50,
@@ -19871,7 +20182,11 @@ var Research = {};
     categoryDisplayName: categoryName,
     canUse: function(game) { return !1 }
   };
-  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized];
+  research.DX12Ultimate = { id: "DX12Ultimate", name: "DirectX 12 Ultimate".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && company.isLaterOrEqualThan(27) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.SamplerFeedbackStreaming = { id: "SamplerFeedbackStreaming", name: "Sampler Feedback Streaming".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DirectStorage = { id: "DirectStorage", name: "DirectStorage".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && company.isLaterOrEqualThan(29) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.CooperativeVectors = { id: "CooperativeVectors", name: "Cooperative Vectors".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized, research.DX12Ultimate, research.SamplerFeedbackStreaming, research.DirectStorage, research.CooperativeVectors];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
   research.linearStory = { id: "Linear story", name: "Linear story".localize(), v: 2, canResearch: function(company) { return !1 }, category: categoryId, categoryDisplayName: categoryName, group: "story" };
@@ -19940,7 +20255,9 @@ var Research = {};
     categoryDisplayName: categoryName,
     group: "Body language"
   };
-  research.dialogItems = [research.betterDialogs, research.dialogueTree, research.voiceOver, research.simpleBodyLanguage, research.advancedBodyLanguage, research.celebrityVoiceActing, research.realisticBodyLanguage];
+  research.MetaHumanCreator = { id: "MetaHumanCreator", name: "MetaHuman Creator".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Realistic body language") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.MetaHumanAnimator = { id: "MetaHumanAnimator", name: "MetaHuman Animator".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MetaHumanCreator") && 2 < LevelCalculator.getFeatureLevel(company, "Voice over") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.dialogItems = [research.betterDialogs, research.dialogueTree, research.voiceOver, research.simpleBodyLanguage, research.advancedBodyLanguage, research.celebrityVoiceActing, research.realisticBodyLanguage, research.MetaHumanCreator, research.MetaHumanAnimator];
   categoryId = "World Design";
   categoryName = "World Design".localize();
   research.openWorld = { id: "Open world", name: "Open world".localize(), v: 2, canResearch: function(company) { return 2 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
@@ -19959,8 +20276,9 @@ var Research = {};
   };
   research.realisticWeather = { id: "Realistic Weather", name: "Realistic weather".localize(), v: 6, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
   research.dynamicWorld = { id: "Dynamic World", name: "Dynamic world".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
+  research.UE5WorldPartition = { id: "UE5WorldPartition", name: "Unreal Engine World Partition".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Open world") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName };
   research.worldDesignItems = [research.openWorld,
-    research.dayNightCycle, research.richBackStory, research.virtualEconomy, research.realisticWeather, research.dynamicWorld
+    research.dayNightCycle, research.richBackStory, research.virtualEconomy, research.realisticWeather, research.dynamicWorld, research.UE5WorldPartition
   ];
   categoryId = "Level Design";
   categoryName = "Level Design".localize();
@@ -20024,10 +20342,9 @@ var Research = {};
   categoryId = "DRM";
   groupId = "drm";
   categoryName = "DRM".localize();
-  nameTemplate = "Copy Protection V{0}".localize();
   research.DRMV1 = {
     id: "DRMV1",
-    name: nameTemplate.format(1),
+    name: "CD Key".localize(),
     v: 2,
     canResearch: function(company) { return company.flags.pirateMode },
     category: categoryId,
@@ -20035,11 +20352,11 @@ var Research = {};
     group: groupId,
     showXPGain: !0
   };
-  research.DRMV2 = { id: "DRMV2", name: nameTemplate.format(2), v: 4, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
-  research.DRMV3 = { id: "DRMV3", name: nameTemplate.format(3), v: 6, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV2 = { id: "DRMV2", name: "SafeDisc".localize(), v: 4, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV1") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV3 = { id: "DRMV3", name: "SecuROM".localize(), v: 6, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV2") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
   research.DRMV4 = {
     id: "DRMV4",
-    name: nameTemplate.format(4),
+    name: "Steamworks DRM".localize(),
     v: 8,
     canResearch: function(company) {
       return company.flags.pirateMode &&
@@ -20050,8 +20367,8 @@ var Research = {};
     group: groupId,
     showXPGain: !0
   };
-  research.DRMV5 = { id: "DRMV5", name: nameTemplate.format(5), v: 10, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
-  research.DRMV6 = { id: "DRMV6", name: nameTemplate.format(6), v: 12, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV5") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV5 = { id: "DRMV5", name: "Denuvo Anti-Tamper".localize(), v: 10, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV4") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
+  research.DRMV6 = { id: "DRMV6", name: "Always-online DRM".localize(), v: 12, canResearch: function(company) { return company.flags.pirateMode && 2 < LevelCalculator.getFeatureLevel(company, "DRMV5") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0 };
   research.DRMItems = [research.DRMV1, research.DRMV2, research.DRMV3, research.DRMV4, research.DRMV5, research.DRMV6];
   // Quirk gốc: ProductPlacement1 không phải mảng nên concat đẩy thẳng object vào danh sách
   research.getAllItems = function() { return research.BasicItems.concat(research.engineItems).concat(research.gameplayItems).concat(research.storyItems).concat(research.dialogItems).concat(research.levelDesignItems).concat(research.aiItems).concat(research.worldDesignItems).concat(research.graphicItems).concat(research.soundItems).concat(research.SpecialItems).concat(research.ProductPlacement1).concat(research.DRMItems) };
@@ -20076,7 +20393,7 @@ var Research = {};
   // Chi phí đưa feature vào game; truyền game thì nhân theo cỡ game + số platform
   Research.getDevCost = function(item, game) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
     cost = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
-    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
+    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id) * General.getDirectStorageBenefitFactor(game, item.id), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
   Research.getResearchCost = function(item) { return item.cost ? item.cost : 4 * Research.getDevCost(item) };
   // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
   Research.getEnginePoints = function(item) {
@@ -20170,7 +20487,7 @@ var Research = {};
   };
   research.ThreeDGraphicsV6Project = {
     id: "3D Graphics V6 Project",
-    name: "3D Graphics V6".localize(),
+    name: "DirectX 11 Tessellation".localize(),
     pointsCost: 1200,
     canResearch: function(company) { return !company.flags.graphicsV6 && 3 < LevelCalculator.getEnginePartLevel(company, "3D Graphics V5") },
     iconUri: "./images/projectIcons/superb/graphics-v6.png",
@@ -20190,7 +20507,7 @@ var Research = {};
   };
   research.ThreeDGraphicsV7PRoject = {
     id: "3D Graphics V7 Project",
-    name: "3D Graphics V7".localize(),
+    name: "Deferred Rendering Pipeline".localize(),
     pointsCost: 1600,
     canResearch: function(company) { return !company.flags.graphicsV7 && 3 < LevelCalculator.getEnginePartLevel(company, "3D Graphics V6") },
     iconUri: "./images/projectIcons/superb/graphics-v7.png",

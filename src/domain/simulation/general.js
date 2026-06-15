@@ -291,7 +291,7 @@ var LOGWEEKSALES = !1,
   // Thời lượng 1 work item (ms logic): prep/bugfix cố định, giai đoạn dev theo %
   // slider, feature theo Research.getDuration — nhân hệ số cỡ game + đa nền tảng.
   // QUIRK gốc: biến duration ban đầu giữ mission/feature rồi mới thành số.
-  General.getDuration = function(game, workItem) { var duration = 0; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) };
+  General.getDuration = function(game, workItem) { var duration = 0, featureId = null; "focus" === workItem.type ? (duration = General.getMission(workItem.id), duration = "preparation" === duration.missionType ? Missions.PREP_DURATION : "BugFixing" === duration.missionType ? Missions.FINISH_DURATION : void 0 != duration.percentage ? 3 * Missions.BASE_DURATION / 100 * duration.percentage : Missions.BASE_DURATION) : "feature" === workItem.type && (featureId = workItem.id, duration = General.getFeature(workItem.id), duration = Research.getDuration(duration)); var synergyFactor = featureId ? General.getRaytracingCostFactor(game, featureId) * General.getDirectStorageBenefitFactor(game, featureId) : 1; return duration * this.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformDurationFactor(game) * synergyFactor };
   General.getGameSizeDurationFactor =
     function(gameSize) { return "small" === gameSize ? GameFlags.SMALL_GAME_DURATION_FACTOR : "medium" === gameSize ? GameFlags.MEDIUM_GAME_DURATION_FACTOR : "large" === gameSize ? GameFlags.LARGE_GAME_DURATION_FACTOR : "aaa" === gameSize ? GameFlags.AAA_GAME_DURATION_FACTOR : 1 };
   // Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
@@ -306,6 +306,29 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
+  General.hasEnginePart = function(game, partId) { return game.engine && game.engine.parts.some(function(part) { return partId === part.id }) };
+  General.getRaytracingCostFactor = function(game, featureId) {
+    if (!game.engine) return 1;
+    var isRT = "DirectXRaytracing" === featureId || "PathTracing" === featureId || "DirectXNeuralRendering" === featureId;
+    if (!isRT) return 1;
+    var factor = 1;
+    if (General.hasEnginePart(game, "DLSS2")) factor *= 0.8;
+    if (General.hasEnginePart(game, "FSR")) factor *= 0.85;
+    if (General.hasEnginePart(game, "IntelXeSS")) factor *= 0.85;
+    if (General.hasEnginePart(game, "ShaderExecutionReordering")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS3FrameGeneration")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration")) factor *= 0.85;
+    if (General.hasEnginePart(game, "CooperativeVectors") && General.hasEnginePart(game, "DirectXNeuralRendering")) factor *= 0.9;
+    return factor
+  };
+  General.getDirectStorageBenefitFactor = function(game, featureId) {
+    if (!game.engine || !General.hasEnginePart(game, "DirectStorage")) return 1;
+    var isStreamingFeature = "DirectStorage" === featureId || "SamplerFeedbackStreaming" === featureId || "UE5WorldPartition" === featureId;
+    if (!isStreamingFeature) return 1;
+    var factor = 0.9;
+    if (General.hasEnginePart(game, "UE5WorldPartition") && "UE5WorldPartition" !== featureId) factor = 0.85;
+    return factor
+  };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
   General.getFeature = function(featureId) {
     return Research.getAllItems().first(function(item) {

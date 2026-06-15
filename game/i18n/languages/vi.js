@@ -2444,39 +2444,41 @@ Languages["vi"] = {
     },
     {
       "value": "Text based",
-      "translation": "Dựa trên văn bản"
+      "translation": "Bộ phân tích văn bản"
     },
     {
       "value": "2D Graphics V{0}",
-      "translation": "Đồ họa 2D V{0}"
+      "translation": "Đồ họa 2D V{0}",
+      "comment": "legacy template kept for mod compat; new names: Tilemap Renderer, Sprite Animation System, Parallax Scrolling, Alpha Blending & Scaling, Hardware-Accelerated 2D"
     },
     {
       "value": "3D Graphics V{0}",
-      "translation": "Đồ họa 3D V{0}"
+      "translation": "Đồ họa 3D V{0}",
+      "comment": "legacy template kept for mod compat; new names: Flat-Shaded Polygon Renderer, Texture Mapping, Z-Buffering & Gouraud Shading, Programmable Shaders, Physically Based Rendering (PBR), DirectX 11 Tessellation, Deferred Rendering Pipeline"
     },
     {
       "value": "Basic sounds",
-      "translation": "Âm thanh cơ bản"
+      "translation": "Âm thanh PSG/PCM"
     },
     {
       "value": "Mono sound",
-      "translation": "Âm thanh mono"
+      "translation": "Âm thanh PCM mono"
     },
     {
       "value": "Stereo sound",
-      "translation": "Âm thanh stereo"
+      "translation": "Âm thanh PCM stereo"
     },
     {
       "value": "Soundtrack",
-      "translation": "Nhạc nền"
+      "translation": "Nhạc nền MIDI"
     },
     {
       "value": "Surround sound",
-      "translation": "Âm thanh vòm"
+      "translation": "Dolby Digital 5.1"
     },
     {
       "value": "Orchestral soundtrack",
-      "translation": "Nhạc nền dàn nhạc giao hưởng"
+      "translation": "Thu âm dàn nhạc trực tiếp"
     },
     {
       "value": "A.I.",
@@ -2484,15 +2486,15 @@ Languages["vi"] = {
     },
     {
       "value": "Better A.I.",
-      "translation": "Trí tuệ nhân tạo nâng cao"
+      "translation": "Cây hành vi"
     },
     {
       "value": "A.I. Companions",
-      "translation": "Bạn đồng hành trí tuệ nhân tạo"
+      "translation": "Bạn đồng hành AI"
     },
     {
       "value": "Self-learning A.I.",
-      "translation": "Trí tuệ nhân tạo tự học"
+      "translation": "NPC học tăng cường"
     },
     {
       "value": "Achievements",
@@ -2516,23 +2518,23 @@ Languages["vi"] = {
     },
     {
       "value": "Video playback",
-      "translation": "Phát video"
+      "translation": "Phát FMV MPEG-1"
     },
     {
       "value": "Basic physics",
-      "translation": "Vật lý cơ bản"
+      "translation": "Vật lý vật rắn"
     },
     {
       "value": "Mod support",
-      "translation": "Hỗ trợ mod"
+      "translation": "API kịch bản Lua"
     },
     {
       "value": "Online play",
-      "translation": "Chơi trực tuyến"
+      "translation": "Netcode client-máy chủ"
     },
     {
       "value": "MMO Support",
-      "translation": "Hỗ trợ MMO"
+      "translation": "Kiến trúc máy chủ MMO phân mảnh"
     },
     {
       "value": "Software Development Kit",
@@ -2748,7 +2750,7 @@ Languages["vi"] = {
     },
     {
       "value": "3D Graphics V6",
-      "translation": "3D Graphics V6"
+      "translation": "DirectX 11 Tessellation"
     },
     {
       "value": "Pushing the boundaries of photorealism this revolutionary graphics engine will blow away everything that has come before. Near infinite draw distance, ultra-high polygon counts and realistic particle and volumetric effects.",
@@ -2760,7 +2762,7 @@ Languages["vi"] = {
     },
     {
       "value": "3D Graphics V7",
-      "translation": "3D Graphics V7"
+      "translation": "Deferred Rendering Pipeline"
     },
     {
       "value": "The ultimate in graphics technology. This will look better than reality. If anyone ever builds a holodeck then this is the graphics engine it would run on.",
@@ -5642,11 +5644,11 @@ Languages["vi"] = {
     },
     {
       "value": "Advanced physics",
-      "translation": "Vật lý nâng cao"
+      "translation": "Vật lý Havok"
     },
     {
       "value": "Multi-Platform optimized",
-      "translation": "Được tối ưu đa nền tảng"
+      "translation": "Lớp nền tảng SDL 2"
     },
     {
       "value": "Dynamic environment",
@@ -6001,7 +6003,7 @@ Languages["vi"] = {
     },
     {
       "value": "Oculus Rift Support",
-      "translation": "Hỗ trợ Oculus Rift"
+      "translation": "OpenXR"
     },
     {
       "value": "11 out of 10. Nuff said.",
@@ -6999,7 +7001,240 @@ Languages["vi"] = {
     },
     {
       "value": "Copy Protection V{0}",
-      "translation": "Bản quyền V{0}"
+      "translation": "Bản quyền V{0}",
+      "comment": "legacy template kept for mod compat; new names: CD Key, SafeDisc, SecuROM, Steamworks DRM, Denuvo Anti-Tamper, Always-online DRM"
+    },
+    {
+      "value": "Text Parser",
+      "translation": "Bộ phân tích văn bản"
+    },
+    {
+      "value": "Tilemap Renderer",
+      "translation": "Bộ vẽ Tilemap"
+    },
+    {
+      "value": "Sprite Animation System",
+      "translation": "Hệ thống hoạt hình Sprite"
+    },
+    {
+      "value": "Parallax Scrolling",
+      "translation": "Cuộn parallax"
+    },
+    {
+      "value": "Alpha Blending & Scaling",
+      "translation": "Pha alpha và tỷ lệ"
+    },
+    {
+      "value": "Hardware-Accelerated 2D",
+      "translation": "2D tăng tốc phần cứng"
+    },
+    {
+      "value": "Flat-Shaded Polygon Renderer",
+      "translation": "Bộ vẽ đa giác tô phẳng"
+    },
+    {
+      "value": "Texture Mapping",
+      "translation": "Ánh xạ texture"
+    },
+    {
+      "value": "Z-Buffering & Gouraud Shading",
+      "translation": "Z-buffer và tô Gouraud"
+    },
+    {
+      "value": "Programmable Shaders",
+      "translation": "Shader lập trình được"
+    },
+    {
+      "value": "Physically Based Rendering (PBR)",
+      "translation": "Kết xuất dựa vật lý (PBR)"
+    },
+    {
+      "value": "DirectX 11 Tessellation",
+      "translation": "DirectX 11 Tessellation"
+    },
+    {
+      "value": "Deferred Rendering Pipeline",
+      "translation": "Pipeline kết xuất trì hoãn"
+    },
+    {
+      "value": "PSG / PCM Sound",
+      "translation": "Âm thanh PSG/PCM"
+    },
+    {
+      "value": "Mono PCM Audio",
+      "translation": "Âm thanh PCM mono"
+    },
+    {
+      "value": "Stereo PCM Audio",
+      "translation": "Âm thanh PCM stereo"
+    },
+    {
+      "value": "MIDI Soundtrack",
+      "translation": "Nhạc nền MIDI"
+    },
+    {
+      "value": "Dolby Digital 5.1",
+      "translation": "Dolby Digital 5.1"
+    },
+    {
+      "value": "Live Orchestral Recording",
+      "translation": "Thu âm dàn nhạc trực tiếp"
+    },
+    {
+      "value": "Behavior Trees",
+      "translation": "Cây hành vi"
+    },
+    {
+      "value": "Companion AI",
+      "translation": "Bạn đồng hành AI"
+    },
+    {
+      "value": "Reinforcement Learning NPCs",
+      "translation": "NPC học tăng cường"
+    },
+    {
+      "value": "MPEG-1 FMV Playback",
+      "translation": "Phát FMV MPEG-1"
+    },
+    {
+      "value": "Rigid Body Physics",
+      "translation": "Vật lý vật rắn"
+    },
+    {
+      "value": "Havok Physics",
+      "translation": "Vật lý Havok"
+    },
+    {
+      "value": "Lua Scripting API",
+      "translation": "API kịch bản Lua"
+    },
+    {
+      "value": "Client-Server Netcode",
+      "translation": "Netcode client-máy chủ"
+    },
+    {
+      "value": "Sharded MMO Server Architecture",
+      "translation": "Kiến trúc máy chủ MMO phân mảnh"
+    },
+    {
+      "value": "SDL 2 Platform Layer",
+      "translation": "Lớp nền tảng SDL 2"
+    },
+    {
+      "value": "OpenXR",
+      "translation": "OpenXR"
+    },
+    {
+      "value": "CD Key",
+      "translation": "CD Key"
+    },
+    {
+      "value": "SafeDisc",
+      "translation": "SafeDisc"
+    },
+    {
+      "value": "SecuROM",
+      "translation": "SecuROM"
+    },
+    {
+      "value": "Steamworks DRM",
+      "translation": "Steamworks DRM"
+    },
+    {
+      "value": "Denuvo Anti-Tamper",
+      "translation": "Denuvo Anti-Tamper"
+    },
+    {
+      "value": "Always-online DRM",
+      "translation": "DRM luôn trực tuyến"
+    },
+    {
+      "value": "DirectX 12 Ultimate",
+      "translation": "DirectX 12 Ultimate"
+    },
+    {
+      "value": "Variable Rate Shading (VRS)",
+      "translation": "Tô bóng biến thiên theo vùng (VRS)"
+    },
+    {
+      "value": "Mesh Shaders",
+      "translation": "Mesh Shaders"
+    },
+    {
+      "value": "Sampler Feedback Streaming",
+      "translation": "Streaming texture bằng Sampler Feedback"
+    },
+    {
+      "value": "DirectX Raytracing (DXR)",
+      "translation": "DirectX Raytracing (DXR)"
+    },
+    {
+      "value": "NVIDIA DLSS 2 Super Resolution",
+      "translation": "NVIDIA DLSS 2 Super Resolution"
+    },
+    {
+      "value": "AMD FidelityFX Super Resolution (FSR)",
+      "translation": "AMD FidelityFX Super Resolution (FSR)"
+    },
+    {
+      "value": "Intel XeSS",
+      "translation": "Intel XeSS"
+    },
+    {
+      "value": "DirectStorage",
+      "translation": "DirectStorage"
+    },
+    {
+      "value": "OpenXR 1.0",
+      "translation": "OpenXR 1.0"
+    },
+    {
+      "value": "Dolby Atmos",
+      "translation": "Dolby Atmos"
+    },
+    {
+      "value": "Unreal Engine 5 Nanite",
+      "translation": "Unreal Engine 5 Nanite"
+    },
+    {
+      "value": "Unreal Engine 5 Lumen",
+      "translation": "Unreal Engine 5 Lumen"
+    },
+    {
+      "value": "Unreal Engine World Partition",
+      "translation": "Unreal Engine World Partition"
+    },
+    {
+      "value": "MetaHuman Creator",
+      "translation": "MetaHuman Creator"
+    },
+    {
+      "value": "MetaHuman Animator",
+      "translation": "MetaHuman Animator"
+    },
+    {
+      "value": "NVIDIA DLSS 3 Frame Generation",
+      "translation": "NVIDIA DLSS 3 Frame Generation"
+    },
+    {
+      "value": "NVIDIA DLSS 4 Multi Frame Generation",
+      "translation": "NVIDIA DLSS 4 Multi Frame Generation"
+    },
+    {
+      "value": "Path Tracing",
+      "translation": "Path Tracing"
+    },
+    {
+      "value": "DirectX Neural Rendering",
+      "translation": "DirectX Neural Rendering"
+    },
+    {
+      "value": "Shader Execution Reordering (SER)",
+      "translation": "Sắp xếp lại shader (SER)"
+    },
+    {
+      "value": "Cooperative Vectors",
+      "translation": "Cooperative Vectors"
     },
     {
       "value": "Statistical Anomaly",
