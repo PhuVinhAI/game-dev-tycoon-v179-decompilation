@@ -42,7 +42,7 @@ var ProjectContracts = {};
       description: "Help debugging a convoluted BASE program.".localize(),
       tF: 2,
       dF: 0.2
-    }, { name: "Spritesheet Software".localize("heading"), description: "Our staff needs to be taught how to use these modern technologies.".localize(), tF: 3, dF: 2 }, { name: "Library Software".localize("heading"), description: "Develop a simple library management system".localize(), tF: 5, dF: 1 }],
+    }, { name: "Spritesheet Software".localize("heading"), description: "Our staff needs to be taught how to use these modern technologies.".localize(), tF: 3, dF: 2 }, { name: "Library Software".localize("heading"), description: "Develop a simple library management system".localize(), tF: 5, dF: 1 }, { name: "Floppy Disk Catalog".localize("heading"), description: "Build a catalog system for organizing floppy disk collections.".localize(), tF: 3, dF: 0.5 }, { name: "Bulletin Board System".localize("heading"), description: "Set up a BBS for the local community.".localize(), tF: 2, dF: 1, rF: 1.2 }, { name: "Print Layout Tool".localize("heading"), description: "Create a simple page layout tool for a print shop.".localize(), tF: 1, dF: 3 }, { name: "Spreadsheet Macro".localize("heading"), description: "Write automation macros for a spreadsheet application.".localize(), tF: 4, dF: 0.3 }],
     // Template hợp đồng VỪA (gốc: var c)
     mediumTemplates = [{ name: "Usability Study".localize("heading"), description: "Perform a detailed usability study.".localize(), tF: 5, dF: 6.5 }, {
       name: "Review Game Concept".localize("heading"),
@@ -61,7 +61,7 @@ var ProjectContracts = {};
       dF: 3,
       tF: 2,
       rF: 1.5
-    }, { name: "Vacuum Robot".localize("heading"), description: "Create a revolutionary AI for a vacuum robot".localize(), tF: 2, dF: 1.4 }, { name: "Website".localize("heading"), description: "We just heard of this thing called internet. We want to have one.".localize(), tF: 2, dF: 1.3 }],
+    }, { name: "Vacuum Robot".localize("heading"), description: "Create a revolutionary AI for a vacuum robot".localize(), tF: 2, dF: 1.4 }, { name: "Website".localize("heading"), description: "We just heard of this thing called internet. We want to have one.".localize(), tF: 2, dF: 1.3 }, { name: "Online Forum".localize("heading"), description: "Build an online forum for a growing community.".localize(), tF: 4, dF: 3, rF: 1.3 }, { name: "E-commerce Checkout".localize("heading"), description: "Develop a shopping cart and checkout system for an online store.".localize(), tF: 5, dF: 2 }, { name: "Social Media Widget".localize("heading"), description: "Design share widgets for social media platforms.".localize(), tF: 1, dF: 6, rF: 1.5 }, { name: "Antivirus Plugin".localize("heading"), description: "Write a plugin to scan and remove malware.".localize(), tF: 5, dF: 0.5 }],
     // Template hợp đồng LỚN (gốc: var f)
     largeTemplates = [{ name: "Game Port".localize("heading"), description: "Port a game to a different platform.".localize(), tF: 3.2, dF: 1.7, rF: 1.2 }, {
       name: "Cut Scenes".localize("heading"),
@@ -75,7 +75,8 @@ var ProjectContracts = {};
       tF: 1,
       dF: 1,
       rF: 1.5
-    }];
+    }, { name: "Mobile Payment SDK".localize("heading"), description: "Write an SDK for mobile payment integration.".localize(), tF: 5, dF: 1, rF: 1.3 }, { name: "Cloud Storage Backend".localize("heading"), description: "Build the backend infrastructure for a cloud storage service.".localize(), tF: 5, dF: 1, rF: 1.2 }, { name: "Smart Home Hub".localize("heading"), description: "Develop central software for a smart home ecosystem.".localize(), tF: 3, dF: 2, rF: 1.5 }, { name: "Data Analytics Dashboard".localize("heading"), description: "Create a big data analytics dashboard for enterprise clients.".localize(), tF: 4, dF: 2, rF: 1.4 }],
+    enterpriseTemplates = [{ name: "AI Code Assistant".localize("heading"), description: "Train an AI model to assist with code generation and review.".localize(), tF: 5, dF: 1, rF: 2 }, { name: "Short Video Algorithm".localize("heading"), description: "Optimize a recommendation algorithm for short-form video content.".localize(), tF: 6, dF: 2, rF: 1.3 }, { name: "Cybersecurity Threat Detector".localize("heading"), description: "Build a real-time intrusion detection and threat analysis system.".localize(), tF: 6, dF: 0.8, rF: 1.5 }, { name: "Metaverse Workspace".localize("heading"), description: "Create a 3D virtual workspace for remote collaboration.".localize(), tF: 2, dF: 4, rF: 1.5 }, { name: "Carbon Footprint Platform".localize("heading"), description: "Develop an enterprise platform for tracking and reducing carbon emissions.".localize(), tF: 4, dF: 2, rF: 2 }, { name: "Telemedicine System".localize("heading"), description: "Build a comprehensive telemedicine and remote diagnostics system.".localize(), tF: 5, dF: 3, rF: 1.5 }, { name: "Game Streaming Backend".localize("heading"), description: "Build cloud infrastructure for streaming games to any device.".localize(), tF: 6, dF: 1, rF: 1.3 }, { name: "Robot Companion AI".localize("heading"), description: "Develop the AI core for a personal companion robot.".localize(), tF: 4, dF: 2, rF: 2 }];
   // Provider hợp đồng thuê ngoài thường (mở khoá medium/large qua company.flags).
   contracts.genericContracts = {
     id: "genericContracts",
@@ -89,7 +90,8 @@ var ProjectContracts = {};
         shuffleRng = new MersenneTwister(shuffleRng),
         settings = buildGenericContracts(settings, smallTemplates, "small", 4);
       company.flags.mediumContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "medium"), mediumTemplates, "medium", 3));
-      company.flags.largeContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "large"), largeTemplates, "large", 2)); return settings.shuffle(shuffleRng).filter(function(contract) { return !contract.skip }) },
+      company.flags.largeContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "large"), largeTemplates, "large", 2));
+      company.flags.enterpriseContractsEnabled && settings.addRange(buildGenericContracts(getSettings(company, "enterprise"), enterpriseTemplates, "enterprise", 2)); return settings.shuffle(shuffleRng).filter(function(contract) { return !contract.skip }) },
     // Kết thúc hợp đồng: ghi index vào contractsDone (để không sinh lại),
     // đẩy notification thành công/thất bại rồi báo GameManager.
     complete: function(company, success, contract) {
@@ -125,7 +127,7 @@ var ProjectContracts = {};
           difficulty = rng.random();
         0.8 < rng.random() && (difficulty += rng.random());
         var basePoints = 11;
-        "medium" == sizeName ? basePoints = 30 : "large" == sizeName && (basePoints = 100);
+        "medium" == sizeName ? basePoints = 30 : "large" == sizeName ? basePoints = 100 : "enterprise" == sizeName && (basePoints = 250);
         // QUIRK gốc: basePoints không bao giờ bằng 12 (11/30/100) — nhánh chết.
         12 == basePoints && 2 < GameManager.company.staff.length && (basePoints += 6);
         // payment (gốc: J) lần lượt là: hệ số năm -> tổng điểm -> tiền thưởng;
@@ -145,6 +147,7 @@ var ProjectContracts = {};
           payment = 1E3 * Math.floor(payment),
           weeksToFinish = Math.floor(3 + 7 * rng.random());
         "small" === sizeName && (weeksToFinish = Math.floor(3 + 3 * rng.random()));
+        "enterprise" === sizeName && (weeksToFinish = Math.floor(5 + 10 * rng.random()));
         // rng bị TÁI SỬ DỤNG làm tiền phạt (quirk gốc): 20-50% tiền thưởng, tròn nghìn.
         rng = 0.2 * payment + 0.3 * payment * rng.random();
         rng /= 1E3;

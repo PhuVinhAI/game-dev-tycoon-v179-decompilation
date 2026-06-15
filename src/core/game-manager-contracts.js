@@ -45,6 +45,23 @@
       company.notifications.push(notification)
     }
   };
+  manager.enableEnterpriseContracts = function() {
+    var company = GameManager.company;
+    if (!company.flags.enterpriseContractsScheduled && 27 <= company.getCurrentDate().year && 6 <= company.staff.length) {
+      company.flags.enterpriseContractsScheduled = !0;
+      var delayWeeks = 4 + 3 * company.getRandom(),
+        notification = new Notification("Contract Work".localize("heading"), "Hey there!\nI've been watching your studio grow into a real powerhouse. The industry is changing fast and there are some massive projects out there that need a team like yours.{n}I've added enterprise-grade contracts to my portfolio. These are high-stakes, high-reward projects for the biggest clients. Interested?\nJason{n}Enterprise contracts have been unlocked.".localize());
+      notification.type = NotificationType.Others;
+      notification.previewImage = "./images/notificationIcons/icon_notification_contract_generic.png";
+      notification.weeksUntilFired = delayWeeks;
+      notification.setFlag("enterpriseContractsEnabled", !0);
+      company.notifications.push(notification)
+    }
+  };
+  manager.checkEnterpriseContractsUnlock = function() {
+    var company = GameManager.company;
+    company && !company.flags.enterpriseContractsScheduled && 27 <= company.getCurrentDate().year && 6 <= company.staff.length && GameManager.enableEnterpriseContracts()
+  };
   // Kết thúc hợp đồng: trả nhân viên về Idle + thư tổng kết (chỉ gửi lần đầu).
   manager.contractFinished = function(tmpA) { // tmpA pha 1: cờ thành công
     for (var company = GameManager.company, staff = company.staff, i = 0; i < staff.length; i++) staff[i].state == CharacterState.WorkOnContract && (staff[i].state = CharacterState.Idle);

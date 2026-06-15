@@ -55,7 +55,8 @@ var WorkstationService = {};
     CONTRACT_SIZE_REQUIREMENTS = {
       small: { cpu: 1, ram: 1, gpu: 1, storage: 1 },
       medium: { cpu: 2, ram: 2, gpu: 1, storage: 1 },
-      large: { cpu: 4, ram: 3, gpu: 2, storage: 2 }
+      large: { cpu: 4, ram: 3, gpu: 2, storage: 2 },
+      enterprise: { cpu: 7, ram: 6, gpu: 5, storage: 4 }
     },
     FEATURE_REQUIREMENT_WEIGHTS = {
       Graphic: { cpu: 0.08, ram: 0.1, gpu: 0.3, storage: 0.08 },

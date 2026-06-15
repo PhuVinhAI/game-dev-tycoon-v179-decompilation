@@ -885,7 +885,7 @@ var GameManager = { VERSION: 10 };
         0 > manager.company.cash &&
           manager.checkGameOver()
       }
-      Math.floor(10 * elapsed) > Math.floor(10 * prevWeek) && (UI.updateStatusBar(manager.company), Research.checkForNewResearch(), manager.checkAchievements(), 0 != manager._timeModifier && (General.updateNotifications(manager.company), manager.showPendingNotifications()));
+      Math.floor(10 * elapsed) > Math.floor(10 * prevWeek) && (UI.updateStatusBar(manager.company), Research.checkForNewResearch(), manager.checkAchievements(), manager.checkEnterpriseContractsUnlock(), 0 != manager._timeModifier && (General.updateNotifications(manager.company), manager.showPendingNotifications()));
       manager.updateFeatures();
       manager.updateCharacters();
       manager.currentContract && manager.updateContractProgress()

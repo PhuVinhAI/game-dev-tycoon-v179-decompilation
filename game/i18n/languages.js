@@ -117311,6 +117311,194 @@ Languages["vi"] = {
       "translation": "Chúng tôi cần kỹ năng của bạn cho bộ phim bom tấn mới nhất của chúng tôi."
     },
     {
+      "value": "Floppy Disk Catalog",
+      "comment": "heading",
+      "translation": "Danh mục đĩa mềm"
+    },
+    {
+      "value": "Build a catalog system for organizing floppy disk collections.",
+      "translation": "Xây hệ thống danh mục để sắp xếp bộ sưu tập đĩa mềm."
+    },
+    {
+      "value": "Bulletin Board System",
+      "comment": "heading",
+      "translation": "Hệ thống bảng tin điện tử"
+    },
+    {
+      "value": "Set up a BBS for the local community.",
+      "translation": "Thiết lập hệ thống bảng tin điện tử cho cộng đồng địa phương."
+    },
+    {
+      "value": "Print Layout Tool",
+      "comment": "heading",
+      "translation": "Công cụ sắp xếp trang in"
+    },
+    {
+      "value": "Create a simple page layout tool for a print shop.",
+      "translation": "Tạo công cụ sắp xếp trang đơn giản cho nhà in."
+    },
+    {
+      "value": "Spreadsheet Macro",
+      "comment": "heading",
+      "translation": "Macro bảng tính"
+    },
+    {
+      "value": "Write automation macros for a spreadsheet application.",
+      "translation": "Viết macro tự động hóa cho ứng dụng bảng tính."
+    },
+    {
+      "value": "Online Forum",
+      "comment": "heading",
+      "translation": "Diễn đàn trực tuyến"
+    },
+    {
+      "value": "Build an online forum for a growing community.",
+      "translation": "Xây diễn đàn trực tuyến cho cộng đồng đang phát triển."
+    },
+    {
+      "value": "E-commerce Checkout",
+      "comment": "heading",
+      "translation": "Giỏ hàng thương mại điện tử"
+    },
+    {
+      "value": "Develop a shopping cart and checkout system for an online store.",
+      "translation": "Phát triển hệ thống giỏ hàng và thanh toán cho cửa hàng trực tuyến."
+    },
+    {
+      "value": "Social Media Widget",
+      "comment": "heading",
+      "translation": "Tiện ích mạng xã hội"
+    },
+    {
+      "value": "Design share widgets for social media platforms.",
+      "translation": "Thiết kế tiện ích chia sẻ cho các nền tảng mạng xã hội."
+    },
+    {
+      "value": "Antivirus Plugin",
+      "comment": "heading",
+      "translation": "Plugin chống virus"
+    },
+    {
+      "value": "Write a plugin to scan and remove malware.",
+      "translation": "Viết plugin quét và loại bỏ phần mềm độc hại."
+    },
+    {
+      "value": "Mobile Payment SDK",
+      "comment": "heading",
+      "translation": "SDK thanh toán di động"
+    },
+    {
+      "value": "Write an SDK for mobile payment integration.",
+      "translation": "Viết SDK tích hợp thanh toán di động."
+    },
+    {
+      "value": "Cloud Storage Backend",
+      "comment": "heading",
+      "translation": "Hạ tầng lưu trữ đám mây"
+    },
+    {
+      "value": "Build the backend infrastructure for a cloud storage service.",
+      "translation": "Xây hạ tầng backend cho dịch vụ lưu trữ đám mây."
+    },
+    {
+      "value": "Smart Home Hub",
+      "comment": "heading",
+      "translation": "Trung tâm nhà thông minh"
+    },
+    {
+      "value": "Develop central software for a smart home ecosystem.",
+      "translation": "Phát triển phần mềm trung tâm cho hệ sinh thái nhà thông minh."
+    },
+    {
+      "value": "Data Analytics Dashboard",
+      "comment": "heading",
+      "translation": "Bảng phân tích dữ liệu"
+    },
+    {
+      "value": "Create a big data analytics dashboard for enterprise clients.",
+      "translation": "Tạo bảng phân tích dữ liệu lớn cho khách hàng doanh nghiệp."
+    },
+    {
+      "value": "AI Code Assistant",
+      "comment": "heading",
+      "translation": "Trợ lý viết code AI"
+    },
+    {
+      "value": "Train an AI model to assist with code generation and review.",
+      "translation": "Huấn luyện mô hình AI hỗ trợ tạo và kiểm tra code."
+    },
+    {
+      "value": "Short Video Algorithm",
+      "comment": "heading",
+      "translation": "Thuật toán video ngắn"
+    },
+    {
+      "value": "Optimize a recommendation algorithm for short-form video content.",
+      "translation": "Tối ưu thuật toán đề xuất cho nội dung video ngắn."
+    },
+    {
+      "value": "Cybersecurity Threat Detector",
+      "comment": "heading",
+      "translation": "Bộ phát hiện mối đe dọa an ninh mạng"
+    },
+    {
+      "value": "Build a real-time intrusion detection and threat analysis system.",
+      "translation": "Xây hệ thống phát hiện xâm nhập và phân tích mối đe dọa thời gian thực."
+    },
+    {
+      "value": "Metaverse Workspace",
+      "comment": "heading",
+      "translation": "Không gian làm việc ảo"
+    },
+    {
+      "value": "Create a 3D virtual workspace for remote collaboration.",
+      "translation": "Tạo không gian làm việc ảo 3D cho hợp tác từ xa."
+    },
+    {
+      "value": "Carbon Footprint Platform",
+      "comment": "heading",
+      "translation": "Nền tảng dấu chân carbon"
+    },
+    {
+      "value": "Develop an enterprise platform for tracking and reducing carbon emissions.",
+      "translation": "Phát triển nền tảng doanh nghiệp theo dõi và giảm phát thải carbon."
+    },
+    {
+      "value": "Telemedicine System",
+      "comment": "heading",
+      "translation": "Hệ thống y tế từ xa"
+    },
+    {
+      "value": "Build a comprehensive telemedicine and remote diagnostics system.",
+      "translation": "Xây hệ thống y tế từ xa và chẩn đoán từ xa toàn diện."
+    },
+    {
+      "value": "Game Streaming Backend",
+      "comment": "heading",
+      "translation": "Hạ tầng streaming game"
+    },
+    {
+      "value": "Build cloud infrastructure for streaming games to any device.",
+      "translation": "Xây hạ tầng đám mây để streaming game tới mọi thiết bị."
+    },
+    {
+      "value": "Robot Companion AI",
+      "comment": "heading",
+      "translation": "AI robot đồng hành"
+    },
+    {
+      "value": "Develop the AI core for a personal companion robot.",
+      "translation": "Phát triển lõi AI cho robot đồng hành cá nhân."
+    },
+    {
+      "value": "Enterprise contracts have been unlocked.",
+      "translation": "Hợp đồng doanh nghiệp đã được mở khoá."
+    },
+    {
+      "value": "Hey there!\nI've been watching your studio grow into a real powerhouse. The industry is changing fast and there are some massive projects out there that need a team like yours.{n}I've added enterprise-grade contracts to my portfolio. These are high-stakes, high-reward projects for the biggest clients. Interested?\nJason{n}Enterprise contracts have been unlocked.",
+      "translation": "Chào bạn!\nTôi đã theo dõi studio của bạn phát triển thành một thế lực thực sự. Ngành công nghiệp đang thay đổi nhanh và có những dự án khổng lồ cần một đội ngũ như của bạn.{n}Tôi đã thêm hợp đồng cấp doanh nghiệp vào danh mục của mình. Đây là những dự án rủi ro cao, phần thưởng cao cho các khách hàng lớn nhất. Bạn có hứng thú không?\nJason{n}Hợp đồng doanh nghiệp đã được mở khoá."
+    },
+    {
       "value": "Thank you for taking care of this for us.",
       "translation": "Cảm ơn bạn đã giúp chúng tôi giải quyết việc này."
     },

@@ -728,6 +728,7 @@
       VisualsManager.refreshTrainingOverlays();
       2 < GameManager.company.staff.length &&
         GameManager.enableMediumContracts();
+      GameManager.checkEnterpriseContractsUnlock();
       UI.reset();
       applicant.isFamous && Achievements.activate(Achievements.hireSomeoneFamous)
     };
