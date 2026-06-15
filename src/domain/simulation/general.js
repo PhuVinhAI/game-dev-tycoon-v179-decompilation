@@ -63,6 +63,7 @@ var LOGWEEKSALES = !1,
         GameManager.gameTime - 1)));
     General.checkAndRemoveRetiredPlatforms(company, company.licencedPlatforms, week);
     General.checkAndRemoveRetiredPlatforms(company, company.availablePlatforms, week);
+    General.checkAndReleaseScheduledGame(company, week);
     LOGWEEKSALES && General.logMaxSalesForWeek(week)
   };
   // Đổi chuỗi ngày "năm/tháng/tuần" (1-based) thành số tuần tuyệt đối (48 tuần/năm).
@@ -189,6 +190,21 @@ var LOGWEEKSALES = !1,
     "ghg141kph" == game.title && (company.flags.ghg141 = !0);
     "ghgnogfc" == game.title && (company.flags.ghgnogfc = !0);
     TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
+  };
+  // Lên lịch phát hành game: lưu releasePlan, chuyển game sang trạng thái
+  // publishing, giữ currentGame để tự động phát hành đúng tuần đã chọn.
+  General.scheduleRelease = function(company, releasePlan) {
+    var game = company.currentGame;
+    if (!game) return;
+    game.releasePlan = releasePlan;
+    game.state = GameState.publishing;
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.releaseScheduled, { company: company, game: game, releasePlan: releasePlan })
+  };
+  // Mỗi tuần: nếu có game đang đợi phát hành đến hạn thì chốt release.
+  General.checkAndReleaseScheduledGame = function(company, week) {
+    if (company.currentGame && company.currentGame.releasePlan && "scheduled" === company.currentGame.releasePlan.releaseMode && Math.floor(week) >= company.currentGame.releasePlan.scheduledWeek) {
+      General.releaseGame(company)
+    }
   };
   // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
   // kích hoạt trả nợ miniBailout ngay.

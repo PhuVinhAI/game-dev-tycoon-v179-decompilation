@@ -120,6 +120,29 @@ var GameManager = { VERSION: 10 };
   };
   manager.testSaveLoad = function() { manager.save("auto");
     manager.reload("auto") };
+  manager._hasDialogNotification = function(header) {
+    var company = manager.company;
+    var hasHeader = function(items) {
+      if (!items) return !1;
+      for (var i = 0; i < items.length; i++)
+        if (items[i] && header === items[i].header) return !0;
+      return !1
+    };
+    return !!(company && (hasHeader(company.notifications) || hasHeader(company.activeNotifications)))
+  };
+  // Các dialog phát triển game là trạng thái chuyển tiếp, không phải dữ liệu gameplay
+  // riêng. Nếu người chơi lưu/thoát khi dialog đang mở, save có thể chỉ còn state
+  // GameDefinition/ReleaseGame + currentGame; khi load lại phải dựng lại notification
+  // sentinel để UI tự mở đúng dialog thay vì rơi mất về màn hình chính.
+  manager._restoreTransientDialogNotifications = function() {
+    var company = manager.company;
+    if (!company || !company.currentGame) return;
+    manager.state === State.GameDefinition && !manager._hasDialogNotification("{GameDefinition}") && company.activeNotifications.push(new Notification("{GameDefinition}", "", "", 0));
+    if (manager.state === State.ReleaseGame) {
+      var releaseHeader = company.currentGame.flags && "releasePlanning" === company.currentGame.flags.releaseDialogStage ? "{ReleasePlanning}" : "{ReleaseGame}";
+      !manager._hasDialogNotification(releaseHeader) && company.activeNotifications.push(new Notification(releaseHeader, "", "", 0))
+    }
+  };
   // Load lại slot: đóng dialog, load data, nạp resource đúng level văn phòng,
   // dựng lại visual (dev bar, research, engine, contract) rồi resume/pause như cũ.
   // immediate = bỏ transition + không delay 800ms (dùng khi continue từ menu).
@@ -146,7 +169,8 @@ var GameManager = { VERSION: 10 };
           var finishReload = function() {
             manager.systemPause ? manager.pause(!0) : manager.resume(!0);
             manager.playerPause ? manager.pause(!1) : manager.resume(!1);
-            manager.state == State.ReleaseGame && manager.company && 0 == manager.company.notifications.count(function(item) { return "{ReleaseGame}" === item.header }) && manager.notifyIdleState();
+            manager._restoreTransientDialogNotifications();
+            manager.state == State.ReleaseGame && manager.company && !manager.company.currentGame && !manager._hasDialogNotification("{ReleaseGame}") && manager.notifyIdleState();
             manager.state == State.ReleaseGame || manager.state == State.PickWorkItems && manager.company && manager.company.activeNotifications && manager.company.activeNotifications.first(function(item) {
               return "{FeatureList}" ===
                 item.header

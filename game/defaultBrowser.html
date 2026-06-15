@@ -760,7 +760,7 @@
                     ll:{Skip}
                 </div>
                 <div class="okButton selectorButton windowMainActionButton orangeButton windowLargeOkButton releaseGameButton">
-                    ll:{Release Game}
+                    ll:{Configure Release}
                 </div>
             </div>
             <div class="trashGameButton selectorButton deleteButton">
@@ -776,6 +776,62 @@
             </div>
             <div class="featureGainCaption"></div>
             <div class="featureLevelUp">ll:{Level Up!}</div>
+        </div>
+        <div id="releasePlanningDialog" class="windowBorder wideWindow">
+            <div class="windowTitle releasePlanningTitle">ll:{Configure Release}</div>
+            <div class="releasePlanningBody">
+                <div class="releasePlanningIntro">ll:{Configure how your game will reach the market.}</div>
+                <div class="releasePlanningContent">
+                    <div class="releasePlanningChoices">
+                        <div class="releasePlanningSection">
+                            <div class="releasePlanningSectionTitle">ll:{Storefronts}</div>
+                            <div class="releasePlanningSectionHint">ll:{Choose at least one storefront per platform.}</div>
+                            <div class="storefrontsContainer"></div>
+                        </div>
+                        <div class="releasePlanningSection">
+                            <div class="releasePlanningSectionTitle">ll:{Regions}</div>
+                            <div class="releasePlanningSectionHint">ll:{Choose at least one region. Worldwide selects all regions.}</div>
+                            <div class="regionsContainer"></div>
+                        </div>
+                    </div>
+                    <div class="releasePlanningSummaryPanel">
+                        <div class="releasePlanningTiming">
+                            <div class="releasePlanningSectionTitle">ll:{Release Timing}</div>
+                            <div class="timingContainer">
+                                <div class="releaseModeSelector">
+                                    <div class="releaseModeButton releaseNowButton selectorButton selected">ll:{Release Now}</div>
+                                    <div class="releaseModeButton scheduleButton selectorButton">ll:{Schedule Release}</div>
+                                </div>
+                                <div class="scheduleWeekContainer" style="display:none;">
+                                    <span class="scheduleWeekLabel">ll:{Release after:}</span>
+                                    <select class="scheduleWeekSelect"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="releasePlanningStats">
+                            <div class="releasePlanningReach">
+                                <span>ll:{Estimated reach:}</span>
+                                <span class="reachValue"></span>
+                            </div>
+                            <div class="releasePlanningCost">
+                                <span>ll:{Setup cost:}</span>
+                                <span class="costValue"></span>
+                            </div>
+                        </div>
+                        <div class="releasePlanningValidation"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="releasePlanningFooter">
+                <div class="centeredButtonWrapper">
+                    <div class="cancelReleasePlanningButton selectorButton windowMainActionButton whiteButton windowLargeOkButton">
+                        ll:{Cancel}
+                    </div>
+                    <div class="confirmReleasePlanningButton selectorButton windowMainActionButton orangeButton windowLargeOkButton">
+                        ll:{Release Now}
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="gameDetailsTemplate" class="gameDetails">
             <div class="gameDetailsTitle gameDetailsTitleLabel"></div>

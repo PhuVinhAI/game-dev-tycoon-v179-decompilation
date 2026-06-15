@@ -30,6 +30,7 @@ var Game = function(company) {
   this.researchFactor = 1;
   this.revenue = 0;
   this.flags = {}; // túi cờ tự do (mmo, topScore, salesAnomaly…) — cũng là format save
+  this.releasePlan = null; // cấu hình phát hành (storefront, region, timing)
   this.soldOut = !1;
   // Game mới "ăn" hype tích trữ từ hội chợ E3: nhận toàn bộ làm hypePoints,
   // phần hype còn lại của company giảm còn 1/3.
@@ -111,6 +112,7 @@ var Game = function(company) {
     data.nS = this.nextSalesCash;
     data.so = this.soldOut;
     data.revenue = this.revenue;
+    data.releasePlan = this.releasePlan;
     this.confAmount && (data.confAmount = this.confAmount);
     return data
   };
@@ -175,6 +177,7 @@ var Game = function(company) {
       // Save cũ không có cờ "so": suy ra soldOut khi doanh thu hiện tại đã chạm tổng.
       data.so ? game.soldOut = data.so : game.currentSalesCash >= game.totalSalesCash && 0 != game.currentSalesCash && (game.soldOut = !0);
       game.revenue = data.revenue ? data.revenue : Math.floor(game.unitsSold * game.unitPrice);
+      data.releasePlan ? game.releasePlan = data.releasePlan : "undefined" != typeof ReleasePlanning && ReleasePlanning.getDefaultReleasePlan && (game.releasePlan = ReleasePlanning.getDefaultReleasePlan(game));
       data.confAmount && (game.confAmount = data.confAmount);
       return game
     }

@@ -134,6 +134,8 @@ var Sales = {};
     // tmpM giờ là TỔNG UNIT bán được (80% theo chất lượng + 20% may rủi).
     tmpM = Math.floor(0.8 * tmpT.sum(function(reach) { return reach }) * quality + 0.2 * tmpT.sum(function(reach) { return reach }) *
       company.getRandom());
+    // Release planning MVP: nhân tổng unit theo reach của storefront, region và timing.
+    "undefined" != typeof ReleasePlanning && (tmpM = Math.floor(tmpM * ReleasePlanning.calculateReleaseFactor(game, company)));
     game.unitPrice = Sales.getUnitPrice(game);
     game.flags.mmo && "aaa" === game.gameSize && (tmpM *= 1.45);
     // Pirate mode: trừ unit theo piracyFactor, ghi piracyRate (%), có thể spawn

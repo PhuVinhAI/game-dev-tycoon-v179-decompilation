@@ -8,9 +8,9 @@
  *   - vá jQuery UI dialog cho IE (width "auto" tính sai).
  */
 (function() {
-  UI._isModalContentOpen = !1;
+  UI._modalContentOpenCount = 0;
   // Có dialog/modal nào đang mở không (gdDialog đang mở, simplemodal, hoặc các dialog cố định)
-  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
+  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || 0 < UI._modalContentOpenCount || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
   // Căn giữa lại các dialog jQuery UI đang mở (gọi khi resize cửa sổ)
   UI.realignOpenDialogs = function() { var dialogs = $(document).find(".ui-dialog"),
       body = $(document.body);
@@ -38,7 +38,7 @@
             $(".simplemodal-container").append(closeButton);
             TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogOpen)
           }
-          UI._isModalContentOpen = !0;
+          UI._modalContentOpenCount++;
           UI._supressModalAnimations || modal.container.addClass("windowStyleStartState");
           modal.overlay.show();
           modal.container.show();
@@ -58,10 +58,11 @@
           var finishClose = function() {
             UI.closeModal();
             modal.container.removeClass("windowStyleHideState");
-            UI._isModalContentOpen = !1;
+            UI._modalContentOpenCount--;
+            0 > UI._modalContentOpenCount && (UI._modalContentOpenCount = 0);
             if (options && options.onClose) options.onClose();
             UI.currentCloseCallback && (UI.currentCloseCallback(), UI.currentCloseCallback = null);
-            GameManager.resume(!0)
+            0 === UI._modalContentOpenCount && GameManager.resume(!0)
           };
           UI._supressModalAnimations ? finishClose() : setTimeout(finishClose, 100);
           TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogClose)
@@ -102,7 +103,7 @@
     suppressOnClose = !1;
     $.modal.impl.o && ($.modal.impl.o.onClose = null);
     PlatformShim.execUnsafeLocalFunction(function() { $.modal.close() });
-    UI._isModalContentOpen = !1;
+    UI._modalContentOpenCount = 0;
     UI.closeContextMenu()
   };
   // Vá jQuery UI dialog cho IE: dialog width "auto" bị tính sai -> ép width sau khi mở

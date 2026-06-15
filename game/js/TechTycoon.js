@@ -17,6 +17,7 @@ var TechTycoon = {};
 			gameDefinitionCanceled: 'gameplay.gameDefinitionCanceled',//{company}
 			researchCompleted: 'gameplay.researchCompleted',//{company, researchItem}
 			researchStarted: 'gameplay.researchStarted',//{company, researchItem}
+			releaseScheduled: 'gameplay.releaseScheduled',//{company, game, releasePlan}
 			salesCalculated: 'gameplay.salesCalculated',//{company, game}
 			trainingFinished: 'gameplay.trainingFinished',//{staff, training}
 			weekProceeded: 'gameplay.weekProceeded',//{company}

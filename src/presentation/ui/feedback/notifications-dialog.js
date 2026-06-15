@@ -51,6 +51,9 @@
       case "{ReleaseGame}":
         UI._showReleaseGame(notification, onDone);
         break;
+      case "{ReleasePlanning}":
+        UI._showReleasePlanning(notification, onDone);
+        break;
       case "{GameConferenceAnimation}":
         UI._showGameConferenceAnimation(notification, onDone);
         break;

@@ -120402,8 +120402,124 @@ Languages["vi"] = {
       "translation": "Thưởng XP:"
     },
     {
-      "value": "Release Game",
-      "translation": "Phát hành game"
+      "value": "Configure Release",
+      "translation": "Cấu hình phát hành"
+    },
+    {
+      "value": "Configure how your game will reach the market.",
+      "translation": "Cấu hình cách game của bạn tiếp cận thị trường."
+    },
+    {
+      "value": "Storefronts",
+      "translation": "Nơi phát hành"
+    },
+    {
+      "value": "Choose at least one storefront per platform.",
+      "translation": "Chọn ít nhất một nơi phát hành cho mỗi nền tảng."
+    },
+    {
+      "value": "Regions",
+      "translation": "Khu vực phát hành"
+    },
+    {
+      "value": "Choose at least one region. Worldwide selects all regions.",
+      "translation": "Chọn ít nhất một khu vực. Toàn cầu sẽ chọn toàn bộ vùng."
+    },
+    {
+      "value": "Release Timing",
+      "translation": "Thời điểm phát hành"
+    },
+    {
+      "value": "Release Now",
+      "translation": "Phát hành ngay"
+    },
+    {
+      "value": "Schedule Release",
+      "translation": "Đặt lịch phát hành"
+    },
+    {
+      "value": "Release week:",
+      "translation": "Tuần phát hành:"
+    },
+    {
+      "value": "Week {0}",
+      "translation": "Tuần {0}"
+    },
+    {
+      "value": "Estimated reach:",
+      "translation": "Phạm vi tiếp cận ước tính:"
+    },
+    {
+      "value": "Setup cost:",
+      "translation": "Chi phí thiết lập:"
+    },
+    {
+      "value": "Cancel",
+      "translation": "Hủy"
+    },
+    {
+      "value": "Select at least one storefront",
+      "translation": "Chọn ít nhất một nơi phát hành"
+    },
+    {
+      "value": "Select at least one region",
+      "translation": "Chọn ít nhất một khu vực phát hành"
+    },
+    {
+      "value": "Select a valid release week",
+      "translation": "Chọn tuần phát hành hợp lệ"
+    },
+    {
+      "value": "Select a storefront for {0}",
+      "translation": "Chọn nơi phát hành cho {0}"
+    },
+    {
+      "value": "Release setup",
+      "translation": "Thiết lập phát hành"
+    },
+    {
+      "value": "No release plan",
+      "translation": "Chưa có kế hoạch phát hành"
+    },
+    {
+      "value": "Worldwide",
+      "translation": "Toàn cầu"
+    },
+    {
+      "value": "North America",
+      "translation": "Bắc Mỹ"
+    },
+    {
+      "value": "Europe / UK",
+      "translation": "Châu Âu / Anh"
+    },
+    {
+      "value": "Japan",
+      "translation": "Nhật Bản"
+    },
+    {
+      "value": "South Korea",
+      "translation": "Hàn Quốc"
+    },
+    {
+      "value": "China",
+      "translation": "Trung Quốc"
+    },
+    {
+      "value": "Southeast Asia",
+      "translation": "Đông Nam Á"
+    },
+    {
+      "value": "Latin America",
+      "translation": "Mỹ Latinh"
+    },
+    {
+      "value": "Australia / New Zealand",
+      "translation": "Úc / New Zealand"
+    },
+    {
+      "value": "Middle East / North Africa",
+      "translation": "Trung Đông / Bắc Phi"
     },
     {
       "value": "Trash Game",

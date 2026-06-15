@@ -1008,6 +1008,29 @@ var GameManager = { VERSION: 10 };
   };
   manager.testSaveLoad = function() { manager.save("auto");
     manager.reload("auto") };
+  manager._hasDialogNotification = function(header) {
+    var company = manager.company;
+    var hasHeader = function(items) {
+      if (!items) return !1;
+      for (var i = 0; i < items.length; i++)
+        if (items[i] && header === items[i].header) return !0;
+      return !1
+    };
+    return !!(company && (hasHeader(company.notifications) || hasHeader(company.activeNotifications)))
+  };
+  // Các dialog phát triển game là trạng thái chuyển tiếp, không phải dữ liệu gameplay
+  // riêng. Nếu người chơi lưu/thoát khi dialog đang mở, save có thể chỉ còn state
+  // GameDefinition/ReleaseGame + currentGame; khi load lại phải dựng lại notification
+  // sentinel để UI tự mở đúng dialog thay vì rơi mất về màn hình chính.
+  manager._restoreTransientDialogNotifications = function() {
+    var company = manager.company;
+    if (!company || !company.currentGame) return;
+    manager.state === State.GameDefinition && !manager._hasDialogNotification("{GameDefinition}") && company.activeNotifications.push(new Notification("{GameDefinition}", "", "", 0));
+    if (manager.state === State.ReleaseGame) {
+      var releaseHeader = company.currentGame.flags && "releasePlanning" === company.currentGame.flags.releaseDialogStage ? "{ReleasePlanning}" : "{ReleaseGame}";
+      !manager._hasDialogNotification(releaseHeader) && company.activeNotifications.push(new Notification(releaseHeader, "", "", 0))
+    }
+  };
   // Load lại slot: đóng dialog, load data, nạp resource đúng level văn phòng,
   // dựng lại visual (dev bar, research, engine, contract) rồi resume/pause như cũ.
   // immediate = bỏ transition + không delay 800ms (dùng khi continue từ menu).
@@ -1034,7 +1057,8 @@ var GameManager = { VERSION: 10 };
           var finishReload = function() {
             manager.systemPause ? manager.pause(!0) : manager.resume(!0);
             manager.playerPause ? manager.pause(!1) : manager.resume(!1);
-            manager.state == State.ReleaseGame && manager.company && 0 == manager.company.notifications.count(function(item) { return "{ReleaseGame}" === item.header }) && manager.notifyIdleState();
+            manager._restoreTransientDialogNotifications();
+            manager.state == State.ReleaseGame && manager.company && !manager.company.currentGame && !manager._hasDialogNotification("{ReleaseGame}") && manager.notifyIdleState();
             manager.state == State.ReleaseGame || manager.state == State.PickWorkItems && manager.company && manager.company.activeNotifications && manager.company.activeNotifications.first(function(item) {
               return "{FeatureList}" ===
                 item.header
@@ -4695,6 +4719,7 @@ var Game = function(company) {
   this.researchFactor = 1;
   this.revenue = 0;
   this.flags = {}; // túi cờ tự do (mmo, topScore, salesAnomaly…) — cũng là format save
+  this.releasePlan = null; // cấu hình phát hành (storefront, region, timing)
   this.soldOut = !1;
   // Game mới "ăn" hype tích trữ từ hội chợ E3: nhận toàn bộ làm hypePoints,
   // phần hype còn lại của company giảm còn 1/3.
@@ -4776,6 +4801,7 @@ var Game = function(company) {
     data.nS = this.nextSalesCash;
     data.so = this.soldOut;
     data.revenue = this.revenue;
+    data.releasePlan = this.releasePlan;
     this.confAmount && (data.confAmount = this.confAmount);
     return data
   };
@@ -4840,6 +4866,7 @@ var Game = function(company) {
       // Save cũ không có cờ "so": suy ra soldOut khi doanh thu hiện tại đã chạm tổng.
       data.so ? game.soldOut = data.so : game.currentSalesCash >= game.totalSalesCash && 0 != game.currentSalesCash && (game.soldOut = !0);
       game.revenue = data.revenue ? data.revenue : Math.floor(game.unitsSold * game.unitPrice);
+      data.releasePlan ? game.releasePlan = data.releasePlan : "undefined" != typeof ReleasePlanning && ReleasePlanning.getDefaultReleasePlan && (game.releasePlan = ReleasePlanning.getDefaultReleasePlan(game));
       data.confAmount && (game.confAmount = data.confAmount);
       return game
     }
@@ -5823,6 +5850,7 @@ var LOGWEEKSALES = !1,
         GameManager.gameTime - 1)));
     General.checkAndRemoveRetiredPlatforms(company, company.licencedPlatforms, week);
     General.checkAndRemoveRetiredPlatforms(company, company.availablePlatforms, week);
+    General.checkAndReleaseScheduledGame(company, week);
     LOGWEEKSALES && General.logMaxSalesForWeek(week)
   };
   // Đổi chuỗi ngày "năm/tháng/tuần" (1-based) thành số tuần tuyệt đối (48 tuần/năm).
@@ -5949,6 +5977,22 @@ var LOGWEEKSALES = !1,
     "ghg141kph" == game.title && (company.flags.ghg141 = !0);
     "ghgnogfc" == game.title && (company.flags.ghgnogfc = !0);
     TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.afterReleaseGame, { company: company, game: game })
+  };
+  // Lên lịch phát hành game: lưu releasePlan, chuyển game sang trạng thái
+  // publishing, giữ currentGame để tự động phát hành đúng tuần đã chọn.
+  General.scheduleRelease = function(company, releasePlan) {
+    var game = company.currentGame;
+    if (!game) return;
+    game.releasePlan = releasePlan;
+    game.state = GameState.publishing;
+    TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.releaseScheduled, { company: company, game: game, releasePlan: releasePlan })
+  };
+  // Mỗi tuần: nếu có game đang đợi phát hành đến hạn thì chốt release.
+  General.checkAndReleaseScheduledGame = function(company, week) {
+    if (company.currentGame && company.currentGame.releasePlan && "scheduled" === company.currentGame.releasePlan.releaseMode && Math.floor(week) >= company.currentGame.releasePlan.scheduledWeek) {
+      company.currentGame.releasePlan.releaseMode = "now";
+      General.releaseGame(company)
+    }
   };
   // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
   // kích hoạt trả nợ miniBailout ngay.
@@ -8184,6 +8228,272 @@ var Platforms = {};
 "use strict"; // quirk gốc: directive lạc giữa bundle (vô tác dụng) — giữ nguyên
 
 /**
+ * ReleasePlanning — dữ liệu và công thức cho tính năng cấu hình phát hành game.
+ *
+ * Global: ReleasePlanning.
+ *
+ * Dữ liệu storefront được gắn theo platform id (PC, iOS, Android, Switch,
+ * PlayStation, Xbox, VR). Dữ liệu region là preset vùng với coverage.
+ *
+ * Công thức MVP:
+ *   storefrontReach = highestReach + sum(otherReach * 0.35), cap 1.25
+ *   regionReach = sum(coverage), cap 1.00 (Worldwide = 1.00)
+ *   timingFactor: 0 tuần 1.00; 1-4 tuần 1.03 nếu có hype; 5-12 tuần 1.05 nếu
+ *   có hype; 13-24 tuần 0.95; penalty -0.05 nếu đã release game trong 4 tuần
+ *   gần nhất; hype decay nếu schedule quá lâu.
+ */
+"use strict";
+var ReleasePlanning = {};
+(function() {
+  ReleasePlanning.storefrontsByPlatform = {
+    PC: [
+      { id: "steam", name: "Steam", reachWeight: 1 },
+      { id: "epic", name: "Epic Games Store", reachWeight: 0.35 },
+      { id: "gog", name: "GOG.com", reachWeight: 0.18 },
+      { id: "microsoft", name: "Microsoft Store", reachWeight: 0.2 },
+      { id: "itchio", name: "itch.io", reachWeight: 0.08 }
+    ],
+    iOS: [
+      { id: "appstore", name: "App Store", reachWeight: 1 }
+    ],
+    Android: [
+      { id: "googleplay", name: "Google Play", reachWeight: 1 },
+      { id: "amazon", name: "Amazon Appstore", reachWeight: 0.12 },
+      { id: "samsung", name: "Samsung Galaxy Store", reachWeight: 0.18 },
+      { id: "huawei", name: "Huawei AppGallery", reachWeight: 0.2 },
+      { id: "taptap", name: "TapTap", reachWeight: 0.1 }
+    ],
+    Switch: [
+      { id: "nintendoeshop", name: "Nintendo eShop", reachWeight: 1 }
+    ],
+    PlayStation: [
+      { id: "playstationstore", name: "PlayStation Store", reachWeight: 1 }
+    ],
+    Xbox: [
+      { id: "xboxstore", name: "Xbox Store / Microsoft Store", reachWeight: 1 }
+    ],
+    VR: [
+      { id: "steamvr", name: "SteamVR", reachWeight: 0.45 },
+      { id: "metahorizon", name: "Meta Horizon Store", reachWeight: 0.5 },
+      { id: "playstationstore", name: "PlayStation Store", reachWeight: 0.35 }
+    ]
+  };
+
+  ReleasePlanning.platformIdToStorefrontGroup = function(platformId) {
+    var aliases = { iPhone: "iOS", iPad: "iOS", Surface: "PC", Ouya: "Android", SteamDeck: "PC" };
+    platformId = aliases[platformId] || platformId;
+    if (platformId === "PC" || platformId === "SteamDeck") return "PC";
+    if (platformId === "iOS") return "iOS";
+    if (platformId === "Android" || platformId === "Ouya") return "Android";
+    if (platformId === "VR") return "VR";
+    if (["Switch", "Switch2", "NES", "SNES", "N64", "GameCube", "Wii", "WiiU", "GameBoy", "NDS", "3DS"].indexOf(platformId) !== -1) return "Switch";
+    if (["PS1", "PS2", "PS3", "PS4", "PS5", "PSP", "PSVita"].indexOf(platformId) !== -1) return "PlayStation";
+    if (["Xbox", "Xbox360", "XboxOne", "XboxSeriesX"].indexOf(platformId) !== -1) return "Xbox";
+    return "PC";
+  };
+
+  ReleasePlanning.getStorefrontGroupForPlatform = function(platform) {
+    return platform && platform.id ? ReleasePlanning.platformIdToStorefrontGroup(platform.id) : "PC";
+  };
+
+  ReleasePlanning.getStorefrontsForPlatform = function(platform) {
+    var group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
+    return ReleasePlanning.storefrontsByPlatform[group] || [];
+  };
+
+  ReleasePlanning.getStorefrontsForGame = function(game) {
+    var result = [];
+    if (!game || !game.platforms) return result;
+    for (var i = 0; i < game.platforms.length; i++) {
+      var platform = game.platforms[i];
+      var group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
+      var storefronts = ReleasePlanning.storefrontsByPlatform[group];
+      if (storefronts) {
+        for (var j = 0; j < storefronts.length; j++) {
+          var storefront = storefronts[j];
+          if (!result.some(function(item) { return item.id === storefront.id })) result.push(storefront);
+        }
+      }
+    }
+    return result;
+  };
+
+  ReleasePlanning.getStorefrontById = function(storefrontId) {
+    for (var group in ReleasePlanning.storefrontsByPlatform) {
+      if (!ReleasePlanning.storefrontsByPlatform.hasOwnProperty(group)) continue;
+      var storefronts = ReleasePlanning.storefrontsByPlatform[group];
+      for (var i = 0; i < storefronts.length; i++) if (storefronts[i].id === storefrontId) return storefronts[i];
+    }
+    return null;
+  };
+
+  ReleasePlanning.regions = [
+    { id: "northAmerica", name: "North America", coverage: 0.28 },
+    { id: "europe", name: "Europe / UK", coverage: 0.3 },
+    { id: "japan", name: "Japan", coverage: 0.1 },
+    { id: "southKorea", name: "South Korea", coverage: 0.06 },
+    { id: "china", name: "China", coverage: 0.18 },
+    { id: "southEastAsia", name: "Southeast Asia", coverage: 0.1 },
+    { id: "latinAmerica", name: "Latin America", coverage: 0.1 },
+    { id: "australia", name: "Australia / New Zealand", coverage: 0.03 },
+    { id: "mena", name: "Middle East / North Africa", coverage: 0.05 },
+    { id: "worldwide", name: "Worldwide", coverage: 1 }
+  ];
+
+  ReleasePlanning.getRegionById = function(regionId) {
+    return ReleasePlanning.regions.first(function(region) { return region.id === regionId }) || null;
+  };
+
+  ReleasePlanning.calculateStorefrontReach = function(selectedStorefrontIds) {
+    if (!selectedStorefrontIds || selectedStorefrontIds.length === 0) return 0;
+    var storefronts = [];
+    for (var i = 0; i < selectedStorefrontIds.length; i++) {
+      var storefront = ReleasePlanning.getStorefrontById(selectedStorefrontIds[i]);
+      storefront && storefronts.push(storefront);
+    }
+    if (storefronts.length === 0) return 0;
+    storefronts.sort(function(a, b) { return b.reachWeight - a.reachWeight });
+    var reach = storefronts[0].reachWeight;
+    for (var i = 1; i < storefronts.length; i++) reach += storefronts[i].reachWeight * 0.35;
+    return Math.min(reach, 1.25);
+  };
+
+  ReleasePlanning.calculateRegionReach = function(selectedRegionIds) {
+    if (!selectedRegionIds || selectedRegionIds.length === 0) return 0;
+    if (selectedRegionIds.indexOf("worldwide") !== -1) return 1;
+    var coverage = 0;
+    for (var i = 0; i < selectedRegionIds.length; i++) {
+      var region = ReleasePlanning.getRegionById(selectedRegionIds[i]);
+      region && (coverage += region.coverage);
+    }
+    return Math.min(coverage, 1);
+  };
+
+  ReleasePlanning.getWeeksUntilRelease = function(company, plan) {
+    var currentWeek = company && company.currentWeek ? company.currentWeek : 0;
+    if (!plan || plan.releaseMode !== "scheduled") return 0;
+    if (plan.weeksUntilRelease) return parseInt(plan.weeksUntilRelease, 10);
+    if (plan.scheduledWeek) return Math.max(0, parseInt(plan.scheduledWeek, 10) - Math.floor(currentWeek));
+    return 0;
+  };
+
+  ReleasePlanning.calculateScheduledWeek = function(company, weeksUntilRelease) {
+    var currentWeek = company && company.currentWeek ? Math.floor(company.currentWeek) : 0;
+    weeksUntilRelease = parseInt(weeksUntilRelease, 10);
+    return currentWeek + weeksUntilRelease;
+  };
+
+  ReleasePlanning.calculateTimingFactor = function(game, company, releaseMode, scheduledWeek, weeksUntilRelease) {
+    var currentWeek = company && company.currentWeek ? company.currentWeek : 0;
+    var plan = {
+      releaseMode: releaseMode,
+      scheduledWeek: scheduledWeek,
+      weeksUntilRelease: weeksUntilRelease
+    };
+    var weeksFromNow = ReleasePlanning.getWeeksUntilRelease(company, plan);
+    var base = 1;
+    if (0 === weeksFromNow) base = 1;
+    else if (4 >= weeksFromNow) base = game && game.hypePoints > 0 ? 1.03 : 1;
+    else if (12 >= weeksFromNow) base = game && game.hypePoints > 0 ? 1.05 : 1;
+    else if (24 >= weeksFromNow) base = 0.95;
+    else base = 0.95;
+
+    var recentPenalty = 0;
+    if (company && company.gameLog) {
+      for (var i = 0; i < company.gameLog.length; i++) {
+        var released = company.gameLog[i];
+        if (released.releaseWeek > currentWeek - 4 && released.releaseWeek <= currentWeek) {
+          recentPenalty = 0.05;
+          break;
+        }
+      }
+    }
+
+    var hypeDecay = 1;
+    if (weeksFromNow > 12) hypeDecay = Math.max(0.7, 1 - (weeksFromNow - 12) * 0.015);
+
+    var factor = Math.max(0.5, (base - recentPenalty) * hypeDecay);
+    return Math.roundToDecimals(factor, 3);
+  };
+
+  ReleasePlanning.calculateReleaseCost = function(game, plan) {
+    if (!plan) return 0;
+    var storefronts = plan.storefronts || [];
+    var regions = plan.regions || [];
+    var cost = 0;
+    for (var i = 0; i < regions.length; i++) {
+      var region = ReleasePlanning.getRegionById(regions[i]);
+      if (region) cost += region.id === "worldwide" ? 8E4 : 2E4 * region.coverage;
+    }
+    cost += storefronts.length * 5E3;
+    return Math.floor(cost);
+  };
+
+  ReleasePlanning.getDefaultReleasePlan = function(game) {
+    var storefronts = [];
+    if (game && game.platforms) {
+      for (var i = 0; i < game.platforms.length; i++) {
+        var platform = game.platforms[i];
+        var group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
+        var groupStorefronts = ReleasePlanning.storefrontsByPlatform[group];
+        if (groupStorefronts && groupStorefronts.length > 0) {
+          var primary = groupStorefronts[0];
+          if (storefronts.indexOf(primary.id) === -1) storefronts.push(primary.id);
+        }
+      }
+    }
+    return {
+      storefronts: storefronts,
+      regions: ["worldwide"],
+      releaseMode: "now",
+      scheduledWeek: 0,
+      weeksUntilRelease: 0,
+      configuredWeek: game && game.configuredWeek ? game.configuredWeek : 0
+    };
+  };
+
+  ReleasePlanning.validateReleasePlan = function(game, plan) {
+    var errors = [];
+    if (!plan) return ["No release plan".localize()];
+    if (!plan.storefronts || plan.storefronts.length === 0) errors.push("Select at least one storefront".localize());
+    if (!plan.regions || plan.regions.length === 0) errors.push("Select at least one region".localize());
+    if (plan.releaseMode === "scheduled") {
+      var currentWeek = GameManager && GameManager.company ? Math.floor(GameManager.company.currentWeek) : 0;
+      var weeksUntilRelease = ReleasePlanning.getWeeksUntilRelease(GameManager && GameManager.company ? GameManager.company : null, plan);
+      var scheduledWeek = plan.scheduledWeek ? parseInt(plan.scheduledWeek, 10) : currentWeek + weeksUntilRelease;
+      if (!weeksUntilRelease || weeksUntilRelease < 1 || weeksUntilRelease > 24 || !scheduledWeek || scheduledWeek <= currentWeek || scheduledWeek > currentWeek + 24) errors.push("Select a valid release time".localize())
+    }
+    if (game && game.platforms) {
+      for (var i = 0; i < game.platforms.length; i++) {
+        var platform = game.platforms[i];
+        var group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
+        var groupStorefronts = ReleasePlanning.storefrontsByPlatform[group];
+        if (!groupStorefronts) continue;
+        var hasForPlatform = false;
+        for (var j = 0; j < groupStorefronts.length; j++) {
+          if (plan.storefronts.indexOf(groupStorefronts[j].id) !== -1) { hasForPlatform = !0; break; }
+        }
+        if (!hasForPlatform) errors.push("Select a storefront for {0}".localize().format(platform.name));
+      }
+    }
+    return errors;
+  };
+
+  ReleasePlanning.ensureReleasePlan = function(game) {
+    if (!game.releasePlan) game.releasePlan = ReleasePlanning.getDefaultReleasePlan(game);
+    return game.releasePlan;
+  };
+
+  ReleasePlanning.calculateReleaseFactor = function(game, company) {
+    var plan = ReleasePlanning.ensureReleasePlan(game);
+    var storefrontReach = ReleasePlanning.calculateStorefrontReach(plan.storefronts);
+    var regionReach = ReleasePlanning.calculateRegionReach(plan.regions);
+    var timingFactor = ReleasePlanning.calculateTimingFactor(game, company, plan.releaseMode, plan.scheduledWeek, plan.weeksUntilRelease);
+    return Math.roundToDecimals(storefrontReach * regionReach * timingFactor, 3);
+  };
+})();
+
+/**
  * domain/content/topics.js — Data thuần: 166 chủ đề game (Topics.topics).
  * Mỗi topic: id (format save + key mod), name (localize), published ("năm/tháng/tuần"),
  *   genreWeightings theo thứ tự GameGenre.getAll(),
@@ -10043,6 +10353,8 @@ var Sales = {};
     // tmpM giờ là TỔNG UNIT bán được (80% theo chất lượng + 20% may rủi).
     tmpM = Math.floor(0.8 * tmpT.sum(function(reach) { return reach }) * quality + 0.2 * tmpT.sum(function(reach) { return reach }) *
       company.getRandom());
+    // Release planning MVP: nhân tổng unit theo reach của storefront, region và timing.
+    "undefined" != typeof ReleasePlanning && (tmpM = Math.floor(tmpM * ReleasePlanning.calculateReleaseFactor(game, company)));
     game.unitPrice = Sales.getUnitPrice(game);
     game.flags.mmo && "aaa" === game.gameSize && (tmpM *= 1.45);
     // Pirate mode: trừ unit theo piracyFactor, ghi piracyRate (%), có thể spawn
@@ -14217,9 +14529,9 @@ var UI = {};
  *   - vá jQuery UI dialog cho IE (width "auto" tính sai).
  */
 (function() {
-  UI._isModalContentOpen = !1;
+  UI._modalContentOpenCount = 0;
   // Có dialog/modal nào đang mở không (gdDialog đang mở, simplemodal, hoặc các dialog cố định)
-  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || UI._isModalContentOpen || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
+  UI.isModalContentOpen = function() { return openGdDialogs.some(function(dialogElement) { return !0 === dialogElement.dialog("isOpen") }) || 0 < UI._modalContentOpenCount || !0 === $("#newGameView").dialog("isOpen") || !0 === $("#loadView").dialog("isOpen") || !0 === $("#saveView").dialog("isOpen") || !0 === $("#overwriteGameDialog").dialog("isOpen") || !0 === $("#useKnowledgeFromPreviousGameDialog").dialog("isOpen") || !0 === $("#gameHistoryDialog").dialog("isOpen") || !0 === $("#platformReleaseNewsContent").dialog("isOpen") };
   // Căn giữa lại các dialog jQuery UI đang mở (gọi khi resize cửa sổ)
   UI.realignOpenDialogs = function() { var dialogs = $(document).find(".ui-dialog"),
       body = $(document.body);
@@ -14247,7 +14559,7 @@ var UI = {};
             $(".simplemodal-container").append(closeButton);
             TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogOpen)
           }
-          UI._isModalContentOpen = !0;
+          UI._modalContentOpenCount++;
           UI._supressModalAnimations || modal.container.addClass("windowStyleStartState");
           modal.overlay.show();
           modal.container.show();
@@ -14267,10 +14579,11 @@ var UI = {};
           var finishClose = function() {
             UI.closeModal();
             modal.container.removeClass("windowStyleHideState");
-            UI._isModalContentOpen = !1;
+            UI._modalContentOpenCount--;
+            0 > UI._modalContentOpenCount && (UI._modalContentOpenCount = 0);
             if (options && options.onClose) options.onClose();
             UI.currentCloseCallback && (UI.currentCloseCallback(), UI.currentCloseCallback = null);
-            GameManager.resume(!0)
+            0 === UI._modalContentOpenCount && GameManager.resume(!0)
           };
           UI._supressModalAnimations ? finishClose() : setTimeout(finishClose, 100);
           TechTycoon.fire(modal, TechTycoon.eventKeys.ui.dialogClose)
@@ -14311,7 +14624,7 @@ var UI = {};
     suppressOnClose = !1;
     $.modal.impl.o && ($.modal.impl.o.onClose = null);
     PlatformShim.execUnsafeLocalFunction(function() { $.modal.close() });
-    UI._isModalContentOpen = !1;
+    UI._modalContentOpenCount = 0;
     UI.closeContextMenu()
   };
   // Vá jQuery UI dialog cho IE: dialog width "auto" bị tính sai -> ép width sau khi mở
@@ -14431,6 +14744,9 @@ var UI = {};
         break;
       case "{ReleaseGame}":
         UI._showReleaseGame(notification, onDone);
+        break;
+      case "{ReleasePlanning}":
+        UI._showReleasePlanning(notification, onDone);
         break;
       case "{GameConferenceAnimation}":
         UI._showGameConferenceAnimation(notification, onDone);
@@ -15845,12 +16161,16 @@ var UI = {};
     for (var staff = GameManager.company.staff.filter(function(member) { return !0 }), i = 0; i < staff.length; i++) staff[i].state === CharacterState.Working && (staff[i].state = CharacterState.Idle, staff[i].currentFeature = null), staff[i].resetLeftOverPoints();
     VisualsManager.gameStatusBar.endDevelopment();
     GameManager.company.currentGame ? UI.showReleaseGameDialog({
+      skipAnimation: GameManager.company.currentGame.flags.releasePlanningReady,
       disableCheckForNotifications: !0,
       onClose: function() {
+        var keepReleaseFlowOpen = GameManager.company.currentGame && GameManager.company.currentGame.flags && "releasePlanning" === GameManager.company.currentGame.flags.releaseDialogStage;
         Research.checkForNewResearch();
         GameManager.removeFromActiveNotifications(notification);
-        GameManager.notifyIdleState();
-        onClosed && onClosed()
+        if (!keepReleaseFlowOpen) {
+          GameManager.notifyIdleState();
+          onClosed && onClosed()
+        }
       }
     }) : (GameManager.resume(!0), Research.checkForNewResearch(), GameManager.removeFromActiveNotifications(notification), GameManager.notifyIdleState(), onClosed && onClosed())
   };
@@ -15858,6 +16178,7 @@ var UI = {};
   UI.showReleaseGameDialog = function(options) {
     var dialog = $("#releaseGameDialog"),
       game = GameManager.company.currentGame;
+    game.flags.releaseDialogStage = "releaseGame";
     dialog.find(".releaseGameNameDisplay").text("{0}".localize("{0} game name").format(game.title));
     dialog.find(".releaseGameNameInput").attr("value", "{0}".localize("{0} game name").format(game.title));
     dialog.find(".okButton").hide();
@@ -15870,7 +16191,7 @@ var UI = {};
     dialog.find(".pointsNewRecord").hide();
     dialog.find(".xpTitle").hide();
     dialog.find(".xpBonus").hide();
-    UI.showModalContent("#releaseGameDialog", { onOpen: function() { UI._startReleaseGameDialogAnimations() }, onClose: options.onClose, disableCheckForNotifications: options.disableCheckForNotifications })
+    UI.showModalContent("#releaseGameDialog", { onOpen: function() { UI._startReleaseGameDialogAnimations(options && options.skipAnimation) }, onClose: options.onClose, disableCheckForNotifications: options.disableCheckForNotifications })
   };
   UI.releaseGameNameEditButtonClick =
     function() { var modalData = $(".simplemodal-data");
@@ -15920,7 +16241,7 @@ var UI = {};
   // tmpJ: (1) hệ số % focus của mission → (2) danh sách tên đo font.
   // tmpK: (1) feature liên quan mission (showXPGain) → (2) danh sách nhãn "Lvl. n" đo font.
   // tmpM: (1) template .releaseGameFeatureTemplate → (2) tween kết thúc (hiện OK).
-  UI._startReleaseGameDialogAnimations = function() {
+  UI._startReleaseGameDialogAnimations = function(skipAnimation) {
     var gameId = GameManager.gameId,
       company = GameManager.company,
       tmpM = $(".releaseGameFeatureTemplate"),
@@ -16114,7 +16435,8 @@ var UI = {};
       UI.createDraggable(featuresContainer);
       modalData.find(".okButton").slideDown("fast").click(function() {
         Sound.click();
-        applyXpGains && (applyXpGains(), applyXpGains = null);
+        game.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null), game.flags.releasePlanningReady = !0);
+        game.flags.releaseDialogStage = "releasePlanning";
         if (0 < salaryRaises.length) {
           for (var message = "Due to increase in experience the following staff have earned a raise:".localize() + "\n", j = 0; j < salaryRaises.length; j++) var tmpC2 = salaryRaises[j],
             member = tmpC2.staff,
@@ -16123,13 +16445,12 @@ var UI = {};
           company.notifications.push(new Notification("Salary increase".localize("heading"), message, { type: NotificationType.AutoPopup }))
         }
         if (0 < lvl5Staff.length) { message = "Special training available for:".localize() + "\n"; for (j = 0; j < lvl5Staff.length; j++) tmpC2 = lvl5Staff[j], message += "{0}{1}".format(4 == j ? "{n}" : "\n", tmpC2.name);
-          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal();
-        General.releaseGame(GameManager.company);
-        GameManager.autoSave()
+          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal(function() { UI.showReleasePlanningDialog() });
       });
       modalData.find(".trashGameButton").fadeIn();
       modalData.find(".skipButton").hide()
     };
+    if (skipAnimation) { finishReleaseGameAnimationsFn(); return }
     // Tween kết thúc: mở OK — bấm OK áp XP, gom thông báo tăng lương + special training
     // (tmpC trong handler: (1) record tăng lương → (2) nhân viên lvl 5), phát hành game.
     tmpM = createjs.Tween.get(featuresContainer).wait(totalDelay).call(function() {
@@ -16138,7 +16459,8 @@ var UI = {};
       UI.createDraggable(featuresContainer);
       modalData.find(".okButton").slideDown("fast").click(function() {
         Sound.click();
-        applyXpGains && (applyXpGains(), applyXpGains = null);
+        game.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null), game.flags.releasePlanningReady = !0);
+        game.flags.releaseDialogStage = "releasePlanning";
         if (0 < salaryRaises.length) {
           for (var message = "Due to increase in experience the following staff have earned a raise:".localize() + "\n", j = 0; j < salaryRaises.length; j++) var tmpC = salaryRaises[j],
             member = tmpC.staff,
@@ -16147,9 +16469,7 @@ var UI = {};
           company.notifications.push(new Notification("Salary increase".localize("heading"), message, { type: NotificationType.AutoPopup }))
         }
         if (0 < lvl5Staff.length) { message = "Special training available for:".localize() + "\n"; for (j = 0; j < lvl5Staff.length; j++) tmpC = lvl5Staff[j], message += "{0}{1}".format(4 == j ? "{n}" : "\n", tmpC.name);
-          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal();
-        General.releaseGame(GameManager.company);
-        GameManager.autoSave()
+          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal(function() { UI.showReleasePlanningDialog() });
       });
       modalData.find(".trashGameButton").fadeIn();
       modalData.find(".skipButton").hide();
@@ -16164,10 +16484,180 @@ var UI = {};
     dialog.find(".cancelActionButton").clickExclOnce(function() { Sound.click();
       dialog.dialog("close") });
     dialog.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
-      applyXpGains && (applyXpGains(), applyXpGains = null);
+      GameManager.company.currentGame && GameManager.company.currentGame.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null));
       dialog.dialog("close");
       UI.closeModal(function() { General.trashGame(GameManager.company) }) });
     dialog.gdDialog({ popout: !0, close: !0 }) }
+})();
+
+/**
+ * ReleasePlanningDialog — hộp thoại cấu hình phát hành game (storefront,
+ * region, timing). Mở từ màn hình "Game is ready!" sau khi XP animation hoàn tất.
+ *
+ * Phụ thuộc: UI, ReleasePlanning, GameManager, General, State, Sound.
+ */
+"use strict";
+(function() {
+  var releasePlanningConfirmed = !1;
+  UI._showReleasePlanning = function(notification, onClosed) {
+    UI.showReleasePlanningDialog({ notification: notification, onClosed: onClosed })
+  };
+  UI.showReleasePlanningDialog = function(options) {
+    options || (options = {});
+    var game = GameManager.company.currentGame;
+    if (!game) return;
+    ReleasePlanning.ensureReleasePlan(game);
+    UI.showModalContent("#releasePlanningDialog", {
+      close: !0,
+      onOpen: function() { UI._buildReleasePlanningDialog($(".simplemodal-data"), game) },
+      onClose: function() {
+        UI._resetReleasePlanningDialog($("#releasePlanningDialog"));
+        if (!releasePlanningConfirmed) {
+          UI.showReleaseGameDialog({ skipAnimation: !0, disableCheckForNotifications: !0 })
+        } else {
+          options.notification && GameManager.removeFromActiveNotifications(options.notification);
+          options.onClosed && options.onClosed()
+        }
+        releasePlanningConfirmed = !1
+      },
+      disableCheckForNotifications: !0
+    })
+  };
+
+  UI._resetReleasePlanningDialog = function(dialog) {
+    dialog.find(".storefrontsContainer").empty();
+    dialog.find(".regionsContainer").empty();
+    dialog.find(".scheduleWeekSelect").val("");
+    dialog.find(".releasePlanningValidation").empty();
+    dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton").text("Release Now".localize());
+    dialog.find(".releaseNowButton").addClass("selected");
+    dialog.find(".scheduleButton").removeClass("selected");
+    dialog.find(".scheduleWeekContainer").hide();
+  };
+
+  UI._buildReleasePlanningDialog = function(dialog, game) {
+    var plan = game.releasePlan;
+    var storefrontsContainer = dialog.find(".storefrontsContainer").empty();
+    var platforms = game.platforms || [];
+    for (var i = 0; i < platforms.length; i++) {
+      var platform = platforms[i];
+      var group = $("<div class='storefrontPlatformGroup'></div>");
+      group.append("<div class='storefrontPlatformName'>" + platform.name + "</div>");
+      var storefronts = ReleasePlanning.getStorefrontsForPlatform(platform);
+      for (var j = 0; j < storefronts.length; j++) {
+        var storefront = storefronts[j];
+        var checked = -1 !== plan.storefronts.indexOf(storefront.id) ? "checked='checked'" : "";
+        var row = $("<label class='storefrontOption'></label>");
+        row.append("<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" + storefront.id + "' " + checked + " /> " + storefront.name);
+        group.append(row)
+      }
+      storefrontsContainer.append(group)
+    }
+    var regionsContainer = dialog.find(".regionsContainer").empty();
+    for (var i = 0; i < ReleasePlanning.regions.length; i++) {
+      var region = ReleasePlanning.regions[i];
+      var checked = -1 !== plan.regions.indexOf(region.id) ? "checked='checked'" : "";
+      var row = $("<label class='regionOption'></label>");
+        row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " /> " + region.name.localize());
+      regionsContainer.append(row)
+    }
+    var scheduleWeekContainer = dialog.find(".scheduleWeekContainer");
+    var scheduleWeekSelect = dialog.find(".scheduleWeekSelect");
+    var currentWeek = Math.floor(GameManager.company.currentWeek);
+    scheduleWeekSelect.empty();
+    for (var weekOffset = 1; weekOffset <= 24; weekOffset++) {
+      scheduleWeekSelect.append("<option value='" + weekOffset + "'>" + "{0} weeks".localize().format(weekOffset) + "</option>")
+    }
+    if (plan.releaseMode === "scheduled" && plan.scheduledWeek) {
+      dialog.find(".releaseNowButton").removeClass("selected");
+      dialog.find(".scheduleButton").addClass("selected");
+      scheduleWeekContainer.show();
+      scheduleWeekSelect.val(ReleasePlanning.getWeeksUntilRelease(GameManager.company, plan) || 1)
+    } else {
+      dialog.find(".releaseNowButton").addClass("selected");
+      dialog.find(".scheduleButton").removeClass("selected");
+      scheduleWeekSelect.val(plan.weeksUntilRelease || 4);
+      scheduleWeekContainer.hide()
+    }
+    dialog.find(".storefrontCheckbox, .regionCheckbox").change(function() { UI._updateReleasePlanningDialog(dialog, game) });
+    dialog.find(".releaseNowButton").unbind("click").click(function() { Sound.click();
+      dialog.find(".releaseNowButton").addClass("selected");
+      dialog.find(".scheduleButton").removeClass("selected");
+      scheduleWeekContainer.hide();
+      UI._updateReleasePlanningDialog(dialog, game) });
+    dialog.find(".scheduleButton").unbind("click").click(function() { Sound.click();
+      dialog.find(".scheduleButton").addClass("selected");
+      dialog.find(".releaseNowButton").removeClass("selected");
+      scheduleWeekContainer.show();
+      UI._updateReleasePlanningDialog(dialog, game) });
+    scheduleWeekSelect.change(function() { UI._updateReleasePlanningDialog(dialog, game) });
+    dialog.find(".cancelReleasePlanningButton").unbind("click").clickExclOnce(function() { Sound.click();
+      UI.closeModal() });
+    dialog.find(".confirmReleasePlanningButton").unbind("click").clickExclOnce(function() { Sound.click();
+      UI._confirmReleasePlanning(dialog, game) });
+    UI._updateReleasePlanningDialog(dialog, game)
+  };
+
+  UI._collectReleasePlanFromDialog = function(dialog, game) {
+    var selectedStorefronts = [];
+    dialog.find(".storefrontCheckbox:checked").each(function() { selectedStorefronts.push($(this).data("storefront-id")) });
+    var selectedRegions = [];
+    dialog.find(".regionCheckbox:checked").each(function() { selectedRegions.push($(this).data("region-id")) });
+    var releaseMode = dialog.find(".releaseNowButton").hasClass("selected") ? "now" : "scheduled";
+    var weeksUntilRelease = releaseMode === "scheduled" ? parseInt(dialog.find(".scheduleWeekSelect").val(), 10) : 0;
+    var scheduledWeek = releaseMode === "scheduled" ? ReleasePlanning.calculateScheduledWeek(GameManager.company, weeksUntilRelease) : 0;
+    return {
+      storefronts: selectedStorefronts,
+      regions: selectedRegions,
+      releaseMode: releaseMode,
+      scheduledWeek: scheduledWeek,
+      weeksUntilRelease: weeksUntilRelease,
+      configuredWeek: Math.floor(GameManager.company.currentWeek)
+    }
+  };
+
+  UI._updateReleasePlanningDialog = function(dialog, game) {
+    var plan = UI._collectReleasePlanFromDialog(dialog, game);
+    var errors = ReleasePlanning.validateReleasePlan(game, plan);
+    var storefrontReach = ReleasePlanning.calculateStorefrontReach(plan.storefronts);
+    var regionReach = ReleasePlanning.calculateRegionReach(plan.regions);
+    var timingFactor = ReleasePlanning.calculateTimingFactor(game, GameManager.company, plan.releaseMode, plan.scheduledWeek, plan.weeksUntilRelease);
+    var reach = Math.roundToDecimals(storefrontReach * regionReach * timingFactor, 3);
+    var cost = ReleasePlanning.calculateReleaseCost(game, plan);
+    dialog.find(".reachValue").text(reach + "x");
+    dialog.find(".costValue").text(UI.getShortNumberString(cost));
+    var validationEl = dialog.find(".releasePlanningValidation").empty();
+    if (0 < errors.length) {
+      for (var i = 0; i < errors.length; i++) validationEl.append("<div class='validationError'>" + errors[i] + "</div>");
+      dialog.find(".confirmReleasePlanningButton").addClass("disabledButton")
+    } else dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton");
+    dialog.find(".confirmReleasePlanningButton").text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
+  };
+
+  UI._confirmReleasePlanning = function(dialog, game) {
+    if (dialog.find(".confirmReleasePlanningButton").hasClass("disabledButton")) return;
+    var plan = UI._collectReleasePlanFromDialog(dialog, game);
+    var errors = ReleasePlanning.validateReleasePlan(game, plan);
+    if (0 < errors.length) return;
+    var cost = ReleasePlanning.calculateReleaseCost(game, plan);
+    0 < cost && GameManager.company.adjustCash(-cost, "Release setup".localize());
+    game.releasePlan = plan;
+    releasePlanningConfirmed = !0;
+    UI.closeModal(function() {
+      if (plan.releaseMode === "now") {
+        game.flags.releasePlanningReady = !1;
+        game.flags.releaseDialogStage = "";
+        General.releaseGame(GameManager.company);
+        GameManager.state = State.Idle;
+        GameManager.autoSave()
+      } else {
+        game.flags.releaseDialogStage = "";
+        General.scheduleRelease(GameManager.company, plan);
+        GameManager.state = State.Idle;
+        GameManager.autoSave()
+      }
+    })
+  }
 })();
 
 /**

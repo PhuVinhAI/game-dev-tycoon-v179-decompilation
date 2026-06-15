@@ -25,12 +25,16 @@
     for (var staff = GameManager.company.staff.filter(function(member) { return !0 }), i = 0; i < staff.length; i++) staff[i].state === CharacterState.Working && (staff[i].state = CharacterState.Idle, staff[i].currentFeature = null), staff[i].resetLeftOverPoints();
     VisualsManager.gameStatusBar.endDevelopment();
     GameManager.company.currentGame ? UI.showReleaseGameDialog({
+      skipAnimation: GameManager.company.currentGame.flags.releasePlanningReady,
       disableCheckForNotifications: !0,
       onClose: function() {
+        var keepReleaseFlowOpen = GameManager.company.currentGame && GameManager.company.currentGame.flags && "releasePlanning" === GameManager.company.currentGame.flags.releaseDialogStage;
         Research.checkForNewResearch();
         GameManager.removeFromActiveNotifications(notification);
-        GameManager.notifyIdleState();
-        onClosed && onClosed()
+        if (!keepReleaseFlowOpen) {
+          GameManager.notifyIdleState();
+          onClosed && onClosed()
+        }
       }
     }) : (GameManager.resume(!0), Research.checkForNewResearch(), GameManager.removeFromActiveNotifications(notification), GameManager.notifyIdleState(), onClosed && onClosed())
   };
@@ -38,6 +42,7 @@
   UI.showReleaseGameDialog = function(options) {
     var dialog = $("#releaseGameDialog"),
       game = GameManager.company.currentGame;
+    game.flags.releaseDialogStage = "releaseGame";
     dialog.find(".releaseGameNameDisplay").text("{0}".localize("{0} game name").format(game.title));
     dialog.find(".releaseGameNameInput").attr("value", "{0}".localize("{0} game name").format(game.title));
     dialog.find(".okButton").hide();
@@ -50,7 +55,7 @@
     dialog.find(".pointsNewRecord").hide();
     dialog.find(".xpTitle").hide();
     dialog.find(".xpBonus").hide();
-    UI.showModalContent("#releaseGameDialog", { onOpen: function() { UI._startReleaseGameDialogAnimations() }, onClose: options.onClose, disableCheckForNotifications: options.disableCheckForNotifications })
+    UI.showModalContent("#releaseGameDialog", { onOpen: function() { UI._startReleaseGameDialogAnimations(options && options.skipAnimation) }, onClose: options.onClose, disableCheckForNotifications: options.disableCheckForNotifications })
   };
   UI.releaseGameNameEditButtonClick =
     function() { var modalData = $(".simplemodal-data");
@@ -100,7 +105,7 @@
   // tmpJ: (1) hệ số % focus của mission → (2) danh sách tên đo font.
   // tmpK: (1) feature liên quan mission (showXPGain) → (2) danh sách nhãn "Lvl. n" đo font.
   // tmpM: (1) template .releaseGameFeatureTemplate → (2) tween kết thúc (hiện OK).
-  UI._startReleaseGameDialogAnimations = function() {
+  UI._startReleaseGameDialogAnimations = function(skipAnimation) {
     var gameId = GameManager.gameId,
       company = GameManager.company,
       tmpM = $(".releaseGameFeatureTemplate"),
@@ -294,7 +299,8 @@
       UI.createDraggable(featuresContainer);
       modalData.find(".okButton").slideDown("fast").click(function() {
         Sound.click();
-        applyXpGains && (applyXpGains(), applyXpGains = null);
+        game.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null), game.flags.releasePlanningReady = !0);
+        game.flags.releaseDialogStage = "releasePlanning";
         if (0 < salaryRaises.length) {
           for (var message = "Due to increase in experience the following staff have earned a raise:".localize() + "\n", j = 0; j < salaryRaises.length; j++) var tmpC2 = salaryRaises[j],
             member = tmpC2.staff,
@@ -303,13 +309,12 @@
           company.notifications.push(new Notification("Salary increase".localize("heading"), message, { type: NotificationType.AutoPopup }))
         }
         if (0 < lvl5Staff.length) { message = "Special training available for:".localize() + "\n"; for (j = 0; j < lvl5Staff.length; j++) tmpC2 = lvl5Staff[j], message += "{0}{1}".format(4 == j ? "{n}" : "\n", tmpC2.name);
-          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal();
-        General.releaseGame(GameManager.company);
-        GameManager.autoSave()
+          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal(function() { UI.showReleasePlanningDialog() });
       });
       modalData.find(".trashGameButton").fadeIn();
       modalData.find(".skipButton").hide()
     };
+    if (skipAnimation) { finishReleaseGameAnimationsFn(); return }
     // Tween kết thúc: mở OK — bấm OK áp XP, gom thông báo tăng lương + special training
     // (tmpC trong handler: (1) record tăng lương → (2) nhân viên lvl 5), phát hành game.
     tmpM = createjs.Tween.get(featuresContainer).wait(totalDelay).call(function() {
@@ -318,7 +323,8 @@
       UI.createDraggable(featuresContainer);
       modalData.find(".okButton").slideDown("fast").click(function() {
         Sound.click();
-        applyXpGains && (applyXpGains(), applyXpGains = null);
+        game.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null), game.flags.releasePlanningReady = !0);
+        game.flags.releaseDialogStage = "releasePlanning";
         if (0 < salaryRaises.length) {
           for (var message = "Due to increase in experience the following staff have earned a raise:".localize() + "\n", j = 0; j < salaryRaises.length; j++) var tmpC = salaryRaises[j],
             member = tmpC.staff,
@@ -327,9 +333,7 @@
           company.notifications.push(new Notification("Salary increase".localize("heading"), message, { type: NotificationType.AutoPopup }))
         }
         if (0 < lvl5Staff.length) { message = "Special training available for:".localize() + "\n"; for (j = 0; j < lvl5Staff.length; j++) tmpC = lvl5Staff[j], message += "{0}{1}".format(4 == j ? "{n}" : "\n", tmpC.name);
-          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal();
-        General.releaseGame(GameManager.company);
-        GameManager.autoSave()
+          company.notifications.push(new Notification("Special training".localize("heading"), message, { type: NotificationType.AutoPopup })) } UI.closeModal(function() { UI.showReleasePlanningDialog() });
       });
       modalData.find(".trashGameButton").fadeIn();
       modalData.find(".skipButton").hide();
@@ -344,7 +348,7 @@
     dialog.find(".cancelActionButton").clickExclOnce(function() { Sound.click();
       dialog.dialog("close") });
     dialog.find(".confirmActionButton").clickExclOnce(function() { Sound.click();
-      applyXpGains && (applyXpGains(), applyXpGains = null);
+      GameManager.company.currentGame && GameManager.company.currentGame.flags.releasePlanningReady || (applyXpGains && (applyXpGains(), applyXpGains = null));
       dialog.dialog("close");
       UI.closeModal(function() { General.trashGame(GameManager.company) }) });
     dialog.gdDialog({ popout: !0, close: !0 }) }
