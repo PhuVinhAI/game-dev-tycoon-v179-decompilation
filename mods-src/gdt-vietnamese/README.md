@@ -14,3 +14,20 @@ game. Từ lần vào sau, mod tự chọn `Tiếng Việt` và các text mới 
 `.localize()` sẽ dùng gói dịch tiếng Việt.
 
 File dịch chính là `vi.js`. Muốn sửa câu dịch thì sửa trực tiếp trong file đó.
+
+Kiểm tra coverage dịch so với core readable:
+
+```powershell
+npm run i18n:audit:vi
+```
+
+Tự thêm key còn thiếu vào `vi.js`:
+
+```powershell
+npm run i18n:fix:vi
+```
+
+Script audit quét text `.localize()`, token HTML `ll:{...}`, và một nhóm text
+hardcode trong UI gốc. Runtime của mod cũng vá lại text/tooltip/value mới sinh
+sau khi game mở dialog hoặc panel, nên các hardcode đã nằm trong `vi.js` vẫn có
+thể bị ghi đè mà không cần sửa core.

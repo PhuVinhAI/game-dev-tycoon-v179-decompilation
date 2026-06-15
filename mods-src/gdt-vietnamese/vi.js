@@ -1,4 +1,4 @@
-﻿// vi localization pack. Generated from aio-translate; edit this file for translations.
+// vi localization pack. Generated from aio-translate; edit this file for translations.
 var Languages = Languages || {};
 Languages["vi"] = {
   "values": [
@@ -7450,6 +7450,256 @@ Languages["vi"] = {
     {
       "value": "Unable to authenticate your Nintendo Account. Please try again.",
       "translation": "Không thể xác thực Tài khoản Nintendo của bạn. Vui lòng thử lại."
+    },
+    {
+      "value": "Unexpected error. You might have to restart the game.",
+      "translation": "Lỗi không mong muốn. Có thể bạn cần khởi động lại game."
+    },
+    {
+      "value": "Unexpected error",
+      "translation": "Lỗi không mong muốn"
+    },
+    {
+      "value": "The following workshop mods could not be found, extracted or loaded:",
+      "translation": "Không tìm thấy, giải nén hoặc nạp được các mod Workshop sau:"
+    },
+    {
+      "value": "Greenworks requirements missing!",
+      "translation": "Thiếu yêu cầu Greenworks!"
+    },
+    {
+      "value": "Mod Website",
+      "translation": "Trang web của mod"
+    },
+    {
+      "value": "No Website",
+      "translation": "Không có trang web"
+    },
+    {
+      "value": "<span>I agree to the {0}</span>",
+      "comment": "where parameter is save sharing policy",
+      "translation": "<span>Tôi đồng ý với {0}</span>"
+    },
+    {
+      "value": "Import and load game",
+      "translation": "Nhập và tải game"
+    },
+    {
+      "value": "Idle",
+      "translation": "Rảnh"
+    },
+    {
+      "value": "Version: {0}",
+      "translation": "Phiên bản: {0}"
+    },
+    {
+      "value": "Mods: ",
+      "translation": "Mod: "
+    },
+    {
+      "value": "Version: ",
+      "translation": "Phiên bản: "
+    },
+    {
+      "value": "Game Dev Tycoon is best enjoyed in full screen :) - But it will also run with a minimum resolution of 1024x768.",
+      "translation": "Game Dev Tycoon chơi tốt nhất ở chế độ toàn màn hình :) - Nhưng game vẫn chạy với độ phân giải tối thiểu 1024x768."
+    },
+    {
+      "value": "Missing Mod(s)",
+      "translation": "Thiếu mod"
+    },
+    {
+      "value": "Author",
+      "translation": "Tác giả"
+    },
+    {
+      "value": "Share code",
+      "translation": "Mã chia sẻ"
+    },
+    {
+      "value": "Hooray! The servers have bestowed this shiny new share code upon you.",
+      "translation": "Hoan hô! Máy chủ đã ban cho bạn mã chia sẻ mới toanh này."
+    },
+    {
+      "value": "New From Greenheart Games",
+      "translation": "Tin mới từ Greenheart Games"
+    },
+    {
+      "value": "Do you want to hide this banner permanently?",
+      "translation": "Bạn có muốn ẩn banner này vĩnh viễn không?"
+    },
+    {
+      "value": "Please wait. Synchronizing Steam Workshop subscriptions.",
+      "translation": "Vui lòng chờ. Đang đồng bộ đăng ký Steam Workshop."
+    },
+    {
+      "value": "Skip",
+      "translation": "Bỏ qua"
+    },
+    {
+      "value": "version not valid: 1.7.8",
+      "comment": "hardcoded-ui",
+      "translation": "Phiên bản không hợp lệ: 1.7.8"
+    },
+    {
+      "value": "Close this update notification",
+      "comment": "hardcoded-ui",
+      "translation": "Đóng thông báo cập nhật này"
+    },
+    {
+      "value": "Click here to head to the Greenheart Games Forums (http://forum.greenheartgames.com/)",
+      "comment": "hardcoded-ui",
+      "translation": "Bấm vào đây để mở diễn đàn Greenheart Games (http://forum.greenheartgames.com/)"
+    },
+    {
+      "value": "by Greenheart Games",
+      "comment": "hardcoded-ui",
+      "translation": "bởi Greenheart Games"
+    },
+    {
+      "value": "                                By submitting this item, you agree to our ",
+      "comment": "hardcoded-ui",
+      "translation": "                                Khi gửi mục này, bạn đồng ý với "
+    },
+    {
+      "value": "Modding Agreement",
+      "comment": "hardcoded-ui",
+      "translation": "Thỏa thuận modding"
+    },
+    {
+      "value": " and to the ",
+      "comment": "hardcoded-ui",
+      "translation": " và "
+    },
+    {
+      "value": "workshop terms of service",
+      "comment": "hardcoded-ui",
+      "translation": "điều khoản dịch vụ Workshop"
+    },
+    {
+      "value": "                        By submitting this item, you agree to our ",
+      "comment": "hardcoded-ui",
+      "translation": "                        Khi gửi mục này, bạn đồng ý với "
+    },
+    {
+      "value": "                        Close\r",
+      "comment": "hardcoded-ui",
+      "translation": "                        Đóng\r"
+    },
+    {
+      "value": "Upgrade Notes",
+      "comment": "hardcoded-ui",
+      "translation": "Ghi chú nâng cấp"
+    },
+    {
+      "value": "It seems that you have played the preview version of Game Dev Tycoon before.",
+      "comment": "hardcoded-ui",
+      "translation": "Có vẻ bạn đã từng chơi bản xem trước của Game Dev Tycoon."
+    },
+    {
+      "value": "We are in the process of completing the final game but before we can submit the full game to the Windows Store we had to rename our preview release to ",
+      "comment": "hardcoded-ui",
+      "translation": "Chúng tôi đang hoàn thiện bản game đầy đủ, nhưng trước khi có thể gửi bản đầy đủ lên Windows Store, chúng tôi phải đổi tên bản xem trước thành "
+    },
+    {
+      "value": "Game Dev Tycoon Lite",
+      "comment": "hardcoded-ui",
+      "translation": "Game Dev Tycoon Lite"
+    },
+    {
+      "value": " to prevent a naming conflict.",
+      "comment": "hardcoded-ui",
+      "translation": " để tránh trùng tên."
+    },
+    {
+      "value": "In this new lite version you can experience the first three years of the full game. The game has changed a lot since our first preview and while most changes happened in the later stages of the game some of them are also visible in the first few years. ",
+      "comment": "hardcoded-ui",
+      "translation": "Trong bản lite mới này, bạn có thể trải nghiệm ba năm đầu của bản game đầy đủ. Game đã thay đổi rất nhiều kể từ bản xem trước đầu tiên; tuy phần lớn thay đổi nằm ở giai đoạn sau, một số thay đổi vẫn xuất hiện trong vài năm đầu. "
+    },
+    {
+      "value": "We hope you like the changes and are looking forward to bringing you the full game soon.",
+      "comment": "hardcoded-ui",
+      "translation": "Hy vọng bạn thích những thay đổi này, và chúng tôi rất mong sớm mang bản game đầy đủ đến với bạn."
+    },
+    {
+      "value": "For more information please visit our website",
+      "comment": "hardcoded-ui",
+      "translation": "Để biết thêm thông tin, vui lòng truy cập website của chúng tôi"
+    },
+    {
+      "value": "Full Game available!",
+      "comment": "hardcoded-ui",
+      "translation": "Bản game đầy đủ đã có!"
+    },
+    {
+      "value": "Good news, the full game of Game Dev Tycoon is now available!",
+      "comment": "hardcoded-ui",
+      "translation": "Tin vui, bản đầy đủ của Game Dev Tycoon hiện đã có!"
+    },
+    {
+      "value": "                        Find out more\r",
+      "comment": "hardcoded-ui",
+      "translation": "                        Tìm hiểu thêm\r"
+    },
+    {
+      "value": "A true achievement.",
+      "comment": "hardcoded-ui",
+      "translation": "Một thành tựu thật sự."
+    },
+    {
+      "value": "Enabled Mods:",
+      "comment": "hardcoded-ui",
+      "translation": "Mod đang bật:"
+    },
+    {
+      "value": "Game Version:",
+      "comment": "hardcoded-ui",
+      "translation": "Phiên bản game:"
+    },
+    {
+      "value": "Platform:",
+      "comment": "hardcoded-ui",
+      "translation": "Nền tảng:"
+    },
+    {
+      "value": "Distribution:",
+      "comment": "hardcoded-ui",
+      "translation": "Kênh phát hành:"
+    },
+    {
+      "value": "Note:",
+      "comment": "hardcoded-ui",
+      "translation": "Ghi chú:"
+    },
+    {
+      "value": "Error Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Cảnh báo lỗi"
+    },
+    {
+      "value": "Success Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Thông báo thành công"
+    },
+    {
+      "value": "Hint Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Gợi ý"
+    },
+    {
+      "value": "Warning Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Cảnh báo"
+    },
+    {
+      "value": "Information Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Thông tin"
+    },
+    {
+      "value": "Tutorial Alert",
+      "comment": "hardcoded-ui",
+      "translation": "Hướng dẫn"
     }
   ]
 };
