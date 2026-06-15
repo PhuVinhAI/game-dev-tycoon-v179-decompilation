@@ -200,6 +200,7 @@ var GameManager = { VERSION: 10 };
     company._mersenneTwister = new MersenneTwister(company.seed);
     company.slot = manager.slot;
     company.cash = 7E4;
+    manager.flags = { gameLengthModifier: 1.16667 }; // ~35 năm chơi (nhân thời lượng chuẩn 30 năm)
     company.topics = General.getTopicOrder(company).slice(0, 4);
     for (var allResearch = Research.getAllItems(), i = 0; i < allResearch.length; i++) allResearch[i].duration || company.features.push(allResearch[i]);
     manager.currentEngineDev = null;
@@ -216,7 +217,6 @@ var GameManager = { VERSION: 10 };
     manager._timeModifier = 1;
     manager.uiSettings =
       UI.createDefaultUISettings();
-    manager.flags = { gameLengthModifier: 1.16667 }; // ~35 năm chơi (nhân thời lượng chuẩn 30 năm)
     Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
     Research.getAllItems().forEach(function(item) { item.experience = 0 });
     manager.spawnedPoints = 0;

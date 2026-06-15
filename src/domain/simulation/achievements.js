@@ -14,9 +14,9 @@
  * - Tên hàm public sai chính tả: getWidthId (đúng ra getWithId).
  * - Nhiều isAchieved tái sử dụng tham số company làm "game mới nhất":
  *   (company = company.gameLog.last()) — pattern minifier, gặp ở nhiều nơi.
- * - lvl3Poster2 / lvl4Poster3: do ưu tiên toán tử, nhánh "|| ... === company.title"
- *   nằm NGOÀI phép && — nếu gameLog rỗng sẽ ném TypeError (trên thực tế không
- *   xảy ra vì tới level 3/4 luôn có game) — bug tiềm ẩn gốc.
+ * - lvl3Poster2 / lvl4Poster3: bản gốc bị ưu tiên toán tử làm nhánh "|| ...
+ *   === company.title" nằm ngoài phép &&. Bản này giữ ý nghĩa so khớp tên nhưng
+ *   guard gameLog rỗng vì dev-mod có thể nhảy thẳng lên level 3/4 để kiểm thử.
  * - perfectGame/perfectGame11: isAchieved CÓ SIDE-EFFECT (tự gán flags.pGAEarned)
  *   và 2 achievement dùng CHUNG cờ pGAEarned -> mỗi game chỉ nhận 1 trong 2.
  * - Key "fanBoy" nhưng id là "fanboy" (chữ thường) — giữ nguyên.
@@ -238,7 +238,7 @@ var Achievements = {};
     id: "lvl3Poster2",
     title: "Welcome to your hospital".localize("achievement title, refers to Theme Hospital"),
     description: "Patients are reminded not to die in the corridors.".localize("achievement refers to Theme Hospital, use official translation for this."),
-    isAchieved: function(company) { return 3 != company.currentLevel ? !1 : (company = company.gameLog.last()) && "Theme Hospital" === company.title || "theme hospital" === company.title },
+    isAchieved: function(company) { return 3 != company.currentLevel ? !1 : (company = company.gameLog.last()) ? "Theme Hospital" === company.title || "theme hospital" === company.title : !1 },
     tint: tint,
     value: value,
     hidden: !0,
@@ -262,7 +262,7 @@ var Achievements = {};
     id: "lvl4Poster3",
     title: "Painting with nature.".localize("achievement title, refers to Okami"),
     description: "Pay homage to a specific Japanese video game.".localize("achievement refers to Okami"),
-    isAchieved: function(company) { return 4 == company.currentLevel && company.flags.rndLabUnlocked ? (company = company.gameLog.last()) && "okami" === company.title.toLowerCase() || "\u014ckami" === company.title || "\u5927\u795e" === company.title : !1 },
+    isAchieved: function(company) { return 4 == company.currentLevel && company.flags.rndLabUnlocked ? (company = company.gameLog.last()) ? "okami" === company.title.toLowerCase() || "\u014ckami" === company.title || "\u5927\u795e" === company.title : !1 : !1 },
     tint: tint,
     value: value,
     hidden: !0,

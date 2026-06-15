@@ -279,7 +279,7 @@
   UI._getSelectedFeatures = function() { return selectedFeatures };
   // Chi phí feature: chỉ tính feature CHƯA có sẵn trong game — sequel /
   // expansion pack mang theo feature cũ thì không tính lại tiền.
-  UI._getGameFeatureCosts = function() { if (!selectedFeatures || 0 == selectedFeatures.length) return 0; var existingFeatures = GameManager.company.currentGame.features; return (existingFeatures ? selectedFeatures.except(existingFeatures) : selectedFeatures).sum(function(feature) { return Research.getDevCost(feature, GameManager.company.currentGame) }) };
+  UI._getGameFeatureCosts = function() { if (!selectedFeatures || 0 == selectedFeatures.length) return 0; var existingFeatures = GameManager.company.currentGame.features; return (existingFeatures ? selectedFeatures.except(existingFeatures) : selectedFeatures).sum(function(feature) { return Research.getDevCost(feature, GameManager.company.currentGame, selectedFeatures) }) };
   // Tạo element 1 feature trong danh sách chọn (kèm hint hiệu ứng nếu là
   // skill training). unusedCategory được truyền (chuỗi category) nhưng thân
   // hàm không dùng.

@@ -69,7 +69,7 @@ var LOGWEEKSALES = !1,
   // ignoreModifier: bỏ qua gameLengthModifier. QUIRK gốc: biến week ban đầu giữ
   // mảng các phần của chuỗi rồi mới thành số tuần.
   General.getWeekFromDateString = function(dateString, ignoreModifier) { var week = dateString.split("/"); if (3 != week.length) return 0;
-    week = 48 * (week[0] - 1) + 4 * (week[1] - 1) + (week[2] - 1); if (!ignoreModifier) { var modifier = GameManager.flags.gameLengthModifier;
+    week = 48 * (week[0] - 1) + 4 * (week[1] - 1) + (week[2] - 1); if (!ignoreModifier) { var modifier = GameManager.flags ? GameManager.flags.gameLengthModifier : 1;
       modifier && 1 != modifier && (week = Math.round(week * modifier)) } return week };
   // Công cụ dev (chỉ chạy khi LOGWEEKSALES): log doanh số lý thuyết điểm 1..10
   // tại tuần cho trước. QUIRK gốc: vòng chọn platform ghi đè liên tục nên chỉ
@@ -306,27 +306,33 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
-  General.hasEnginePart = function(game, partId) { return game.engine && game.engine.parts.some(function(part) { return partId === part.id }) };
-  General.getRaytracingCostFactor = function(game, featureId) {
-    if (!game.engine) return 1;
+  // Một số công nghệ mới là stage feature chứ không còn là part đóng gói vào engine.
+  // Helper này giữ tên cũ vì đang phục vụ các synergy/buff đã tồn tại.
+  General.hasEnginePart = function(game, partId, selectedFeatures) {
+    if (!game) return !1;
+    if (game.engine && game.engine.parts && game.engine.parts.some(function(part) { return part && partId === part.id })) return !0;
+    if (game.features && game.features.some(function(feature) { return feature && partId === feature.id })) return !0;
+    return !!(selectedFeatures && selectedFeatures.some(function(feature) { return feature && partId === feature.id }))
+  };
+  General.getRaytracingCostFactor = function(game, featureId, selectedFeatures) {
     var isRT = "DirectXRaytracing" === featureId || "PathTracing" === featureId || "DirectXNeuralRendering" === featureId;
     if (!isRT) return 1;
     var factor = 1;
-    if (General.hasEnginePart(game, "DLSS2")) factor *= 0.8;
-    if (General.hasEnginePart(game, "FSR")) factor *= 0.85;
-    if (General.hasEnginePart(game, "IntelXeSS")) factor *= 0.85;
-    if (General.hasEnginePart(game, "ShaderExecutionReordering")) factor *= 0.9;
-    if (General.hasEnginePart(game, "DLSS3FrameGeneration")) factor *= 0.9;
-    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration")) factor *= 0.85;
-    if (General.hasEnginePart(game, "CooperativeVectors") && General.hasEnginePart(game, "DirectXNeuralRendering")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS2", selectedFeatures)) factor *= 0.8;
+    if (General.hasEnginePart(game, "FSR", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "IntelXeSS", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "ShaderExecutionReordering", selectedFeatures)) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS3FrameGeneration", selectedFeatures)) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "CooperativeVectors", selectedFeatures) && General.hasEnginePart(game, "DirectXNeuralRendering", selectedFeatures)) factor *= 0.9;
     return factor
   };
-  General.getDirectStorageBenefitFactor = function(game, featureId) {
-    if (!game.engine || !General.hasEnginePart(game, "DirectStorage")) return 1;
+  General.getDirectStorageBenefitFactor = function(game, featureId, selectedFeatures) {
+    if (!General.hasEnginePart(game, "DirectStorage", selectedFeatures)) return 1;
     var isStreamingFeature = "DirectStorage" === featureId || "SamplerFeedbackStreaming" === featureId || "UE5WorldPartition" === featureId;
     if (!isStreamingFeature) return 1;
     var factor = 0.9;
-    if (General.hasEnginePart(game, "UE5WorldPartition") && "UE5WorldPartition" !== featureId) factor = 0.85;
+    if (General.hasEnginePart(game, "UE5WorldPartition", selectedFeatures) && "UE5WorldPartition" !== featureId) factor = 0.85;
     return factor
   };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };

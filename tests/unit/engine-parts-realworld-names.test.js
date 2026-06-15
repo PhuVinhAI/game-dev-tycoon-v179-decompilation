@@ -20,7 +20,13 @@ function loadResearchRuntime() {
       Notification: function() {},
       NotificationType: { NewResearchAvailable: 'NewResearchAvailable' },
       GameManager: { company: null },
-      GameFlags: { MULTIPLATFORM_DURATION_FACTOR: 1.5 }
+      GameFlags: {
+        SMALL_GAME_DURATION_FACTOR: 1,
+        MEDIUM_GAME_DURATION_FACTOR: 2,
+        LARGE_GAME_DURATION_FACTOR: 3,
+        AAA_GAME_DURATION_FACTOR: 6,
+        MULTIPLATFORM_DURATION_FACTOR: 1.5
+      }
     }
   );
 }
@@ -44,6 +50,39 @@ function createMockCompany(overrides) {
   }
   return company;
 }
+
+const NEW_STAGE_FEATURE_IDS_2020_2026 = [
+  'DX12Ultimate', 'VariableRateShading', 'MeshShaders', 'SamplerFeedbackStreaming',
+  'DirectXRaytracing', 'DLSS2', 'FSR', 'DirectStorage', 'OpenXR10', 'DolbyAtmos',
+  'UE5Nanite', 'UE5Lumen', 'UE5WorldPartition', 'MetaHumanCreator', 'MetaHumanAnimator',
+  'IntelXeSS', 'DLSS3FrameGeneration', 'DLSS4MultiFrameGeneration', 'PathTracing',
+  'DirectXNeuralRendering', 'ShaderExecutionReordering', 'CooperativeVectors'
+];
+
+const NEW_STAGE_FEATURE_SPECS_2020_2026 = [
+  { id: 'DX12Ultimate', v: 10 },
+  { id: 'VariableRateShading', v: 10 },
+  { id: 'MeshShaders', v: 10 },
+  { id: 'SamplerFeedbackStreaming', v: 10 },
+  { id: 'DirectXRaytracing', v: 12 },
+  { id: 'DLSS2', v: 12 },
+  { id: 'FSR', v: 10 },
+  { id: 'DirectStorage', v: 10 },
+  { id: 'OpenXR10', v: 10 },
+  { id: 'DolbyAtmos', v: 10 },
+  { id: 'UE5Nanite', v: 12 },
+  { id: 'UE5Lumen', v: 12 },
+  { id: 'UE5WorldPartition', v: 10 },
+  { id: 'MetaHumanCreator', v: 10 },
+  { id: 'MetaHumanAnimator', v: 12 },
+  { id: 'IntelXeSS', v: 12 },
+  { id: 'DLSS3FrameGeneration', v: 14 },
+  { id: 'DLSS4MultiFrameGeneration', v: 14 },
+  { id: 'PathTracing', v: 14 },
+  { id: 'DirectXNeuralRendering', v: 14 },
+  { id: 'ShaderExecutionReordering', v: 14 },
+  { id: 'CooperativeVectors', v: 14 }
+];
 
 describe('Engine part real-world names: id giữ nguyên, name đổi đúng', function() {
   it('id cũ không đổi — save/mod không vỡ', function() {
@@ -116,74 +155,85 @@ describe('Engine part real-world names: id giữ nguyên, name đổi đúng', f
   });
 });
 
-describe('22 engine part mới (2020-2026)', function() {
-  it('đủ 22 part mới tồn tại trong getAllItems()', function() {
+describe('22 stage feature mới (2020-2026)', function() {
+  it('đủ 22 feature mới tồn tại trong getAllItems()', function() {
     var ctx = loadResearchRuntime();
-    var newPartIds = [
-      'DX12Ultimate', 'VariableRateShading', 'MeshShaders', 'SamplerFeedbackStreaming',
-      'DirectXRaytracing', 'DLSS2', 'FSR', 'DirectStorage', 'OpenXR10', 'DolbyAtmos',
-      'UE5Nanite', 'UE5Lumen', 'UE5WorldPartition', 'MetaHumanCreator', 'MetaHumanAnimator',
-      'IntelXeSS', 'DLSS3FrameGeneration', 'DLSS4MultiFrameGeneration', 'PathTracing',
-      'DirectXNeuralRendering', 'ShaderExecutionReordering', 'CooperativeVectors'
-    ];
-    expect(newPartIds.length).toBe(22);
+    expect(NEW_STAGE_FEATURE_IDS_2020_2026.length).toBe(22);
     var allItems = ctx.Research.getAllItems();
-    for (var i = 0; i < newPartIds.length; i++) {
-      var found = allItems.some(function(item) { return item.id === newPartIds[i]; });
-      expect(found, 'part mới "' + newPartIds[i] + '" phải tồn tại').toBe(true);
+    for (var i = 0; i < NEW_STAGE_FEATURE_IDS_2020_2026.length; i++) {
+      var found = allItems.some(function(item) { return item.id === NEW_STAGE_FEATURE_IDS_2020_2026[i]; });
+      expect(found, 'feature mới "' + NEW_STAGE_FEATURE_IDS_2020_2026[i] + '" phải tồn tại').toBe(true);
     }
   });
 
-  it('chi phí theo v đúng bảng tra', function() {
+  it('chi phí research/dev theo v, nhưng không tính như engine part', function() {
     var ctx = loadResearchRuntime();
-    var newParts = [
-      { id: 'DX12Ultimate', v: 10 },
-      { id: 'VariableRateShading', v: 10 },
-      { id: 'MeshShaders', v: 10 },
-      { id: 'SamplerFeedbackStreaming', v: 10 },
-      { id: 'DirectXRaytracing', v: 12 },
-      { id: 'DLSS2', v: 12 },
-      { id: 'FSR', v: 10 },
-      { id: 'DirectStorage', v: 10 },
-      { id: 'OpenXR10', v: 10 },
-      { id: 'DolbyAtmos', v: 10 },
-      { id: 'UE5Nanite', v: 12 },
-      { id: 'UE5Lumen', v: 12 },
-      { id: 'UE5WorldPartition', v: 10 },
-      { id: 'MetaHumanCreator', v: 10 },
-      { id: 'MetaHumanAnimator', v: 12 },
-      { id: 'IntelXeSS', v: 12 },
-      { id: 'DLSS3FrameGeneration', v: 14 },
-      { id: 'DLSS4MultiFrameGeneration', v: 14 },
-      { id: 'PathTracing', v: 14 },
-      { id: 'DirectXNeuralRendering', v: 14 },
-      { id: 'ShaderExecutionReordering', v: 14 },
-      { id: 'CooperativeVectors', v: 14 }
-    ];
-    var expectedByV = { 10: { pointsCost: 150, duration: 20000, enginePoints: 120, engineCost: 180000 }, 12: { pointsCost: 250, duration: 25000, enginePoints: 200, engineCost: 350000 }, 14: { pointsCost: 300, duration: 30000, enginePoints: 300, engineCost: 500000 } };
+    var expectedByV = { 10: { pointsCost: 150, duration: 20000, devCost: 150000 }, 12: { pointsCost: 250, duration: 25000, devCost: 300000 }, 14: { pointsCost: 300, duration: 30000, devCost: 400000 } };
     var allItems = ctx.Research.getAllItems();
-    for (var i = 0; i < newParts.length; i++) {
-      var item = allItems.find(function(it) { return it.id === newParts[i].id; });
-      expect(item, 'item "' + newParts[i].id + '"').toBeDefined();
+    for (var i = 0; i < NEW_STAGE_FEATURE_SPECS_2020_2026.length; i++) {
+      var item = allItems.find(function(it) { return it.id === NEW_STAGE_FEATURE_SPECS_2020_2026[i].id; });
+      expect(item, 'item "' + NEW_STAGE_FEATURE_SPECS_2020_2026[i].id + '"').toBeDefined();
       if (!item) continue;
-      var expected = expectedByV[newParts[i].v];
+      var expected = expectedByV[NEW_STAGE_FEATURE_SPECS_2020_2026[i].v];
       expect(ctx.Research.getPointsCost(item)).toBe(expected.pointsCost);
       expect(ctx.Research.getDuration(item)).toBe(expected.duration);
-      var ep = ctx.Research.getEnginePoints(item);
-      if ('UE5Nanite' === item.id) {
-        expect(ep).toBe(240);
-      } else {
-        expect(ep).toBe(expected.enginePoints);
-      }
-      expect(ctx.Research.getEngineCost(item)).toBe(expected.engineCost);
+      expect(ctx.Research.getDevCost(item)).toBe(expected.devCost);
+      expect(ctx.Research.getEnginePoints(item)).toBe(0);
+      expect(ctx.Research.getEngineCost(item)).toBe(0);
     }
   });
 
-  it('UE5Nanite dùng engine points override 240', function() {
+  it('UE5Nanite là stage feature, không còn dùng engine points override', function() {
     var ctx = loadResearchRuntime();
     var nanite = ctx.Research.getAllItems().find(function(it) { return 'UE5Nanite' === it.id; });
     expect(nanite).toBeDefined();
-    expect(ctx.Research.getEnginePoints(nanite)).toBe(240);
+    expect(ctx.Research.getEnginePoints(nanite)).toBe(0);
+    expect(ctx.Research.getEngineCost(nanite)).toBe(0);
+  });
+
+  it('unlock all research không đưa 22 feature mới vào màn tạo engine', function() {
+    var ctx = loadResearchRuntime();
+    var company = createMockCompany({});
+    var allItems = ctx.Research.getAllItems();
+    company.researchCompleted = allItems.slice();
+    var availablePartIds = ctx.General.getAvailableEngineParts(company).map(function(item) { return item.id; });
+    for (var i = 0; i < NEW_STAGE_FEATURE_IDS_2020_2026.length; i++) {
+      expect(availablePartIds).not.toContain(NEW_STAGE_FEATURE_IDS_2020_2026[i]);
+    }
+  });
+
+  it('unlock all research đưa 22 feature mới vào feature pool làm game', function() {
+    var ctx = loadResearchRuntime();
+    var company = createMockCompany({});
+    ctx.GameManager.company = company;
+    var allItems = ctx.Research.getAllItems();
+    company.researchCompleted = allItems.slice();
+    company.specialItems = [];
+    var availableFeatureIds = ctx.Research.StartEngineParts.slice()
+      .concat(ctx.Research.getAllItems().filter(function(item) { return 0 === item.enginePoints && -1 != company.researchCompleted.indexOf(item) }))
+      .map(function(item) { return item.id; });
+    for (var i = 0; i < NEW_STAGE_FEATURE_IDS_2020_2026.length; i++) {
+      expect(availableFeatureIds).toContain(NEW_STAGE_FEATURE_IDS_2020_2026[i]);
+    }
+  });
+
+  it('feature mới dùng trong game nằm ở các stage phát triển thật', function() {
+    var ctx = loadResearchRuntime();
+    var stageCategories = ['Engine', 'Gameplay', 'Story/Quests', 'Dialogs', 'Level Design', 'AI', 'World Design', 'Graphic', 'Sound'];
+    for (var i = 0; i < NEW_STAGE_FEATURE_IDS_2020_2026.length; i++) {
+      var item = allItemsFind(ctx.Research.getAllItems(), NEW_STAGE_FEATURE_IDS_2020_2026[i]);
+      expect(item).toBeDefined();
+      expect(stageCategories).toContain(item.category);
+    }
+  });
+
+  it('feature mới không có techLevel để không chen vào màn Game Concept', function() {
+    var ctx = loadResearchRuntime();
+    for (var i = 0; i < NEW_STAGE_FEATURE_IDS_2020_2026.length; i++) {
+      var item = allItemsFind(ctx.Research.getAllItems(), NEW_STAGE_FEATURE_IDS_2020_2026[i]);
+      expect(item).toBeDefined();
+      expect(item.techLevel).toBeUndefined();
+    }
   });
 
   it('unlock chain: DX12Ultimate cần PBR + năm 27+', function() {
@@ -344,8 +394,12 @@ describe('22 engine part mới (2020-2026)', function() {
   });
 });
 
+function allItemsFind(items, id) {
+  return items.find(function(item) { return item.id === id; });
+}
+
 describe('Synergy buffs: raytracing penalty và DirectStorage benefit', function() {
-  it('getRaytracingCostFactor = 1 khi game không có engine', function() {
+  it('getRaytracingCostFactor = 1 khi game chưa chọn upscaler/SER', function() {
     var ctx = loadResearchRuntime();
     var game = { engine: null };
     expect(ctx.General.getRaytracingCostFactor(game, 'DirectXRaytracing')).toBe(1);
@@ -366,6 +420,16 @@ describe('Synergy buffs: raytracing penalty và DirectStorage benefit', function
   it('DLSS2 + SER cộng dồn (factor = 0.8 * 0.9 = 0.72)', function() {
     var ctx = loadResearchRuntime();
     var game = { engine: { parts: [{ id: 'DLSS2' }, { id: 'ShaderExecutionReordering' }, { id: 'DirectXRaytracing' }] } };
+    expect(ctx.General.getRaytracingCostFactor(game, 'DirectXRaytracing')).toBeCloseTo(0.72, 4);
+  });
+
+  it('DLSS2 + SER vẫn buff DXR khi chúng là stage features', function() {
+    var ctx = loadResearchRuntime();
+    var game = {
+      engine: { parts: [] },
+      features: [{ id: 'DLSS2' }, { id: 'ShaderExecutionReordering' }, { id: 'DirectXRaytracing' }]
+    };
+    expect(ctx.General.hasEnginePart(game, 'DLSS2')).toBe(true);
     expect(ctx.General.getRaytracingCostFactor(game, 'DirectXRaytracing')).toBeCloseTo(0.72, 4);
   });
 
@@ -391,6 +455,48 @@ describe('Synergy buffs: raytracing penalty và DirectStorage benefit', function
     var ctx = loadResearchRuntime();
     var game = { engine: { parts: [{ id: 'DirectStorage' }, { id: 'UE5WorldPartition' }] } };
     expect(ctx.General.getDirectStorageBenefitFactor(game, 'SamplerFeedbackStreaming')).toBeCloseTo(0.85, 4);
+  });
+
+  it('DirectStorage + WorldPartition vẫn buff streaming khi chúng là stage features', function() {
+    var ctx = loadResearchRuntime();
+    var game = {
+      engine: { parts: [] },
+      features: [{ id: 'DirectStorage' }, { id: 'UE5WorldPartition' }]
+    };
+    expect(ctx.General.getDirectStorageBenefitFactor(game, 'SamplerFeedbackStreaming')).toBeCloseTo(0.85, 4);
+  });
+
+  it('Research.getDevCost áp dụng buff từ stage features đã chọn', function() {
+    var ctx = loadResearchRuntime();
+    var allItems = ctx.Research.getAllItems();
+    var dxr = allItems.find(function(it) { return 'DirectXRaytracing' === it.id; });
+    var streaming = allItems.find(function(it) { return 'SamplerFeedbackStreaming' === it.id; });
+    var game = {
+      gameSize: 'small',
+      platforms: [{ id: 'pc' }],
+      engine: { parts: [] },
+      features: [{ id: 'DLSS2' }, { id: 'DirectStorage' }, { id: 'UE5WorldPartition' }]
+    };
+
+    expect(ctx.Research.getDevCost(dxr, game)).toBe(240000);
+    expect(ctx.Research.getDevCost(streaming, game)).toBe(127000);
+  });
+
+  it('Research.getDevCost áp dụng buff từ feature đang tick trong cùng popup stage', function() {
+    var ctx = loadResearchRuntime();
+    var allItems = ctx.Research.getAllItems();
+    var dxr = allItems.find(function(it) { return 'DirectXRaytracing' === it.id; });
+    var streaming = allItems.find(function(it) { return 'SamplerFeedbackStreaming' === it.id; });
+    var selectedFeatures = [{ id: 'DLSS2' }, { id: 'DirectStorage' }, { id: 'UE5WorldPartition' }, dxr, streaming];
+    var game = {
+      gameSize: 'small',
+      platforms: [{ id: 'pc' }],
+      engine: { parts: [] },
+      features: []
+    };
+
+    expect(ctx.Research.getDevCost(dxr, game, selectedFeatures)).toBe(240000);
+    expect(ctx.Research.getDevCost(streaming, game, selectedFeatures)).toBe(127000);
   });
 
   it('synergy factor không làm factor âm hay bằng 0', function() {

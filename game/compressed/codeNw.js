@@ -1088,6 +1088,7 @@ var GameManager = { VERSION: 10 };
     company._mersenneTwister = new MersenneTwister(company.seed);
     company.slot = manager.slot;
     company.cash = 7E4;
+    manager.flags = { gameLengthModifier: 1.16667 }; // ~35 năm chơi (nhân thời lượng chuẩn 30 năm)
     company.topics = General.getTopicOrder(company).slice(0, 4);
     for (var allResearch = Research.getAllItems(), i = 0; i < allResearch.length; i++) allResearch[i].duration || company.features.push(allResearch[i]);
     manager.currentEngineDev = null;
@@ -1104,7 +1105,6 @@ var GameManager = { VERSION: 10 };
     manager._timeModifier = 1;
     manager.uiSettings =
       UI.createDefaultUISettings();
-    manager.flags = { gameLengthModifier: 1.16667 }; // ~35 năm chơi (nhân thời lượng chuẩn 30 năm)
     Missions.getAllMissions().forEach(function(item) { item.experience = 0 });
     Research.getAllItems().forEach(function(item) { item.experience = 0 });
     manager.spawnedPoints = 0;
@@ -5827,7 +5827,7 @@ var LOGWEEKSALES = !1,
   // ignoreModifier: bỏ qua gameLengthModifier. QUIRK gốc: biến week ban đầu giữ
   // mảng các phần của chuỗi rồi mới thành số tuần.
   General.getWeekFromDateString = function(dateString, ignoreModifier) { var week = dateString.split("/"); if (3 != week.length) return 0;
-    week = 48 * (week[0] - 1) + 4 * (week[1] - 1) + (week[2] - 1); if (!ignoreModifier) { var modifier = GameManager.flags.gameLengthModifier;
+    week = 48 * (week[0] - 1) + 4 * (week[1] - 1) + (week[2] - 1); if (!ignoreModifier) { var modifier = GameManager.flags ? GameManager.flags.gameLengthModifier : 1;
       modifier && 1 != modifier && (week = Math.round(week * modifier)) } return week };
   // Công cụ dev (chỉ chạy khi LOGWEEKSALES): log doanh số lý thuyết điểm 1..10
   // tại tuần cho trước. QUIRK gốc: vòng chọn platform ghi đè liên tục nên chỉ
@@ -6064,27 +6064,33 @@ var LOGWEEKSALES = !1,
   General.getMultiPlatformCostFactor =
     function(game) { if (1 >= game.platforms.length) return 1; var optimization = 1;
       game.engine && game.engine.parts.first(function(part) { return "MultiPlatformOptimized" == part.id }) && (optimization = 0.5); return General.getMultiPlatformDurationFactor(game, !0) * optimization };
-  General.hasEnginePart = function(game, partId) { return game.engine && game.engine.parts.some(function(part) { return partId === part.id }) };
-  General.getRaytracingCostFactor = function(game, featureId) {
-    if (!game.engine) return 1;
+  // Một số công nghệ mới là stage feature chứ không còn là part đóng gói vào engine.
+  // Helper này giữ tên cũ vì đang phục vụ các synergy/buff đã tồn tại.
+  General.hasEnginePart = function(game, partId, selectedFeatures) {
+    if (!game) return !1;
+    if (game.engine && game.engine.parts && game.engine.parts.some(function(part) { return part && partId === part.id })) return !0;
+    if (game.features && game.features.some(function(feature) { return feature && partId === feature.id })) return !0;
+    return !!(selectedFeatures && selectedFeatures.some(function(feature) { return feature && partId === feature.id }))
+  };
+  General.getRaytracingCostFactor = function(game, featureId, selectedFeatures) {
     var isRT = "DirectXRaytracing" === featureId || "PathTracing" === featureId || "DirectXNeuralRendering" === featureId;
     if (!isRT) return 1;
     var factor = 1;
-    if (General.hasEnginePart(game, "DLSS2")) factor *= 0.8;
-    if (General.hasEnginePart(game, "FSR")) factor *= 0.85;
-    if (General.hasEnginePart(game, "IntelXeSS")) factor *= 0.85;
-    if (General.hasEnginePart(game, "ShaderExecutionReordering")) factor *= 0.9;
-    if (General.hasEnginePart(game, "DLSS3FrameGeneration")) factor *= 0.9;
-    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration")) factor *= 0.85;
-    if (General.hasEnginePart(game, "CooperativeVectors") && General.hasEnginePart(game, "DirectXNeuralRendering")) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS2", selectedFeatures)) factor *= 0.8;
+    if (General.hasEnginePart(game, "FSR", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "IntelXeSS", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "ShaderExecutionReordering", selectedFeatures)) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS3FrameGeneration", selectedFeatures)) factor *= 0.9;
+    if (General.hasEnginePart(game, "DLSS4MultiFrameGeneration", selectedFeatures)) factor *= 0.85;
+    if (General.hasEnginePart(game, "CooperativeVectors", selectedFeatures) && General.hasEnginePart(game, "DirectXNeuralRendering", selectedFeatures)) factor *= 0.9;
     return factor
   };
-  General.getDirectStorageBenefitFactor = function(game, featureId) {
-    if (!game.engine || !General.hasEnginePart(game, "DirectStorage")) return 1;
+  General.getDirectStorageBenefitFactor = function(game, featureId, selectedFeatures) {
+    if (!General.hasEnginePart(game, "DirectStorage", selectedFeatures)) return 1;
     var isStreamingFeature = "DirectStorage" === featureId || "SamplerFeedbackStreaming" === featureId || "UE5WorldPartition" === featureId;
     if (!isStreamingFeature) return 1;
     var factor = 0.9;
-    if (General.hasEnginePart(game, "UE5WorldPartition") && "UE5WorldPartition" !== featureId) factor = 0.85;
+    if (General.hasEnginePart(game, "UE5WorldPartition", selectedFeatures) && "UE5WorldPartition" !== featureId) factor = 0.85;
     return factor
   };
   General.getGameSizePointsFactor = function(game) { return "small" === game.gameSize ? GameFlags.SMALL_GAME_POINTS_FACTOR : "medium" === game.gameSize ? GameFlags.MEDIUM_GAME_POINTS_FACTOR : "large" === game.gameSize ? GameFlags.LARGE_GAME_POINTS_FACTOR : "aaa" === game.gameSize ? GameFlags.AAA_GAME_POINTS_FACTOR : 1 };
@@ -15227,7 +15233,7 @@ var UI = {};
   UI._getSelectedFeatures = function() { return selectedFeatures };
   // Chi phí feature: chỉ tính feature CHƯA có sẵn trong game — sequel /
   // expansion pack mang theo feature cũ thì không tính lại tiền.
-  UI._getGameFeatureCosts = function() { if (!selectedFeatures || 0 == selectedFeatures.length) return 0; var existingFeatures = GameManager.company.currentGame.features; return (existingFeatures ? selectedFeatures.except(existingFeatures) : selectedFeatures).sum(function(feature) { return Research.getDevCost(feature, GameManager.company.currentGame) }) };
+  UI._getGameFeatureCosts = function() { if (!selectedFeatures || 0 == selectedFeatures.length) return 0; var existingFeatures = GameManager.company.currentGame.features; return (existingFeatures ? selectedFeatures.except(existingFeatures) : selectedFeatures).sum(function(feature) { return Research.getDevCost(feature, GameManager.company.currentGame, selectedFeatures) }) };
   // Tạo element 1 feature trong danh sách chọn (kèm hint hiệu ứng nếu là
   // skill training). unusedCategory được truyền (chuỗi category) nhưng thân
   // hàm không dùng.
@@ -20041,19 +20047,19 @@ var Research = {};
     categoryDisplayName: categoryName,
     consolePart: !0
   };
-  research.VariableRateShading = { id: "VariableRateShading", name: "Variable Rate Shading (VRS)".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 5, showXPGain: !0 };
-  research.MeshShaders = { id: "MeshShaders", name: "Mesh Shaders".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 5, showXPGain: !0 };
-  research.DirectXRaytracing = { id: "DirectXRaytracing", name: "DirectX Raytracing (DXR)".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0 };
-  research.DLSS2 = { id: "DLSS2", name: "NVIDIA DLSS 2 Super Resolution".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 6, showXPGain: !0 };
-  research.FSR = { id: "FSR", name: "AMD FidelityFX Super Resolution (FSR)".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") || 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 5, showXPGain: !0 };
-  research.IntelXeSS = { id: "IntelXeSS", name: "Intel XeSS".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 6, showXPGain: !0 };
-  research.UE5Nanite = { id: "UE5Nanite", name: "Unreal Engine 5 Nanite".localize(), v: 12, enginePoints: 240, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MeshShaders") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.06 : 1 } };
-  research.UE5Lumen = { id: "UE5Lumen", name: "Unreal Engine 5 Lumen".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") || (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && 2 < LevelCalculator.getFeatureLevel(company, "UE5Nanite")) }, category: categoryId, categoryDisplayName: categoryName, techLevel: 6, showXPGain: !0, getEfficiency: function(game) { if (!game || !game.features) return 1; var hasDynamic = game.features.some(function(f) { return "Dynamic World" === f.id || "Day/Night Cycle" === f.id || "Realistic Weather" === f.id }); return hasDynamic ? 1.06 : 1 } };
-  research.ShaderExecutionReordering = { id: "ShaderExecutionReordering", name: "Shader Execution Reordering (SER)".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
-  research.DLSS3FrameGeneration = { id: "DLSS3FrameGeneration", name: "NVIDIA DLSS 3 Frame Generation".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS2") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 7, showXPGain: !0 };
-  research.PathTracing = { id: "PathTracing", name: "Path Tracing".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") && 2 < LevelCalculator.getFeatureLevel(company, "ShaderExecutionReordering") }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
-  research.DirectXNeuralRendering = { id: "DirectXNeuralRendering", name: "DirectX Neural Rendering".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && (2 < LevelCalculator.getFeatureLevel(company, "DLSS2") || 2 < LevelCalculator.getFeatureLevel(company, "IntelXeSS")) }, category: categoryId, categoryDisplayName: categoryName, techLevel: 7, showXPGain: !0 };
-  research.DLSS4MultiFrameGeneration = { id: "DLSS4MultiFrameGeneration", name: "NVIDIA DLSS 4 Multi Frame Generation".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS3FrameGeneration") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", techLevel: 7, showXPGain: !0 };
+  research.VariableRateShading = { id: "VariableRateShading", name: "Variable Rate Shading (VRS)".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.MeshShaders = { id: "MeshShaders", name: "Mesh Shaders".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DirectXRaytracing = { id: "DirectXRaytracing", name: "DirectX Raytracing (DXR)".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DLSS2 = { id: "DLSS2", name: "NVIDIA DLSS 2 Super Resolution".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", showXPGain: !0 };
+  research.FSR = { id: "FSR", name: "AMD FidelityFX Super Resolution (FSR)".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") || 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", showXPGain: !0 };
+  research.IntelXeSS = { id: "IntelXeSS", name: "Intel XeSS".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", showXPGain: !0 };
+  research.UE5Nanite = { id: "UE5Nanite", name: "Unreal Engine 5 Nanite".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MeshShaders") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.06 : 1 } };
+  research.UE5Lumen = { id: "UE5Lumen", name: "Unreal Engine 5 Lumen".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") || (2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && 2 < LevelCalculator.getFeatureLevel(company, "UE5Nanite")) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0, getEfficiency: function(game) { if (!game || !game.features) return 1; var hasDynamic = game.features.some(function(f) { return "Dynamic World" === f.id || "Day/Night Cycle" === f.id || "Realistic Weather" === f.id }); return hasDynamic ? 1.06 : 1 } };
+  research.ShaderExecutionReordering = { id: "ShaderExecutionReordering", name: "Shader Execution Reordering (SER)".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DLSS3FrameGeneration = { id: "DLSS3FrameGeneration", name: "NVIDIA DLSS 3 Frame Generation".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS2") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", showXPGain: !0 };
+  research.PathTracing = { id: "PathTracing", name: "Path Tracing".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXRaytracing") && 2 < LevelCalculator.getFeatureLevel(company, "ShaderExecutionReordering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DirectXNeuralRendering = { id: "DirectXNeuralRendering", name: "DirectX Neural Rendering".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && (2 < LevelCalculator.getFeatureLevel(company, "DLSS2") || 2 < LevelCalculator.getFeatureLevel(company, "IntelXeSS")) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DLSS4MultiFrameGeneration = { id: "DLSS4MultiFrameGeneration", name: "NVIDIA DLSS 4 Multi Frame Generation".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DLSS3FrameGeneration") && 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, group: "upscaler", showXPGain: !0 };
   research.graphicItems = [research.textGraphics, research.TwoDGraphicsV1, research.TwoDGraphicsV2, research.TwoDGraphicsV3, research.TwoDGraphicsV4, research.TwoDGraphicsV5, research.ThreeDGraphicsV1, research.ThreeDGraphicsV2, research.ThreeDGraphicsV3, research.ThreeDGraphicsV4, research.ThreeDGraphicsV5, research.ThreeDGraphicsV6, research.ThreeDGraphicsV7,
     research.stereoScopic3D,
     research.VariableRateShading, research.MeshShaders, research.DirectXRaytracing, research.DLSS2, research.FSR, research.IntelXeSS, research.UE5Nanite, research.UE5Lumen, research.DLSS3FrameGeneration, research.DLSS4MultiFrameGeneration, research.PathTracing, research.DirectXNeuralRendering, research.ShaderExecutionReordering
@@ -20084,7 +20090,7 @@ var Research = {};
     categoryDisplayName: categoryName,
     group: "soundtrack"
   };
-  research.DolbyAtmos = { id: "DolbyAtmos", name: "Dolby Atmos".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Surround sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.05 : 1 } };
+  research.DolbyAtmos = { id: "DolbyAtmos", name: "Dolby Atmos".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Surround sound") }, category: categoryId, categoryDisplayName: categoryName, group: groupId, showXPGain: !0, getEfficiency: function(game) { if (!game) return 1; var isLarge = "large" === game.gameSize || "aaa" === game.gameSize; return isLarge ? 1.05 : 1 } };
   research.soundItems = [research.simpleSounds, research.mono, research.stereo, research.soundTrack, research.surround, research.orchestralSoundtrack, research.DolbyAtmos];
   categoryId = "AI";
   categoryName = "A.I.".localize();
@@ -20131,7 +20137,7 @@ var Research = {};
   };
   research.CoOp = { id: "CoOp", name: "Cooperative play".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("Gameplay") }, category: categoryId, categoryDisplayName: categoryName };
   research.vrHeadset = { id: "vrHeadset", name: "OpenXR".localize(), v: 8, canResearch: function(company) { return company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
-  research.OpenXR10 = { id: "OpenXR10", name: "OpenXR 1.0".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "vrHeadset") || company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
+  research.OpenXR10 = { id: "OpenXR10", name: "OpenXR 1.0".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "vrHeadset") || company.flags.oculusRiftAnnounced }, category: categoryId, categoryDisplayName: categoryName, consolePart: !0 };
   research.gameplayItems = [research.GameTutorials, research.BetterUI, research.Achievements, research.characterProgression, research.SkillTrees, research.CoOp, research.vrHeadset, research.OpenXR10];
   categoryId = "Engine";
   categoryName = "Engine".localize();
@@ -20182,10 +20188,10 @@ var Research = {};
     categoryDisplayName: categoryName,
     canUse: function(game) { return !1 }
   };
-  research.DX12Ultimate = { id: "DX12Ultimate", name: "DirectX 12 Ultimate".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && company.isLaterOrEqualThan(27) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
-  research.SamplerFeedbackStreaming = { id: "SamplerFeedbackStreaming", name: "Sampler Feedback Streaming".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
-  research.DirectStorage = { id: "DirectStorage", name: "DirectStorage".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && company.isLaterOrEqualThan(29) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
-  research.CooperativeVectors = { id: "CooperativeVectors", name: "Cooperative Vectors".localize(), v: 14, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DX12Ultimate = { id: "DX12Ultimate", name: "DirectX 12 Ultimate".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "3D Graphics V5") && company.isLaterOrEqualThan(27) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.SamplerFeedbackStreaming = { id: "SamplerFeedbackStreaming", name: "Sampler Feedback Streaming".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.DirectStorage = { id: "DirectStorage", name: "DirectStorage".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DX12Ultimate") && company.isLaterOrEqualThan(29) }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
+  research.CooperativeVectors = { id: "CooperativeVectors", name: "Cooperative Vectors".localize(), v: 14, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "DirectXNeuralRendering") }, category: categoryId, categoryDisplayName: categoryName, showXPGain: !0 };
   research.engineItems = [research.saveGame, research.Multiplayer, research.VideoPlayback, research.BasicPhysics, research.OnlinePlay, research.AdvancedPhysics, research.MMOSupport, research.ModSupport, research.sdk, research.MultiPlatformOptimized, research.DX12Ultimate, research.SamplerFeedbackStreaming, research.DirectStorage, research.CooperativeVectors];
   categoryId = "Story/Quests";
   categoryName = "Story/Quests".localize();
@@ -20255,8 +20261,8 @@ var Research = {};
     categoryDisplayName: categoryName,
     group: "Body language"
   };
-  research.MetaHumanCreator = { id: "MetaHumanCreator", name: "MetaHuman Creator".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Realistic body language") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
-  research.MetaHumanAnimator = { id: "MetaHumanAnimator", name: "MetaHuman Animator".localize(), v: 12, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MetaHumanCreator") && 2 < LevelCalculator.getFeatureLevel(company, "Voice over") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.MetaHumanCreator = { id: "MetaHumanCreator", name: "MetaHuman Creator".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Realistic body language") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
+  research.MetaHumanAnimator = { id: "MetaHumanAnimator", name: "MetaHuman Animator".localize(), v: 12, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "MetaHumanCreator") && 2 < LevelCalculator.getFeatureLevel(company, "Voice over") }, category: categoryId, categoryDisplayName: categoryName, group: "Body language" };
   research.dialogItems = [research.betterDialogs, research.dialogueTree, research.voiceOver, research.simpleBodyLanguage, research.advancedBodyLanguage, research.celebrityVoiceActing, research.realisticBodyLanguage, research.MetaHumanCreator, research.MetaHumanAnimator];
   categoryId = "World Design";
   categoryName = "World Design".localize();
@@ -20276,7 +20282,7 @@ var Research = {};
   };
   research.realisticWeather = { id: "Realistic Weather", name: "Realistic weather".localize(), v: 6, canResearch: function(company) { return 6 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
   research.dynamicWorld = { id: "Dynamic World", name: "Dynamic world".localize(), v: 8, canResearch: function(company) { return 7 < LevelCalculator.getMissionLevel("World Design") }, category: categoryId, categoryDisplayName: categoryName };
-  research.UE5WorldPartition = { id: "UE5WorldPartition", name: "Unreal Engine World Partition".localize(), v: 10, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Open world") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName };
+  research.UE5WorldPartition = { id: "UE5WorldPartition", name: "Unreal Engine World Partition".localize(), v: 10, enginePoints: 0, canResearch: function(company) { return 2 < LevelCalculator.getFeatureLevel(company, "Open world") && 2 < LevelCalculator.getFeatureLevel(company, "DirectStorage") }, category: categoryId, categoryDisplayName: categoryName };
   research.worldDesignItems = [research.openWorld,
     research.dayNightCycle, research.richBackStory, research.virtualEconomy, research.realisticWeather, research.dynamicWorld, research.UE5WorldPartition
   ];
@@ -20391,13 +20397,13 @@ var Research = {};
     return 1E3 * [8, 10, 12, 14, 16, 20, 25, 30][item]
   };
   // Chi phí đưa feature vào game; truyền game thì nhân theo cỡ game + số platform
-  Research.getDevCost = function(item, game) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
+  Research.getDevCost = function(item, game, selectedFeatures) { if (!item.v) return item.cost; var cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v); if (-1 == cost) throw "invalid v";
     cost = 1E3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
-    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id) * General.getDirectStorageBenefitFactor(game, item.id), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
+    game && (cost = cost * General.getGameSizeDurationFactor(game.gameSize) * General.getMultiPlatformCostFactor(game) * General.getRaytracingCostFactor(game, item.id, selectedFeatures) * General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures), cost = 1E3 * Math.floor(cost / 1E3)); return cost };
   Research.getResearchCost = function(item) { return item.cost ? item.cost : 4 * Research.getDevCost(item) };
   // Tái sử dụng biến (quirk gốc): item -> chỉ số bậc trong bảng tra
   Research.getEnginePoints = function(item) {
-    if (item.enginePoints) return item.enginePoints;
+    if (void 0 !== item.enginePoints) return item.enginePoints;
     if (!item.v) return 0;
     item = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v);
     if (-1 == item) throw "invalid v";
@@ -20963,9 +20969,9 @@ var Training = {};
  * - Tên hàm public sai chính tả: getWidthId (đúng ra getWithId).
  * - Nhiều isAchieved tái sử dụng tham số company làm "game mới nhất":
  *   (company = company.gameLog.last()) — pattern minifier, gặp ở nhiều nơi.
- * - lvl3Poster2 / lvl4Poster3: do ưu tiên toán tử, nhánh "|| ... === company.title"
- *   nằm NGOÀI phép && — nếu gameLog rỗng sẽ ném TypeError (trên thực tế không
- *   xảy ra vì tới level 3/4 luôn có game) — bug tiềm ẩn gốc.
+ * - lvl3Poster2 / lvl4Poster3: bản gốc bị ưu tiên toán tử làm nhánh "|| ...
+ *   === company.title" nằm ngoài phép &&. Bản này giữ ý nghĩa so khớp tên nhưng
+ *   guard gameLog rỗng vì dev-mod có thể nhảy thẳng lên level 3/4 để kiểm thử.
  * - perfectGame/perfectGame11: isAchieved CÓ SIDE-EFFECT (tự gán flags.pGAEarned)
  *   và 2 achievement dùng CHUNG cờ pGAEarned -> mỗi game chỉ nhận 1 trong 2.
  * - Key "fanBoy" nhưng id là "fanboy" (chữ thường) — giữ nguyên.
@@ -21187,7 +21193,7 @@ var Achievements = {};
     id: "lvl3Poster2",
     title: "Welcome to your hospital".localize("achievement title, refers to Theme Hospital"),
     description: "Patients are reminded not to die in the corridors.".localize("achievement refers to Theme Hospital, use official translation for this."),
-    isAchieved: function(company) { return 3 != company.currentLevel ? !1 : (company = company.gameLog.last()) && "Theme Hospital" === company.title || "theme hospital" === company.title },
+    isAchieved: function(company) { return 3 != company.currentLevel ? !1 : (company = company.gameLog.last()) ? "Theme Hospital" === company.title || "theme hospital" === company.title : !1 },
     tint: tint,
     value: value,
     hidden: !0,
@@ -21211,7 +21217,7 @@ var Achievements = {};
     id: "lvl4Poster3",
     title: "Painting with nature.".localize("achievement title, refers to Okami"),
     description: "Pay homage to a specific Japanese video game.".localize("achievement refers to Okami"),
-    isAchieved: function(company) { return 4 == company.currentLevel && company.flags.rndLabUnlocked ? (company = company.gameLog.last()) && "okami" === company.title.toLowerCase() || "\u014ckami" === company.title || "\u5927\u795e" === company.title : !1 },
+    isAchieved: function(company) { return 4 == company.currentLevel && company.flags.rndLabUnlocked ? (company = company.gameLog.last()) ? "okami" === company.title.toLowerCase() || "\u014ckami" === company.title || "\u5927\u795e" === company.title : !1 : !1 },
     tint: tint,
     value: value,
     hidden: !0,

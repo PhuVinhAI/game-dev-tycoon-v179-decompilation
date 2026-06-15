@@ -38,6 +38,26 @@ describe('Topic timeline availability', () => {
     expect(topicIds(ctx, vrWeek)).toContain('Virtual Reality');
   });
 
+  it('không lỗi khi flags chưa khởi tạo trong luồng tạo game mới', () => {
+    const noFlagsCtx = loadRefactorRuntime(
+      [
+        'src/boot/game-flags.js',
+        'src/domain/models/game-genre.js',
+        'src/domain/simulation/general.js',
+        'src/domain/content/topics.js',
+      ],
+      {
+        GameManager: { currentResearches: [] },
+        Research: { TOPICS_VISIBLE: 3 },
+      }
+    );
+
+    const company = createCompany(noFlagsCtx, 0);
+
+    expect(() => noFlagsCtx.General.getTopicOrder(company)).not.toThrow();
+    expect(noFlagsCtx.General.getWeekFromDateString('19/1/1')).toBe(864);
+  });
+
   it('keeps the research list capped after filtering by timeline', () => {
     const company = createCompany(ctx, 0);
     company.topics = ctx.General.getTopicOrder(company).slice(0, 4);
