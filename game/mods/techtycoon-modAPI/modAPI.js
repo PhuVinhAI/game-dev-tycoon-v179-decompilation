@@ -16,7 +16,6 @@ var modAPI_TechIndustryTycoon = {};
 	};
 
 	TechTycoon.loadJs([modAPI_TechIndustryTycoon.path + '/helpers/checks.js',
-	modAPI_TechIndustryTycoon.path + '/api/persistence.js',
 	modAPI_TechIndustryTycoon.path + '/api/events.js',
 	modAPI_TechIndustryTycoon.path + '/api/platforms.js',
 	modAPI_TechIndustryTycoon.path + '/api/topics.js',

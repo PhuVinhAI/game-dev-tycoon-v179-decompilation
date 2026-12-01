@@ -6,7 +6,8 @@ $(function() {
     '<div class="tagReviewContinueButton btn-tm-action btn-tm-action-success">{1}</div> </div>'
       +
     '<div class="tagReviewMainContainer windowBorder"><div class="tagVR"></div><div class="tagVR"></div><div class="tagVR"></div> ' +
-    '<div class="tagReviewGameTitle windowTitle"><span> Reviews:</span></div><div class="tagReviewsContainer">  ' +
+    '<div class="tagReviewGameTitle windowTitle"><span></span></div>' +
+    '<button type="button" class="tagReviewSkipButton btn-tm-action btn-tm-action-light">{2}</button><div class="tagReviewsContainer">  ' +
     '<div class="tagReviewItem tagReview1"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div>' +
     '<div class="tagVR" style="margin-left: 225.4px;"></div> ' +
     '<div class="tagReviewItem tagReview2"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div> ' +
@@ -14,7 +15,7 @@ $(function() {
     '<div class="tagReviewItem tagReview3"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"><div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div> ' +
     '<div class="tagVR" style="margin-left: 675.8px;"></div> ' +
     '<div class="tagReviewItem tagReview4"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"><div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div></div></div></div></div>'
-  ).format("Overall Score".localize(), "Continue".localize());
+  ).format("Overall Score".localize(), "Continue".localize(), "Skip".localize());
 
   $("#reviewWindow").html(reviewWindowHtml);
 
@@ -25,25 +26,50 @@ $(function() {
   $("#reviewItemTemplate").removeAttr("class");
 
   var reviewAnimator = {
-    reviewSpeedModifier: 1
+    reviewSpeedModifier: 1,
+    generation: 0
   };
 
+  function stopReviewAnimation(reviewWindow) {
+    reviewAnimator.generation++;
+    reviewWindow.find(".tagReview, .tagVR, .tagReviewSideContainer, .tagReviewContinueButton").stop(true);
+    reviewWindow.find(".tagReviewMsg, .tagReviewReviewer").finishTypewrite();
+    reviewWindow.find(".tagReviewRating").off("circle-animation-end");
+  }
+
   UI.showReviewWindow = function(notification, onClosed) {
+    var reviewWindow = $("#tagReviewWindow");
     var modalOptions = {
       disableCheckForNotifications: true,
       onOpen: function() {
         reviewAnimator.animateReviews();
       },
       onClose: function() {
+        stopReviewAnimation(reviewWindow);
         GameManager.company.activeNotifications.remove(notification);
         TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.reviewWindowClose, { company: GameManager.company });
       }
     };
 
-    $("#reviewWindow").find(".tagReviewContinueButton").hide().clickExclOnce(function() {
-      animationTweens = [];
-      cssItems = [];
+    reviewWindow.find(".tagReviewContinueButton").hide().clickExclOnce(function() {
       UI.closeModal(onClosed);
+    });
+    reviewWindow.find(".tagReviewSkipButton").show().clickExclOnce(function() {
+      Sound.click();
+      stopReviewAnimation(reviewWindow);
+      var reviews = GameManager.company.gameLog.last().reviews;
+      reviewWindow.find(".tagReview").each(function(index) {
+        var review = reviews[index];
+        var item = $(this).css({ marginLeft: 0, opacity: 1 }).show();
+        applyReviewCircle(item, review.score, true);
+        item.find(".tagReviewMsg").text(review.message);
+        item.find(".tagReviewReviewer").text("- " + review.reviewerName);
+      });
+      reviewWindow.find(".tagVR").show();
+      reviewWindow.find(".tagReviewSideContainer").css("right", 0).show();
+      applyReviewCircle(reviewWindow.find(".tagReviewAverageScore"), reviews.average(function(review) { return review.score; }), true);
+      reviewWindow.find(".tagReviewSkipButton").hide();
+      reviewWindow.find(".tagReviewContinueButton").show();
     });
 
     UI.showModalContent("#reviewWindow", modalOptions);
@@ -57,6 +83,7 @@ $(function() {
 
   reviewAnimator.animateReviewItem = function(selector, review, onComplete) {
     var reviewElement = $("#tagReviewWindow").find(selector);
+    var generation = reviewAnimator.generation;
 
     function animateScoreCounter(reviewItem, finalScore) {
       var elapsed = 0;
@@ -65,7 +92,7 @@ $(function() {
         (function(stepIndex, item) {
           elapsed += stepIndex / 4 * 20 / reviewAnimator.reviewSpeedModifier;
           setTimeout(function() {
-            if (gameId != GameManager.gameId) {
+            if (gameId != GameManager.gameId || generation !== reviewAnimator.generation) {
               return;
             }
             var progress = (stepIndex + 1) / 45;
@@ -84,19 +111,22 @@ $(function() {
 
     var scoreDelay = animateScoreCounter(reviewElement, review.score);
     setTimeout(function() {
+      if (generation !== reviewAnimator.generation) return;
       applyReviewCircle(reviewElement, review.score, null, null, null, true).on("circle-animation-end", function() {
+        if (generation !== reviewAnimator.generation) return;
         reviewElement.find(".tagReviewMsg").text(review.message).typewrite({
           delay: 20,
           soundLoop: "notificationTyping",
           volume: 0.12,
           callback: function() {
+            if (generation !== reviewAnimator.generation) return;
             reviewElement.find(".tagReviewReviewer").text("- " + review.reviewerName).typewrite({
               delay: 20,
               wait: 200,
               soundLoop: "notificationTyping",
               volume: 0.12,
               callback: function() {
-                if (onComplete) {
+                if (onComplete && generation === reviewAnimator.generation) {
                   onComplete();
                 }
               }
@@ -126,7 +156,7 @@ $(function() {
 
     var reviewWindow = $("#tagReviewWindow");
     var reviews = GameManager.company.gameLog.last().reviews;
-    reviewWindow.find(".tagReviewGameTitle").html("Reviews for {0}".localize().format(GameManager.company.gameLog.last().title));
+    reviewWindow.find(".tagReviewGameTitle span").text("Reviews for {0}".localize().format(GameManager.company.gameLog.last().title));
     reviewWindow.find(".tagReviewsContainer").empty();
     reviewWindow.find(".tagVR").hide();
     reviewWindow.find(".tagReviewSideContainer").hide();
@@ -190,6 +220,7 @@ $(function() {
                               600 / reviewAnimator.reviewSpeedModifier,
                               function() {
                                 reviewAnimator.animateAverageScore(function() {
+                                  reviewWindow.find(".tagReviewSkipButton").hide();
                                   reviewWindow.find(".tagReviewContinueButton").fadeIn();
                                 });
                               }

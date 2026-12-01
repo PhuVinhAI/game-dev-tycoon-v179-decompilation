@@ -91,6 +91,14 @@
   background-image: linear-gradient(to bottom, #f2f2f2 0, #e5eef3 100%)
 }
 
+.sidebarNotificationItem .tm-notification-icon.tm-notification-icon-workstation {
+  background-image: linear-gradient(#68a9cf, #426a96);
+}
+
+.sidebarNotificationItem .tm-notification-icon.tm-notification-icon-hardware-warning {
+  background-image: linear-gradient(#f2e7d0, #e9c78d);
+}
+
 .sidebarNotificationItem .title,
 .sidebarNotificationItem .previewText {
   position: relative;

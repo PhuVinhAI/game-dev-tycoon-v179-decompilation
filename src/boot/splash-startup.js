@@ -4,12 +4,10 @@
  *
  * Luồng khởi động (desktop NW.js): $(document).ready -> initGame()
  *   -> init canvas/sound/Logger/GameManager -> ảnh sunrays load xong
- *   -> hiện EULA lần đầu -> DataStore.init -> onGameReady()
- *   -> có save: "Click to continue ..." / chưa có: "Click to start game ...".
+ *   -> hiện EULA lần đầu -> DataStore.init -> nạp giao diện TAG của core
+ *   -> nạp mod tùy chọn, mở menu TAG và khởi động vòng lặp vẽ.
  * Ngoài ra: resize cửa sổ ngoài splash -> autosave + reload slot "auto";
  * autosave khi đóng cửa sổ; chặn cuộn ngang và chuột giữa.
- *
- * Implicit global (gán không var — giữ nguyên): labelText, splashScreen.
  */
 var SplashScreen = {},
   Startup = {};
@@ -39,32 +37,7 @@ var SplashScreen = {},
     } catch (err) { onAccepted && onAccepted() }
   }
 
-  // Gắn click lên splash để bắt đầu GAME MỚI ("Click/Tap to start game ...").
-  function enableStartNewGame(splashElement) {
-    // labelText là implicit global (quirk gốc) — giữ nguyên
-    labelText = "Tap to start game ...".localize();
-    isTouchRuntime() || (labelText = "Click to start game ...".localize());
-    splashElement.clickExcl(function(event) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
-      UI.hideAboutBadge();
-      splashElement.off("click");
-      pulseLabel("Starting game...".localize());
-      GameManager.startNewGame() });
-    pulseLabel(labelText) }
-
-  // Gắn click lên splash để TIẾP TỤC save gần nhất; load lỗi thì rơi về luồng game mới.
-  function enableContinueGame(splashElement, saveHeader) {
-    splashElement.clickExcl(function() {
-      if (UI.isPanelOpen()) return UI.closePanels(),
-        !1;
-      splashElement.off("click");
-      UI.hideAboutBadge();
-      UI.fadeInTransitionOverlay(function() { SplashScreen.removeSplashScreen();
-        GameManager.reload(saveHeader.slot, function() { Sound.playBackgroundMusic();
-          GameManager.resume(!0) }, function() { enableStartNewGame(splashElement) }, !0) })
-    })
-  }
-
-  // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
+  // Mở menu TAG sau khi toàn bộ giao diện core đã nạp xong.
   function onGameReady() {
     // App luôn mở fullscreen (package.json); windowed=true nghĩa là phiên trước chọn cửa sổ -> toggle một lần.
     try {
@@ -72,20 +45,19 @@ var SplashScreen = {},
       try { !0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {}
       NwAdapter.focusWindow();
     } catch (err) {}
-    var splashElement = $("#splashScreen");
     $("#commandsAppBar")[0].disabled = !1;
-    $("#splashProgress").fadeOut(400);
-    var readyLabel = $("#gameReadyLabel"),
-      saveGames = GameManager.getSaveGames();
-    if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
-      // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
-      saveGames = "Tap to continue ...";
-      isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
-      gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
-      GameManager.pause(!0);
-      enableContinueGame(splashElement, gameToContinue);
-      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(splashElement);
+    $("#splashProgress").hide();
+    $("#mainMenuButton").show();
+    tagMod.showMainMenu();
     GameManager.startDrawLoop()
+  }
+  function loadGameInterface() {
+    tagMod.load().then(function() {
+      ModSupport.init();
+      onGameReady()
+    }).catch(function(error) {
+      Logger.LogError("Could not load the TAG interface", error, "Could not load the TAG interface".localize())
+    })
   }
   CustomAlert.init();
   function isTouchRuntime() { return !!(PlatformShim.isTouchCapable && PlatformShim.isTouchCapable()) }
@@ -94,7 +66,6 @@ var SplashScreen = {},
     updateSplashPosition, initGame = function() {
       var progressElement = $("#splashProgress");
       progressElement.hide();
-      $("#gameReadyLabel").hide();
       progressElement.fadeIn("fast");
       $("#splashScreen"); // quirk gốc: selector gọi xong vứt kết quả
       // Căn giữa ảnh splash 2990px theo kích thước cửa sổ (qua CSS động)
@@ -115,30 +86,22 @@ var SplashScreen = {},
       Knowledge.loadPlayerKnowledge();
       Sound.init();
       GameManager.init();
-      // Đợi ảnh sunrays load -> mờ backdrop tĩnh -> EULA -> DataStore.init -> onGameReady
+      // Đợi ảnh, EULA và thiết lập trước khi nạp giao diện.
       $("<img/>").attr("src", "./images/sunrays.png").load(function() {
         $("#splashStaticBackdrop").transition({ opacity: 0 }, 2E3);
         showEulaIfNeeded(function() {
-          DataStore.init ? DataStore.init(onGameReady) :
-            onGameReady()
+          DataStore.init ? DataStore.init(loadGameInterface) :
+            loadGameInterface()
         })
       });
       lastWindowWidth = $(window).width();
       lastWindowHeight = $(window).height();
       return
-    },
-    // Đặt text cho nhãn (mặc định #gameReadyLabel) và cho nhấp nháy "pulsate"
-    pulseLabel = function(text, labelElement) { labelElement || (labelElement = $("#gameReadyLabel"));
-      labelElement && (labelElement.text(text), labelElement.delay(400).effect("pulsate", { times: 50 }, 2E3)) };
-  // Hiện lại splash (vd sau khi kết thúc game) và gắn lại luồng continue.
-  SplashScreen.reshow = function(gameToContinue) {
+    };
+  // Quay về menu TAG khi kết thúc ván hoặc khi hủy tải bản lưu.
+  SplashScreen.reshow = function() {
     var gameManager = GameManager;
-    // splashScreen là implicit global (quirk gốc) — giữ nguyên
-    splashScreen = $("#splashScreen");
-    splashScreen.fadeIn();
-    // Quirk gốc: tham số truyền vào bị ghi đè ngay — luôn dùng save gần nhất
-    gameToContinue = GameManager.getGameToContinue();
-    enableContinueGame(splashScreen, gameToContinue);
+    tagMod.showMainMenu();
     setTimeout(function() {
       UI.isTransitionVisible && UI.fadeOutTransitionOverlay(function() {
         gameManager.systemPause ? gameManager.pause(!0) : gameManager.resume(!0);
@@ -149,7 +112,7 @@ var SplashScreen = {},
     }, 300)
   };
   // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
-  SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (splashElement.fadeOut("slow"), UI.hideAboutBadge(), !0) : !1 };
+  SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (tagMod.closeMainMenu(), UI.hideAboutBadge(), !0) : !1 };
   SplashScreen.isVisible = function() { return $("#splashScreen").is(":visible") };
   function isTextInputFocused() {
     var activeElement = document.activeElement;
@@ -185,9 +148,7 @@ var SplashScreen = {},
     applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào local: khởi tạo game và nạp mod nội bộ trực tiếp.
-  $(document).ready(function() { initGame();
-    ModSupport.init() });
+  $(document).ready(initGame);
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {

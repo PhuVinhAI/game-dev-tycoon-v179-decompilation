@@ -5,6 +5,7 @@
     <!--viewport setting for chrome/android to prevent zooming-->
     <meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no" />
     <title>Tech Industry Tycoon</title>
+    <link rel="icon" href="./package.png" />
     <link href="./css/font-awesome.css" rel="stylesheet" />
     <!--NuGet References-->
     <script src="./Scripts/jquery-1.7.2.js"></script>
@@ -43,10 +44,13 @@
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/achievements.css" />
     <link rel="stylesheet" href="./css/popoutDialog.css" />
+    <link rel="stylesheet" href="./tag-ui/css/tag-ui.css" />
     <script src="./i18n/languages.js"></script>
     <script src="./compressed/codeNw.js"></script>
     <script src="./js/TechTycoon.js"></script>
+    <script src="./js/mod-persistence.js"></script>
     <script src="./js/modSupport.js"></script>
+    <script src="./tag-ui/Main.js"></script>
 
     <style type='text/css'>
         input:active {
@@ -127,7 +131,7 @@
             </div>
         </div>
     </div>
-    <div id="mainMenuButton" class="menuButtonLeftBottom icon-reorder" onclick="UI.toggleMainMenu();">
+    <div id="mainMenuButton" class="menuButtonLeftBottom icon-reorder" style="display: none" onclick="UI.toggleMainMenu();">
     </div>
     <div id="transitionOverlay">
         <div style="position: absolute; top: 70%; display: block; width: 100%; text-align: center;">
@@ -143,11 +147,6 @@
                 <progress class="win-ring win-medium withText" style="color: black;"></progress>
                 (replaced in code behind)
             </label>
-        </div>
-        <label id="gameReadyLabel" style="position: absolute; top: 70%; display: block; width: 100%; text-align: center; font-family: 'Segoe UI', 'Open Sans'; font-size: 24pt; color: black; font-weight: bold;">
-            (replaced in code behind)
-        </label>
-        <div id="isAGameTycoonLabel" class="textEffect3D" style="position: absolute; top: 20%; display: block; width: 100%; text-align: center; font-family: 'Segoe UI', 'Open Sans'; font-size: 42pt; color: black; font-weight: bold; display: none">
         </div>
     </div>
     <div id="snappedScreen"
@@ -780,31 +779,30 @@
         <div id="releasePlanningDialog" class="windowBorder wideWindow">
             <div class="windowTitle releasePlanningTitle">ll:{Configure Release}</div>
             <div class="releasePlanningBody">
-                <div class="releasePlanningIntro">ll:{Configure how your game will reach the market.}</div>
                 <div class="releasePlanningContent">
                     <div class="releasePlanningChoices">
                         <div class="releasePlanningSection">
-                            <div class="releasePlanningSectionTitle">ll:{Storefronts}</div>
+                            <div class="releasePlanningSectionTitle tm-titled-separator tm-icon tm-icon-storefront">ll:{Storefronts}</div>
                             <div class="releasePlanningSectionHint">ll:{Choose at least one storefront per platform.}</div>
                             <div class="storefrontsContainer"></div>
                         </div>
                         <div class="releasePlanningSection">
-                            <div class="releasePlanningSectionTitle">ll:{Regions}</div>
+                            <div class="releasePlanningSectionTitle tm-titled-separator tm-icon tm-icon-worlddesign">ll:{Regions}</div>
                             <div class="releasePlanningSectionHint">ll:{Choose at least one region. Worldwide selects all regions.}</div>
                             <div class="regionsContainer"></div>
                         </div>
                     </div>
                     <div class="releasePlanningSummaryPanel">
                         <div class="releasePlanningTiming">
-                            <div class="releasePlanningSectionTitle">ll:{Release Timing}</div>
+                            <div class="releasePlanningSectionTitle tm-titled-separator tm-icon tm-icon-release-calendar">ll:{Release Timing}</div>
                             <div class="timingContainer">
                                 <div class="releaseModeSelector">
-                                    <div class="releaseModeButton releaseNowButton selectorButton selected">ll:{Release Now}</div>
-                                    <div class="releaseModeButton scheduleButton selectorButton">ll:{Schedule Release}</div>
+                                    <button type="button" class="releaseModeButton releaseNowButton selectorButton selected">ll:{Release Now}</button>
+                                    <button type="button" class="releaseModeButton scheduleButton selectorButton">ll:{Schedule Release}</button>
                                 </div>
                                 <div class="scheduleWeekContainer" style="display:none;">
-                                    <span class="scheduleWeekLabel">ll:{Release after:}</span>
-                                    <select class="scheduleWeekSelect"></select>
+                                    <label class="scheduleWeekLabel" for="releaseScheduleWeek">ll:{Release after:}</label>
+                                    <select class="scheduleWeekSelect" id="releaseScheduleWeek"></select>
                                 </div>
                             </div>
                         </div>
@@ -818,18 +816,18 @@
                                 <span class="costValue"></span>
                             </div>
                         </div>
-                        <div class="releasePlanningValidation"></div>
+                        <div class="releasePlanningValidation" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
             <div class="releasePlanningFooter">
                 <div class="centeredButtonWrapper">
-                    <div class="cancelReleasePlanningButton selectorButton windowMainActionButton whiteButton windowLargeOkButton">
+                    <button type="button" class="cancelReleasePlanningButton selectorButton windowMainActionButton whiteButton windowLargeOkButton">
                         ll:{Cancel}
-                    </div>
-                    <div class="confirmReleasePlanningButton selectorButton windowMainActionButton orangeButton windowLargeOkButton">
+                    </button>
+                    <button type="button" class="confirmReleasePlanningButton selectorButton windowMainActionButton orangeButton windowLargeOkButton">
                         ll:{Release Now}
-                    </div>
+                    </button>
                 </div>
             </div>
         </div>
@@ -999,8 +997,8 @@
         </div>
         <div id="buyWorkstationDialog" class="tallWindow windowBorder">
             <div class="windowTitle">ll:{Buy Workstation}</div>
-            <div class="windowCostLabel">Cost: 50K</div>
-            <div class="centeredButtonWrapper" style="margin-top: 20px">
+            <div class="windowCostLabel"></div>
+            <div class="workstationCatalogBody">
                 <div class="workstationPresetList"></div>
             </div>
             <div class="centeredButtonWrapper okButtonWrapper">

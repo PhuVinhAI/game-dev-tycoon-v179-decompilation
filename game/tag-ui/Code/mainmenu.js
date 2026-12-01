@@ -15,18 +15,15 @@ $(function() {
 
   moveMainMenuIntoSplash();
   prependMainMenuIcons(mainMenuIcons);
-  bindSplashClickGuard();
   installMainMenuToggle();
 
-  UI.toggleMainMenu();
-  $("#splashScreen").attr("id", "splashScreenTM");
-  appendHiddenSplashHost();
+  tagMod.showMainMenu = openTagMainMenu;
+  tagMod.closeMainMenu = closeTagMainMenu;
   bindFloatingPanelClose();
 
   function moveMainMenuIntoSplash() {
     $("#mainMenu").appendTo("#splashScreen");
     $("#mainMenu").removeClass("windowBorder tallWindow").show();
-    $("#isAGameTycoonLabel, #gameReadyLabel").remove();
   }
 
   function prependMainMenuIcons(icons) {
@@ -36,19 +33,6 @@ $(function() {
         '<div class="iconContainer"><img src="' + MOD_DIR + "Img/MainMenuIcons/" + icon.img + '"></div>'
       );
     }
-  }
-
-  function bindSplashClickGuard() {
-    document.getElementById("splashScreen").addEventListener("click", function(event) {
-      if ($(event.target).closest(".btn-tm-icon").length == 0) {
-        event.stopImmediatePropagation();
-        event.stopPropagation();
-      }
-    }, true);
-
-    $("#splashScreen").on("click", ".btn-tm-icon", function(event) {
-      event.stopPropagation();
-    });
   }
 
   function installMainMenuToggle() {
@@ -124,10 +108,10 @@ $(function() {
   }
 
   function bindLoadButton(menu) {
-    menu.find(".loadButton").click(function() {
+    menu.find(".loadButton").off("click.tagMenu").on("click.tagMenu", function() {
       Sound.click();
       GameManager.openLoadView();
-      $("#loadViewContent").on("click", ".loadSaveButton", function() {
+      $("#loadViewContent").off("click.tagMenu", ".loadSaveButton").on("click.tagMenu", ".loadSaveButton", function() {
         closeTagMainMenu();
       });
     });
@@ -142,17 +126,20 @@ $(function() {
       Sound.click();
       UI.toggleAchievementPanel();
     });
-    menu.find(".settingsButton").click(function() {
+    menu.find(".settingsButton").off("click.tagMenu").on("click.tagMenu", function() {
       Sound.click();
       UI.toggleSettingsPanel();
     });
-    if (!PlatformShim.ISWIN8) {
-      menu.find(".modsButton").click(function() {
+    var modsButton = menu.find(".modsButton").off("click.tagMenu");
+    if (!PlatformShim.ISWIN8 && (PlatformShim.IS_MOBILE_WEBVIEW || PlatformShim.hasNode && PlatformShim.hasNode())) {
+      modsButton.show().on("click.tagMenu", function() {
         Sound.click();
         UI.toggleModsPanel();
       });
+    } else {
+      modsButton.hide();
     }
-    menu.find(".helpButton").click(function() {
+    menu.find(".helpButton").off("click.tagMenu").on("click.tagMenu", function() {
       Sound.click();
       UI.toggleHelpPanel();
     });
@@ -161,7 +148,7 @@ $(function() {
 
   function bindExitButton(menu) {
     var exitButton = menu.find(".exitButton");
-    if (PlatformShim.ISWIN8) {
+    if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) {
       exitButton.hide();
     } else {
       exitButton.clickExclOnce(function() {
@@ -172,22 +159,14 @@ $(function() {
   }
 
   function showSplashLayer() {
-    var splashLayer = $("#splashScreen");
-    if (splashLayer.length == 0) appendHiddenSplashHost();
-    $("#splashScreenTM").fadeIn("slow");
-    splashLayer.show();
+    $("#splashScreen").stop(true, true).fadeIn("slow");
     $("body").removeClass("splash-screen-closed");
   }
 
   function closeTagMainMenu() {
-    $("#splashScreenTM").fadeOut("slow");
-    $("#splashScreen").hide();
+    $("#splashScreen").stop(true, true).fadeOut("slow");
     $("body").addClass("splash-screen-closed");
     isTagMainMenuOpen = false;
-  }
-
-  function appendHiddenSplashHost() {
-    $("body").append('<div id="splashScreen" style="position: absolute; top: 5000px;"></div>');
   }
 
   function bindFloatingPanelClose() {

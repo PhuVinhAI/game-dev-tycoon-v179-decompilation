@@ -70,6 +70,7 @@ function copyPayload() {
     'js',
     'libs',
     'Scripts',
+    'tag-ui',
   ]) {
     const source = join(gameRoot, entry);
     if (existsSync(source)) {
@@ -172,6 +173,10 @@ function assertPayload() {
     'compressed/codeNw.js',
     'js/TechTycoon.js',
     'js/modSupport.js',
+    'js/mod-persistence.js',
+    'tag-ui/Main.js',
+    'tag-ui/css/tag-ui.css',
+    'tag-ui/translations/tagmod-translations.json',
     'i18n/languages.js',
     'css/web-static.css',
     'images/splashscreen.png',

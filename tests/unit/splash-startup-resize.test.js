@@ -116,6 +116,7 @@ function createStartupSandbox() {
     },
     CustomAlert: { init() {} },
     ModSupport: { init() {} },
+    tagMod: { load: () => Promise.resolve(), showMainMenu() {} },
     Logger: { load() {}, LogInfo() {}, LogError() {} },
     Localization: { processHtml() {} },
     Knowledge: { loadPlayerKnowledge() {} },

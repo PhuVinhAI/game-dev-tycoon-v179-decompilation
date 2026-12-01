@@ -88,17 +88,22 @@ $(function() {
     $(".pickTopicListButton").each(function() {
       var button = $(this);
       var icon = button.find(".topicIcon");
-      var iconFile = icon.attr("src");
-      var genreId = iconFile.substr(iconFile.lastIndexOf("/") + 1);
-      genreId = genreId.substr("icon_genre_".length, genreId.length - "icon_genre_".length - ".png".length);
-      icon.attr("src", MOD_DIR + "Img/Genres/genre_icon_" + genreId.toLowerCase() + ".png");
+      var genreName = button.find(".topicButtonText").text();
+      var genre = GameGenre.getAll().first(function(candidate) { return candidate.name === genreName; });
+      if (!genre) return;
+      var genreId = genre.id.toLowerCase();
+      if (/^(action|adventure|rpg|simulation|strategy|casual)$/i.test(genreId)) {
+        icon.attr("src", MOD_DIR + "Img/Genres/genre_icon_" + genreId + ".png");
+      } else {
+        icon.attr("src", MOD_DIR + "Img/Genres/expanded-genres.svg#" + genreId).addClass("tm-expanded-genre-icon");
+      }
 
-      if (lastGenre != null && genreId.toLowerCase() == lastGenre.id.toLowerCase()) {
+      if (lastGenre != null && genreId == lastGenre.id.toLowerCase()) {
         button.addClass("tm-btn-genre-last-used");
       }
 
       var usageCount = GameManager.company.gameLog
-        .filter(function(game) { return game.genre.id.toLowerCase() == genreId.toLowerCase() })
+        .filter(function(game) { return game.genre && game.genre.id.toLowerCase() == genreId })
         .sum(function() { return 1 });
       button.append('<div class="tm-topic-uses">' + usageCount + "</div>");
     });
@@ -110,9 +115,10 @@ $(function() {
     $(".pickTopicListButton .topicIcon").each(function() {
       var icon = $(this);
       var iconSrc = icon.attr("src");
+      if (!iconSrc) return;
       var topicIndex = iconSrc.lastIndexOf("icon_topic_");
       var topicFile = topicIndex != -1 ? iconSrc.substr(topicIndex + "icon_topic_".length) : "generic.png";
-      icon.attr("src", MOD_DIR + "Img/topics/" + topicFile);
+
 
       var topicButton = icon.closest(".pickTopicListButton");
       var topicName = topicButton.find(".topicButtonText").text().trim();
@@ -125,9 +131,9 @@ $(function() {
         topicButton.addClass("tm-topic-locked");
       }
 
-      icon.on("error", function() {
+      icon.one("error", function() {
         icon.attr("src", MOD_DIR + "Img/topics/generic.png");
-      });
+      }).attr("src", MOD_DIR + "Img/topics/" + topicFile);
     });
     setTimeout(function() {}, 100);
   };

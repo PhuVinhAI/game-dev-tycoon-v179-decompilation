@@ -209,7 +209,7 @@ describe('Nâng cấp linh kiện Workstation', () => {
     });
   });
 
-  it('smoke UI: detail hiển thị đủ category, icon Lucide tĩnh và nâng cấp thành công', () => {
+  it('hiển thị đủ nhóm linh kiện với icon TAG và nâng cấp được linh kiện đã chọn', () => {
     const dom = createWorkstationModalDomHarness();
     const calls = [];
     const ctx = loadRefactorRuntime(['src/domain/workstation/workstation-service.js', 'src/presentation/ui/company/staff.js'], {
@@ -221,10 +221,10 @@ describe('Nâng cấp linh kiện Workstation', () => {
 
     expect(dom.findAll('.workstationPartCategory').length).toBe(4);
     expect(dom.findAll('.workstationPartIcon').map((icon) => icon.attrs.src)).toEqual([
-      './images/workstation/icon_cpu.svg',
-      './images/workstation/icon_ram.svg',
-      './images/workstation/icon_gpu.svg',
-      './images/workstation/icon_storage.svg',
+      './tag-ui/Img/SVG/tag-workstation-cpu.svg',
+      './tag-ui/Img/SVG/tag-workstation-memory.svg',
+      './tag-ui/Img/SVG/tag-workstation-gpu.svg',
+      './tag-ui/Img/SVG/tag-workstation-storage.svg',
     ]);
     expect(dom.findAll('.workstationCurrentPart').map((entry) => entry.textValue)).toEqual([
       'CPU #1: Basic CPU',

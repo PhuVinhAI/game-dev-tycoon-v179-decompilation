@@ -1,29 +1,27 @@
 $(function() {
-  TechTycoon.on(TechTycoon.eventKeys.mod.loaded, function() {
-    var settingsConfig = [
-      { name: "dark-mode", label: "Dark Mode".localize(), defaultValue: false, group: "display" },
-      { name: "insta-reviews", label: "Insta Reviews".localize(), defaultValue: false, group: "instant" },
-      { name: "insta-convention", label: "Insta Convention".localize(), defaultValue: false, group: "instant" },
-      { name: "insta-typewriter", label: "Insta Typewriter".localize(), defaultValue: false, group: "instant" }
-    ];
-    var storedSettings = TechTycoon.getDataStore("TAGMod").settings;
-    var settingsPanel = $('<div class="tm-settings-tab"></div>');
+  var settingsConfig = [
+    { name: "dark-mode", label: "Dark Mode".localize(), defaultValue: false, group: "display" },
+    { name: "insta-reviews", label: "Insta Reviews".localize(), defaultValue: false, group: "instant" },
+    { name: "insta-convention", label: "Insta Convention".localize(), defaultValue: false, group: "instant" },
+    { name: "insta-typewriter", label: "Insta Typewriter".localize(), defaultValue: false, group: "instant" }
+  ];
+  var storedSettings = TechTycoon.getDataStore("TAGMod").settings;
+  var settingsPanel = $('<div class="tm-settings-tab"></div>');
 
-    for (var settingIndex = 0; settingIndex < settingsConfig.length; settingIndex++) {
-      var setting = settingsConfig[settingIndex];
-      appendSettingsHeading(settingsPanel, settingIndex);
-      appendSettingsSelect(settingsPanel, setting, storedSettings);
-    }
+  for (var settingIndex = 0; settingIndex < settingsConfig.length; settingIndex++) {
+    var setting = settingsConfig[settingIndex];
+    appendSettingsHeading(settingsPanel, settingIndex);
+    appendSettingsSelect(settingsPanel, setting, storedSettings);
+  }
 
-    TechTycoon.addSettingsTab("TAG Mod".localize(), settingsPanel);
-  });
+  TechTycoon.addSettingsTab("TAG Interface".localize(), settingsPanel);
 });
 
 function appendSettingsHeading(settingsPanel, settingIndex) {
   if (settingIndex == 0) {
     settingsPanel.append("<h2>{0}</h2>".format("TAG Dark Mode".localize()));
   } else if (settingIndex == 1) {
-    settingsPanel.append("<br/><br/><h2>{0}</h2>".format("TAG InstaMod".localize()));
+    settingsPanel.append("<br/><br/><h2>{0}</h2>".format("Animation Settings".localize()));
   }
 }
 

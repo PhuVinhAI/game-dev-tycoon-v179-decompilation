@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../helpers/game-runtime.js';
 
-const hardwareSource = readFileSync(join(repoRoot, 'game/mods/TAG_Mod/Code/hardware.js'), 'utf8');
+const hardwareSource = readFileSync(join(repoRoot, 'game/tag-ui/Code/hardware.js'), 'utf8');
 
 describe('TAG Mod hardware menu', () => {
   it('trả về ảnh console chưa dùng khi tạo console đầu tiên', () => {
@@ -79,6 +79,6 @@ function loadHardwareSandbox(flags) {
   };
 
   vm.createContext(sandbox);
-  vm.runInContext(hardwareSource, sandbox, { filename: 'game/mods/TAG_Mod/Code/hardware.js' });
+  vm.runInContext(hardwareSource, sandbox, { filename: 'game/tag-ui/Code/hardware.js' });
   return sandbox;
 }

@@ -50,14 +50,16 @@
     for (var i = 0; i < platforms.length; i++) {
       var platform = platforms[i];
       var group = $("<div class='storefrontPlatformGroup'></div>");
-      group.append("<div class='storefrontPlatformName'>" + platform.name + "</div>");
+      group.append($("<div class='storefrontPlatformName'></div>").text(platform.name));
+      var options = $("<div class='storefrontOptions'></div>").appendTo(group);
       var storefronts = ReleasePlanning.getStorefrontsForPlatform(platform);
       for (var j = 0; j < storefronts.length; j++) {
         var storefront = storefronts[j];
         var checked = -1 !== plan.storefronts.indexOf(storefront.id) ? "checked='checked'" : "";
         var row = $("<label class='storefrontOption'></label>");
-        row.append("<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" + storefront.id + "' " + checked + " /> " + storefront.name);
-        group.append(row)
+        row.append("<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" + storefront.id + "' " + checked + " />");
+        row.append($("<span></span>").text(storefront.name));
+        options.append(row)
       }
       storefrontsContainer.append(group)
     }
@@ -66,7 +68,8 @@
       var region = ReleasePlanning.regions[i];
       var checked = -1 !== plan.regions.indexOf(region.id) ? "checked='checked'" : "";
       var row = $("<label class='regionOption'></label>");
-        row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " /> " + region.name.localize());
+      row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " />");
+      row.append($("<span></span>").text(region.name.localize()));
       regionsContainer.append(row)
     }
     var scheduleWeekContainer = dialog.find(".scheduleWeekContainer");
@@ -134,12 +137,21 @@
     var cost = ReleasePlanning.calculateReleaseCost(game, plan);
     dialog.find(".reachValue").text(reach + "x");
     dialog.find(".costValue").text(UI.getShortNumberString(cost));
+    dialog.find(".storefrontOption, .regionOption").each(function() {
+      var option = $(this);
+      option.toggleClass("selected", option.find("input").prop("checked"))
+    });
+    dialog.find(".releaseModeButton").each(function() {
+      var button = $(this);
+      button.attr("aria-pressed", button.hasClass("selected") ? "true" : "false")
+    });
     var validationEl = dialog.find(".releasePlanningValidation").empty();
     if (0 < errors.length) {
       for (var i = 0; i < errors.length; i++) validationEl.append("<div class='validationError'>" + errors[i] + "</div>");
       dialog.find(".confirmReleasePlanningButton").addClass("disabledButton")
     } else dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton");
-    dialog.find(".confirmReleasePlanningButton").text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
+    dialog.find(".confirmReleasePlanningButton").prop("disabled", 0 < errors.length)
+      .text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
   };
 
   UI._confirmReleasePlanning = function(dialog, game) {

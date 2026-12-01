@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 96">
+  <defs>
+    <linearGradient id="steel" x2=".3" y2="1">
+      <stop stop-color="#edf4fa"/>
+      <stop offset=".48" stop-color="#aebdcb"/>
+      <stop offset="1" stop-color="#778a9d"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .mark { fill: url(#steel); stroke: #475866; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .detail { fill: none; }
+    .dot { fill: #475866; stroke: none; }
+  </style>
+  <view id="shooter" viewBox="0 0 96 96"/>
+  <g class="mark" transform="translate(0 0)">
+    <circle cx="48" cy="48" r="29"/>
+    <circle class="detail" cx="48" cy="48" r="16"/>
+    <circle class="dot" cx="48" cy="48" r="4"/>
+    <path class="detail" d="M48 10v16m0 44v16M10 48h16m44 0h16"/>
+  </g>
+  <view id="platformer" viewBox="96 0 96 96"/>
+  <g class="mark" transform="translate(96 0)">
+    <path d="M12 64h22v14H12zM37 50h22v14H37zM62 34h22v14H62z"/>
+    <path class="detail" d="M20 51q16-23 36-23m-8-6 9 6-5 8"/>
+  </g>
+  <view id="sports" viewBox="192 0 96 96"/>
+  <g class="mark" transform="translate(192 0)">
+    <circle cx="48" cy="48" r="31"/>
+    <path class="detail" d="m48 34 13 10-5 15H40l-5-15zm0 0V17M35 44l-17-6m43 6 17-6M40 59 30 73m26-14 10 14"/>
+  </g>
+  <view id="racing" viewBox="288 0 96 96"/>
+  <g class="mark" transform="translate(288 0)">
+    <path d="M13 68 35 26l17 9 14 15 16 4 3 14z"/>
+    <path class="detail" d="m29 40 18 14h23M13 66h72"/>
+    <circle cx="33" cy="69" r="9"/>
+    <circle cx="68" cy="69" r="9"/>
+  </g>
+  <view id="puzzle" viewBox="384 0 96 96"/>
+  <g class="mark" transform="translate(384 0)">
+    <path d="M18 26h20a10 10 0 1 1 20 0h20v18a9 9 0 1 0 0 18v15H57a9 9 0 0 0-18 0H18V60a9 9 0 1 0 0-18z"/>
+  </g>
+  <view id="fighting" viewBox="480 0 96 96"/>
+  <g class="mark" transform="translate(480 0)">
+    <path d="M28 76 18 59l3-13 9-5 4-20 9-2 4 13 3-20 9 2 4 18 7-8 8 6 1 24-9 22z"/>
+    <path class="detail" d="m22 47 14 5 12-12m-11 12 13 6m-4-26v7m17-7v8"/>
+  </g>
+  <view id="horror" viewBox="576 0 96 96"/>
+  <g class="mark" transform="translate(576 0)">
+    <path d="M23 70V43a25 25 0 0 1 50 0v27l-12-7-13 8-13-8z"/>
+    <ellipse class="dot" cx="39" cy="46" rx="3.5" ry="5"/>
+    <ellipse class="dot" cx="57" cy="46" rx="3.5" ry="5"/>
+  </g>
+  <view id="stealth" viewBox="672 0 96 96"/>
+  <g class="mark" transform="translate(672 0)">
+    <path d="M13 49q16-24 35-24t35 24Q67 73 48 73T13 49z"/>
+    <circle class="detail" cx="48" cy="49" r="12"/>
+    <path class="detail" d="m24 75 49-53"/>
+  </g>
+  <view id="rhythm" viewBox="768 0 96 96"/>
+  <g class="mark" transform="translate(768 0)">
+    <path d="M38 22v40a9 9 0 1 1-5-8V29l38-9v34a9 9 0 1 1-5-8V29z"/>
+    <path class="detail" d="M21 30v11m-5-5h10m52-1v8m-4-4h8"/>
+  </g>
+  <view id="visualnovel" viewBox="864 0 96 96"/>
+  <g class="mark" transform="translate(864 0)">
+    <path d="M17 26q18-8 31 2 13-10 31-2v43q-18-7-31 2-13-9-31-2z"/>
+    <path class="detail" d="M48 28v41M26 39q7-2 14 2m-14 8q7-2 14 2m16-10q7-4 14-2m-14 12q7-4 14-2"/>
+  </g>
+  <view id="sandbox" viewBox="960 0 96 96"/>
+  <g class="mark" transform="translate(960 0)">
+    <path d="m48 15 29 17v32L48 81 19 64V32z"/>
+    <path class="detail" d="m19 32 29 17 29-17M48 49v32M35 24l28 17v14"/>
+  </g>
+  <view id="survival" viewBox="1056 0 96 96"/>
+  <g class="mark" transform="translate(1056 0)">
+    <path d="m13 71 20-36 11 18 15-33 24 51z"/>
+    <path class="detail" d="m52 37 7 8 7-8M30 71l19-17 15 17m-15-17v17"/>
+  </g>
+  <view id="moba" viewBox="1152 0 96 96"/>
+  <g class="mark" transform="translate(1152 0)">
+    <path d="M48 15 77 33v34L48 83 19 67V33z"/>
+    <path class="detail" d="M29 62 67 36M28 36l39 26"/>
+    <circle class="dot" cx="29" cy="36" r="4"/>
+    <circle class="dot" cx="67" cy="36" r="4"/>
+    <circle class="dot" cx="29" cy="62" r="4"/>
+    <circle class="dot" cx="67" cy="62" r="4"/>
+  </g>
+  <view id="battleroyale" viewBox="1248 0 96 96"/>
+  <g class="mark" transform="translate(1248 0)">
+    <path d="m16 34 13 11 19-23 19 23 13-11-8 32H24z"/>
+    <path class="detail" d="M24 66v8h48v-8M39 54l9-10 9 10"/>
+    <circle class="dot" cx="48" cy="22" r="3"/>
+  </g>
+</svg>

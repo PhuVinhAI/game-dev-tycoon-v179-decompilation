@@ -63,7 +63,7 @@ function copyPayload() {
   rmSync(mobileRoot, { recursive: true, force: true });
   mkdirSync(mobileRoot, { recursive: true });
 
-  for (const entry of ['animations', 'audio', 'compressed', 'Content', 'css', 'fonts', 'i18n', 'images', 'js', 'libs', 'Scripts']) {
+  for (const entry of ['animations', 'audio', 'compressed', 'Content', 'css', 'fonts', 'i18n', 'images', 'js', 'libs', 'Scripts', 'tag-ui']) {
     const source = join(gameRoot, entry);
     if (existsSync(source)) {
       cpSync(source, join(mobileRoot, entry), {
@@ -195,6 +195,10 @@ function assertPayload() {
     'compressed/codeNw.js',
     'js/TechTycoon.js',
     'js/modSupport.js',
+    'js/mod-persistence.js',
+    'tag-ui/Main.js',
+    'tag-ui/css/tag-ui.css',
+    'tag-ui/translations/tagmod-translations.json',
     'i18n/languages.js',
     'css/mobile-apk.css',
     'js/android-native-input.js',

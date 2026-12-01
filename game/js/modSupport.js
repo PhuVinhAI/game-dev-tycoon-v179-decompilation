@@ -139,8 +139,14 @@ ModSupport.enableMod = function (mod) {
 	}
 };
 
+/* Bản lưu cũ có thể ghi giao diện TAG như một mod. */
+ModSupport.getOptionalSaveMods = function (mods) {
+	return mods.filter(function (mod) { return mod.id != "TAGMod"; });
+};
+
 /* Missing Mods Check */
 ModSupport.checkMissingMods = function (companyMods, activeMods) {
+	companyMods = ModSupport.getOptionalSaveMods(companyMods);
 	var missingMods = [];
 	if (companyMods.length == 1) {
 		if (companyMods[0].id == "techtycoon-modAPI") {
@@ -151,10 +157,7 @@ ModSupport.checkMissingMods = function (companyMods, activeMods) {
 		return missingMods;
 	}
 	missingMods = companyMods.filter(function (element) {
-		var r = activeMods.first(function (item) {
-			return element.id == item;
-		});
-		return !r;
+		return activeMods.indexOf(element.id) == -1;
 	});
 
 	return missingMods;
@@ -162,6 +165,7 @@ ModSupport.checkMissingMods = function (companyMods, activeMods) {
 /*					*/
 /*	Additional Mods	*/
 ModSupport.checkAdditionalMods = function (companyMods, activeMods) {
+	companyMods = ModSupport.getOptionalSaveMods(companyMods);
 	var additionalMods = [];
 
 	if (activeMods.length == 1) {
@@ -209,7 +213,11 @@ ModSupport.init = function () {
 		enabledMods = [];
 		ModSupport.currentMods = [];
 	} else {
-		ModSupport.currentMods = JSON.parse(enabledMods);
+		var enabledIds = JSON.parse(enabledMods);
+		ModSupport.currentMods = enabledIds.filter(function (id) { return id != "TAGMod"; });
+		if (enabledIds.length != ModSupport.currentMods.length) {
+			DataStore.setValue("enabledMods", JSON.stringify(ModSupport.currentMods));
+		}
 	}
 
 	if (PlatformShim.IS_MOBILE_WEBVIEW && window.AndroidModBridge) {
@@ -258,6 +266,7 @@ ModSupport.init = function () {
 					if (files[j] == 'package.json') {
 						try {
 							var packageDescription = require(modFolder + folders[i] + '/' + files[j]);
+							if (packageDescription.id == 'TAGMod') continue;
 							
 							var folder = modFolder + folders[i];
 							
@@ -317,6 +326,7 @@ function loadAndroidMods() {
 	var mods = result.mods || [];
 	for (var i = 0; i < mods.length; i++) {
 		var mod = mods[i];
+		if (mod.id == "TAGMod") continue;
 		try {
 			mod.folder = mod.folder || '';
 			if (mod.main && mod.main.substr(0, 2) == './') {

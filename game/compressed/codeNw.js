@@ -2383,12 +2383,10 @@ var CustomAlert = {};
  *
  * Luồng khởi động (desktop NW.js): $(document).ready -> initGame()
  *   -> init canvas/sound/Logger/GameManager -> ảnh sunrays load xong
- *   -> hiện EULA lần đầu -> DataStore.init -> onGameReady()
- *   -> có save: "Click to continue ..." / chưa có: "Click to start game ...".
+ *   -> hiện EULA lần đầu -> DataStore.init -> nạp giao diện TAG của core
+ *   -> nạp mod tùy chọn, mở menu TAG và khởi động vòng lặp vẽ.
  * Ngoài ra: resize cửa sổ ngoài splash -> autosave + reload slot "auto";
  * autosave khi đóng cửa sổ; chặn cuộn ngang và chuột giữa.
- *
- * Implicit global (gán không var — giữ nguyên): labelText, splashScreen.
  */
 var SplashScreen = {},
   Startup = {};
@@ -2418,32 +2416,7 @@ var SplashScreen = {},
     } catch (err) { onAccepted && onAccepted() }
   }
 
-  // Gắn click lên splash để bắt đầu GAME MỚI ("Click/Tap to start game ...").
-  function enableStartNewGame(splashElement) {
-    // labelText là implicit global (quirk gốc) — giữ nguyên
-    labelText = "Tap to start game ...".localize();
-    isTouchRuntime() || (labelText = "Click to start game ...".localize());
-    splashElement.clickExcl(function(event) { if (UI.isPanelOpen()) return UI.closePanels(), !1;
-      UI.hideAboutBadge();
-      splashElement.off("click");
-      pulseLabel("Starting game...".localize());
-      GameManager.startNewGame() });
-    pulseLabel(labelText) }
-
-  // Gắn click lên splash để TIẾP TỤC save gần nhất; load lỗi thì rơi về luồng game mới.
-  function enableContinueGame(splashElement, saveHeader) {
-    splashElement.clickExcl(function() {
-      if (UI.isPanelOpen()) return UI.closePanels(),
-        !1;
-      splashElement.off("click");
-      UI.hideAboutBadge();
-      UI.fadeInTransitionOverlay(function() { SplashScreen.removeSplashScreen();
-        GameManager.reload(saveHeader.slot, function() { Sound.playBackgroundMusic();
-          GameManager.resume(!0) }, function() { enableStartNewGame(splashElement) }, !0) })
-    })
-  }
-
-  // Chạy khi mọi thứ sẵn sàng: khôi phục fullscreen, hiện nhãn start/continue, bật draw loop.
+  // Mở menu TAG sau khi toàn bộ giao diện core đã nạp xong.
   function onGameReady() {
     // App luôn mở fullscreen (package.json); windowed=true nghĩa là phiên trước chọn cửa sổ -> toggle một lần.
     try {
@@ -2451,20 +2424,19 @@ var SplashScreen = {},
       try { !0 != windowedSetting && "true" != windowedSetting || PlatformShim.toggleFullscreen() } catch (toggleErr) {}
       NwAdapter.focusWindow();
     } catch (err) {}
-    var splashElement = $("#splashScreen");
     $("#commandsAppBar")[0].disabled = !1;
-    $("#splashProgress").fadeOut(400);
-    var readyLabel = $("#gameReadyLabel"),
-      saveGames = GameManager.getSaveGames();
-    if (0 !== saveGames.length && saveGames.some(function(save) { return null != save })) {
-      // Tái sử dụng biến (quirk gốc): saveGames -> chuỗi nhãn. Bản "Tap" không localize (quirk gốc).
-      saveGames = "Tap to continue ...";
-      isTouchRuntime() || (saveGames = "Click to continue ...".localize()); var gameToContinue = GameManager.getGameToContinue();
-      gameToContinue && gameToContinue.companyName && $("#isAGameTycoonLabel").text("{0}".format(gameToContinue.companyName)).fadeIn(600).arctext({ radius: 350 });
-      GameManager.pause(!0);
-      enableContinueGame(splashElement, gameToContinue);
-      pulseLabel(saveGames, readyLabel) } else enableStartNewGame(splashElement);
+    $("#splashProgress").hide();
+    $("#mainMenuButton").show();
+    tagMod.showMainMenu();
     GameManager.startDrawLoop()
+  }
+  function loadGameInterface() {
+    tagMod.load().then(function() {
+      ModSupport.init();
+      onGameReady()
+    }).catch(function(error) {
+      Logger.LogError("Could not load the TAG interface", error, "Could not load the TAG interface".localize())
+    })
   }
   CustomAlert.init();
   function isTouchRuntime() { return !!(PlatformShim.isTouchCapable && PlatformShim.isTouchCapable()) }
@@ -2473,7 +2445,6 @@ var SplashScreen = {},
     updateSplashPosition, initGame = function() {
       var progressElement = $("#splashProgress");
       progressElement.hide();
-      $("#gameReadyLabel").hide();
       progressElement.fadeIn("fast");
       $("#splashScreen"); // quirk gốc: selector gọi xong vứt kết quả
       // Căn giữa ảnh splash 2990px theo kích thước cửa sổ (qua CSS động)
@@ -2494,30 +2465,22 @@ var SplashScreen = {},
       Knowledge.loadPlayerKnowledge();
       Sound.init();
       GameManager.init();
-      // Đợi ảnh sunrays load -> mờ backdrop tĩnh -> EULA -> DataStore.init -> onGameReady
+      // Đợi ảnh, EULA và thiết lập trước khi nạp giao diện.
       $("<img/>").attr("src", "./images/sunrays.png").load(function() {
         $("#splashStaticBackdrop").transition({ opacity: 0 }, 2E3);
         showEulaIfNeeded(function() {
-          DataStore.init ? DataStore.init(onGameReady) :
-            onGameReady()
+          DataStore.init ? DataStore.init(loadGameInterface) :
+            loadGameInterface()
         })
       });
       lastWindowWidth = $(window).width();
       lastWindowHeight = $(window).height();
       return
-    },
-    // Đặt text cho nhãn (mặc định #gameReadyLabel) và cho nhấp nháy "pulsate"
-    pulseLabel = function(text, labelElement) { labelElement || (labelElement = $("#gameReadyLabel"));
-      labelElement && (labelElement.text(text), labelElement.delay(400).effect("pulsate", { times: 50 }, 2E3)) };
-  // Hiện lại splash (vd sau khi kết thúc game) và gắn lại luồng continue.
-  SplashScreen.reshow = function(gameToContinue) {
+    };
+  // Quay về menu TAG khi kết thúc ván hoặc khi hủy tải bản lưu.
+  SplashScreen.reshow = function() {
     var gameManager = GameManager;
-    // splashScreen là implicit global (quirk gốc) — giữ nguyên
-    splashScreen = $("#splashScreen");
-    splashScreen.fadeIn();
-    // Quirk gốc: tham số truyền vào bị ghi đè ngay — luôn dùng save gần nhất
-    gameToContinue = GameManager.getGameToContinue();
-    enableContinueGame(splashScreen, gameToContinue);
+    tagMod.showMainMenu();
     setTimeout(function() {
       UI.isTransitionVisible && UI.fadeOutTransitionOverlay(function() {
         gameManager.systemPause ? gameManager.pause(!0) : gameManager.resume(!0);
@@ -2528,7 +2491,7 @@ var SplashScreen = {},
     }, 300)
   };
   // Ẩn splash nếu đang hiện; trả về true nếu có ẩn thật.
-  SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (splashElement.fadeOut("slow"), UI.hideAboutBadge(), !0) : !1 };
+  SplashScreen.removeSplashScreen = function() { var splashElement = $("#splashScreen"); return splashElement.is(":visible") ? (tagMod.closeMainMenu(), UI.hideAboutBadge(), !0) : !1 };
   SplashScreen.isVisible = function() { return $("#splashScreen").is(":visible") };
   function isTextInputFocused() {
     var activeElement = document.activeElement;
@@ -2564,9 +2527,7 @@ var SplashScreen = {},
     applyWindowSize();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(onResizeSettled, 100) });
-  // Điểm vào local: khởi tạo game và nạp mod nội bộ trực tiếp.
-  $(document).ready(function() { initGame();
-    ModSupport.init() });
+  $(document).ready(initGame);
   // Vá jQuery UI slider: chặn điều khiển bàn phím trên slider ngân sách
   $.prototype.slider_old = $.prototype.slider;
   $.prototype.slider = function() {
@@ -2876,10 +2837,10 @@ var WorkstationService = {};
       storage: "Storage"
     },
     CATEGORY_ICONS = {
-      cpu: "./images/workstation/icon_cpu.svg",
-      ram: "./images/workstation/icon_ram.svg",
-      gpu: "./images/workstation/icon_gpu.svg",
-      storage: "./images/workstation/icon_storage.svg",
+      cpu: "./tag-ui/Img/SVG/tag-workstation-cpu.svg",
+      ram: "./tag-ui/Img/SVG/tag-workstation-memory.svg",
+      gpu: "./tag-ui/Img/SVG/tag-workstation-gpu.svg",
+      storage: "./tag-ui/Img/SVG/tag-workstation-storage.svg",
       workstation: "./images/workstation/icon_workstation.svg",
       upgrade: "./images/workstation/icon_upgrade.svg",
       warning: "./images/workstation/icon_warning.svg",
@@ -13701,85 +13662,15 @@ var UI = {};
   }
 })();
 
-/**
- * Main menu (dialog ESC/nút menu) — gắn handler cho các nút: Continue, New,
- * Save, Load, Highscore, Achievements, Settings, Mods (trừ Win8), Help, Exit.
- * Mở menu = pause game; đóng = resume. Continue/Save bị mờ khi không khả dụng.
- * Tùy GameFlags: RCLICK_MENU (chuột phải mở menu), ESC_MENU (phím ESC).
- */
+/** Phím tắt và trạng thái khóa cho menu TAG của core. */
 (function() {
   GameFlags.RCLICK_MENU && document.addEventListener("contextmenu", function(event) { event.preventDefault();
-    UI.toggleMainMenu(); return !1 }, !1);
-  GameFlags.ESC_MENU && window.addEventListener("keydown", function(event) { if (27 == event.which && !event.defaultPrevented) return UI.toggleMainMenu(), event.preventDefault(), !1 }, !1);
+    if (UI.toggleMainMenu) UI.toggleMainMenu(); return !1 }, !1);
+  GameFlags.ESC_MENU && window.addEventListener("keydown", function(event) { if (27 == event.which && !event.defaultPrevented && UI.toggleMainMenu) return UI.toggleMainMenu(), event.preventDefault(), !1 }, !1);
   var menuDisabled = !1;
   UI.disableMainMenu = function() { menuDisabled = !0 };
   UI.enableMainMenu = function() { menuDisabled = !1 };
   UI.isMainMenuDisabled = function() { return menuDisabled };
-  UI.toggleMainMenu = function() {
-    if (!UI.isMainMenuDisabled())
-      if (isOpen) closeMenu();
-      else {
-        UI.closePanels();
-        var menu = $("#mainMenu"),
-          button = menu.find(".continueButton");
-        // Continue: bật khi đang chơi hoặc ở splash mà có save để tiếp tục
-        GameManager.company || SplashScreen.isVisible() && GameManager.getGameToContinue() ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
-          closeMenu();
-          GameManager.company || GameManager.continueGame() })) : (button.addClass("disabled"), button.clickExclOnce());
-        menu.find(".newButton").clickExclOnce(function() { Sound.click();
-          GameManager.resume(!0, !0);
-          SplashScreen.isVisible() || UI.hideAboutBadge();
-          GameManager.startNewGame() });
-        button = menu.find(".saveButton");
-        GameManager.company ? (button.removeClass("disabled"), button.clickExclOnce(function() { Sound.click();
-          closeMenu();
-          GameManager.saveActualGame() })) : (button.addClass("disabled"), button.clickExclOnce());
-        menu.find(".loadButton").clickExclOnce(function() { Sound.click();
-          GameManager.openLoadView();
-          closeMenu() });
-        menu.find(".highscoreButton").clickExclOnce(function() { Sound.click();
-          UI.toggleHighScorePanel();
-          closeMenu() });
-        menu.find(".achievementsButton").clickExclOnce(function() { Sound.click();
-          UI.toggleAchievementPanel();
-          closeMenu() });
-        menu.find(".settingsButton").clickExclOnce(function() {
-          Sound.click();
-          UI.toggleSettingsPanel();
-          closeMenu()
-        });
-        var modsButton = menu.find(".modsButton");
-        var canShowMods = !PlatformShim.ISWIN8 && (PlatformShim.IS_MOBILE_WEBVIEW || PlatformShim.hasNode && PlatformShim.hasNode());
-        canShowMods ? (modsButton.show(), modsButton.clickExclOnce(function() { Sound.click();
-          UI.toggleModsPanel();
-          closeMenu() })) : (modsButton.hide(), modsButton.clickExclOnce());
-        menu.find(".helpButton").clickExclOnce(function() { Sound.click();
-          UI.toggleHelpPanel();
-          closeMenu() });
-        menu.find(".version").text((GameFlags.G782 ? "V" : "v") + PlatformShim.getVersion());
-        var exitButton = menu.find(".exitButton");
-        PlatformShim.ISWIN8 ? exitButton.hide() : exitButton.clickExclOnce(function() { Sound.click();
-          window.close() });
-        GameManager.pause(!0, !0);
-        $("#mainMenu").gdDialog({
-          popout: !0,
-          close: !0,
-          zIndex: 1E4,
-          onClose: function() {
-            GameManager.resume(!0,
-              !0);
-            SplashScreen.isVisible() || UI.hideAboutBadge();
-            isOpen = !1
-          },
-          onOpen: function() { UI.showAboutBadge();
-          }
-        });
-        isOpen = !0
-      }
-  };
-  var isOpen = !1,
-    closeMenu = function() { $("#mainMenu").dialog("close");
-      isOpen = !1 }
 })();
 
 /**
@@ -16541,14 +16432,16 @@ var UI = {};
     for (var i = 0; i < platforms.length; i++) {
       var platform = platforms[i];
       var group = $("<div class='storefrontPlatformGroup'></div>");
-      group.append("<div class='storefrontPlatformName'>" + platform.name + "</div>");
+      group.append($("<div class='storefrontPlatformName'></div>").text(platform.name));
+      var options = $("<div class='storefrontOptions'></div>").appendTo(group);
       var storefronts = ReleasePlanning.getStorefrontsForPlatform(platform);
       for (var j = 0; j < storefronts.length; j++) {
         var storefront = storefronts[j];
         var checked = -1 !== plan.storefronts.indexOf(storefront.id) ? "checked='checked'" : "";
         var row = $("<label class='storefrontOption'></label>");
-        row.append("<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" + storefront.id + "' " + checked + " /> " + storefront.name);
-        group.append(row)
+        row.append("<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" + storefront.id + "' " + checked + " />");
+        row.append($("<span></span>").text(storefront.name));
+        options.append(row)
       }
       storefrontsContainer.append(group)
     }
@@ -16557,7 +16450,8 @@ var UI = {};
       var region = ReleasePlanning.regions[i];
       var checked = -1 !== plan.regions.indexOf(region.id) ? "checked='checked'" : "";
       var row = $("<label class='regionOption'></label>");
-        row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " /> " + region.name.localize());
+      row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " />");
+      row.append($("<span></span>").text(region.name.localize()));
       regionsContainer.append(row)
     }
     var scheduleWeekContainer = dialog.find(".scheduleWeekContainer");
@@ -16625,12 +16519,21 @@ var UI = {};
     var cost = ReleasePlanning.calculateReleaseCost(game, plan);
     dialog.find(".reachValue").text(reach + "x");
     dialog.find(".costValue").text(UI.getShortNumberString(cost));
+    dialog.find(".storefrontOption, .regionOption").each(function() {
+      var option = $(this);
+      option.toggleClass("selected", option.find("input").prop("checked"))
+    });
+    dialog.find(".releaseModeButton").each(function() {
+      var button = $(this);
+      button.attr("aria-pressed", button.hasClass("selected") ? "true" : "false")
+    });
     var validationEl = dialog.find(".releasePlanningValidation").empty();
     if (0 < errors.length) {
       for (var i = 0; i < errors.length; i++) validationEl.append("<div class='validationError'>" + errors[i] + "</div>");
       dialog.find(".confirmReleasePlanningButton").addClass("disabledButton")
     } else dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton");
-    dialog.find(".confirmReleasePlanningButton").text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
+    dialog.find(".confirmReleasePlanningButton").prop("disabled", 0 < errors.length)
+      .text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
   };
 
   UI._confirmReleasePlanning = function(dialog, game) {
@@ -16814,21 +16717,20 @@ var UI = {};
     0 > saveHeader.cash ? saveTimeText.addClass("red") : saveTimeText.addClass("green");
     void 0 != saveHeader.fans && saveButton.find(".fans").text(UI.getShortNumberString(saveHeader.fans) + " fans".localize());
     void 0 != date && saveButton.find(".week").text("Y{0} M{1} W{2}".localize("date display").format(date.year, date.month, date.week));
-    if (!PlatformShim.ISWIN8)
-      if (saveHeader.mods && 0 < saveHeader.mods.length) {
-        var currentMods = ModSupport.currentMods,
-          remainingModCount = saveHeader.mods.length,
-          modsContainer = saveButton.find(".mods");
+    if (!PlatformShim.ISWIN8) {
+      var optionalMods = ModSupport.getOptionalSaveMods(saveHeader.mods || []).filter(function(mod) { return "techtycoon-modAPI" != mod.id }),
+        modsContainer = saveButton.find(".mods");
+      if (0 < optionalMods.length) {
         modsContainer.find(".listTitle").html("Mods: ".localize());
-        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("techtycoon-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
-              tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
-              statusClass = currentMods.first(function(activeModId) { return activeModId === modInfo.id }) ? "green" : "red";
-            modBadge.addClass(statusClass);
-            modBadge.append(modInfo.name);
-            modBadge.attr("title", tooltip);
-            modsContainer.append(modBadge);
-            remainingModCount == modIndex + 1 ? modsContainer.append(".") : modsContainer.append(", ") } })
-      } else saveButton.find(".mods").hide();
+        optionalMods.forEach(function(modInfo, modIndex) { var modBadge = $("<span>"),
+            tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
+            statusClass = -1 !== ModSupport.currentMods.indexOf(modInfo.id) ? "green" : "red";
+          modBadge.addClass(statusClass).text(modInfo.name).attr("title", tooltip);
+          modsContainer.append(modBadge);
+          modsContainer.append(optionalMods.length == modIndex + 1 ? "." : ", ")
+        })
+      } else modsContainer.hide()
+    }
     return saveButton
   };
   UI.closeAllLoadSaveViews = function() {
@@ -17932,6 +17834,7 @@ var UI = {};
       var dialog = $("#buyWorkstationDialog"),
         container = dialog.find(".workstationPresetList"),
         chassisList = WorkstationService.getActiveChassis(GameManager.company);
+      dialog.toggleClass("workstationCatalogCompact", chassisList.length <= 1);
       resetWorkstationChassisDialog("purchase");
       container.empty();
       for (var i = 0; i < chassisList.length; i++) container.append(createWorkstationChassisItem(chassisList[i]));
@@ -17948,6 +17851,7 @@ var UI = {};
     var dialog = $("#buyWorkstationDialog"),
       container = dialog.find(".workstationPresetList"),
       chassisList = WorkstationService.getAvailableReplacementChassis(GameManager.company, slot);
+    dialog.toggleClass("workstationCatalogCompact", chassisList.length <= 1);
     dialog.find(".windowTitle").text("Change Workstation Chassis".localize("workstation chassis"));
     dialog.find(".okButton").text("Change".localize("button"));
     container.empty();
@@ -18019,10 +17923,13 @@ var UI = {};
         costLabel = modal.find(".windowCostLabel"),
         result = "change" === workstationChassisDialogMode ? WorkstationService.canChangeChassis(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id) : WorkstationService.canPurchaseChassisForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id);
       UI.maxFont(void 0, costLabel, 20, "change" === workstationChassisDialogMode ? getUpgradeCostText(result.newCost, result.resaleValue, result.netCost) : "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationChassis.cost)));
+      modal.find(".okButton").toggleClass("disabledButton", !result.ok);
       costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
     } else {
-      var emptyCostLabel = $(".simplemodal-data").find(".windowCostLabel");
+      var emptyDialog = $(".simplemodal-data"),
+        emptyCostLabel = emptyDialog.find(".windowCostLabel");
       UI.maxFont(void 0, emptyCostLabel, 18, "No Chassis available".localize("workstation chassis locked"));
+      emptyDialog.find(".okButton").addClass("disabledButton");
       emptyCostLabel.addClass("red")
     }
   }
@@ -18081,6 +17988,7 @@ var UI = {};
       costText = getUpgradeCostText(result.newCost, result.resaleValue, result.netCost);
     dialog.find(".workstationQuickUpgradeMessage").text("Quick upgrade will replace {0} part slot(s) with the newest available parts for this chassis.".localize("workstation quick upgrade").format(result.operations.length));
     dialog.find(".workstationQuickUpgradeCost").text(costText).toggleClass("red", !result.ok && "not-enough-cash" === result.reason);
+    dialog.find(".confirmActionButton").toggleClass("disabledButton", !result.ok);
     dialog.find(".confirmActionButton").clickExclOnce(function() {
       Sound.click();
       confirmWorkstationQuickUpgrade(dialog)
@@ -18121,13 +18029,15 @@ var UI = {};
     var categories = WorkstationService.getPartCategories();
     var grid = $('<div class="workstationInstalledGrid"></div>');
     for (var i = 0; i < categories.length; i++) grid.append(createWorkstationPartCategory(workstation, categories[i]));
-    container.append(grid);
+    container.append($('<div class="workstationInventory"></div>')
+      .append($('<div class="workstationInventoryTitle"></div>').text("Installed Parts".localize("workstation detail")))
+      .append(grid));
     container.append(createWorkstationUpgradePanel(workstation))
   }
   function createWorkstationPartCategory(workstation, category) {
     var chassis = WorkstationService.getChassis(workstation.chassisId),
       count = chassis.slots[category] || 1,
-      item = $('<div class="workstationPartCategory"></div>'),
+      item = $('<div class="workstationPartCategory"></div>').addClass("workstationPartCategory-" + category),
       header = $('<div class="workstationPartHeader"></div>'),
       icon = $('<img class="workstationPartIcon" />'),
       title = $('<div class="workstationPartTitle"></div>');
@@ -18147,7 +18057,7 @@ var UI = {};
       slot = $('<div class="workstationPartSlot"></div>'),
       current = $('<div class="workstationCurrentPart"></div>'),
       state = $('<div class="workstationPartStatus"></div>');
-    slot.addClass("workstationStatus" + ("discontinued" === status ? "Discontinued" : "Active"));
+    slot.addClass("workstationStatus" + ("discontinued" === status ? "Discontinued" : "empty" === status ? "Empty" : "Active"));
     selectedWorkstationPartCategory === category && selectedWorkstationPartIndex === partIndex && slot.addClass("selectedFeature");
     current.text("{0} #{1}: {2}".format(WorkstationService.getCategoryLabel(category), partIndex + 1, currentPart ? currentPart.name.localize() : "Empty".localize("workstation part slot")));
     state.text(currentPart ? WorkstationService.getAvailabilityLabel(GameManager.company, currentPart, !0) : "Empty slot".localize("workstation part slot"));
@@ -18345,7 +18255,9 @@ var UI = {};
   }
   function updateWorkstationUpgradeCostLabel(statusText) {
     var modal = $(".simplemodal-data"),
-      costLabel = modal.find(".windowCostLabel");
+      costLabel = modal.find(".windowCostLabel"),
+      upgradeButton = modal.find(".okButton");
+    upgradeButton.toggleClass("disabledButton", !selectedWorkstationUpgrade);
     if (statusText) {
       UI.maxFont(void 0, costLabel, 18, statusText);
       costLabel.removeClass("red");
@@ -18357,6 +18269,7 @@ var UI = {};
       return
     }
     var result = "all" === selectedWorkstationUpgrade.partIndex ? WorkstationService.canUpgradeAllParts(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId) : WorkstationService.canUpgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId, selectedWorkstationUpgrade.partIndex);
+    upgradeButton.toggleClass("disabledButton", !result.ok);
     UI.maxFont(void 0, costLabel, 18, getUpgradeCostText(result.newCost, result.resaleValue, result.netCost));
     costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
   }

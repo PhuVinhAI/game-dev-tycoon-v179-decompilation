@@ -153,21 +153,20 @@
     0 > saveHeader.cash ? saveTimeText.addClass("red") : saveTimeText.addClass("green");
     void 0 != saveHeader.fans && saveButton.find(".fans").text(UI.getShortNumberString(saveHeader.fans) + " fans".localize());
     void 0 != date && saveButton.find(".week").text("Y{0} M{1} W{2}".localize("date display").format(date.year, date.month, date.week));
-    if (!PlatformShim.ISWIN8)
-      if (saveHeader.mods && 0 < saveHeader.mods.length) {
-        var currentMods = ModSupport.currentMods,
-          remainingModCount = saveHeader.mods.length,
-          modsContainer = saveButton.find(".mods");
+    if (!PlatformShim.ISWIN8) {
+      var optionalMods = ModSupport.getOptionalSaveMods(saveHeader.mods || []).filter(function(mod) { return "techtycoon-modAPI" != mod.id }),
+        modsContainer = saveButton.find(".mods");
+      if (0 < optionalMods.length) {
         modsContainer.find(".listTitle").html("Mods: ".localize());
-        saveHeader.mods.forEach(function(modInfo, modIndex) { if ("techtycoon-modAPI" != modInfo.id) { var modBadge = $("<span>").clone(),
-              tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
-              statusClass = currentMods.first(function(activeModId) { return activeModId === modInfo.id }) ? "green" : "red";
-            modBadge.addClass(statusClass);
-            modBadge.append(modInfo.name);
-            modBadge.attr("title", tooltip);
-            modsContainer.append(modBadge);
-            remainingModCount == modIndex + 1 ? modsContainer.append(".") : modsContainer.append(", ") } })
-      } else saveButton.find(".mods").hide();
+        optionalMods.forEach(function(modInfo, modIndex) { var modBadge = $("<span>"),
+            tooltip = "{0} - {1}({2}) {3}".format(modInfo.name, modInfo.author, modInfo.id, "Version: ".localize() + modInfo.version),
+            statusClass = -1 !== ModSupport.currentMods.indexOf(modInfo.id) ? "green" : "red";
+          modBadge.addClass(statusClass).text(modInfo.name).attr("title", tooltip);
+          modsContainer.append(modBadge);
+          modsContainer.append(optionalMods.length == modIndex + 1 ? "." : ", ")
+        })
+      } else modsContainer.hide()
+    }
     return saveButton
   };
   UI.closeAllLoadSaveViews = function() {

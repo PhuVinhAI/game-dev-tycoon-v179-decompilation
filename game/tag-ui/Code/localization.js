@@ -1,19 +1,20 @@
-window.TM_LANGS_LOADED = new Promise(function(resolve) {
-  var fs = require("fs");
-  var translationPath = mod.folder + "/translations/tagmod-translations.json";
-
-  fs.readFile(translationPath, { encoding: "utf-8" }, function(error, rawJson) {
-    if (error) {
-      console.error("Failed to load TAG Mod translation file. Error = " + error.message);
-      resolve();
-      return;
-    }
-
-    var translationPacks = JSON.parse(rawJson);
-    mergeTranslationPacks(translationPacks);
-    resolve();
-  });
-});
+tagMod.loadTranslations = function() {
+  return new Promise(function(resolve, reject) {
+    $.ajax({
+      url: MOD_DIR + "translations/tagmod-translations.json",
+      dataType: "json",
+      success: function(packs) {
+        try {
+          mergeTranslationPacks(packs);
+          resolve()
+        } catch (error) {
+          reject(error)
+        }
+      },
+      error: function() { reject(new Error("tagmod-translations.json")) }
+    })
+  })
+};
 
 function mergeTranslationPacks(translationPacks) {
   for (var languageId in translationPacks) {

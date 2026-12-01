@@ -1,0 +1,768 @@
+/* Kế hoạch phát hành và Máy trạm dùng các thành phần giao diện TAG. */
+#tagBottomBar #speedIndicator {
+  margin: 0 0 0 9px;
+  min-width: 38px;
+  height: 22px;
+  border: 0;
+  border-radius: 11px;
+  background: #8a9398;
+  color: white;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+#tagBottomBar #speedIndicator .gameSpeedIcon {
+  top: 0;
+}
+
+#tagBottomBar #speedIndicator .gameSpeedIcon::before {
+  border-left-color: currentColor;
+  border-right-color: currentColor;
+}
+
+#tagBottomBar #speedIndicator.paused {
+  background: linear-gradient(#a77a39, #8e5d24);
+}
+
+#tagBottomBar #speedIndicator.slow {
+  background: linear-gradient(#459cc8, #2b7094);
+}
+
+#tagBottomBar #speedIndicator.fast,
+#tagBottomBar #speedIndicator.super-fast,
+#tagBottomBar #speedIndicator.extra-fast {
+  background: linear-gradient(#4b986d, #207958);
+}
+
+#releasePlanningDialog .releasePlanningBody {
+  box-sizing: border-box;
+  height: calc(100% - 124px);
+  padding-top: 10px;
+}
+
+#releasePlanningDialog .releasePlanningContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 34%);
+  gap: 22px;
+  align-items: start;
+  padding: 0 0 4px;
+}
+
+#releasePlanningDialog .releasePlanningSectionHint {
+  color: #4c5660;
+}
+
+#releasePlanningDialog .releasePlanningSection {
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+}
+
+#releasePlanningDialog .releasePlanningSection:last-child {
+  margin-bottom: 0;
+  border: 0;
+}
+
+#releasePlanningDialog .releasePlanningSectionTitle {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding-top: 0;
+  margin: 0 0 5px;
+  font-size: .94rem;
+}
+
+#releasePlanningDialog .releasePlanningSectionTitle::before,
+#releasePlanningDialog .releasePlanningSectionTitle::after {
+  top: calc(50% - 15px);
+}
+
+#releasePlanningDialog .tm-icon-storefront::before {
+  background: linear-gradient(#b6cb6b, #16a085);
+}
+
+#releasePlanningDialog .tm-icon-storefront::after {
+  background-image: url('../Img/SVG/tag-storefront.svg');
+}
+
+#releasePlanningDialog .tm-icon-release-calendar::before {
+  background: linear-gradient(#6dcff6, #007da8);
+}
+
+#releasePlanningDialog .tm-icon-release-calendar::after {
+  background-image: url('../Img/SVG/tag-release-calendar.svg');
+}
+
+#releasePlanningDialog .releasePlanningSectionHint {
+  margin: 0 0 10px;
+  line-height: 1.35;
+}
+
+#releasePlanningDialog .releasePlanningFooter,
+#releasePlanningDialog .storefrontPlatformGroup {
+  border-color: #b5c4ce;
+}
+
+#releasePlanningDialog .storefrontPlatformGroup {
+  padding: 2px 0 10px;
+  margin: 0 0 8px;
+}
+
+#releasePlanningDialog .storefrontPlatformGroup:last-child {
+  border: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+#releasePlanningDialog .storefrontPlatformName {
+  margin: 0 0 7px;
+  font-size: .85rem;
+}
+
+#releasePlanningDialog .storefrontOptions,
+#releasePlanningDialog .regionsContainer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#releasePlanningDialog .storefrontOption,
+#releasePlanningDialog .regionOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: auto;
+  min-height: 35px;
+  margin: 0;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(#f2f2f2, #e5eef3);
+  color: #4c5660;
+  font-size: .82rem;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  cursor: pointer;
+}
+
+#releasePlanningDialog .storefrontOption:hover,
+#releasePlanningDialog .regionOption:hover,
+#releasePlanningDialog .storefrontOption.selected,
+#releasePlanningDialog .regionOption.selected {
+  background: linear-gradient(#cff0ff, #bdecff);
+}
+
+#releasePlanningDialog .storefrontOption input,
+#releasePlanningDialog .regionOption input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #a0aab1;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .35);
+  cursor: pointer;
+}
+
+#releasePlanningDialog .storefrontOption input:checked,
+#releasePlanningDialog .regionOption input:checked {
+  border-color: #178f75;
+  background: url('../Img/SVG/tag-checkmark.svg') center / 12px no-repeat, linear-gradient(#75aa58, #178f75);
+}
+
+#releasePlanningDialog button:focus-visible,
+#releasePlanningDialog input:focus-visible,
+#releasePlanningDialog select:focus-visible {
+  outline: 2px solid #138bb6;
+  outline-offset: 2px;
+}
+
+#releasePlanningDialog .releasePlanningSummaryPanel,
+#workstationDialog .workstationPartCategory,
+#workstationDialog .workstationUpgradePanel {
+  background: linear-gradient(#f2f2f2, #e5eef3);
+  border: 1px solid #b5c4ce;
+  border-radius: 5px;
+  color: #4c5660;
+}
+
+#releasePlanningDialog .releasePlanningSummaryPanel {
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .22);
+}
+
+#releasePlanningDialog .releaseModeSelector {
+  display: grid;
+  gap: 6px;
+}
+
+#releasePlanningDialog .releaseModeButton {
+  width: 100%;
+  margin: 0;
+}
+
+#releasePlanningDialog .scheduleWeekContainer {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font-size: .82rem;
+}
+
+#releasePlanningDialog .scheduleWeekSelect {
+  width: auto;
+  min-width: 78px;
+  padding: 5px 7px;
+  border: 1px solid #a0aab1;
+  border-radius: 5px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+#releasePlanningDialog .releasePlanningStats {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #b5c4ce;
+}
+
+#releasePlanningDialog .releasePlanningReach,
+#releasePlanningDialog .releasePlanningCost {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  float: none;
+  width: auto;
+  margin: 0;
+  font-size: .83rem;
+  font-weight: 400;
+}
+
+#releasePlanningDialog .releasePlanningReach .reachValue,
+#releasePlanningDialog .releasePlanningCost .costValue {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#releasePlanningDialog .validationError {
+  color: #a92f27;
+  margin: 6px 0 0;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+#releasePlanningDialog .releasePlanningFooter .centeredButtonWrapper {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+#releasePlanningDialog .releasePlanningFooter .btn-tm-action {
+  width: auto;
+  min-width: 156px;
+  margin: 0;
+}
+
+@media (max-width: 780px) {
+  #releasePlanningDialog .releasePlanningContent {
+    grid-template-columns: 1fr;
+  }
+
+  #releasePlanningDialog .releaseModeSelector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#buyWorkstationDialog.windowBorder,
+#workstationDialog.windowBorder {
+  background: linear-gradient(#f2f2f2, #e5eef3);
+  border: 0;
+  color: #4c5660;
+}
+
+#workstationDialog .workstationMaintenanceLabel {
+  margin: 4px 24px 0;
+  font-size: .8rem;
+  line-height: 1.3;
+  color: #4c5660;
+}
+
+#buyWorkstationDialog .windowCostLabel,
+#workstationDialog .windowCostLabel {
+  position: static;
+  width: auto;
+  margin: 10px 22px 0;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(128, 147, 163, .12);
+  font-size: .85rem;
+  text-align: left;
+  white-space: normal;
+}
+
+#buyWorkstationDialog .workstationCatalogBody {
+  position: absolute;
+  inset: 108px 16px 78px;
+  overflow: auto;
+  padding: 2px 6px 8px;
+}
+
+#buyWorkstationDialog.workstationCatalogCompact {
+  height: 376px;
+}
+
+#buyWorkstationDialog .workstationPresetItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0 0 8px;
+  padding: 11px 12px 11px 46px;
+}
+
+#buyWorkstationDialog .workstationPresetName,
+#buyWorkstationDialog .workstationPresetStatus {
+  margin: 0;
+}
+
+#buyWorkstationDialog .workstationPresetStatus {
+  font-size: .7rem !important;
+  text-align: right;
+}
+
+#buyWorkstationDialog .workstationPresetDescription {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .82rem !important;
+}
+
+#buyWorkstationDialog .workstationPresetCost {
+  grid-column: 1 / -1;
+  position: static;
+  width: auto;
+  max-width: none;
+  margin-top: 4px;
+  text-align: right;
+  white-space: normal;
+}
+
+#buyWorkstationDialog .workstationPresetItem::before,
+#workstationDialog .workstationUpgradeItem::before {
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+
+#buyWorkstationDialog .workstationPresetItem::after,
+#workstationDialog .workstationUpgradeItem::after {
+  background-image: url('../Img/icon-svgs/grey/grey-checkmark.png');
+}
+
+#buyWorkstationDialog .workstationPresetItem.selectedFeature::after,
+#workstationDialog .workstationUpgradeItem.selectedFeature::after {
+  background-image: url('../Img/icon-svgs/color/green-checkmark.png');
+}
+
+#workstationDialog .workstationDetailBody {
+  top: 149px;
+  bottom: 80px;
+}
+
+#workstationDialog .workstationPartList {
+  display: grid;
+  grid-template-columns: minmax(190px, .85fr) minmax(0, 1.65fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  box-sizing: border-box;
+  padding: 2px 6px 8px 1px;
+}
+
+#workstationDialog .workstationInventory,
+#workstationDialog .workstationUpgradePanel {
+  min-width: 0;
+  margin: 0;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+#workstationDialog .workstationInventory {
+  padding: 0 4px 3px 0;
+}
+
+#workstationDialog .workstationInventoryTitle,
+#workstationDialog .workstationUpgradePanelHeader {
+  margin: 0 0 10px;
+  color: inherit;
+  font-size: .96rem;
+  font-weight: 600;
+}
+
+#workstationDialog .workstationInstalledGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+#workstationDialog .workstationPartCategory,
+#workstationDialog .workstationUpgradePanel {
+  padding: 10px 12px;
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+  margin-bottom: 2px;
+}
+
+#workstationDialog .workstationPartHeader {
+  min-height: 29px;
+  padding-left: 38px;
+  display: flex;
+  align-items: center;
+}
+
+#workstationDialog .workstationPartIcon {
+  top: 0;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: linear-gradient(#68a9cf, #426a96);
+}
+
+#workstationDialog .workstationPartCategory-ram .workstationPartIcon {
+  background: linear-gradient(#7a9f69, #237a66);
+}
+
+#workstationDialog .workstationPartCategory-gpu .workstationPartIcon {
+  background: linear-gradient(#a88dcb, #7654a3);
+}
+
+#workstationDialog .workstationPartCategory-storage .workstationPartIcon {
+  background: linear-gradient(#909eaa, #556876);
+}
+
+#workstationDialog .workstationPartTitle {
+  font-size: .94rem;
+}
+
+#workstationDialog .workstationPartSlot {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(124, 143, 159, .07);
+}
+
+#workstationDialog .workstationPartSlot.workstationStatusEmpty .workstationPartStatus {
+  display: none;
+}
+
+#workstationDialog .workstationPartSlot:hover,
+#workstationDialog .workstationPartSlot.selectedFeature {
+  background: linear-gradient(#cff0ff, #bdecff);
+}
+
+#workstationDialog .workstationPartStatus,
+#buyWorkstationDialog .workstationPresetStatus {
+  color: #277452;
+}
+
+#workstationDialog .workstationPartSlot.workstationStatusDiscontinued .workstationPartStatus {
+  color: #8b551b;
+}
+
+#workstationDialog .workstationUpgradeItem {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 9px;
+  align-items: start;
+  padding: 9px 10px 9px 46px;
+}
+
+#workstationDialog .workstationUpgradeCost,
+#workstationDialog .workstationUpgradeResale,
+#workstationDialog .workstationUpgradeNet {
+  grid-row: 3;
+  position: static;
+  width: auto;
+  text-align: left;
+  font-size: .82rem !important;
+}
+
+#workstationDialog .workstationUpgradeName {
+  grid-column: 1 / -1;
+}
+
+#workstationDialog .workstationUpgradeNet {
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: rgba(128, 147, 163, .16);
+}
+
+#workstationDialog .workstationUpgradeMeta {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .75rem !important;
+}
+
+#workstationDialog .workstationNoUpgrade,
+#buyWorkstationDialog .workstationEmptyMessage {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  background: rgba(128, 147, 163, .12);
+  border-radius: 5px;
+  color: inherit;
+}
+
+#workstationDialog .okButtonWrapper {
+  gap: 8px;
+}
+
+#buyWorkstationDialog .workstationActionButton,
+#workstationDialog .workstationActionButton {
+  width: auto;
+  min-width: 148px;
+  max-width: none;
+  margin: 0;
+}
+
+#workstationDialog .workstationQuickUpgradeButton.btn-tm-action-light,
+#workstationDialog .workstationChangeChassisButton.btn-tm-action-light {
+  background: linear-gradient(#f2f2f2, #e5eef3);
+  color: #4c5660;
+}
+
+#workstationDialog .workstationQuickUpgradeButton.btn-tm-action-light:not(.disabledButton):hover,
+#workstationDialog .workstationChangeChassisButton.btn-tm-action-light:not(.disabledButton):hover {
+  background: #cff0ff;
+}
+
+#workstationDialog .workstationUpgradeButton:before,
+#buyWorkstationDialog .workstationConfirmButton:before {
+  filter: invert(1);
+}
+
+#workstationDialog .workstationCategoryTab,
+#workstationDialog .workstationSlotTab,
+#workstationDialog .workstationVendorTab {
+  border-radius: 5px;
+  margin: 0;
+}
+
+#workstationDialog .workstationCategoryTabs,
+#workstationDialog .workstationSlotTabs,
+#workstationDialog .workstationVendorTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 4px;
+  padding-right: 8px;
+}
+
+#workstationDialog .workstationSlotTabs,
+#workstationDialog .workstationVendorTabs {
+  padding-left: 4px;
+}
+
+#workstationDialog .workstationCategoryTab.selectedFeature,
+#workstationDialog .workstationSlotTab.selectedFeature,
+#workstationDialog .workstationVendorTab.selectedFeature {
+  background: #cff0ff;
+  border-color: #8a9398;
+  color: #2e343a;
+}
+
+#workstationQuickUpgradeDialog .workstationQuickUpgradeMessage {
+  margin: 14px 22px 8px;
+  min-height: 0;
+  color: inherit;
+  font-size: .9rem;
+}
+
+#workstationQuickUpgradeDialog .workstationQuickUpgradeCost {
+  margin: 0 22px 14px;
+  padding: 8px;
+  border-radius: 5px;
+  color: inherit;
+  background: rgba(128, 147, 163, .12);
+  font-size: .9rem;
+}
+
+#workstationQuickUpgradeDialog .centeredButtonWrapper {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  margin: 0;
+}
+
+#workstationQuickUpgradeDialog .cancelActionButton {
+  background: linear-gradient(#f2f2f2, #e5eef3);
+}
+
+.dark-mode #workstationQuickUpgradeDialog .cancelActionButton {
+  background: linear-gradient(#474b53, #363940);
+}
+
+.workstationProjectWarning.showState {
+  border: 0;
+  border-radius: 5px;
+  background-color: #f4e8cf;
+  background-image: url('../Img/SVG/tag-workstation-warning.svg');
+  color: #62451e;
+  font-size: .8rem;
+  max-height: 60px;
+  overflow: auto;
+}
+
+#canvasContainer .hireStaffButtonBase.buyWorkstationButton,
+#canvasContainer .hireStaffButtonBase.legacyWorkstationButton {
+  color: #4c5660;
+  border-color: transparent;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+}
+
+#canvasContainer .hireStaffButtonBase.buyWorkstationButton {
+  background: linear-gradient(#f2f2f2, #e5eef3);
+}
+
+#canvasContainer .hireStaffButtonBase.legacyWorkstationButton {
+  background: linear-gradient(#f2e6ca, #edd7ac);
+}
+
+#canvasContainer .buyWorkstationButton .hireButtonLabel {
+  background-image: url('../Img/SVG/tag-computer.svg');
+  background-size: 17px;
+  background-position-x: 8px;
+}
+
+#canvasContainer .viewWorkstationButton {
+  border-radius: 50%;
+  background-image: url('../Img/SVG/tag-wrench.svg'), linear-gradient(#29d6dd, #1e79b0);
+  background-size: 65%, 100%;
+}
+
+#canvasContainer .legacyWorkstationButton .viewWorkstationButton {
+  background-image: url('../Img/SVG/tag-wrench.svg'), linear-gradient(#e9a14e, #9a6524);
+}
+
+.dark-mode #releasePlanningDialog .releasePlanningSectionHint,
+.dark-mode #buyWorkstationDialog .windowCostLabel,
+.dark-mode #workstationDialog .windowCostLabel,
+.dark-mode #workstationDialog .workstationMaintenanceLabel,
+.dark-mode #workstationDialog .workstationUpgradePanelHeader {
+  color: #c1cedf;
+}
+
+.dark-mode #releasePlanningDialog .storefrontOption,
+.dark-mode #releasePlanningDialog .regionOption,
+.dark-mode #releasePlanningDialog .releasePlanningSummaryPanel,
+.dark-mode #buyWorkstationDialog.windowBorder,
+.dark-mode #workstationDialog.windowBorder,
+.dark-mode #workstationDialog .workstationPartCategory,
+.dark-mode #workstationDialog .workstationUpgradePanel,
+.dark-mode #workstationDialog .workstationCategoryTab,
+.dark-mode #workstationDialog .workstationSlotTab,
+.dark-mode #workstationDialog .workstationVendorTab {
+  background: linear-gradient(#474b53, #363940);
+  border-color: #232323;
+  color: #c1cedf;
+}
+
+.dark-mode #releasePlanningDialog .storefrontOption:hover,
+.dark-mode #releasePlanningDialog .regionOption:hover,
+.dark-mode #releasePlanningDialog .storefrontOption.selected,
+.dark-mode #releasePlanningDialog .regionOption.selected {
+  background: linear-gradient(#50545c, #40434a);
+}
+
+.dark-mode #releasePlanningDialog .storefrontOption input:not(:checked),
+.dark-mode #releasePlanningDialog .regionOption input:not(:checked) {
+  background: #363940;
+}
+
+.dark-mode #releasePlanningDialog .releasePlanningStats {
+  border-color: #626871;
+}
+
+.dark-mode #workstationDialog .workstationCategoryTab.selectedFeature,
+.dark-mode #workstationDialog .workstationSlotTab.selectedFeature,
+.dark-mode #workstationDialog .workstationVendorTab.selectedFeature,
+.dark-mode #workstationDialog .workstationPartSlot:hover,
+.dark-mode #workstationDialog .workstationPartSlot.selectedFeature {
+  background: #50545c;
+  border-color: #8a9398;
+}
+
+.dark-mode #workstationDialog .workstationUpgradeMeta,
+.dark-mode #workstationDialog .workstationSlotLabel,
+.dark-mode #workstationDialog .workstationQuickUpgradeButton.btn-tm-action-light,
+.dark-mode #workstationDialog .workstationChangeChassisButton.btn-tm-action-light {
+  color: #c1cedf;
+}
+
+.dark-mode #workstationDialog .workstationQuickUpgradeButton.btn-tm-action-light,
+.dark-mode #workstationDialog .workstationChangeChassisButton.btn-tm-action-light {
+  background: linear-gradient(#474b53, #363940);
+}
+
+.dark-mode #workstationDialog .workstationActionButton::before {
+  filter: invert(1);
+}
+
+#workstationDialog .windowCostLabel.red,
+#buyWorkstationDialog .windowCostLabel.red,
+#workstationQuickUpgradeDialog .workstationQuickUpgradeCost.red {
+  color: #a92f27;
+}
+
+.dark-mode #workstationDialog .windowCostLabel.red,
+.dark-mode #buyWorkstationDialog .windowCostLabel.red,
+.dark-mode #workstationQuickUpgradeDialog .workstationQuickUpgradeCost.red {
+  color: #ff9c94;
+}
+
+.dark-mode #workstationDialog .workstationPartStatus,
+.dark-mode #buyWorkstationDialog .workstationPresetStatus {
+  color: #97d8ac;
+}
+
+.dark-mode #workstationDialog .workstationPartSlot.workstationStatusDiscontinued .workstationPartStatus {
+  color: #efc98a;
+}
+
+.dark-mode .workstationProjectWarning.showState {
+  color: #ffe3ab;
+  background-color: #554633;
+}
+
+.dark-mode #canvasContainer .hireStaffButtonBase.buyWorkstationButton,
+.dark-mode #canvasContainer .hireStaffButtonBase.legacyWorkstationButton {
+  color: #c1cedf;
+  background: linear-gradient(#474b53, #363940);
+}
+
+.dark-mode #releasePlanningDialog .validationError {
+  color: #ff9c94;
+}
+
+@media (max-width: 780px) {
+  #workstationDialog .workstationPartList {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  #workstationDialog .workstationInstalledGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

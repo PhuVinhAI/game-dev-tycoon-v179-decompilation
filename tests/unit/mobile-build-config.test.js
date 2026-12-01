@@ -68,6 +68,8 @@ describe('mobile build config', () => {
     const source = readFileSync(join(repoRoot, 'src/presentation/ui/shell/main-menu.js'), 'utf8');
 
     vm.runInContext(source, sandbox, { filename: 'src/presentation/ui/shell/main-menu.js' });
+    const tagMenu = readFileSync(join(repoRoot, 'game/tag-ui/Code/mainmenu.js'), 'utf8');
+    vm.runInContext(tagMenu, sandbox, { filename: 'game/tag-ui/Code/mainmenu.js' });
     sandbox.UI.toggleMainMenu();
 
     const modsButton = sandbox.__mainMenuControls.modsButton;
@@ -77,7 +79,7 @@ describe('mobile build config', () => {
     modsButton.handler();
 
     expect(sandbox.__events).toContain('toggleModsPanel');
-    expect(sandbox.__events).toContain('dialog:close');
+    expect(sandbox.__events).toContain('fadeIn');
   });
 
   it('commits Android native input values back into the original game input', () => {
@@ -156,16 +158,17 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       if (!controls[key]) controls[key] = createMainMenuControl(key);
       return controls[key];
     },
-    gdDialog(options) {
-      events.push('gdDialog');
-      if (options && options.onOpen) options.onOpen();
-      return this;
-    },
-    dialog(action) {
-      events.push(`dialog:${action}`);
-      return this;
-    },
+    appendTo() { return this; },
+    removeClass() { return this; },
+    show() { return this; },
   };
+  const splash = {
+    stop() { return this; },
+    fadeIn() { events.push("fadeIn"); return this; },
+    fadeOut() { events.push("fadeOut"); return this; },
+  };
+  const body = { removeClass() {}, addClass() {} };
+  const floatingPanels = { click() {} };
 
   const sandbox = vm.createContext({
     __events: events,
@@ -177,6 +180,8 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
         events.push('windowClose');
       },
     },
+    tagMod: {},
+    MOD_DIR: './tag-ui/',
     GameFlags: { RCLICK_MENU: false, ESC_MENU: false, G782: false },
     GameManager: {
       company: null,
@@ -249,7 +254,12 @@ function createMainMenuSandbox({ hasNode, isMobileWebView }) {
       },
     },
     $(selector) {
+      if (typeof selector === 'function') return selector();
       if (selector === '#mainMenu') return menu;
+      if (selector === '#splashScreen') return splash;
+      if (selector === 'body') return body;
+      if (selector === '#achievementsPanel, #highScorePanel') return floatingPanels;
+      if (selector.startsWith('#mainMenu .')) return menu.find(selector.slice('#mainMenu '.length));
       throw new Error(`Selector chưa được hỗ trợ trong test: ${selector}`);
     },
   });
@@ -279,6 +289,9 @@ function createMainMenuControl(name) {
       this.handler = typeof handler === 'function' ? handler : null;
       return this;
     },
+    prepend() { return this; },
+    off() { this.handler = null; return this; },
+    on(_event, handler) { this.handler = handler; return this; },
     hide() {
       this.visible = false;
       return this;

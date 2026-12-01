@@ -11,7 +11,7 @@
 | Mod loader desktop | `game/js/TechTycoon.js`, `game/js/modSupport.js` |
 | Mod loader Android | `AndroidModBridge` + `game/js/modSupport.js` đọc `/sdcard/Tech Industry Tycoon/mods` khi có quyền |
 | Render | EaselJS / Canvas 2D |
-| UI | jQuery 1.7 + jQuery UI 1.8 |
+| UI | Giao diện TAG tích hợp trong core, dùng jQuery 1.7 và jQuery UI 1.8 |
 | Audio | SoundJS / PreloadJS |
 | Lưu trữ | `DataStore`, localStorage/WebView storage |
 
@@ -23,8 +23,12 @@
 i18n/languages.js
 compressed/codeNw.js
 js/TechTycoon.js
+js/mod-persistence.js
 js/modSupport.js
+tag-ui/Main.js
 ```
+
+Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được nạp trước khi mở menu chính. Khóa lưu `TAGMod` tiếp tục được dùng cho thiết lập và thống kê ở bản lưu cũ.
 
 `codeNw.js` là legacy global script được ghép theo thứ tự trong `build/parts.json`.
 

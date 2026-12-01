@@ -108,6 +108,10 @@ $(function() {
           label = "Develop Patch".localize();
           buttonClass = "patchButton btn-light-purple-blue";
           break;
+        case "./images/workstation/icon_workstation.svg":
+          iconName = "computer";
+          buttonClass = "btn-ice-teal";
+          break;
         case "./images/context menu icons/icon_cloud_up.svg":
           iconName = "chevron";
           label = "Upload".localize();

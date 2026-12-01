@@ -229,6 +229,12 @@
   font-weight: 600
 }
 
+.tm-btn-genre .tm-expanded-genre-icon {
+  height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 3px #aebdcb);
+}
+
 .tm-btn-genre .tm-topic-uses {
   left: auto;
   right: 0;

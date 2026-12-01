@@ -3,6 +3,42 @@ var Languages = Languages || {};
 Languages["vi"] = {
   "values": [
     {
+      "value": "Could not load the TAG interface",
+      "translation": "Không thể nạp giao diện TAG"
+    },
+    {
+      "value": "Stage {0}",
+      "comment": "tag development stage tab",
+      "translation": "Giai đoạn {0}"
+    },
+    {
+      "value": "Workload",
+      "comment": "development staff",
+      "translation": "Tải công việc"
+    },
+    {
+      "value": "Enterprise Contract",
+      "comment": "contract tier",
+      "translation": "Hợp đồng doanh nghiệp"
+    },
+    {
+      "value": "Release after:",
+      "translation": "Phát hành sau"
+    },
+    {
+      "value": "Installed Parts",
+      "comment": "workstation detail",
+      "translation": "Linh kiện đang lắp"
+    },
+    {
+      "value": "TAG Interface",
+      "translation": "Giao diện TAG"
+    },
+    {
+      "value": "Animation Settings",
+      "translation": "Cài đặt hiệu ứng"
+    },
+    {
       "value": "Good Judgement",
       "comment": "achievement title",
       "translation": "Phán Đoán Tốt"
@@ -8335,7 +8371,7 @@ Languages["vi"] = {
     {
       "value": "Slots: CPU {0}, RAM {1}, GPU {2}, Storage {3} | Max tier {4}",
       "comment": "workstation chassis",
-      "translation": "Slot: CPU {0}, RAM {1}, GPU {2}, Lưu trữ {3} | Tier tối đa {4}"
+      "translation": "Khe linh kiện: CPU {0}, RAM {1}, GPU {2}, lưu trữ {3} · Cấp tối đa {4}"
     },
     {
       "value": "Includes: {0}",
@@ -8415,7 +8451,7 @@ Languages["vi"] = {
     {
       "value": "Tier {0} · {1}",
       "comment": "workstation part meta",
-      "translation": "Tier {0} · {1}"
+      "translation": "Cấp {0} · {1}"
     },
     {
       "value": "Price {0}",
@@ -8762,7 +8798,7 @@ Languages["vi"] = {
     {
       "value": "{0} | slots CPU {1}, RAM {2}, GPU {3}, Storage {4} | max tier {5} | {6} per month",
       "comment": "workstation detail",
-      "translation": "{0} | slot CPU {1}, RAM {2}, GPU {3}, Lưu trữ {4} | tier tối đa {5} | {6}/tháng"
+      "translation": "{0} · CPU {1} · RAM {2} · GPU {3} · Lưu trữ {4} · Cấp tối đa {5} · {6}/tháng"
     },
     {
       "value": "Empty",
@@ -8772,7 +8808,7 @@ Languages["vi"] = {
     {
       "value": "Empty slot",
       "comment": "workstation part slot",
-      "translation": "Slot trống"
+      "translation": "Khe trống"
     },
     {
       "value": "Active",

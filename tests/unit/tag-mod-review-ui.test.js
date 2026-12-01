@@ -5,7 +5,7 @@ import * as walk from 'acorn-walk';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../helpers/game-runtime.js';
 
-const tagModCodeDir = join(repoRoot, 'game/mods/TAG_Mod/Code');
+const tagModCodeDir = join(repoRoot, 'game/tag-ui/Code');
 const placeholderPattern = /\{\d+\}/;
 
 describe('TAG Mod UI templates', () => {

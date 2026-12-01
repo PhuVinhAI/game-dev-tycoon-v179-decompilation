@@ -30,6 +30,15 @@
   flex: 1
 }
 
+.tm-contract-tier {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 8px -8px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
 .tm-contract-point-reqs {
   margin: 20px 0
 }

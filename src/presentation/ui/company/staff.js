@@ -103,6 +103,7 @@
       var dialog = $("#buyWorkstationDialog"),
         container = dialog.find(".workstationPresetList"),
         chassisList = WorkstationService.getActiveChassis(GameManager.company);
+      dialog.toggleClass("workstationCatalogCompact", chassisList.length <= 1);
       resetWorkstationChassisDialog("purchase");
       container.empty();
       for (var i = 0; i < chassisList.length; i++) container.append(createWorkstationChassisItem(chassisList[i]));
@@ -119,6 +120,7 @@
     var dialog = $("#buyWorkstationDialog"),
       container = dialog.find(".workstationPresetList"),
       chassisList = WorkstationService.getAvailableReplacementChassis(GameManager.company, slot);
+    dialog.toggleClass("workstationCatalogCompact", chassisList.length <= 1);
     dialog.find(".windowTitle").text("Change Workstation Chassis".localize("workstation chassis"));
     dialog.find(".okButton").text("Change".localize("button"));
     container.empty();
@@ -190,10 +192,13 @@
         costLabel = modal.find(".windowCostLabel"),
         result = "change" === workstationChassisDialogMode ? WorkstationService.canChangeChassis(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id) : WorkstationService.canPurchaseChassisForSlot(GameManager.company, selectedWorkstationSlot, selectedWorkstationChassis.id);
       UI.maxFont(void 0, costLabel, 20, "change" === workstationChassisDialogMode ? getUpgradeCostText(result.newCost, result.resaleValue, result.netCost) : "Cost: {0}".localize().format(UI.getShortNumberString(selectedWorkstationChassis.cost)));
+      modal.find(".okButton").toggleClass("disabledButton", !result.ok);
       costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
     } else {
-      var emptyCostLabel = $(".simplemodal-data").find(".windowCostLabel");
+      var emptyDialog = $(".simplemodal-data"),
+        emptyCostLabel = emptyDialog.find(".windowCostLabel");
       UI.maxFont(void 0, emptyCostLabel, 18, "No Chassis available".localize("workstation chassis locked"));
+      emptyDialog.find(".okButton").addClass("disabledButton");
       emptyCostLabel.addClass("red")
     }
   }
@@ -252,6 +257,7 @@
       costText = getUpgradeCostText(result.newCost, result.resaleValue, result.netCost);
     dialog.find(".workstationQuickUpgradeMessage").text("Quick upgrade will replace {0} part slot(s) with the newest available parts for this chassis.".localize("workstation quick upgrade").format(result.operations.length));
     dialog.find(".workstationQuickUpgradeCost").text(costText).toggleClass("red", !result.ok && "not-enough-cash" === result.reason);
+    dialog.find(".confirmActionButton").toggleClass("disabledButton", !result.ok);
     dialog.find(".confirmActionButton").clickExclOnce(function() {
       Sound.click();
       confirmWorkstationQuickUpgrade(dialog)
@@ -292,13 +298,15 @@
     var categories = WorkstationService.getPartCategories();
     var grid = $('<div class="workstationInstalledGrid"></div>');
     for (var i = 0; i < categories.length; i++) grid.append(createWorkstationPartCategory(workstation, categories[i]));
-    container.append(grid);
+    container.append($('<div class="workstationInventory"></div>')
+      .append($('<div class="workstationInventoryTitle"></div>').text("Installed Parts".localize("workstation detail")))
+      .append(grid));
     container.append(createWorkstationUpgradePanel(workstation))
   }
   function createWorkstationPartCategory(workstation, category) {
     var chassis = WorkstationService.getChassis(workstation.chassisId),
       count = chassis.slots[category] || 1,
-      item = $('<div class="workstationPartCategory"></div>'),
+      item = $('<div class="workstationPartCategory"></div>').addClass("workstationPartCategory-" + category),
       header = $('<div class="workstationPartHeader"></div>'),
       icon = $('<img class="workstationPartIcon" />'),
       title = $('<div class="workstationPartTitle"></div>');
@@ -318,7 +326,7 @@
       slot = $('<div class="workstationPartSlot"></div>'),
       current = $('<div class="workstationCurrentPart"></div>'),
       state = $('<div class="workstationPartStatus"></div>');
-    slot.addClass("workstationStatus" + ("discontinued" === status ? "Discontinued" : "Active"));
+    slot.addClass("workstationStatus" + ("discontinued" === status ? "Discontinued" : "empty" === status ? "Empty" : "Active"));
     selectedWorkstationPartCategory === category && selectedWorkstationPartIndex === partIndex && slot.addClass("selectedFeature");
     current.text("{0} #{1}: {2}".format(WorkstationService.getCategoryLabel(category), partIndex + 1, currentPart ? currentPart.name.localize() : "Empty".localize("workstation part slot")));
     state.text(currentPart ? WorkstationService.getAvailabilityLabel(GameManager.company, currentPart, !0) : "Empty slot".localize("workstation part slot"));
@@ -516,7 +524,9 @@
   }
   function updateWorkstationUpgradeCostLabel(statusText) {
     var modal = $(".simplemodal-data"),
-      costLabel = modal.find(".windowCostLabel");
+      costLabel = modal.find(".windowCostLabel"),
+      upgradeButton = modal.find(".okButton");
+    upgradeButton.toggleClass("disabledButton", !selectedWorkstationUpgrade);
     if (statusText) {
       UI.maxFont(void 0, costLabel, 18, statusText);
       costLabel.removeClass("red");
@@ -528,6 +538,7 @@
       return
     }
     var result = "all" === selectedWorkstationUpgrade.partIndex ? WorkstationService.canUpgradeAllParts(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId) : WorkstationService.canUpgradePart(GameManager.company, selectedWorkstationDetailSlot, selectedWorkstationUpgrade.category, selectedWorkstationUpgrade.partId, selectedWorkstationUpgrade.partIndex);
+    upgradeButton.toggleClass("disabledButton", !result.ok);
     UI.maxFont(void 0, costLabel, 18, getUpgradeCostText(result.newCost, result.resaleValue, result.netCost));
     costLabel.toggleClass("red", !result.ok && "not-enough-cash" === result.reason)
   }

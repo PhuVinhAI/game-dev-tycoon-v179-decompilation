@@ -22,10 +22,10 @@ var WorkstationService = {};
       storage: "Storage"
     },
     CATEGORY_ICONS = {
-      cpu: "./images/workstation/icon_cpu.svg",
-      ram: "./images/workstation/icon_ram.svg",
-      gpu: "./images/workstation/icon_gpu.svg",
-      storage: "./images/workstation/icon_storage.svg",
+      cpu: "./tag-ui/Img/SVG/tag-workstation-cpu.svg",
+      ram: "./tag-ui/Img/SVG/tag-workstation-memory.svg",
+      gpu: "./tag-ui/Img/SVG/tag-workstation-gpu.svg",
+      storage: "./tag-ui/Img/SVG/tag-workstation-storage.svg",
       workstation: "./images/workstation/icon_workstation.svg",
       upgrade: "./images/workstation/icon_upgrade.svg",
       warning: "./images/workstation/icon_warning.svg",

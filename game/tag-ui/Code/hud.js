@@ -428,6 +428,7 @@ $(function() {
     'Img/SVG/tag-moneyLoss.svg" class="profitIcon"/><div id="tagLoss">800M</div></div> </div> <div class="tagStatusBarItem tagInfoStatsButt tm-icon tm-icon-levels tm-icon-lg" onclick="tagMod.showInfoStats()"><span>{0}</span></div> <div class="tagStatusBarItem tagStaffButt tm-icon tm-icon-people tm-icon-lg" onclick="UI.showStaffList()"><span>{1}</span></div></div>'
   ).format("Info & Stats".localize(), "Staff".localize())
   );
+  $("#speedIndicator").detach().appendTo("#tagBottomBar .tagTimeAll");
   $("#statusBar").remove();
 
   var updateFansDisplay = function(fans) {
@@ -516,6 +517,7 @@ $(function() {
         }
       })(companyUpdate.getCurrentDate());
       updateIfChanged(companyUpdate, "fans", updateFansDisplay);
+      UI.updateGameSpeedIndicator();
       company = companyUpdate;
       trendContainer || (trendContainer = $("#trendContainer"));
       if (company && company.flags.trends) {

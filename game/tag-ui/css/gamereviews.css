@@ -14,6 +14,18 @@
   padding: 15px 15px !important
 }
 
+.tagReviewMainContainer .tagReviewGameTitle {
+  padding-right: 110px !important;
+}
+
+.tagReviewSkipButton.btn-tm-action {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  min-width: 82px;
+  padding: 8px 12px;
+}
+
 #tagReviewWindow .tagVR {
   top: 57px;
   bottom: 0;

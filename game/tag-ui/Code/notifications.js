@@ -1,6 +1,7 @@
 $(function() {
   function decorateSidebarNotification(notification) {
     var notificationItem = $(".sidebarNotificationItem[gdt-notification-id='" + notification.id + "']");
+    if (notificationItem.find(".tm-notification-icon").length || !notificationItem.find("img").length) return;
     notificationItem.find("img").wrap('<div class="tm-notification-icon"></div>');
 
     var iconWrapper = notificationItem.find(".tm-notification-icon");
@@ -44,6 +45,12 @@ $(function() {
         case "icon_notification_thank_you.svg":
           iconClass = "ghg";
           break;
+        case "tag-workstation-cpu.svg":
+          iconClass = "workstation";
+          break;
+        case "tag-workstation-warning.svg":
+          iconClass = "hardware-warning";
+          break;
       }
 
       if (iconClass != null) {
@@ -61,6 +68,13 @@ $(function() {
       return iconPath;
     }
 
+    if (this.previewImage === "./images/workstation/icon_workstation.svg" ||
+      (typeof this.sourceId === "string" && this.sourceId.indexOf("workstation") === 0)) {
+      return MOD_DIR + "Img/SVG/tag-workstation-cpu.svg";
+    }
+    if (this.previewImage === "./images/workstation/icon_warning.svg") {
+      return MOD_DIR + "Img/SVG/tag-workstation-warning.svg";
+    }
     if (this.previewImage) {
       if (this.previewImage.indexOf("./images/topic icons/icon_topic_") != 0) {
         return mapNotificationIcon(this.previewImage);

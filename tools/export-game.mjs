@@ -32,6 +32,7 @@ const payloadDirs = [
   'libs',
   'licenses',
   'Scripts',
+  'tag-ui',
 ];
 
 const payloadFiles = [

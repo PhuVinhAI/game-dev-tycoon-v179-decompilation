@@ -125,18 +125,27 @@
 
 .tagDevScreenStageContainer {
   display: flex;
-  padding: 15px 0;
+  gap: 4px;
+  padding: 10px 18px 12px;
   font-size: .8rem
 }
 
 .tagDevScreenStage {
   flex: 1;
-  text-align: center
+  padding: 7px 3px;
+  border-radius: 4px;
+  text-align: center;
 }
 
 .tagDevScreenCurrentStage {
-  color: #00adef !important;
-  font-weight: 600 !important
+  background: #cff0ff;
+  color: #185e79;
+  font-weight: 600;
+}
+
+.dark-mode .tagDevScreenCurrentStage {
+  background: #354b58;
+  color: #b4e9ff;
 }
 
 .featureSelectionPanel {
@@ -312,26 +321,30 @@
   max-width: 120px
 }
 
-.tm-staff-item-bar .workload {
-  position: static;
-  left: auto;
-  top: auto;
-  height: auto;
-  line-height: inherit;
-  display: flex;
-  align-items: center
+.featureStaffAsignPanel .tm-staff-item-bar {
+  background: #596570;
 }
 
-.tm-staff-item-bar .workload .responsibility {
+.tm-staff-item-bar .tag-workload-label,
+.tm-staff-item-bar .responsibility {
   position: absolute;
-  top: auto;
-  right: auto;
+  display: flex;
+  align-items: center;
+  top: 0;
   width: auto;
-  text-align: left
+  height: 100%;
+  padding: 0 5px;
+  color: white;
+  font-size: .72rem;
+  font-weight: 600;
 }
 
-.tm-staff-item-bar .workload .responsibility::before {
-  content: "Workload: "
+.tm-staff-item-bar .tag-workload-label {
+  left: 0;
+}
+
+.tm-staff-item-bar .responsibility {
+  right: 0;
 }
 
 @media(min-width:1200px) {
@@ -355,4 +368,8 @@
 
 .dark-mode :-webkit-any(.focusSliderContainer, .cost) {
   border-image: url('../Img/border-dark.png') 2
+}
+
+.dark-mode .featureSelectionPanel .tagFeatureCost {
+  color: #ff9c94;
 }

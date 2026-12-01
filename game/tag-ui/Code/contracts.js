@@ -37,6 +37,10 @@ $(function() {
 
           titleElement.text(contract.name);
           descriptionElement.text(contract.description);
+          if (contract.size === "enterprise") {
+            titleElement.prepend($('<div class="tm-contract-tier tm-icon tm-icon-console tm-icon-sm"></div>')
+              .text("Enterprise Contract".localize("contract tier")));
+          }
 
           if (contract.requiredD) {
             pointsElement.append(

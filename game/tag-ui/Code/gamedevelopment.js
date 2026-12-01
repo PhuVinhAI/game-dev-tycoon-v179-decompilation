@@ -15,28 +15,16 @@
     $("#selectFeatureMenuTemplate .gameName").remove();
     $("#selectFeatureMenuTemplate .topicGenre").remove();
 
-    featureTemplate.prepend("<hr>");
-    featureTemplate.prepend((
-      '<div class="tagDevScreenStageContainer"><div id="tagDevScreenStage1" class="tagDevScreenStage">{0}</div>' +
-      '<div id="tagDevScreenStage2" class="tagDevScreenStage">{1}</div>' +
-      '<div id="tagDevScreenStage3" class="tagDevScreenStage">{2}</div></div>'
-    ).format("Stage 1".localize(), "Stage 2".localize(), "Stage 3".localize())
-    );
-
     var currentStage = GameManager.getCurrentDevStage();
-    if (currentStage == 1) {
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage1").addClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage2").removeClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage3").removeClass("tagDevScreenCurrentStage");
-    } else if (currentStage == 2) {
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage1").removeClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage2").addClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage3").removeClass("tagDevScreenCurrentStage");
-    } else {
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage1").removeClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage2").removeClass("tagDevScreenCurrentStage");
-      $("#selectFeatureMenu #selectFeatureMenuTemplate #tagDevScreenStage3").addClass("tagDevScreenCurrentStage");
+    var stageCount = Math.ceil(General.getMainMissionCountForGame(currentGame) / Missions.Stage1Missions.length);
+    var stageTabs = $('<div class="tagDevScreenStageContainer"></div>');
+    for (var stage = 1; stage <= stageCount; stage++) {
+      var tab = $('<div class="tagDevScreenStage"></div>');
+      tab.attr("id", "tagDevScreenStage" + stage).text("Stage {0}".localize("tag development stage tab").format(stage));
+      tab.toggleClass("tagDevScreenCurrentStage", stage === currentStage);
+      stageTabs.append(tab);
     }
+    featureTemplate.prepend("<hr>").prepend(stageTabs);
 
     featureTemplate.prepend("<hr>");
     featureTemplate.prepend('<div class="tagDevScreenInfo"></div>');
@@ -124,7 +112,7 @@
   function refreshStaffWorkloadGradients() {
     $("#selectFeatureMenu .staffListItem .workload").each(function() {
       var workloadElement = $(this);
-      var overloadRatio = ((parseInt(workloadElement.find(".responsibility").text().replace("%", ""), 10) - 100) / 50).clamp(0, 1);
+      var overloadRatio = ((parseInt(workloadElement.siblings(".responsibility").text().replace("%", ""), 10) - 100) / 50).clamp(0, 1);
       pendingWorkloadGradients.push({
         $el: workloadElement,
         topColor: createjs.Graphics.getHSL(146 - 126 * overloadRatio, 61 + 39 * overloadRatio, 59 + -9 * overloadRatio),
@@ -166,8 +154,9 @@
       var responsibilityElement = listItem.find(".responsibility");
       var workloadElement = listItem.find(".workload");
       responsibilityElement.addClass("tm-staff-item-bar-inner");
-      workloadElement.append(responsibilityElement);
-      barElement.empty().append(workloadElement);
+      barElement.empty().append(workloadElement)
+        .append($('<span class="tag-workload-label"></span>').text("Workload".localize("development staff")))
+        .append(responsibilityElement);
     }
   });
 
