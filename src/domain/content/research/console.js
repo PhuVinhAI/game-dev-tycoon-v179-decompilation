@@ -2,6 +2,4 @@
 
 import { Research } from "./items.js";
 
-(function () {
-  Research.consoleItems = [];
-})();
+Research.consoleItems = [];

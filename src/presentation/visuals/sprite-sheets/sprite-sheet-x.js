@@ -10,9 +10,7 @@ let SpriteSheetX = function (config) {
   this.targetFPS = config.targetFPS;
   this.baseImage = config.baseImage;
 };
-(function () {
-  SpriteSheetX.prototype = new createjs.SpriteSheet();
-})();
+SpriteSheetX.prototype = new createjs.SpriteSheet();
 
 publishRuntime({
   get SpriteSheetX() {

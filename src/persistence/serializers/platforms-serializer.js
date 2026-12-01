@@ -9,27 +9,23 @@ import { Logger } from "../../core/logger.js";
 import { publishRuntime } from "../../runtime/compatibility.js";
 
 let PlatformsSerializer = {};
-(function () {
-  PlatformsSerializer.load = function (data) {
-    if (data.isCustom) return data;
-    const platform = Platforms.getPlatformById
-      ? Platforms.getPlatformById(data.id)
-      : Platforms.allPlatforms.first(function (candidate) {
-          return candidate.id === data.id;
-        });
-    platform ||
-      Logger.LogError(
-        "Could not load platform with id {0} - perhaps a mod is missing?".format(data.id)
-      );
-    return platform;
-  };
-  PlatformsSerializer.save = function (platform) {
-    if (platform.isCustom) return platform;
-    const data = {};
-    data.id = platform.id;
-    return data;
-  };
-})();
+PlatformsSerializer.load = function (data) {
+  if (data.isCustom) return data;
+  const platform = Platforms.getPlatformById
+    ? Platforms.getPlatformById(data.id)
+    : Platforms.allPlatforms.first(function (candidate) {
+        return candidate.id === data.id;
+      });
+  platform ||
+    Logger.LogError("Could not load platform with id {0} - perhaps a mod is missing?".format(data.id));
+  return platform;
+};
+PlatformsSerializer.save = function (platform) {
+  if (platform.isCustom) return platform;
+  const data = {};
+  data.id = platform.id;
+  return data;
+};
 
 publishRuntime({
   get PlatformsSerializer() {

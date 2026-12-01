@@ -7,26 +7,24 @@
 import { publishRuntime } from "../../runtime/compatibility.js";
 
 let SpawnedPointsSerializer = {};
-(function () {
-  SpawnedPointsSerializer.load = function (data) {
-    const point = {};
-    point.duration = data.duration;
-    point.id = data.id;
-    point.type = data.type;
-    point.gameTime = data.gameTime;
-    point.delay = data.delay;
-    return point;
-  };
-  SpawnedPointsSerializer.save = function (point) {
-    const data = {};
-    data.duration = point.duration;
-    data.id = point.id;
-    data.type = point.type;
-    data.gameTime = point.gameTime;
-    data.delay = point.delay;
-    return data;
-  };
-})();
+SpawnedPointsSerializer.load = function (data) {
+  const point = {};
+  point.duration = data.duration;
+  point.id = data.id;
+  point.type = data.type;
+  point.gameTime = data.gameTime;
+  point.delay = data.delay;
+  return point;
+};
+SpawnedPointsSerializer.save = function (point) {
+  const data = {};
+  data.duration = point.duration;
+  data.id = point.id;
+  data.type = point.type;
+  data.gameTime = point.gameTime;
+  data.delay = point.delay;
+  return data;
+};
 
 publishRuntime({
   get SpawnedPointsSerializer() {

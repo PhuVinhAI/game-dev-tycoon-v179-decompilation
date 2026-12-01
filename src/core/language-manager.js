@@ -7,12 +7,10 @@ import { GameManager } from "./game-manager.js";
 import { publishRuntime } from "../runtime/compatibility.js";
 
 let LanguageMgr = {};
-(function () {
-  const mgr = LanguageMgr;
-  mgr.init = function () {
-    Localization.setLanguage(GameManager.getPreferredLanguage());
-  };
-})();
+const mgr = LanguageMgr;
+mgr.init = function () {
+  Localization.setLanguage(GameManager.getPreferredLanguage());
+};
 LanguageMgr.init();
 
 publishRuntime({

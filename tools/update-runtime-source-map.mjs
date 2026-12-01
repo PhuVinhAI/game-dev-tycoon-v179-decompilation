@@ -179,30 +179,28 @@ function analyzeRuntimeFile(info, globalNames) {
 
 function collectTopLevelGlobals(ast) {
   const globals = [];
-
+  const exportedNames = new Set();
   for (const statement of ast.body) {
-    if (statement.type === 'ExportNamedDeclaration' && statement.declaration) {
-      globals.push(...collectTopLevelGlobals({ body: [statement.declaration] }));
-      continue;
-    }
-    if (statement.type === 'FunctionDeclaration' && statement.id) {
-      globals.push(labelGlobal(statement.id.name, 'function', statement.loc.start.line));
+    if (statement.type !== 'ExportNamedDeclaration' || statement.source) continue;
+    for (const specifier of statement.specifiers) exportedNames.add(specifier.local.name);
+  }
+
+  for (const node of ast.body) {
+    const directExport = node.type === 'ExportNamedDeclaration' && !!node.declaration;
+    const statement = directExport ? node.declaration : node;
+    const add = (name, kind, line) => {
+      if (directExport || exportedNames.has(name)) globals.push(labelGlobal(name, kind, line));
+    };
+    if (statement.type === 'FunctionDeclaration' || statement.type === 'ClassDeclaration') {
+      add(statement.id.name, statement.type === 'FunctionDeclaration' ? 'function' : 'class', statement.loc.start.line);
       continue;
     }
 
     if (statement.type === 'VariableDeclaration') {
       for (const declaration of statement.declarations) {
         for (const name of namesFromPattern(declaration.id)) {
-          globals.push(labelGlobal(name, statement.kind, declaration.loc.start.line));
+          add(name, statement.kind, declaration.loc.start.line);
         }
-      }
-      continue;
-    }
-
-    if (statement.type === 'ExpressionStatement' && statement.expression.type === 'AssignmentExpression') {
-      const left = statement.expression.left;
-      if (left.type === 'Identifier') {
-        globals.push(labelGlobal(left.name, 'assign', left.loc.start.line));
       }
     }
   }
@@ -419,7 +417,7 @@ function extractRole(info) {
   }
 
   if (info.topLevelGlobals.length > 0) {
-    return `Khai báo runtime global: ${info.topLevelGlobals.map((entry) => entry.name).join(', ')}.`;
+    return `Export module: ${info.topLevelGlobals.map((entry) => entry.name).join(', ')}.`;
   }
 
   return 'Không có comment đầu file; đọc source trực tiếp trước khi sửa.';
@@ -470,7 +468,7 @@ function sourceBundleTable(files) {
   ]);
 
   return markdownTable(
-    ['#', 'File', 'Vai trò đọc được', 'Global top-level', 'Property global được gán', 'Tham chiếu global khác'],
+    ['#', 'File', 'Vai trò đọc được', 'Export của module', 'Property runtime được gán', 'Tham chiếu runtime khác'],
     rows
   );
 }

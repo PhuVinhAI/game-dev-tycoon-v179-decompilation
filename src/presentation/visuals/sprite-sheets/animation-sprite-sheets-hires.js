@@ -5,8 +5,7 @@
 import { PlatformShim } from "../../../core/platform-shim.js";
 import { AnimationSpriteSheets } from "./animation-sprite-sheets.js";
 
-(function () {
-  if (PlatformShim.ISLOWRES) return;
+if (!PlatformShim.ISLOWRES) {
   const spriteSheets = AnimationSpriteSheets;
   ((spriteSheets.typingScreenL1 = {
     images: ["./animations/typingScreenL1.png"],
@@ -2262,4 +2261,4 @@ import { AnimationSpriteSheets } from "./animation-sprite-sheets.js";
       targetFPS: { loop: 30 },
       baseImage: "./animations/superb/rndPrinterRightScreen_base.png",
     }));
-})();
+}

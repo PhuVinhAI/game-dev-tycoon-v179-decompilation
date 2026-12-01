@@ -25,25 +25,23 @@ let HypePointsVisual = function () {
   this.addChild(this.text);
   this._redraw();
 };
-(function () {
-  HypePointsVisual.prototype = new createjs.Container();
-  const proto = HypePointsVisual.prototype;
-  proto.updateText = function (value) {
-    this.text.text = value;
-  };
-  proto._redraw = function () {
-    const width = this.width,
-      height = this.height,
-      graphics = this.border.graphics;
-    graphics.clear();
-    const fillColor = createjs.Graphics.getRGB(204, 0, 51, 0.7);
-    graphics.beginFill(fillColor);
-    graphics.setStrokeStyle(2);
-    graphics.beginStroke("black");
-    graphics.drawRoundRect(0, 0, width, height, 2);
-    graphics.closePath();
-  };
-})();
+HypePointsVisual.prototype = new createjs.Container();
+const proto = HypePointsVisual.prototype;
+proto.updateText = function (value) {
+  this.text.text = value;
+};
+proto._redraw = function () {
+  const width = this.width,
+    height = this.height,
+    graphics = this.border.graphics;
+  graphics.clear();
+  const fillColor = createjs.Graphics.getRGB(204, 0, 51, 0.7);
+  graphics.beginFill(fillColor);
+  graphics.setStrokeStyle(2);
+  graphics.beginStroke("black");
+  graphics.drawRoundRect(0, 0, width, height, 2);
+  graphics.closePath();
+};
 
 publishRuntime({
   get HypePointsVisual() {

@@ -1748,38 +1748,36 @@ Topics.topicReleaseDates = {
   "Street Racing": "11/5/2",
   "Monster Truck": "9/2/1",
 };
-(function () {
-  for (let i = 0; i < Topics.topics.length; i++) {
-    let topic = Topics.topics[i];
-    topic.published = Topics.topicReleaseDates[topic.id] || "1/1/1";
-  }
-  Topics.getPublishedWeek = function (topic) {
-    if (!topic || !topic.published) return 0;
-    if ("undefined" != typeof General && General.getWeekFromDateString)
-      return General.getWeekFromDateString(topic.published);
-    const date = topic.published.split("/");
-    return 48 * (date[0] - 1) + 4 * (date[1] - 1) + (date[2] - 1);
-  };
-  Topics.isAvailable = function (topic, company) {
-    if (!company) return true;
-    return Math.floor(company.currentWeek || 0) >= Topics.getPublishedWeek(topic);
-  };
-  if (
-    GameFlags.ghg6 &&
-    Topics.topics.some((topic) => {
-      return (
-        !Topics.topicReleaseDates.hasOwnProperty(topic.id) ||
-        GameGenre.getAll().length != topic.genreWeightings.length ||
-        topic.genreWeightings.some((weighting) => {
-          return 0.6 > weighting || 1 < weighting;
-        }) ||
-        (topic.missionOverrides && topic.missionOverrides.length != GameGenre.getAll().length) ||
-        !/^\d+\/\d+\/\d+$/.test(topic.published)
-      );
-    })
-  )
-    throw "invalid topic data";
-})();
+for (let i = 0; i < Topics.topics.length; i++) {
+  let topic = Topics.topics[i];
+  topic.published = Topics.topicReleaseDates[topic.id] || "1/1/1";
+}
+Topics.getPublishedWeek = function (topic) {
+  if (!topic || !topic.published) return 0;
+  if ("undefined" != typeof General && General.getWeekFromDateString)
+    return General.getWeekFromDateString(topic.published);
+  const date = topic.published.split("/");
+  return 48 * (date[0] - 1) + 4 * (date[1] - 1) + (date[2] - 1);
+};
+Topics.isAvailable = function (topic, company) {
+  if (!company) return true;
+  return Math.floor(company.currentWeek || 0) >= Topics.getPublishedWeek(topic);
+};
+if (
+  GameFlags.ghg6 &&
+  Topics.topics.some((topic) => {
+    return (
+      !Topics.topicReleaseDates.hasOwnProperty(topic.id) ||
+      GameGenre.getAll().length != topic.genreWeightings.length ||
+      topic.genreWeightings.some((weighting) => {
+        return 0.6 > weighting || 1 < weighting;
+      }) ||
+      (topic.missionOverrides && topic.missionOverrides.length != GameGenre.getAll().length) ||
+      !/^\d+\/\d+\/\d+$/.test(topic.published)
+    );
+  })
+)
+  throw "invalid topic data";
 ("use strict"); // quirk gốc: directive lạc giữa bundle (vô tác dụng ở vị trí này) — giữ nguyên
 
 publishRuntime({

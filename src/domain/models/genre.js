@@ -9,18 +9,16 @@ import { publishRuntime } from "../../runtime/compatibility.js";
 let Genre = function (name) {
   this.name = name;
 };
-(function () {
-  // Khôi phục instance từ dữ liệu save
-  Genre.load = function (data) {
-    return new Genre(data.name);
-  };
-  // Xuất instance ra object thuần để serialize
-  Genre.prototype.save = function () {
-    const data = {};
-    data.name = this.name;
-    return data;
-  };
-})();
+// Khôi phục instance từ dữ liệu save
+Genre.load = function (data) {
+  return new Genre(data.name);
+};
+// Xuất instance ra object thuần để serialize
+Genre.prototype.save = function () {
+  const data = {};
+  data.name = this.name;
+  return data;
+};
 
 publishRuntime({
   get Genre() {

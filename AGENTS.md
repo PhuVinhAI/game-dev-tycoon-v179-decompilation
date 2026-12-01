@@ -10,6 +10,7 @@
 - Khi thêm/sửa tên hoặc mô tả dữ liệu runtime được hiển thị cho người chơi và đã/đang đi qua `.localize()` (ví dụ Research, platform news, workstation chassis/part/preset), phải rà `game/i18n/languages/vi.js` trong cùng lượt để không để UI tiếng Việt rơi về tiếng Anh.
 - Sau khi sửa file ngôn ngữ lẻ trong `game/i18n/languages/*.js`, chạy `npm run build:i18n` để sinh lại `game/i18n/languages.js`; không sửa tay `game/i18n/languages.js` nếu có nguồn lẻ tương ứng.
 - Viết mã core trong `src/` bằng JavaScript hiện đại và ESM. Ưu tiên `const`, dùng `let` cho biến cần gán lại. Dùng hàm thường khi cần `this` động, `arguments` hoặc tương thích constructor.
+- Dùng phạm vi riêng của ESM cho biến và hàm nội bộ. Dùng block khi cần giữ phạm vi nhỏ hơn trong cùng module.
 - Dùng import tĩnh cho phụ thuộc đã khởi tạo. `build/parts.json` quy định thứ tự khởi tạo core. Với tham chiếu tới module khởi tạo sau, chỉ tra qua `runtimeGlobals` tại thời điểm sử dụng. Gắn API mà TAG và mod hiện có sử dụng qua `publishRuntime`.
 - esbuild biên dịch mã core xuống mục tiêu chung `chrome58` trong cả bản thường lẫn bản production. Kiểm tra API mới riêng vì trình build chỉ hạ cú pháp. TAG, mod và các bridge nạp trực tiếp qua HTML hoặc mod loader dùng cú pháp được WebView hỗ trợ và giữ API classic script tại các entry đó.
 - Khi sửa hoặc thêm tính năng trong game/mod runtime, không tự ý thêm framework mới hoặc framework hiện đại lớn. Ưu tiên framework/vendor đang có trong game như jQuery, jQuery UI, CreateJS/EaselJS/SoundJS và helper UI/core hiện tại.

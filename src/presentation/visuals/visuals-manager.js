@@ -4,7 +4,7 @@
  * thanh trạng thái game (GameStatusBar) + bóng điểm Research, nút "Finish" khi
  * game sẵn sàng phát hành, nút thuê nhân viên, cuộn giữa 3 zone
  * (0 = Hardware lab / 1 = văn phòng / 2 = R&D lab).
- * IIFE thứ 2 (cuối file): thẻ dự án + đội nhân viên vô danh của 2 phòng lab.
+ * Phần cuối module quản lý thẻ dự án và đội nhân viên vô danh của 2 phòng lab.
  *
  * Toạ độ trong code là toạ độ thiết kế hi-res; toScreenCoordinates chia cho
  * Divisor (1.874... khi ISLOWRES) rồi nhân scale để ra toạ độ màn hình thật.
@@ -28,7 +28,7 @@ import { Platforms } from "../../domain/content/platforms.js";
 import { Media } from "../../domain/simulation/media.js";
 import { runtimeGlobals } from "../../runtime/compatibility.js";
 
-(function () {
+{
   let touchHandlersInstalled, installTouchHandlers, companyNameVisual;
 
   const visuals = VisualsManager,
@@ -1205,14 +1205,14 @@ import { runtimeGlobals } from "../../runtime/compatibility.js";
     } else
       ($("#gameContainerWrapper").css({ left: "0px", width: "100%" }), (visuals.globalOffsetX = 0));
   };
-})();
+}
 // ============================================================================
-// IIFE 2: thẻ dự án + đội nhân viên vô danh của 2 phòng lab (level 4).
+// Thẻ dự án và đội nhân viên vô danh của 2 phòng lab (level 4).
 // Mỗi lab có 1 thẻ trạng thái (clone từ #projectStatusCardTemplate, kèm slider
 // ngân sách) và 13 ProjectWorkerVisual; số người "đủ tiền trả lương" phụ thuộc
 // affordance = ngân sách / ngưỡng từng ghế.
 // ============================================================================
-(function () {
+{
   let createProjectCard,
     hwCard,
     refreshHwLab,
@@ -1303,11 +1303,13 @@ import { runtimeGlobals } from "../../runtime/compatibility.js";
           worker.getCurrentProject = function () {
             return GameManager.currentHwProject;
           };
-          (function (visual, threshold) {
+          {
+            const visual = worker;
+            const threshold = (maxBudget / 12) * (i + 1);
             visual.getAffordanceFactor = function () {
               return computeAffordance(maxBudget * company.flags.hwBudget, threshold);
             };
-          })(worker, (maxBudget / 12) * (i + 1));
+          }
           3 == i || 7 == i
             ? deferred.push(worker)
             : (tmpG.addChild(worker), labCrewVisuals.push(worker));
@@ -1437,11 +1439,13 @@ import { runtimeGlobals } from "../../runtime/compatibility.js";
           worker.getCurrentProject = function () {
             return GameManager.currentRnDProject;
           };
-          (function (visual, threshold) {
+          {
+            const visual = worker;
+            const threshold = (maxBudget / 12) * (i + 1);
             visual.getAffordanceFactor = function () {
               return computeAffordance(maxBudget * company.flags.rndBudget, threshold);
             };
-          })(worker, (maxBudget / 12) * (i + 1));
+          }
           5 === i || 7 === i
             ? deferred.push(worker)
             : (tmpF.addChild(worker), labCrewVisuals.push(worker));
@@ -1549,4 +1553,4 @@ import { runtimeGlobals } from "../../runtime/compatibility.js";
     GameManager.company.flags.hwLabUnlocked && updateProjectCard(hwCard);
     GameManager.company.flags.rndLabUnlocked && updateProjectCard(rndCard);
   };
-})();
+}

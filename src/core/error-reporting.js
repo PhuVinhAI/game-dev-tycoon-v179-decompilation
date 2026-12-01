@@ -6,10 +6,8 @@
 import { publishRuntime } from "../runtime/compatibility.js";
 
 let ErrorReporting = {};
-(function () {
-  // Không làm gì — chỗ chờ nếu sau này muốn gắn hệ thống báo lỗi riêng
-  ErrorReporting.report = function (detail) {};
-})();
+// Không làm gì — chỗ chờ nếu sau này muốn gắn hệ thống báo lỗi riêng
+ErrorReporting.report = function (detail) {};
 
 publishRuntime({
   get ErrorReporting() {

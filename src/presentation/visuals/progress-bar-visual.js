@@ -9,34 +9,32 @@ import { publishRuntime } from "../../runtime/compatibility.js";
 let ProgressBarVisual = function () {
   this.initialize();
 };
-(function () {
-  ProgressBarVisual.prototype = new createjs.Shape();
-  const proto = ProgressBarVisual.prototype;
-  proto.width = 100;
-  proto.height = 20;
-  proto.progress = 0;
-  proto.color = "darkblue";
-  proto.isHorizontal = true;
-  proto.onTick = function () {
-    let barWidth, barHeight, graphics, fillY, filled;
-    if (0 != this.alpha) {
-      ((barWidth = this.width), (barHeight = this.height), (graphics = this.graphics));
-      graphics.clear();
-      graphics.beginFill("#A0A0A0");
-      graphics.drawRoundRect(0, 0, barWidth, barHeight, 2);
-      graphics.beginFill(this.color);
-      ((fillY = 1), (barWidth = barWidth - 2), (barHeight = barHeight - 2));
-      if (this.isHorizontal) barWidth *= this.progress.clamp(0, 1);
-      else {
-        ((filled = barHeight * this.progress.clamp(0, 1)),
-          (fillY = barHeight - filled + 1),
-          (barHeight = filled));
-      }
-      graphics.drawRoundRect(1, fillY, barWidth, barHeight, 2);
-      graphics.closePath();
+ProgressBarVisual.prototype = new createjs.Shape();
+const proto = ProgressBarVisual.prototype;
+proto.width = 100;
+proto.height = 20;
+proto.progress = 0;
+proto.color = "darkblue";
+proto.isHorizontal = true;
+proto.onTick = function () {
+  let barWidth, barHeight, graphics, fillY, filled;
+  if (0 != this.alpha) {
+    ((barWidth = this.width), (barHeight = this.height), (graphics = this.graphics));
+    graphics.clear();
+    graphics.beginFill("#A0A0A0");
+    graphics.drawRoundRect(0, 0, barWidth, barHeight, 2);
+    graphics.beginFill(this.color);
+    ((fillY = 1), (barWidth = barWidth - 2), (barHeight = barHeight - 2));
+    if (this.isHorizontal) barWidth *= this.progress.clamp(0, 1);
+    else {
+      ((filled = barHeight * this.progress.clamp(0, 1)),
+        (fillY = barHeight - filled + 1),
+        (barHeight = filled));
     }
-  };
-})();
+    graphics.drawRoundRect(1, fillY, barWidth, barHeight, 2);
+    graphics.closePath();
+  }
+};
 
 publishRuntime({
   get ProgressBarVisual() {
