@@ -1,12 +1,12 @@
 # Luồng tính năng gameplay hiện có
 
-Tài liệu này mô tả các tính năng hiện có của game theo hành trình người chơi: từ lúc tạo công ty mới, phát triển game đầu tiên, mở thêm hệ thống quản lý, cho tới cuối game. Đây không phải hướng dẫn chơi tối ưu, mà là bản tổng quan để đọc hiểu game đang có những gì và các tính năng thường xuất hiện theo thứ tự nào.
+Tài liệu này mô tả các tính năng của core Tech Industry Tycoon theo hành trình người chơi, từ lúc tạo công ty đến cuối ván. Thứ tự mở nội dung phụ thuộc vào tiến trình và lựa chọn trong game.
 
 Thứ tự bên dưới là thứ tự trải nghiệm phổ biến. Một số tính năng có thể tới sớm hoặc muộn hơn tùy điểm review, tiền, số fan, research, game length, pirate mode và các lựa chọn của người chơi.
 
 ## 1. Bắt đầu ván mới
 
-Người chơi bắt đầu từ màn chính. Tại đây có thể chơi tiếp save mới nhất, load save cũ, tạo ván mới, xem high score, achievement, mở help, settings hoặc mod panel.
+Người chơi bắt đầu từ menu TAG tích hợp trong core. Tại đây có thể tiếp tục ván gần nhất, tải bản lưu, tạo ván mới, xem điểm cao và thành tựu, mở trợ giúp hoặc cài đặt. Menu bản Windows và Android có thêm mục quản lý mod.
 
 Khi tạo ván mới, người chơi chọn:
 
@@ -35,23 +35,24 @@ Khi tạo game, người chơi chọn:
 
 Game đầu tiên thường chỉ là game nhỏ, chưa có target audience, chưa có multi-genre, chưa có multi-platform, chưa có sequel, chưa có MMO và chưa có đội ngũ nhân viên.
 
-Quá trình phát triển game chia thành các giai đoạn chính:
+Quá trình phát triển bắt đầu với bước chuẩn bị, tiếp đến các giai đoạn chọn trọng tâm và kết thúc bằng bước sửa lỗi.
 
-- Giai đoạn chuẩn bị.
 - Stage 1: Engine, Gameplay, Story/Quests.
 - Stage 2: Dialogues, Level Design, Artificial Intelligence.
 - Stage 3: World Design, Graphic, Sound.
-- Giai đoạn sửa bug trước khi phát hành.
+- Stage 4: Tối ưu hiệu năng, QA và chơi thử, Tiếp cận và bản địa hóa. Giai đoạn này áp dụng cho game Large, AAA hoặc MMO.
 
 Trong từng stage, người chơi chỉnh trọng tâm bằng slider. Game càng phù hợp topic, genre, platform, feature và cách chia trọng tâm thì điểm review và doanh số càng tốt.
 
 ## 3. Phát hành, review và bán game
 
-Khi game hoàn tất, người chơi thấy màn release. Màn này tổng kết điểm design, technology, XP cho các mảng phát triển, XP cho nhân viên và các bonus như topic mới, combo mới hoặc quản lý đội tốt.
+Khi game hoàn tất, màn tổng kết hiển thị điểm thiết kế, công nghệ, kinh nghiệm và các khoản thưởng như chủ đề mới, tổ hợp mới hoặc quản lý đội tốt. Sau bước này, **Cấu hình phát hành** cho phép chọn ít nhất một cửa hàng trên mỗi nền tảng và ít nhất một khu vực. Chọn **Toàn cầu** để phủ mọi khu vực. Màn hiển thị độ phủ ước tính và chi phí thiết lập trước khi xác nhận.
+
+Có thể phát hành ngay hoặc đặt lịch sau 1–24 tuần. Chi phí thiết lập được trừ khi xác nhận. Game đã đặt lịch được lưu ở trạng thái chờ và tự phát hành khi đến tuần đã chọn.
 
 Sau khi phát hành:
 
-- Review hiện theo từng reviewer, điểm số và nhận xét.
+- Màn đánh giá hiển thị điểm và nhận xét của từng người chấm. Có thể bỏ qua hoạt ảnh để xem kết quả ngay.
 - Sales card xuất hiện để theo dõi doanh số theo tuần.
 - Game có thể tạo fan, mất fan hoặc tạo tin tức tùy chất lượng.
 - Game history lưu lại thông tin từng game đã phát hành.
@@ -71,7 +72,6 @@ Những mảng research quan trọng gồm:
 - Game feature mới.
 - Game size lớn hơn.
 - Target Audience.
-- Casual games.
 - Sequels.
 - Marketing.
 - Multi-genre.
@@ -79,7 +79,7 @@ Những mảng research quan trọng gồm:
 - DRM nếu bật pirate mode.
 - MMO, AAA và các project lớn ở cuối game.
 
-Game report giúp người chơi học thêm từ game đã phát hành. Report có thể hé lộ combo topic/genre, trọng tâm stage, audience của topic, audience/genre match của platform và hiệu quả training. Những tri thức này dần biến thành hint trong UI.
+Báo cáo giúp người chơi rút kinh nghiệm từ game đã phát hành. Khi game còn đủ điều kiện, có thể giao nhân viên làm báo cáo ngay từ thẻ doanh số hoặc lịch sử game. Báo cáo có thể hé lộ độ hợp của chủ đề, thể loại, đối tượng và nền tảng, cùng cách phân bổ trọng tâm phát triển. Các thông tin đã học xuất hiện dưới dạng gợi ý.
 
 ## 5. Custom engine và feature mới
 
@@ -102,13 +102,15 @@ Khi chọn platform, người chơi cần cân nhắc:
 - Platform hợp genre nào.
 - Platform hợp audience nào, nếu đã mở và biết hint.
 
-Thị trường có trend theo thời gian. Trend có thể làm một genre nổi hơn, topic mới bán tốt hơn, audience nào đó mạnh hơn, hoặc khiến combo lạ được chú ý. Trend không phải lúc nào cũng có, nhưng khi có thì ảnh hưởng doanh số.
+Chủ đề và thể loại có lịch xuất hiện riêng. Chủ đề phải đến mốc khả dụng và được công ty mở khóa trước khi dùng. Thể loại xuất hiện trong danh sách theo mốc thị trường. Xu hướng có thể thay đổi nhu cầu theo chủ đề, thể loại, đối tượng hoặc tổ hợp game và ảnh hưởng doanh số.
 
 ## 7. Contract work và publisher deal
 
 Sau vài game đầu, người chơi mở được contract work. Đây là công việc ngắn hạn để kiếm tiền hoặc cứu dòng tiền khi công ty yếu.
 
 Contract work thường yêu cầu hoàn thành lượng điểm design và technology trong thời hạn. Nếu hoàn thành thì nhận tiền, nếu trễ thì bị phạt.
+
+Hợp đồng doanh nghiệp mở sau thông báo khi studio đạt từ năm 27 và có ít nhất sáu nhân viên. Chúng có yêu cầu điểm cao, thù lao và mức phạt lớn hơn. Cấu hình Máy trạm có thể ảnh hưởng năng suất khi làm hợp đồng.
 
 Về sau, người chơi có thể mở publisher deal. Publisher deal là hợp đồng làm game có yêu cầu cụ thể hơn, ví dụ:
 
@@ -134,11 +136,7 @@ Target Audience cho phép chọn game dành cho Young, Everyone hoặc Mature. K
 
 Sequels cho phép làm phần tiếp theo của game cũ. Sequel có thể được lợi nếu dùng engine tốt hơn, nhưng có thể bị phạt nếu làm quá sát nhau hoặc không cải thiện đủ.
 
-Casual Games mở genre Casual.
-
-Multi-genre cho phép ghép hai genre.
-
-Multi-platform cho phép phát hành cùng game trên nhiều platform, đổi lại chi phí và thời gian phát triển tăng lên.
+Multi-genre cho phép thêm thể loại thứ hai. Multi-platform cho phép phát triển cùng một game trên tối đa ba nền tảng. Người chơi vẫn chọn một chủ đề cho game.
 
 Medium Games và Large Games mở khi công ty có đội ngũ và fan đủ lớn. Game size lớn hơn có thị trường lớn hơn, nhưng đòi hỏi nhiều tiền, nhân sự và quản lý tốt hơn.
 
@@ -157,6 +155,14 @@ Sau khi mở training quản lý nhân sự, người chơi có thể thuê thê
 Nhân viên có chỉ số design, technology, speed, research, salary và level. Một số ứng viên có thể là người nổi tiếng trong ngành.
 
 Nhân viên mới cần làm welcome training. Càng nhiều nhân viên, công ty càng mạnh nhưng chi phí tháng cũng tăng.
+
+### Máy trạm
+
+Khi tìm người cho một vị trí mới, công ty cần có Máy trạm tại vị trí đó. Máy trạm còn trống có thể dùng lại hoặc bán. Từ menu nhân viên, người chơi có thể xem cấu hình, đổi khung, nâng cấp từng linh kiện hoặc nâng cấp nhanh.
+
+- Khung máy quy định số khe CPU, RAM, GPU và lưu trữ, cùng cấp linh kiện tối đa hỗ trợ.
+- Linh kiện ra mắt và ngừng bán theo thời gian. Linh kiện đã lắp vẫn hoạt động sau khi ngừng bán. Tin phần cứng và cảnh báo giúp người chơi lên kế hoạch thay thế.
+- Máy trạm phát sinh chi phí bảo trì hằng tháng. Cấu hình yếu so với yêu cầu có thể giảm năng suất hoặc tăng áp lực lỗi khi phát triển. Hộp thoại dự án hiển thị cảnh báo khi phát hiện rủi ro phần cứng.
 
 ## 10. Training, workload, vacation và quản lý đội
 
@@ -275,6 +281,7 @@ Trong suốt ván chơi, game có nhiều sự kiện và notification:
 
 - Tin platform mới ra mắt hoặc ngừng hỗ trợ.
 - Tin ngành game.
+- Tin ra mắt, ngừng bán linh kiện và các lựa chọn về sửa chữa hoặc mua Máy trạm.
 - Phỏng vấn truyền thông.
 - Sự kiện piracy và pháp lý.
 - Sự kiện fan game.
@@ -297,6 +304,8 @@ Game có achievement dạng toast hiện giữa màn hình và panel riêng đ�
 High score được ghi sau khi hoàn thành game. Người chơi có thể xem danh sách điểm cao từ màn chính hoặc panel trong game.
 
 Game history giúp xem lại từng game đã làm, gồm doanh số, lợi nhuận, fan, platform, topic, genre, điểm review và thông tin liên quan.
+
+Nút **Thông tin & thống kê** trên HUD TAG mở bảng theo dõi hoạt động công ty.
 
 ## 19. Phá sản và game over
 
@@ -336,6 +345,6 @@ Sau khi tính điểm, score được lưu vào high score. Người chơi vẫn
 
 ## Ghi chú khi đọc tài liệu này
 
-- Đây là tài liệu đọc hiểu gameplay, không phải bản đồ source code.
+- Xem [bản đồ runtime](RUNTIME_SOURCE_MAP.md) để lần từ tính năng tới source.
 - Các tên như Custom Engine, R&D lab, MMO, AAA, Grid, Target Audience được giữ theo tên tính năng trong game để dễ đối chiếu khi chơi.
 - Nếu sau này thêm tính năng mới, nên đặt nó vào đúng giai đoạn trong hành trình này để biết người chơi gặp nó ở đâu và nó ảnh hưởng hệ thống nào.

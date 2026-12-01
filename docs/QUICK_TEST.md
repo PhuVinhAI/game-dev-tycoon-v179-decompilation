@@ -10,17 +10,17 @@ Hướng dẫn này dùng để smoke test runtime thật cho core hiện tại.
 4. Thử thao tác chính, mở và đóng hộp thoại, cùng các trạng thái được chọn, trống, bị khóa hoặc không hợp lệ có trong tính năng. Kiểm tra bằng bàn phím với nút và ô chọn, bằng chạm nếu thay đổi nhắm tới Android. Nếu tính năng lưu dữ liệu, thử lưu và tải lại để kiểm tra trạng thái UI sau khi khôi phục.
 5. Mở Console và Network để kiểm tra lỗi JavaScript hoặc tài nguyên UI tải thất bại. Chụp màn hình các trạng thái cần đối chiếu và ghi lại kích thước cửa sổ, chế độ sáng/tối và thao tác đã kiểm tra. Chạy `npm run verify` để kiểm tra thêm test core và tài nguyên.
 
-## Không Cần Mod
+## Kiểm Tra Bản Windows
 
-Chạy trực tiếp bằng NW.js SDK trong repo:
+Chạy trực tiếp bằng NW.js SDK trong repo.
 
 ```powershell
 npm run dev:game
 ```
 
-1. Main menu → New
-2. Chơi vài tuần
-3. Save / Load
+1. Mở game và xác nhận menu TAG xuất hiện sau splash.
+2. Tạo ván mới, vào garage, phát triển một game nhỏ và cho thời gian chạy vài tuần.
+3. Thử lưu và tải lại. Kiểm tra lỗi ở màn khởi động hoặc ở luồng vừa thay đổi.
 
 ## Debug Keyboard
 
@@ -43,7 +43,7 @@ Sau khi sửa `src/boot/game-flags.js`: chạy lại `npm run dev:game`.
 
 ## Mod `techtycoon-quickTest` Tùy Chọn
 
-Mã nguồn nằm trong `dev-mods/techtycoon-quickTest/`. Lệnh `npm run build` triển khai mod vào `game/mods/techtycoon-quickTest/`.
+Mã nguồn nằm trong `dev-mods/techtycoon-quickTest/`. Lệnh `npm run build` và `npm run deploy-mods` thay bản triển khai trong `game/mods/techtycoon-quickTest/` bằng mã nguồn. Sửa dev mod trong `dev-mods/`. Khi chỉ cần kiểm tra bundle, dùng `npm run verify` hoặc `node build.mjs --no-deploy` để giữ bản triển khai hiện có.
 
 1. Main menu → **Mods**
 2. Bật **Tech Industry Tycoon Mod API** (`techtycoon-modAPI`)
@@ -62,9 +62,10 @@ Dùng các nút trong mod để mở khóa mốc gameplay, nghiên cứu, chủ 
 
 ## APK
 
-1. `npm run apk:debug`
-2. Cài `android/app/build/outputs/apk/debug/app-debug.apk`
-3. Mở app, tạo ván mới rồi thử lưu và tải lại
+1. Chạy `npm run apk:debug`, rồi cài `android/app/build/outputs/apk/debug/app-debug.apk` lên thiết bị hoặc giả lập.
+2. Mở app theo chiều ngang, kiểm tra menu TAG và các nút đặc thù của Android. Tạo ván mới, thử thao tác chạm rồi lưu và tải lại.
+3. Nếu thay đổi liên quan mod Android, thử cấp quyền quản lý tệp và đọc mod ở `/sdcard/Tech Industry Tycoon/mods`.
+4. Mở DevTools của WebView nếu cần xác định lỗi khởi động hoặc API chỉ có trên desktop.
 
 ## Tắt Debug Trước Khi Chơi Thật
 

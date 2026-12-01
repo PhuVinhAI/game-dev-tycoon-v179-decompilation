@@ -1,26 +1,22 @@
-# Development Workflow
+# Quy Trình Phát Triển
 
 Dự án đang phát triển trực tiếp trên core hiện tại. Mọi thay đổi mới nên đi qua source trong `src/`, có test core phù hợp, rồi build ra runtime desktop hoặc APK khi cần.
 
 ## Vòng Lặp Làm Tính Năng
 
-1. Sửa source trong `src/`.
-2. Nếu thêm file source mới, thêm path đúng thứ tự vào `build/parts.json`.
+1. Sửa logic trong `src/` hoặc thành phần giao diện trong `game/tag-ui/`.
+2. Nếu thêm file vào bundle core, khai báo đường dẫn đúng thứ tự trong `build/parts.json`. Sau khi kiểm tra thay đổi file, global hoặc thứ tự nạp runtime, chạy `npm run docs:runtime-map` và `npm run docs:runtime-map:check`.
 3. Nếu thêm asset, đặt vào thư mục payload tương ứng. Icon của giao diện TAG đặt trong `game/tag-ui/Img/SVG/`.
 4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
 5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hợp đồng core/runtime mong muốn.
-6. Chạy verify:
+6. Chạy các bước kiểm tra tự động.
 
 ```powershell
-npm test
-node build.mjs --no-deploy
-npm run validate-assets
-node --check game\compressed\codeNw.js
-node tools\check-free-vars.mjs
+npm run verify
 git diff --check
 ```
 
-7. Khi cần chạy bằng bản game thật:
+7. Để kiểm tra bản Windows, chạy game bằng NW.js SDK.
 
 ```powershell
 npm run dev:game
@@ -41,6 +37,27 @@ npm run apk:debug
 ```
 
 `setup:dev-runtime` chỉ cần dùng khi muốn copy runtime NW.js SDK vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
+
+## Công Cụ Build Và Đối Chiếu
+
+| Lệnh | Dùng khi |
+|---|---|
+| `npm run build` | Ghép bundle core và triển khai dev mod từ `dev-mods/`. |
+| `node build.mjs --no-deploy` | Chỉ ghép bundle và sinh bản dịch. |
+| `npm run verify` | Chạy Vitest, build với `--no-deploy`, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
+| `npm run dev:game:no-build` | Mở payload Windows đã build. |
+| `npm run dev:game:wait` | Mở bản Windows và giữ terminal tới khi game đóng. |
+| `npm run deploy-mods` | Triển khai lại dev mod từ mã nguồn. |
+| `npm run validate-assets` | Kiểm tra đường dẫn tài nguyên mà công cụ có thể nhận diện từ cấu hình và bundle. |
+| `node tools/diff-structure.mjs <tệp...>` | So sánh thứ tự token với `HEAD` khi refactor giữ nguyên hành vi. |
+| `node tools/diff-strings.mjs <tệp...>` | So sánh các chuỗi với `HEAD`, gồm khóa bản dịch và lưu trữ. |
+| `node tools/diff-numbers.mjs <tệp...>` | So sánh các hằng số với `HEAD`. |
+
+## Đầu Ra Có Thể Sinh Lại
+
+- `build/web/` và `build/mobile-www/` là payload được Git bỏ qua. Có thể sinh lại bằng `npm run build:web` và `npm run build:mobile`.
+- `game/compressed/codeNw.js` và `game/i18n/languages.js` là bundle runtime đang được theo dõi trong Git. Cập nhật chúng từ source bằng lệnh build.
+- `game/mods/techtycoon-quickTest/` là bản triển khai của `dev-mods/techtycoon-quickTest/`. Kiểm tra thay đổi cục bộ ở bản triển khai trước khi chạy lại lệnh chép dev mod.
 
 ## Khi Chạy Bản Web Tĩnh
 

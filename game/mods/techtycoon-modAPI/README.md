@@ -1,13 +1,10 @@
-###Official Tech Industry Tycoon Modding API mod
+# API Mod Cục Bộ
 
-This is the official Modding API mod that ships with Tech Industry Tycoon version 1.5.0+
+Gói `techtycoon-modAPI` cung cấp hàm đăng ký nội dung cho các mod của Tech Industry Tycoon. Điểm vào [`modAPI.js`](modAPI.js) nạp phần kiểm tra dữ liệu, các API và ví dụ.
 
-It is a set of [add-on methods and documentation](https://github.com/techindustrylabs/techtycoon-modAPI/wiki "Wiki") to make the implementation of other mods easier.
+- Chủ đề dùng `TechTycoon.addTopics` trong [`api/topics.js`](api/topics.js).
+- Nền tảng dùng `TechTycoon.addPlatform` trong [`api/platforms.js`](api/platforms.js).
+- Sự kiện dùng `TechTycoon.addEvent` trong [`api/events.js`](api/events.js).
+- Nghiên cứu dùng `TechTycoon.addResearchItem` trong [`api/research.js`](api/research.js).
 
-Pull requests are more than welcome.
-
-##Wiki
-
-Please check the official documentation at:
-
-[https://github.com/techindustrylabs/techtycoon-modAPI/wiki](https://github.com/techindustrylabs/techtycoon-modAPI/wiki)
+Xem [ví dụ trong repo](examples/examples.js) và [manifest của gói](package.json) khi khai báo phụ thuộc cho mod. Core khởi tạo `TechTycoon.getDataStore` qua [`mod-persistence.js`](../../js/mod-persistence.js) trước khi nạp các mod tùy chọn.
