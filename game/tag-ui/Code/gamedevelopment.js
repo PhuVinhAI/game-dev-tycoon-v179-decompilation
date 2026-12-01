@@ -1,6 +1,7 @@
 !function() {
   var baseUpdateFeatureFocusPreview = null;
   var pendingWorkloadGradients = [];
+  var stageFourGlyphs = ["performance", "quality", "accessibility"];
 
   tagMod.patch(UI, "showFeatureList", function(notification, onClosed) {
     var modalContainer = $("#simplemodal-container");
@@ -16,12 +17,13 @@
     $("#selectFeatureMenuTemplate .topicGenre").remove();
 
     var currentStage = GameManager.getCurrentDevStage();
+    featureTemplate.toggleClass("tagStageFour", currentStage === 4);
     var stageCount = Math.ceil(General.getMainMissionCountForGame(currentGame) / Missions.Stage1Missions.length);
     var stageTabs = $('<div class="tagDevScreenStageContainer"></div>');
     for (var stage = 1; stage <= stageCount; stage++) {
       var tab = $('<div class="tagDevScreenStage"></div>');
       tab.attr("id", "tagDevScreenStage" + stage).text("Stage {0}".localize("tag development stage tab").format(stage));
-      tab.toggleClass("tagDevScreenCurrentStage", stage === currentStage);
+      if (stage === currentStage) tab.addClass("tagDevScreenCurrentStage").attr("aria-current", "step");
       stageTabs.append(tab);
     }
     featureTemplate.prepend("<hr>").prepend(stageTabs);
@@ -44,14 +46,21 @@
       '<div class="tagDevScreenGameName tagGenDarkText">' + "Development".localize() + ": <b>" + currentGame.title + "</b></div>"
     );
 
-    featureTemplate.find(".focusSliderWrapper").each(function() {
+    featureTemplate.find(".focusSliderWrapper").each(function(index) {
       var levelSuffix = "{0} Lvl. {1}".localize("{0} feature name, {1} lvl number").format("a", "a");
       levelSuffix = levelSuffix.substr(1, levelSuffix.length - 3);
       var titleElement = $(this).find(".focusSliderTitle");
       titleElement.text(titleElement.text().substr(0, titleElement.text().indexOf(levelSuffix)));
       titleElement.insertAfter($(this).find(".focusSliderHint"));
       $('<div class="tagFocusSliderAmount"></div>').insertAfter($(this).find(".focusSliderHint"));
+      if (currentStage === 4 && stageFourGlyphs[index]) {
+        var mission = $('<div class="tagStageMission"></div>').prependTo(this);
+        mission.append($('<span class="tag-core-medallion" aria-hidden="true"></span>')
+          .addClass("tag-glyph-" + stageFourGlyphs[index]));
+        mission.append(titleElement);
+      }
     });
+    if (currentStage === 4) featureTemplate.find(".okButton").addClass("tag-glyph-action tag-glyph-check");
 
     featureTemplate.find(".featureDurationPreview").html('<div class="tagFeatureFocusPercent"></div>');
     $("#selectFeatureMenu #selectFeatureMenuTemplate").find(".featureSelectionPanel .cost").html(

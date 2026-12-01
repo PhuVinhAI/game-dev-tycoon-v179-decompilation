@@ -7,7 +7,7 @@ $(function() {
       +
     '<div class="tagReviewMainContainer windowBorder"><div class="tagVR"></div><div class="tagVR"></div><div class="tagVR"></div> ' +
     '<div class="tagReviewGameTitle windowTitle"><span></span></div>' +
-    '<button type="button" class="tagReviewSkipButton btn-tm-action btn-tm-action-light">{2}</button><div class="tagReviewsContainer">  ' +
+    '<button type="button" class="tagReviewSkipButton btn-tm-action btn-tm-action-light tag-glyph-action tag-glyph-skip">{2}</button><div class="tagReviewsContainer">  ' +
     '<div class="tagReviewItem tagReview1"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div> <div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div>' +
     '<div class="tagVR" style="margin-left: 225.4px;"></div> ' +
     '<div class="tagReviewItem tagReview2"> <div class="tagReviewCircleOuter"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div> <div class="tagReviewMsg"></div> <div class="tagReviewReviewer"></div> </div> ' +

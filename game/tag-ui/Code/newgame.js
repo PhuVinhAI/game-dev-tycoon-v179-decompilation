@@ -73,19 +73,26 @@ $(function() {
   var basePickTopicClick = UI.pickTopicClick;
 
   function decorateGenrePicker() {
+    var cards = $(".simplemodal-data .selectionOverlayContainer .pickTopicListButton").not(".tm-btn-genre").get();
+    if (!cards.length) return;
+    cards.sort(function(a, b) {
+      return parseInt(a.style.top, 10) - parseInt(b.style.top, 10) ||
+        parseInt(a.style.left, 10) - parseInt(b.style.left, 10)
+    });
+    var buttons = $(cards).addClass("tm-btn-genre");
+    var grid = $('<div class="tm-genre-grid"></div>').toggleClass("tm-genre-grid-short", cards.length <= 6)
+      .insertBefore(buttons.first());
+    grid.append(buttons);
+
     var lastGenre = null;
     if (GameManager.company.gameLog.length > 0) {
       lastGenre = GameManager.company.gameLog[GameManager.company.gameLog.length - 1].genre;
-      $(".pickTopicListButton").parent().parent().append(
-        '<div class="tm-genre-last-used">{0}: <span class="tm-genre-last-used-value">{1}</span></div>'.format(
-          "Last Genre Used".localize(),
-          lastGenre.name
-        )
-      );
+      if (lastGenre) grid.before($('<div class="tm-genre-last-used"></div>')
+        .text("Last Genre Used".localize() + ": ")
+        .append($('<span class="tm-genre-last-used-value"></span>').text(lastGenre.name)));
     }
 
-    $(".pickTopicListButton").addClass("tm-btn-genre");
-    $(".pickTopicListButton").each(function() {
+    buttons.each(function() {
       var button = $(this);
       var icon = button.find(".topicIcon");
       var genreName = button.find(".topicButtonText").text();

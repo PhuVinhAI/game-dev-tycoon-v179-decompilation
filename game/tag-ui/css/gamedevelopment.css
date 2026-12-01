@@ -148,6 +148,60 @@
   color: #b4e9ff;
 }
 
+.tagStageFour .focusSliderContainer {
+  gap: 7px;
+  padding: 0 14px 5px;
+}
+
+.tagStageFour .focusSliderWrapper {
+  min-width: 0;
+  padding: 6px 3px 0;
+  border-radius: 6px;
+  background: rgb(119 148 169 / .1);
+}
+
+.dark-mode .tagStageFour .focusSliderWrapper {
+  background: rgb(119 148 169 / .11);
+}
+
+.tagStageMission {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.tagStageMission .tag-core-medallion {
+  --tag-medallion-size: 27px;
+}
+
+.tagStageMission .focusSliderTitle {
+  position: static;
+  height: auto;
+  min-height: 2.25em;
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.13;
+}
+
+.tagStageFour .focusSliderStaffName {
+  overflow: hidden;
+  max-width: 100%;
+  margin-bottom: 3px;
+  font-size: .72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagStageFour .tagFocusSliderAmount {
+  height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
 .featureSelectionPanel {
   left: 100%;
   top: 80px;

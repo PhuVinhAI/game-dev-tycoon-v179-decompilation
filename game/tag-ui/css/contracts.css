@@ -33,10 +33,36 @@
 .tm-contract-tier {
   display: flex;
   align-items: center;
-  min-height: 28px;
-  margin: 0 0 8px -8px;
+  gap: 7px;
+  min-height: 32px;
+  margin-bottom: 7px;
   font-size: .78rem;
   font-weight: 600;
+}
+
+.tm-contract-tier .tag-core-medallion {
+  --tag-medallion-size: 27px;
+}
+
+.tm-enterprise-list-item.btn-tm-list-select {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  text-align: start;
+}
+
+.tm-enterprise-list-item .tag-core-medallion {
+  --tag-medallion-size: 25px;
+}
+
+.tm-enterprise-detail .tm-contract-point-reqs {
+  margin: 12px 0;
+}
+
+.tm-enterprise-detail .tm-contract-requirement-item {
+  padding-block: 7px;
+  border-radius: 4px;
 }
 
 .tm-contract-point-reqs {

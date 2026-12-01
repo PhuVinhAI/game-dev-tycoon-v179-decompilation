@@ -38,8 +38,10 @@ $(function() {
           titleElement.text(contract.name);
           descriptionElement.text(contract.description);
           if (contract.size === "enterprise") {
-            titleElement.prepend($('<div class="tm-contract-tier tm-icon tm-icon-console tm-icon-sm"></div>')
-              .text("Enterprise Contract".localize("contract tier")));
+            detailPanel.addClass("tm-enterprise-detail");
+            titleElement.prepend($('<div class="tm-contract-tier"></div>')
+              .append('<span class="tag-core-medallion tag-glyph-enterprise" aria-hidden="true"></span>')
+              .append($('<span></span>').text("Enterprise Contract".localize("contract tier"))));
           }
 
           if (contract.requiredD) {
@@ -70,6 +72,13 @@ $(function() {
 
           detailPanel.append('<div class="cardId" style="display:none">' + contractIndex + "</div>");
           return detailPanel;
+        },
+        function(contract, contractIndex) {
+          if (contract.size !== "enterprise") return true;
+          return $('<div class="btn-tm-action btn-tm-action-light btn-tm-list-select tm-enterprise-list-item"></div>')
+            .toggleClass("selected", contractIndex === 0)
+            .append('<span class="tag-core-medallion tag-glyph-enterprise" aria-hidden="true"></span>')
+            .append($('<span></span>').text(contract.name));
         }
       );
     } else {
@@ -225,6 +234,7 @@ $(function() {
     }
 
     var contractWindow = $("#findContractWorkWindow");
+    contractWindow.find(".okButton").addClass("tag-glyph-action tag-glyph-check");
     contractWindow.find(".okButton").clickExclOnce(function() {
       Sound.click();
       var selectedIndex = $("#findContractWorkWindow").find(".cardId").text();

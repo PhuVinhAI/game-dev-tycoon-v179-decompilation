@@ -1,4 +1,54 @@
-/* Kế hoạch phát hành và Máy trạm dùng các thành phần giao diện TAG. */
+/* Huy hiệu và biểu tượng dùng chung cho các tính năng của core. */
+.tag-glyph-launch { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#launch'); --tag-medallion-fill: linear-gradient(#6cd3ee, #187eae); }
+.tag-glyph-calendar { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#calendar'); --tag-medallion-fill: linear-gradient(#9f8bd6, #6556a7); }
+.tag-glyph-reach { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#reach'); --tag-medallion-fill: linear-gradient(#41cbd0, #177d97); }
+.tag-glyph-credits { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#credits'); --tag-medallion-fill: linear-gradient(#f5bf52, #be781b); }
+.tag-glyph-back { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#back'); }
+.tag-glyph-check { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#check'); }
+.tag-glyph-dropdown { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#chevron-down'); }
+.tag-glyph-upgrade { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#upgrade'); }
+.tag-glyph-bolt { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#bolt'); --tag-medallion-fill: linear-gradient(#f3b24e, #c67a2d); }
+.tag-glyph-chassis { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#chassis'); --tag-medallion-fill: linear-gradient(#68afcf, #376e9e); }
+.tag-glyph-performance { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#performance'); --tag-medallion-fill: linear-gradient(#ee6269, #a83268); }
+.tag-glyph-quality { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#quality'); --tag-medallion-fill: linear-gradient(#92bb62, #20856f); }
+.tag-glyph-accessibility { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#accessibility'); --tag-medallion-fill: linear-gradient(#4bccde, #257aaf); }
+.tag-glyph-enterprise { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#enterprise'); --tag-medallion-fill: linear-gradient(#af9cdc, #6659a1); }
+.tag-glyph-skip { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#skip'); }
+.tag-glyph-report { --tag-glyph: url('../Img/SVG/tag-core-controls.svg#report'); }
+
+.tag-core-medallion {
+  --tag-medallion-size: 30px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--tag-medallion-size);
+  width: var(--tag-medallion-size);
+  height: var(--tag-medallion-size);
+  border-radius: 50%;
+  background: var(--tag-medallion-fill);
+  color: #fff !important;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .35), 0 1px 2px rgb(0 0 0 / .28);
+}
+
+.tag-glyph-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.tag-core-medallion::before,
+.tag-glyph-action::before,
+#releasePlanningDialog .scheduleWeekTrigger::after {
+  content: '';
+  display: block;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  background-color: currentColor;
+  -webkit-mask: var(--tag-glyph) center / 100% 100% no-repeat;
+  mask: var(--tag-glyph) center / 100% 100% no-repeat;
+}
+
 #tagBottomBar #speedIndicator {
   margin: 0 0 0 9px;
   min-width: 38px;
@@ -40,10 +90,27 @@
   padding-top: 10px;
 }
 
+#releasePlanningDialog .releasePlanningTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-block: 12px !important;
+}
+
+#releasePlanningDialog .releasePlanningTitle::before {
+  content: '';
+  flex: 0 0 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--tag-glyph) center / 20px 20px no-repeat, var(--tag-medallion-fill);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .4), 0 1px 2px rgb(0 0 0 / .28);
+}
+
 #releasePlanningDialog .releasePlanningContent {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 34%);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) minmax(232px, 35%);
+  gap: 18px;
   align-items: start;
   padding: 0 0 4px;
 }
@@ -125,16 +192,21 @@
   gap: 6px;
 }
 
+#releasePlanningDialog .regionsContainer {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 #releasePlanningDialog .storefrontOption,
 #releasePlanningDialog .regionOption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
   box-sizing: border-box;
   width: auto;
-  min-height: 35px;
+  min-height: 34px;
   margin: 0;
-  padding: 6px 9px;
+  padding: 5px 10px;
   border: 0;
   border-radius: 5px;
   background: linear-gradient(#f2f2f2, #e5eef3);
@@ -143,6 +215,12 @@
   line-height: 1.2;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
   cursor: pointer;
+}
+
+#releasePlanningDialog .releaseWorldwideOption {
+  grid-column: 1 / -1;
+  min-height: 37px;
+  font-weight: 600;
 }
 
 #releasePlanningDialog .storefrontOption:hover,
@@ -156,20 +234,21 @@
 #releasePlanningDialog .regionOption input {
   -webkit-appearance: none;
   appearance: none;
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
+  order: 1;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   border: 1px solid #a0aab1;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .35);
   cursor: pointer;
 }
 
 #releasePlanningDialog .storefrontOption input:checked,
 #releasePlanningDialog .regionOption input:checked {
   border-color: #178f75;
-  background: url('../Img/SVG/tag-checkmark.svg') center / 12px no-repeat, linear-gradient(#75aa58, #178f75);
+  background: url('../Img/SVG/tag-core-controls.svg#check') center / 12px 12px no-repeat, linear-gradient(#86b75c, #178f75);
 }
 
 #releasePlanningDialog button:focus-visible,
@@ -190,9 +269,12 @@
 
 #releasePlanningDialog .releasePlanningSummaryPanel {
   margin: 0;
-  padding: 12px;
+  padding: 12px 13px 14px;
   border: 0;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .22);
+  background: linear-gradient(#f7f8f9, #e1ebf2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 2px 7px rgb(0 0 0 / .22);
+  position: sticky;
+  top: 2px;
 }
 
 #releasePlanningDialog .releaseModeSelector {
@@ -201,51 +283,155 @@
 }
 
 #releasePlanningDialog .releaseModeButton {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
   margin: 0;
+  padding: 6px 8px;
+  text-align: start;
+}
+
+#releasePlanningDialog .releaseModeButton .tag-core-medallion {
+  --tag-medallion-size: 26px;
+  background: linear-gradient(#9aa8b4, #687887);
+}
+
+#releasePlanningDialog .releaseModeButton.selected .tag-core-medallion {
+  background: var(--tag-medallion-fill);
+}
+
+#releasePlanningDialog .releaseModeButton.selected {
+  box-shadow: inset 0 0 0 1px #83b5cc, 0 1px 2px rgb(0 0 0 / .24);
 }
 
 #releasePlanningDialog .scheduleWeekContainer {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
-  margin-top: 8px;
-  padding: 6px 0;
+  margin-top: 9px;
+  padding: 8px;
   border: 0;
-  background: none;
+  border-radius: 6px;
+  background: rgb(112 145 167 / .11);
   font-size: .82rem;
 }
 
-#releasePlanningDialog .scheduleWeekSelect {
-  width: auto;
-  min-width: 78px;
-  padding: 5px 7px;
-  border: 1px solid #a0aab1;
+#releasePlanningDialog .scheduleWeekField {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+#releasePlanningDialog .scheduleWeekTrigger::after {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 10px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  content: '';
+}
+
+#releasePlanningDialog .scheduleWeekTrigger[aria-expanded="true"]::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+#releasePlanningDialog .scheduleWeekTrigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 88px;
+  min-height: 30px;
+  padding: 5px 10px;
+  padding-inline-end: 30px;
+  border: 0;
   border-radius: 5px;
   color: inherit;
-  background: transparent;
+  background: linear-gradient(#fff, #e9f0f5);
+  box-shadow: inset 0 0 0 1px #b1c1ce, 0 1px 1px rgb(0 0 0 / .16);
   font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+#releasePlanningDialog .scheduleWeekOptions {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 5px);
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  box-sizing: border-box;
+  max-height: 173px;
+  padding: 7px;
+  border-radius: 6px;
+  background: linear-gradient(#f4f6f8, #e5eef3);
+  box-shadow: 0 5px 14px rgb(0 0 0 / .29);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#releasePlanningDialog .scheduleWeekOptions[hidden] {
+  display: none;
+}
+
+#releasePlanningDialog .scheduleWeekOption {
+  min-width: 0;
+  padding: 7px 2px;
+  font-size: .7rem !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#releasePlanningDialog .scheduleWeekOption.selected {
+  background: linear-gradient(#cbeaf8, #a9d8ee) !important;
+  color: #234b5e;
+}
+
+#releasePlanningDialog .scheduleWeekOption:focus-visible {
+  outline-offset: -2px;
 }
 
 #releasePlanningDialog .releasePlanningStats {
-  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
   padding-top: 8px;
-  border-top: 1px solid #b5c4ce;
 }
 
 #releasePlanningDialog .releasePlanningReach,
 #releasePlanningDialog .releasePlanningCost {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 9px;
   float: none;
   width: auto;
   margin: 0;
+  padding: 7px 8px;
+  border-radius: 5px;
+  background: rgb(112 145 167 / .1);
   font-size: .83rem;
   font-weight: 400;
 }
 
+#releasePlanningDialog .releasePlanningMetric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+#releasePlanningDialog .releaseMetricLabel {
+  font-size: .75rem;
+}
+
 #releasePlanningDialog .releasePlanningReach .reachValue,
 #releasePlanningDialog .releasePlanningCost .costValue {
+  font-size: .96rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -272,6 +458,10 @@
 @media (max-width: 780px) {
   #releasePlanningDialog .releasePlanningContent {
     grid-template-columns: 1fr;
+  }
+
+  #releasePlanningDialog .releasePlanningSummaryPanel {
+    position: static;
   }
 
   #releasePlanningDialog .releaseModeSelector {
@@ -418,6 +608,10 @@
   margin-bottom: 2px;
 }
 
+#workstationDialog .workstationUpgradePanel {
+  background: linear-gradient(#f7f8f9, #e7eef3);
+}
+
 #workstationDialog .workstationPartHeader {
   min-height: 29px;
   padding-left: 38px;
@@ -482,7 +676,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px 9px;
   align-items: start;
-  padding: 9px 10px 9px 46px;
+  padding: 10px 10px 10px 46px;
 }
 
 #workstationDialog .workstationUpgradeCost,
@@ -501,8 +695,9 @@
 
 #workstationDialog .workstationUpgradeNet {
   border-radius: 4px;
-  padding: 1px 5px;
-  background: rgba(128, 147, 163, .16);
+  padding: 3px 6px;
+  background: rgb(32 133 104 / .14);
+  color: #216749;
 }
 
 #workstationDialog .workstationUpgradeMeta {
@@ -543,39 +738,100 @@
   background: #cff0ff;
 }
 
-#workstationDialog .workstationUpgradeButton:before,
-#buyWorkstationDialog .workstationConfirmButton:before {
-  filter: invert(1);
+#workstationDialog .workstationActionButton::before,
+#buyWorkstationDialog .workstationActionButton::before {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  background-image: none;
 }
 
-#workstationDialog .workstationCategoryTab,
+#workstationDialog .workstationCategoryTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 8px;
+}
+
+#workstationDialog .workstationCategoryTab {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 31px;
+  margin: 0;
+  padding: 5px 3px;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .23);
+  background: linear-gradient(#f4f5f6, #e1eaf0);
+  color: #4c5660;
+  font-size: .72rem;
+}
+
+#workstationDialog .workstationCategoryGlyph {
+  box-sizing: border-box;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(#68a9cf, #426a96);
+}
+
+#workstationDialog .workstationCategoryTab-ram .workstationCategoryGlyph {
+  background: linear-gradient(#7a9f69, #237a66);
+}
+
+#workstationDialog .workstationCategoryTab-gpu .workstationCategoryGlyph {
+  background: linear-gradient(#a88dcb, #7654a3);
+}
+
+#workstationDialog .workstationCategoryTab-storage .workstationCategoryGlyph {
+  background: linear-gradient(#909eaa, #556876);
+}
+
+#workstationDialog .workstationFilterGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 3px 0;
+}
+
+#workstationDialog .workstationFilterLabel {
+  flex: 0 0 43px;
+  padding-block: 6px;
+  font-size: .73rem;
+  font-weight: 600;
+}
+
 #workstationDialog .workstationSlotTab,
 #workstationDialog .workstationVendorTab {
-  border-radius: 5px;
+  min-width: 29px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(116 145 164 / .12);
   margin: 0;
 }
 
-#workstationDialog .workstationCategoryTabs,
 #workstationDialog .workstationSlotTabs,
 #workstationDialog .workstationVendorTabs {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin: 0 0 4px;
-  padding-right: 8px;
-}
-
-#workstationDialog .workstationSlotTabs,
-#workstationDialog .workstationVendorTabs {
-  padding-left: 4px;
+  margin: 0;
 }
 
 #workstationDialog .workstationCategoryTab.selectedFeature,
+#workstationDialog .workstationCategoryTab:hover,
 #workstationDialog .workstationSlotTab.selectedFeature,
+#workstationDialog .workstationSlotTab:hover,
+#workstationDialog .workstationVendorTab:hover,
 #workstationDialog .workstationVendorTab.selectedFeature {
-  background: #cff0ff;
-  border-color: #8a9398;
-  color: #2e343a;
+  background: linear-gradient(#d4f0fc, #b9e3f5);
+  color: #234b5e;
 }
 
 #workstationQuickUpgradeDialog .workstationQuickUpgradeMessage {
@@ -690,17 +946,40 @@
   background: #363940;
 }
 
-.dark-mode #releasePlanningDialog .releasePlanningStats {
-  border-color: #626871;
+.dark-mode #releasePlanningDialog .releasePlanningSummaryPanel {
+  background: linear-gradient(#454a54, #333943);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 2px 7px rgb(0 0 0 / .28);
+}
+
+.dark-mode #releasePlanningDialog .releaseModeButton.selected {
+  background: linear-gradient(#4c5163, #41465a) !important;
+  box-shadow: inset 0 0 0 1px #8185a6, 0 1px 2px rgb(0 0 0 / .25);
+}
+
+.dark-mode #releasePlanningDialog .scheduleWeekTrigger {
+  background: linear-gradient(#535966, #424a57);
+  box-shadow: inset 0 0 0 1px #687587, 0 1px 1px rgb(0 0 0 / .2);
+}
+
+.dark-mode #releasePlanningDialog .scheduleWeekOptions {
+  background: linear-gradient(#4a505b, #343942);
+}
+
+.dark-mode #releasePlanningDialog .scheduleWeekOption.selected {
+  background: linear-gradient(#566b81, #43576b) !important;
+  color: #edf7ff;
 }
 
 .dark-mode #workstationDialog .workstationCategoryTab.selectedFeature,
+.dark-mode #workstationDialog .workstationCategoryTab:hover,
 .dark-mode #workstationDialog .workstationSlotTab.selectedFeature,
+.dark-mode #workstationDialog .workstationSlotTab:hover,
 .dark-mode #workstationDialog .workstationVendorTab.selectedFeature,
+.dark-mode #workstationDialog .workstationVendorTab:hover,
 .dark-mode #workstationDialog .workstationPartSlot:hover,
 .dark-mode #workstationDialog .workstationPartSlot.selectedFeature {
   background: #50545c;
-  border-color: #8a9398;
+  color: #d6edf9;
 }
 
 .dark-mode #workstationDialog .workstationUpgradeMeta,
@@ -715,8 +994,8 @@
   background: linear-gradient(#474b53, #363940);
 }
 
-.dark-mode #workstationDialog .workstationActionButton::before {
-  filter: invert(1);
+.dark-mode #workstationDialog .workstationUpgradeNet {
+  color: #a2dec5;
 }
 
 #workstationDialog .windowCostLabel.red,

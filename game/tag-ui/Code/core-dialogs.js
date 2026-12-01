@@ -15,5 +15,6 @@ $(function() {
       .removeClass("orangeButton").addClass("btn-tm-action btn-tm-action-light");
   });
 
-  $(".notificationSkipButton, .skipButton").removeClass("whiteButton").addClass("btn-tm-action btn-tm-action-light");
+  $(".notificationSkipButton, .skipButton").removeClass("whiteButton")
+    .addClass("btn-tm-action btn-tm-action-light tag-glyph-action tag-glyph-skip");
 });

@@ -115205,6 +115205,16 @@ Languages["vi"] = {
       "translation": "Linh kiện đang lắp"
     },
     {
+      "value": "Slot",
+      "comment": "workstation filter",
+      "translation": "Khe"
+    },
+    {
+      "value": "Vendor",
+      "comment": "workstation filter",
+      "translation": "Hãng"
+    },
+    {
       "value": "TAG Interface",
       "translation": "Giao diện TAG"
     },

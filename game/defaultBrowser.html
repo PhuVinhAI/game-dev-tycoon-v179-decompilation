@@ -777,7 +777,7 @@
             <div class="featureLevelUp">ll:{Level Up!}</div>
         </div>
         <div id="releasePlanningDialog" class="windowBorder wideWindow">
-            <div class="windowTitle releasePlanningTitle">ll:{Configure Release}</div>
+            <div class="windowTitle releasePlanningTitle tag-glyph-launch">ll:{Configure Release}</div>
             <div class="releasePlanningBody">
                 <div class="releasePlanningContent">
                     <div class="releasePlanningChoices">
@@ -797,23 +797,35 @@
                             <div class="releasePlanningSectionTitle tm-titled-separator tm-icon tm-icon-release-calendar">ll:{Release Timing}</div>
                             <div class="timingContainer">
                                 <div class="releaseModeSelector">
-                                    <button type="button" class="releaseModeButton releaseNowButton selectorButton selected">ll:{Release Now}</button>
-                                    <button type="button" class="releaseModeButton scheduleButton selectorButton">ll:{Schedule Release}</button>
+                                    <button type="button" class="releaseModeButton releaseNowButton selectorButton selected"><span class="tag-core-medallion tag-glyph-launch" aria-hidden="true"></span><span>ll:{Release Now}</span></button>
+                                    <button type="button" class="releaseModeButton scheduleButton selectorButton"><span class="tag-core-medallion tag-glyph-calendar" aria-hidden="true"></span><span>ll:{Schedule Release}</span></button>
                                 </div>
                                 <div class="scheduleWeekContainer" style="display:none;">
-                                    <label class="scheduleWeekLabel" for="releaseScheduleWeek">ll:{Release after:}</label>
-                                    <select class="scheduleWeekSelect" id="releaseScheduleWeek"></select>
+                                    <label class="scheduleWeekLabel" id="releaseScheduleWeekLabel" for="releaseScheduleWeek">ll:{Release after:}</label>
+                                    <span class="scheduleWeekField">
+                                        <select class="scheduleWeekSelect" hidden aria-hidden="true" tabindex="-1"></select>
+                                        <button type="button" class="scheduleWeekTrigger tag-glyph-dropdown" id="releaseScheduleWeek" aria-haspopup="listbox" aria-expanded="false" aria-controls="releaseScheduleWeekOptions" aria-labelledby="releaseScheduleWeekLabel releaseScheduleWeekValue">
+                                            <span id="releaseScheduleWeekValue" class="scheduleWeekValue"></span>
+                                        </button>
+                                        <span class="scheduleWeekOptions" id="releaseScheduleWeekOptions" role="listbox" aria-labelledby="releaseScheduleWeekLabel" hidden></span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
                         <div class="releasePlanningStats">
                             <div class="releasePlanningReach">
-                                <span>ll:{Estimated reach:}</span>
-                                <span class="reachValue"></span>
+                                <span class="tag-core-medallion tag-glyph-reach" aria-hidden="true"></span>
+                                <div class="releasePlanningMetric">
+                                    <span class="releaseMetricLabel">ll:{Estimated reach:}</span>
+                                    <span class="reachValue"></span>
+                                </div>
                             </div>
                             <div class="releasePlanningCost">
-                                <span>ll:{Setup cost:}</span>
-                                <span class="costValue"></span>
+                                <span class="tag-core-medallion tag-glyph-credits" aria-hidden="true"></span>
+                                <div class="releasePlanningMetric">
+                                    <span class="releaseMetricLabel">ll:{Setup cost:}</span>
+                                    <span class="costValue"></span>
+                                </div>
                             </div>
                         </div>
                         <div class="releasePlanningValidation" aria-live="polite"></div>
@@ -822,10 +834,10 @@
             </div>
             <div class="releasePlanningFooter">
                 <div class="centeredButtonWrapper">
-                    <button type="button" class="cancelReleasePlanningButton selectorButton windowMainActionButton whiteButton windowLargeOkButton">
+                    <button type="button" class="cancelReleasePlanningButton tag-glyph-action tag-glyph-back selectorButton windowMainActionButton whiteButton windowLargeOkButton">
                         ll:{Cancel}
                     </button>
-                    <button type="button" class="confirmReleasePlanningButton selectorButton windowMainActionButton orangeButton windowLargeOkButton">
+                    <button type="button" class="confirmReleasePlanningButton tag-glyph-action tag-glyph-launch selectorButton windowMainActionButton orangeButton windowLargeOkButton">
                         ll:{Release Now}
                     </button>
                 </div>
@@ -996,19 +1008,19 @@
             </div>
         </div>
         <div id="buyWorkstationDialog" class="tallWindow windowBorder">
-            <div class="windowTitle">ll:{Buy Workstation}</div>
+            <div class="windowTitle tag-glyph-action tag-glyph-chassis">ll:{Buy Workstation}</div>
             <div class="windowCostLabel"></div>
             <div class="workstationCatalogBody">
                 <div class="workstationPresetList"></div>
             </div>
             <div class="centeredButtonWrapper okButtonWrapper">
-                <div class="okButton selectorButton windowMainActionButton orangeButton windowLargeOkButton workstationActionButton workstationConfirmButton" title="ll:{Buy}">
+                <div class="okButton tag-glyph-action tag-glyph-chassis selectorButton windowMainActionButton orangeButton windowLargeOkButton workstationActionButton workstationConfirmButton" title="ll:{Buy}">
                     ll:{Buy}
                 </div>
             </div>
         </div>
         <div id="workstationDialog" class="wideWindow windowBorder">
-            <div class="windowTitle">ll:{Workstation}</div>
+            <div class="windowTitle tag-glyph-action tag-glyph-chassis">ll:{Workstation}</div>
             <div class="workstationSlotLabel"></div>
             <div class="workstationMaintenanceLabel"></div>
             <div class="windowCostLabel">ll:{Select an upgrade}</div>
@@ -1016,18 +1028,18 @@
                 <div class="workstationPartList"></div>
             </div>
             <div class="centeredButtonWrapper okButtonWrapper">
-                <div class="okButton selectorButton windowMainActionButton orangeButton windowLargeOkButton workstationActionButton workstationUpgradeButton" title="ll:{Upgrade}">
+                <div class="okButton tag-glyph-action tag-glyph-upgrade selectorButton windowMainActionButton orangeButton windowLargeOkButton workstationActionButton workstationUpgradeButton" title="ll:{Upgrade}">
                     ll:{Upgrade}
                 </div>
             </div>
         </div>
         <div id="workstationQuickUpgradeDialog" class="windowBorder smallWindow">
-            <div class="windowTitle smallerWindowTitle">ll:{Quick Upgrade}</div>
+            <div class="windowTitle smallerWindowTitle tag-glyph-action tag-glyph-bolt">ll:{Quick Upgrade}</div>
             <div class="workstationQuickUpgradeMessage"></div>
             <div class="workstationQuickUpgradeCost"></div>
             <div class="centeredButtonWrapper">
-                <div class="confirmActionButton selectorButton orangeButton">ll:{Upgrade}</div>
-                <div class="cancelActionButton selectorButton whiteButton">ll:{Cancel}</div>
+                <div class="confirmActionButton tag-glyph-action tag-glyph-upgrade selectorButton orangeButton">ll:{Upgrade}</div>
+                <div class="cancelActionButton tag-glyph-action tag-glyph-back selectorButton whiteButton">ll:{Cancel}</div>
             </div>
         </div>
         <div id="staffTemplate" class="staffTemplate">

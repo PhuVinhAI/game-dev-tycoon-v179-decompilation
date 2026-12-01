@@ -985,7 +985,7 @@ $(function() {
     card.append(createSalesCardItem("fans", "Fans Gained".localize()));
     card.append(createSalesCardItem("hype", "Hype".localize()));
     card.append(
-      '<div class="tm-sales-card-actions"><button type="button" class="btn-tm-action btn-tm-action-primary btn-generate-report" data-id="' +
+      '<div class="tm-sales-card-actions"><button type="button" class="btn-tm-action btn-tm-action-primary btn-generate-report tag-glyph-action tag-glyph-report" data-id="' +
       id + '">{0}</button></div>'.format("Generate Report".localize())
     );
 

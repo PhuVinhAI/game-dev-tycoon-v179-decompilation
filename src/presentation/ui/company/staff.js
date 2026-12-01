@@ -238,8 +238,8 @@
   }
   function ensureWorkstationActionButtons(dialog) {
     var wrapper = dialog.find(".okButtonWrapper");
-    wrapper.find(".workstationQuickUpgradeButton").length || wrapper.append($('<div class="workstationQuickUpgradeButton selectorButton windowMainActionButton orangeButton workstationActionButton" title="ll:{Quick Upgrade}"></div>'));
-    wrapper.find(".workstationChangeChassisButton").length || wrapper.append($('<div class="workstationChangeChassisButton selectorButton windowMainActionButton orangeButton workstationActionButton" title="ll:{Change Chassis}"></div>'));
+    wrapper.find(".workstationQuickUpgradeButton").length || wrapper.append($('<div class="workstationQuickUpgradeButton tag-glyph-action tag-glyph-bolt selectorButton windowMainActionButton orangeButton workstationActionButton" title="ll:{Quick Upgrade}"></div>'));
+    wrapper.find(".workstationChangeChassisButton").length || wrapper.append($('<div class="workstationChangeChassisButton tag-glyph-action tag-glyph-chassis selectorButton windowMainActionButton orangeButton workstationActionButton" title="ll:{Change Chassis}"></div>'));
     updateWorkstationActionButtonLabels(dialog)
   }
   function updateWorkstationActionButtonLabels(dialog) {
@@ -351,8 +351,8 @@
       list = $('<div class="workstationUpgradeList"></div>');
     panel.append(header);
     panel.append(categoryTabs);
-    panel.append(slotTabs);
-    panel.append(vendorTabs);
+    panel.append(createWorkstationFilter("Slot".localize("workstation filter"), slotTabs));
+    panel.append(createWorkstationFilter("Vendor".localize("workstation filter"), vendorTabs));
     panel.append(list);
     appendWorkstationCategoryTabs(categoryTabs, workstation);
     appendWorkstationSlotTabs(slotTabs, workstation);
@@ -360,11 +360,18 @@
     appendWorkstationUpgradeList(list, workstation);
     return panel
   }
+  function createWorkstationFilter(label, options) {
+    return $('<div class="workstationFilterGroup"></div>')
+      .append($('<div class="workstationFilterLabel"></div>').text(label))
+      .append(options)
+  }
   function appendWorkstationCategoryTabs(container, workstation) {
     var categories = WorkstationService.getPartCategories();
     for (var i = 0; i < categories.length; i++) {
       var category = categories[i],
-        tab = $('<div class="workstationCategoryTab"></div>').text(WorkstationService.getCategoryLabel(category));
+        tab = $('<div class="workstationCategoryTab"></div>').addClass("workstationCategoryTab-" + category)
+          .text(WorkstationService.getCategoryLabel(category));
+      tab.append($('<img class="workstationCategoryGlyph" alt="" />').attr("src", WorkstationService.getCategoryIcon(category)));
       selectedWorkstationPartCategory === category && tab.addClass("selectedFeature");
       tab.clickExcl(createWorkstationCategoryTabClick(workstation, category));
       container.append(tab)

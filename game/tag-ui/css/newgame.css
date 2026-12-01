@@ -224,14 +224,68 @@
   margin-top: -25px
 }
 
-.tm-btn-genre .topicButtonText {
-  font-size: 1rem;
-  font-weight: 600
+.tm-genre-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 6px 14px 16px;
+}
+
+.tm-genre-grid .tm-btn-genre {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 112px;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 9px 6px 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .26);
+}
+
+.tm-genre-grid .tm-btn-genre .topicIcon {
+  position: static;
+  margin: 0;
+  flex: 0 0 65px;
+  width: 71px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.tm-genre-grid-short {
+  margin: 20px 20px 18px;
+}
+
+.tm-genre-grid-short .tm-btn-genre {
+  gap: 8px;
+  height: 164px;
+}
+
+.tm-genre-grid-short .tm-btn-genre .topicIcon {
+  flex-basis: 90px;
+  width: 100px;
+  height: 90px;
+}
+
+.tm-genre-grid .tm-btn-genre .topicButtonText {
+  margin: 0;
+  padding: 0;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.tm-genre-grid .tm-btn-genre-last-used {
+  box-shadow: inset 0 0 0 1px #59aacc, 0 1px 2px rgb(0 0 0 / .26);
 }
 
 .tm-btn-genre .tm-expanded-genre-icon {
-  height: 100px;
-  object-fit: contain;
   filter: drop-shadow(0 0 3px #aebdcb);
 }
 
@@ -248,10 +302,8 @@
 }
 
 .tm-genre-last-used {
-  position: absolute;
-  bottom: 30px;
-  left: 0;
-  width: 100%;
+  margin: 7px 14px 9px;
+  font-size: .78rem;
   text-align: center
 }
 

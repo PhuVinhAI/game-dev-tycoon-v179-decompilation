@@ -40,8 +40,61 @@
     dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton").text("Release Now".localize());
     dialog.find(".releaseNowButton").addClass("selected");
     dialog.find(".scheduleButton").removeClass("selected");
+    closeScheduleWeekPicker(dialog.find(".scheduleWeekField"));
     dialog.find(".scheduleWeekContainer").hide();
   };
+
+  function closeScheduleWeekPicker(picker) {
+    picker.find(".scheduleWeekTrigger").attr("aria-expanded", "false");
+    picker.find(".scheduleWeekOptions").prop("hidden", true)
+  }
+
+  function bindScheduleWeekPicker(picker, weekSelect) {
+    var trigger = picker.find(".scheduleWeekTrigger"),
+      list = picker.find(".scheduleWeekOptions");
+
+    function openPicker() {
+      trigger.attr("aria-expanded", "true");
+      list.prop("hidden", false).find('[aria-selected="true"]').focus()
+    }
+
+    trigger.off(".tagWeek").on("click.tagWeek", function() {
+      Sound.click();
+      list.prop("hidden") ? openPicker() : closeScheduleWeekPicker(picker)
+    }).on("keydown.tagWeek", function(event) {
+      if (event.which === 38 || event.which === 40) {
+        event.preventDefault();
+        openPicker()
+      }
+    });
+
+    list.off(".tagWeek").on("click.tagWeek", ".scheduleWeekOption", function() {
+      Sound.click();
+      weekSelect.val($(this).val()).trigger("change");
+      closeScheduleWeekPicker(picker);
+      trigger.focus()
+    }).on("keydown.tagWeek", ".scheduleWeekOption", function(event) {
+      var options = list.children(), index = options.index(this), next;
+      switch (event.which) {
+        case 27: event.stopPropagation(); closeScheduleWeekPicker(picker); trigger.focus(); break;
+        case 13:
+        case 32: $(this).trigger("click"); break;
+        case 36: next = 0; break;
+        case 35: next = options.length - 1; break;
+        case 37: next = index - 1; break;
+        case 39: next = index + 1; break;
+        case 38: next = index - 3; break;
+        case 40: next = index + 3; break;
+        default: return;
+      }
+      event.preventDefault();
+      if (next !== void 0) options.eq(Math.max(0, Math.min(options.length - 1, next))).focus()
+    });
+
+    picker.off("focusout.tagWeek").on("focusout.tagWeek", function(event) {
+      if (!event.relatedTarget || !$.contains(this, event.relatedTarget)) closeScheduleWeekPicker(picker)
+    })
+  }
 
   UI._buildReleasePlanningDialog = function(dialog, game) {
     var plan = game.releasePlan;
@@ -67,18 +120,24 @@
     for (var i = 0; i < ReleasePlanning.regions.length; i++) {
       var region = ReleasePlanning.regions[i];
       var checked = -1 !== plan.regions.indexOf(region.id) ? "checked='checked'" : "";
-      var row = $("<label class='regionOption'></label>");
+      var row = $("<label class='regionOption'></label>").toggleClass("releaseWorldwideOption", region.id === "worldwide");
       row.append("<input type='checkbox' class='regionCheckbox' data-region-id='" + region.id + "' " + checked + " />");
       row.append($("<span></span>").text(region.name.localize()));
-      regionsContainer.append(row)
+      region.id === "worldwide" ? regionsContainer.prepend(row) : regionsContainer.append(row)
     }
     var scheduleWeekContainer = dialog.find(".scheduleWeekContainer");
     var scheduleWeekSelect = dialog.find(".scheduleWeekSelect");
-    var currentWeek = Math.floor(GameManager.company.currentWeek);
+    var weekPicker = scheduleWeekContainer.find(".scheduleWeekField");
+    var weekOptions = weekPicker.find(".scheduleWeekOptions").empty();
+    closeScheduleWeekPicker(weekPicker);
     scheduleWeekSelect.empty();
     for (var weekOffset = 1; weekOffset <= 24; weekOffset++) {
-      scheduleWeekSelect.append("<option value='" + weekOffset + "'>" + "{0} weeks".localize().format(weekOffset) + "</option>")
+      var weekLabel = "{0} weeks".localize().format(weekOffset);
+      scheduleWeekSelect.append($("<option></option>").val(weekOffset).text(weekLabel));
+      weekOptions.append($('<button type="button" class="scheduleWeekOption btn-tm-action btn-tm-action-light" role="option" tabindex="-1"></button>')
+        .val(weekOffset).text(weekLabel))
     }
+    bindScheduleWeekPicker(weekPicker, scheduleWeekSelect);
     if (plan.releaseMode === "scheduled" && plan.scheduledWeek) {
       dialog.find(".releaseNowButton").removeClass("selected");
       dialog.find(".scheduleButton").addClass("selected");
@@ -94,6 +153,7 @@
     dialog.find(".releaseNowButton").unbind("click").click(function() { Sound.click();
       dialog.find(".releaseNowButton").addClass("selected");
       dialog.find(".scheduleButton").removeClass("selected");
+      closeScheduleWeekPicker(weekPicker);
       scheduleWeekContainer.hide();
       UI._updateReleasePlanningDialog(dialog, game) });
     dialog.find(".scheduleButton").unbind("click").click(function() { Sound.click();
@@ -137,6 +197,12 @@
     var cost = ReleasePlanning.calculateReleaseCost(game, plan);
     dialog.find(".reachValue").text(reach + "x");
     dialog.find(".costValue").text(UI.getShortNumberString(cost));
+    var scheduleWeek = dialog.find(".scheduleWeekSelect"), selectedWeek = scheduleWeek.val();
+    dialog.find(".scheduleWeekValue").text(scheduleWeek.find("option:selected").text());
+    dialog.find(".scheduleWeekOption").each(function() {
+      var selected = this.value === selectedWeek;
+      $(this).toggleClass("selected", selected).attr("aria-selected", selected ? "true" : "false")
+    });
     dialog.find(".storefrontOption, .regionOption").each(function() {
       var option = $(this);
       option.toggleClass("selected", option.find("input").prop("checked"))
@@ -150,8 +216,10 @@
       for (var i = 0; i < errors.length; i++) validationEl.append("<div class='validationError'>" + errors[i] + "</div>");
       dialog.find(".confirmReleasePlanningButton").addClass("disabledButton")
     } else dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton");
+    var scheduled = plan.releaseMode === "scheduled";
     dialog.find(".confirmReleasePlanningButton").prop("disabled", 0 < errors.length)
-      .text(plan.releaseMode === "now" ? "Release Now".localize() : "Schedule Release".localize())
+      .toggleClass("tag-glyph-calendar", scheduled).toggleClass("tag-glyph-launch", !scheduled)
+      .text(scheduled ? "Schedule Release".localize() : "Release Now".localize())
   };
 
   UI._confirmReleasePlanning = function(dialog, game) {
