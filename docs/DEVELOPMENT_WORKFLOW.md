@@ -43,6 +43,12 @@ npm run apk:debug
 
 Lệnh build và đồng bộ payload qua `npm run mobile:sync`, sau đó chạy Gradle để tạo `android/app/build/outputs/apk/debug/app-debug.apk`. Trên thiết bị, game yêu cầu WebView 158 trở lên. Capacitor mở trang hướng dẫn cập nhật khi WebView thấp hơn ngưỡng cấu hình. Xem [các thao tác cần thử trên APK](QUICK_TEST.md#apk).
 
+### Xuất mã để phân tích gameplay
+
+Chạy `npm run export:gameplay` để tạo `GAMEPLAY_CODE.md` và `YEU_CAU_PHAN_TICH_GAMEPLAY.md` trong thư mục `tech-industry-tycoon-gameplay-ai` bên cạnh repo. Gửi cả hai tệp cùng một lượt. Tệp mã chứa mã nguồn gameplay trong các khối Markdown. Tệp yêu cầu phân tích nêu các nội dung cần đánh giá về cơ chế, cân bằng và đề xuất tính năng.
+
+Dùng `npm run export:gameplay -- --out "C:\Đường dẫn\Bản xuất"` để chọn thư mục khác bên ngoài repo. Mỗi lần xuất cập nhật hai tệp cùng tên trong thư mục đích.
+
 ## Khi thêm hoặc sửa giao diện TAG
 
 1. Mở một màn TAG có tác vụ tương tự để đối chiếu bố cục, khoảng cách, kích thước nút và trạng thái tương tác. Tái dùng thành phần phù hợp trong `src/presentation/tag/` và CSS trong `game/tag-ui/`.

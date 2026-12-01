@@ -12,6 +12,7 @@
     "dev:game:no-build": "node tools/run-dev-game.mjs --no-build",
     "dev:game:wait": "node tools/run-dev-game.mjs --wait",
     "export:game": "node tools/export-game.mjs",
+    "export:gameplay": "node tools/export-gameplay.mjs",
     "web": "node tools/run-web.mjs",
     "build:web": "node tools/build-web.mjs",
     "build:mobile": "node tools/build-mobile.mjs",
