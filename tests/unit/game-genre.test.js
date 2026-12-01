@@ -1,4 +1,3 @@
-import '../setup/globals-shim.js';
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('GameGenre', () => {

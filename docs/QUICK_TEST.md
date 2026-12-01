@@ -1,85 +1,65 @@
-# Hướng Dẫn Kiểm Tra Nhanh
+# Hướng dẫn kiểm thử trực tiếp
 
-Hướng dẫn này dùng để smoke test runtime thật cho core hiện tại. Smoke test không thay thế test tự động.
+Dùng ván thử khi cần chuẩn bị dữ liệu, mở khóa nội dung hoặc tăng tốc gameplay.
 
-## Kiểm Thử Giao Diện TAG Trên Web
+## Kiểm thử giao diện TAG trên web
 
-1. Chạy `npm run web` và mở [bản game web cục bộ](http://127.0.0.1:4179/). Dùng một phiên trình duyệt hoặc bản lưu thử riêng nếu cần thay đổi tiến trình.
-2. Đến đúng màn bằng luồng game. Nếu cần mở nhanh một màn hoặc chuẩn bị dữ liệu thử, chạy `npm run web -- --quick-test` và chọn **Dev Mod…** trong menu thao tác. Xem [các lối có sẵn](#mod-quicktest).
-3. Rà màn ở cả chế độ sáng và tối. Thử ở `1024 × 768` và kiểm tra thêm cửa sổ rộng hơn khi thay đổi bố cục. Xem icon SVG ở kích thước thật, chữ tiếng Việt có dấu, ngắt dòng, khoảng cách với viền, vùng cuộn và nút xác nhận. Mở cả menu con hoặc danh sách chọn nếu có.
-4. Thử thao tác chính, mở và đóng hộp thoại, cùng các trạng thái được chọn, trống, bị khóa hoặc không hợp lệ có trong tính năng. Kiểm tra bằng bàn phím với nút và ô chọn, bằng chạm nếu thay đổi nhắm tới Android. Nếu tính năng lưu dữ liệu, thử lưu và tải lại để kiểm tra trạng thái UI sau khi khôi phục.
-5. Mở Console và Network để kiểm tra lỗi JavaScript hoặc tài nguyên UI tải thất bại. Chụp màn hình các trạng thái cần đối chiếu và ghi lại kích thước cửa sổ, chế độ sáng/tối và thao tác đã kiểm tra. Chạy `npm run verify` để kiểm tra thêm test core và tài nguyên.
+1. Khởi động [bản web theo README](../README.md#cài-đặt-và-chạy). Đến màn bằng luồng chơi thật hoặc qua [QuickTest](#mod-quicktest).
+2. Thử chế độ sáng và tối ở `1024 × 768` và kiểm tra thêm cửa sổ rộng hơn khi đổi bố cục. Rà chữ tiếng Việt, icon ở kích thước thật, vùng cuộn, danh sách con và vị trí nút xác nhận.
+3. Thử thao tác chính, đường thoát và các trạng thái có trong màn như đang chọn, trống, khóa hoặc dữ liệu không hợp lệ. Kiểm tra nút và ô chọn bằng bàn phím. Nếu màn có dữ liệu lưu, tải lại để đối chiếu trạng thái.
+4. Xem lỗi JavaScript và yêu cầu tải tài nguyên trong Console và Network. Khi bàn giao, ghi màn, kích thước cửa sổ, chế độ sáng/tối và thao tác đã thử.
 
-## Kiểm Tra Bản Windows
+## Kiểm tra bản Windows
 
-Chạy trực tiếp bằng NW.js SDK trong repo.
+Mở [game bằng NW.js](DEVELOPMENT_WORKFLOW.md#chạy-và-xuất-payload-windows). Xác nhận menu TAG xuất hiện sau splash. Tạo ván mới, vào garage, phát triển một game nhỏ và cho thời gian chạy vài tuần. Lưu rồi tải lại ván. Khi sửa bộ nạp mod, thử thêm luồng bật mod và khởi động lại.
 
-```powershell
-npm run dev:game
-```
+## Phím tắt kiểm thử
 
-1. Mở game và xác nhận menu TAG xuất hiện sau splash.
-2. Tạo ván mới, vào garage, phát triển một game nhỏ và cho thời gian chạy vài tuần.
-3. Thử lưu và tải lại. Kiểm tra lỗi ở màn khởi động hoặc ở luồng vừa thay đổi.
-
-## Debug Keyboard
-
-File `src/boot/game-flags.js` có `ghg6: true` để bật phím tắt khi không mở hộp thoại.
+`src/boot/game-flags.js` hiện đặt `ghg6: true`. Cờ này bật các phím `5`, `S`, `L` và `R`. Khi đang nhập trong ô `input`, game bỏ qua các phím tắt. Phím mũi tên dùng khi đã đóng hộp thoại.
 
 | Phím | Tác dụng |
-|------|----------|
-| `` ` `` | Pause / unpause |
-| `1` | Slow (0.5×) |
-| `2` | Normal |
-| `3` | Fast (2.5×) |
-| `4` | Super-fast (10×) — cần ghg6 |
-| `5` | Extra-fast (100×) — cần ghg6 |
-| `S` | Quick save (auto slot) |
-| `L` | Quick reload (auto slot) |
-| `R` | Test save + reload |
-| `←` `→` | Scroll office zones |
+| --- | --- |
+| Phím dấu huyền (`` ` ``) | Tạm dừng hoặc tiếp tục. |
+| `1`, `2`, `3`, `4` | Chọn lần lượt tốc độ 0,5×, 1×, 2,5× và 10×. |
+| `5` | Chạy ở tốc độ 100×. |
+| `S`, `L` | Lưu hoặc tải ô tự động. |
+| `R` | Lưu ô tự động rồi tải lại. |
+| `←`, `→` | Cuộn giữa các khu vực văn phòng. |
 
-Sau khi sửa `src/boot/game-flags.js`: chạy lại `npm run dev:game`.
+Sau khi sửa cờ, build lại [nền tảng cần kiểm tra](DEVELOPMENT_WORKFLOW.md#build-theo-nền-tảng).
 
 ## Mod QuickTest
 
-**Web.** Chạy `npm run web -- --quick-test` và mở [phiên web QuickTest](http://127.0.0.1:4180/). Cổng mặc định 4180 có vùng lưu riêng so với web thường ở cổng 4179. Tạo hoặc tải một ván thử, bấm vào văn phòng hoặc nhân viên để mở menu thao tác, rồi chọn **Dev Mod…**. Nếu dùng cổng khác, thêm `--port <cổng>`.
+- **Web.** Chạy `npm run web -- --quick-test` và mở [phiên web QuickTest](http://127.0.0.1:4180/). Cổng mặc định 4180 có vùng lưu riêng so với cổng 4179. Có thể đổi cổng bằng `--port <cổng>`.
+- **Windows.** Trong menu **Mods**, bật **Tech Industry Tycoon Mod API** (`techtycoon-modAPI`) và **Dev Mod (Core)** (`techtycoon-quickTest`), rồi khởi động lại game.
 
-**Windows.** Chạy `npm run dev:game`. Trong **Mods**, bật **Tech Industry Tycoon Mod API** (`techtycoon-modAPI`) và **Dev Mod (Core)** (`techtycoon-quickTest`), rồi khởi động lại game. Vào ván thử và chọn **Dev Mod…** trong menu thao tác.
+Trong ván thử, bấm vào văn phòng hoặc nhân viên để mở menu thao tác, rồi chọn **Dev Mod…**.
 
 | Màn | Thao tác trong QuickTest |
 | --- | --- |
 | Máy trạm | Mở bảng máy trạm của người sáng lập. |
 | Khái niệm game | Mở luồng tạo game để thử tên, chủ đề, thể loại và nền tảng. |
-| Giai đoạn 4 | Tạo engine đầy đủ và một dự án thử. Chọn **Thoát màn thử** để bỏ dự án, hoặc xác nhận để đi tiếp theo luồng game. |
-| Cấu hình phát hành | Tạo một dự án sẵn sàng phát hành. Có thể chọn lịch, phát hành ngay hoặc quay về màn tổng kết. |
+| Giai đoạn 4 | Tạo engine đầy đủ và một dự án thử. Chọn **Thoát màn thử** để bỏ dự án, hoặc xác nhận để tiếp tục. |
+| Cấu hình phát hành | Tạo dự án sẵn sàng phát hành để thử phát hành ngay, đặt lịch hoặc quay về màn tổng kết. |
 | Hợp đồng doanh nghiệp | Mở khóa loại hợp đồng doanh nghiệp và mở màn nhận hợp đồng. |
 
-Dùng bản lưu thử với các nút tạo dự án, mở khóa hoặc chuẩn bị dữ liệu. Thoát màn Giai đoạn 4 chỉ bỏ dự án thử. Engine và nghiên cứu đã mở vẫn thuộc bản lưu. Đặt lịch hoặc phát hành game sẽ đi qua cơ chế lưu của game.
+Thoát màn Giai đoạn 4 chỉ bỏ dự án thử. Engine và nghiên cứu đã mở vẫn thuộc ván thử. Thao tác đặt lịch hoặc phát hành đi qua cơ chế lưu của game.
 
-### Chỉnh QuickTest Để Debug
+### Chỉnh QuickTest để debug
 
-Sửa trực tiếp [`game/mods/techtycoon-quickTest/main.js`](../game/mods/techtycoon-quickTest/main.js). Đây là mã Windows và web debug cùng nạp.
+Sửa trực tiếp [`game/mods/techtycoon-quickTest/main.js`](../game/mods/techtycoon-quickTest/main.js). Windows và máy chủ web QuickTest dùng cùng tệp này.
 
-1. Tìm nhóm `screens` trong `ensureDialog()`. Sửa lối đang có hoặc thêm nút bằng `addScreenButton`, với ID riêng và hàm nhận `company`. Đặt tham số cuối thành `true` khi màn cần công ty đang rảnh, chẳng hạn khi lối thử phải tạo một dự án.
-2. Trong hàm mở màn, chỉ chuẩn bị các dữ liệu thử cần thiết rồi gọi luồng UI thật. Nếu thêm nhãn dùng `.localize(...)`, thêm bản dịch vào `game/i18n/languages/vi.js` và chạy `npm run build:i18n`.
-3. Sau khi sửa riêng `main.js`, tải lại trang web. Có thể dùng `npm run web -- --quick-test --no-build` nếu đã build web và payload core chưa đổi. Nếu sửa bản dịch hoặc core, chạy lại `npm run web -- --quick-test` để sinh payload mới. Trên Windows, đóng game rồi chạy `npm run dev:game:no-build` sau khi sửa riêng mod.
-4. Bấm nút vừa sửa trong **Dev Mod…**. Kiểm tra màn mở đúng, thao tác chính và đường thoát. Nếu lối thử tạo dự án, mở lại khi đang phát triển một game để kiểm tra dự án hiện có được giữ nguyên.
-
-## New Game Nhanh Nhất
-
-1. `npm run dev:game`
-2. New → đặt tên → Continue
-3. Nhấn `5` (extra-fast) hoặc `4` (super-fast)
-4. Nhấn `S` để save nhanh, `L` để test load
+1. Trong nhóm `screens` của `ensureDialog()`, dùng `addScreenButton` với ID riêng và hàm nhận `company`. Đặt tham số cuối thành `true` khi màn chỉ được mở lúc công ty đang rảnh.
+2. Chuẩn bị dữ liệu thử cần thiết rồi gọi điểm vào UI thật. Khi thêm nhãn `.localize(...)`, cập nhật bản dịch tiếng Việt và giữ đúng khóa kèm ghi chú theo [quy tắc repo](../AGENTS.md).
+3. Riêng thay đổi trong `main.js` có thể thử bằng cách tải lại phiên web đang chạy hoặc mở Windows bằng `npm run dev:game:no-build`. Khi sửa core, TAG hoặc bản dịch, build lại payload của nền tảng đang thử.
+4. Bấm nút vừa sửa và thử thao tác chính cùng đường thoát. Nếu nút tạo dự án, thử bấm khi đã có dự án để kiểm tra điều kiện chặn.
 
 ## APK
 
-1. Chạy `npm run apk:debug`, rồi cài `android/app/build/outputs/apk/debug/app-debug.apk` lên thiết bị hoặc giả lập.
-2. Mở app theo chiều ngang, kiểm tra menu TAG và các nút đặc thù của Android. Tạo ván mới, thử thao tác chạm rồi lưu và tải lại.
-3. Nếu thay đổi liên quan mod Android, thử cấp quyền quản lý tệp và đọc mod ở `/sdcard/Tech Industry Tycoon/mods`.
-4. Mở DevTools của WebView nếu cần xác định lỗi khởi động hoặc API chỉ có trên desktop.
+1. Kiểm tra WebView và tạo APK theo [hướng dẫn build Android](DEVELOPMENT_WORKFLOW.md#build-apk-android), rồi cài lên thiết bị hoặc giả lập.
+2. Mở app theo chiều ngang. Kiểm tra menu TAG, thao tác chạm, nhập tên qua hộp thoại native, lưu và tải lại ván.
+3. Khi sửa mod Android, cấp quyền quản lý tệp và kiểm tra bộ nạp với [thư mục mod ngoài ứng dụng](BRANDING.md#tên-và-định-danh). Dùng DevTools của WebView để xem lỗi khởi động hoặc lỗi script.
 
-## Tắt Debug Trước Khi Chơi Thật
+## Trở lại chế độ chơi
 
-Trên web, mở lại bằng `npm run web`. Trên Windows, tắt **Dev Mod (Core)** trong **Mods** rồi khởi động lại game. Nếu đã bật thêm phím debug, đặt lại `ghg6: false` trong `src/boot/game-flags.js` và build lại.
+Trên web, dùng `npm run web`. Trên Windows, tắt **Dev Mod (Core)** trong **Mods** rồi khởi động lại game. Đặt `ghg6: false` và build lại nếu muốn bỏ các phím debug.

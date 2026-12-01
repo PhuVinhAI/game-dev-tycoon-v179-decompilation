@@ -20,4 +20,4 @@
 
 - [`game/readme.txt`](../game/readme.txt), [`game/_EULA.rtf`](../game/_EULA.rtf) và [`game/licenses/`](../game/licenses/) lưu các thông báo và giấy phép đi kèm payload gốc.
 - [`game/changelog.txt`](../game/changelog.txt) ghi lịch sử các bản phát hành gốc. Xem [luồng gameplay](GAME_FEATURE_FLOW.md) để hiểu bản core đang phát triển trong repo này.
-- Giao diện TAG của Bellwood Studios nằm trong [`game/tag-ui/`](../game/tag-ui/). Giữ thông tin ghi công khi thay hoặc di chuyển tài nguyên.
+- Giao diện TAG của Bellwood Studios có mã nguồn trong [`src/presentation/tag/`](../src/presentation/tag/) và tài nguyên trong [`game/tag-ui/`](../game/tag-ui/). Giữ thông tin ghi công khi thay hoặc di chuyển tài nguyên.

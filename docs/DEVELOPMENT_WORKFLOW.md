@@ -1,146 +1,57 @@
-# Quy Trình Phát Triển
+# Quy trình phát triển
 
-Dự án đang phát triển trực tiếp trên core hiện tại. Mọi thay đổi mới nên đi qua source trong `src/`, có test core phù hợp, rồi build ra runtime desktop hoặc APK khi cần.
+1. Tìm mã cần sửa theo [bố cục mã nguồn](ARCHITECTURE.md#bố-cục-mã-nguồn) và [bản đồ runtime](RUNTIME_SOURCE_MAP.md). Đọc source và phụ thuộc liên quan trước khi chỉnh.
+2. Khi thêm module core, khai báo đúng vị trí trong `build/parts.json`. Mã TAG đi qua `src/presentation/tag/index.js` và các import của nó. Khi đổi bản dịch, sửa pack trong `game/i18n/languages/` theo [quy tắc repo](../AGENTS.md).
+3. Chạy `npm run verify` và `git diff --check`. Nếu thay đổi đường dẫn runtime, global công khai hoặc thứ tự nạp, chạy `npm run docs:runtime-map` rồi `npm run docs:runtime-map:check`.
+4. Mở nền tảng bị ảnh hưởng và kiểm tra luồng thật theo [hướng dẫn kiểm thử](QUICK_TEST.md). Khi đổi UI, thực hiện thêm [quy trình giao diện TAG](#khi-thêm-hoặc-sửa-giao-diện-tag).
 
-## Vòng Lặp Làm Tính Năng
+## Build theo nền tảng
 
-1. Sửa logic trong `src/`, mã giao diện TAG trong `src/presentation/tag/` và tài nguyên TAG trong `game/tag-ui/`.
-2. Nếu thêm file vào bundle core, khai báo đường dẫn đúng thứ tự trong `build/parts.json`. Sau khi kiểm tra thay đổi file, global hoặc thứ tự nạp runtime, chạy `npm run docs:runtime-map` và `npm run docs:runtime-map:check`.
-3. Nếu thêm asset, đặt vào thư mục payload tương ứng. Icon của giao diện TAG đặt trong `game/tag-ui/Img/SVG/`.
-4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
-5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hợp đồng core/runtime mong muốn.
-6. Chạy các bước kiểm tra tự động.
+| Nền tảng | Lệnh build | Đầu ra | Mục tiêu |
+| --- | --- | --- | --- |
+| Windows | `npm run build:desktop` hoặc `npm run build` | `game/` | NW.js SDK 0.121.0 với Chromium 158. |
+| Web | `npm run build:web` | `build/web/` | `chrome158`. |
+| Android | `npm run build:mobile` | `build/mobile-www/` | `chrome158` theo `android.minWebViewVersion` trong `capacitor.config.json`. |
 
-```powershell
-npm run verify
-git diff --check
-```
+Các lệnh trên sinh `compressed/codeNw.js`, `compressed/tagUi.js` và `i18n/languages.js` dưới thư mục đầu ra tương ứng. Bản web và Android tạo thêm `index.html`. Git theo dõi các bundle trong `game/`. Dùng bản build thường khi cập nhật chúng.
 
-7. Để kiểm tra bản Windows, chạy game bằng NW.js SDK.
+Thêm `-- --prod` vào lệnh build của nền tảng để thu gọn mã. `npm run build:prod` là lệnh tương ứng cho Windows. Mục tiêu trong `build.mjs` áp dụng cho cú pháp JavaScript. Kiểm tra API trình duyệt mới trên các môi trường chạy liên quan.
 
-```powershell
-npm run dev:game
-```
+`npm run verify` chạy Vitest, build Windows, kiểm tra tài nguyên, cú pháp bundle và biến tự do. Dùng `npm run validate-assets` để chạy riêng bước rà đường dẫn tài nguyên từ bundle Windows. Khi sửa build hoặc tích hợp runtime của web hoặc Android, chạy thêm lệnh build tương ứng trong bảng.
 
-`npm run dev:game` tự chuẩn bị NW.js SDK từ package `nw`, mặc định bật remote debugging ở `http://127.0.0.1:9222` và mở DevTools **gắn trong cửa sổ game** (`--auto-open-devtools-for-tabs`). Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug (cho `chrome://inspect`) nhưng không tự mở DevTools, dùng `npm run dev:game -- --no-open-devtools`. Trong game: **F12** để mở/đóng DevTools.
+### Chạy bản web tĩnh
 
-8. Nếu tính năng thêm hoặc sửa UI, mở bản web và kiểm tra theo [hướng dẫn kiểm thử UI TAG](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
+`npm run web` build và phục vụ game tại [127.0.0.1:4179](http://127.0.0.1:4179/). Mở game qua HTTP để tài nguyên và vùng lưu trữ hoạt động. Dùng `-- --port 4200` để đổi cổng hoặc `-- --no-build` để phục vụ payload web đã có. Với phiên debug, xem [cách dùng QuickTest](QUICK_TEST.md#mod-quicktest).
 
-```powershell
-npm run web
-```
+### Chạy và xuất payload Windows
 
-9. Khi cần kiểm tra APK:
+`npm run dev:game` build và chạy NW.js SDK từ package `nw`. Lệnh mặc định mở DevTools trong cửa sổ game và bật debug ở cổng `9222`. Dùng `-- --no-devtools` để tắt debug hoặc `-- --no-open-devtools` để giữ cổng debug và tự mở DevTools khi cần.
 
-```powershell
-npm run apk:debug
-```
+- `npm run dev:game:no-build` dùng payload Windows đã có.
+- `npm run dev:game:wait` giữ terminal đến khi game đóng.
+- `npm run setup:dev-runtime` chép NW.js SDK vào `game/` cho trường hợp cần chạy SDK từ thư mục đó.
 
-`setup:dev-runtime` chỉ cần dùng khi muốn copy runtime NW.js SDK vào `game/` dưới dạng file local ignored. Nếu chỉ muốn export payload sang thư mục game cha, chạy `npm run export:game`.
+Khi xuất sang thư mục game khác, chạy `npm run build:desktop` trước rồi chạy `npm run export:game -- --target "C:\Đường dẫn\Tech Industry Tycoon"` với đích thực tế. Lệnh chép payload và thay các thư mục tương ứng ở đích. Thư mục đích cần sẵn runtime NW.js tương thích. Khi bỏ `--target`, đích mặc định là thư mục cha của repo.
 
-## Công Cụ Build Và Đối Chiếu
+### Build APK Android
 
-| Lệnh | Dùng khi |
-|---|---|
-| `npm run build` hoặc `npm run build:desktop` | Sinh bundle Windows trong `game/`. |
-| `npm run build:web` | Sinh bundle và payload Chrome trong `build/web/`. |
-| `npm run build:mobile` | Sinh bundle và payload Android WebView trong `build/mobile-www/`. |
-| `npm run verify` | Chạy Vitest, build, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
-| `npm run dev:game:no-build` | Mở payload Windows đã build. |
-| `npm run dev:game:wait` | Mở bản Windows và giữ terminal tới khi game đóng. |
-| `npm run web -- --quick-test` | Mở bản web cục bộ có QuickTest để kiểm tra giao diện. |
-| `npm run validate-assets` | Kiểm tra đường dẫn tài nguyên mà công cụ có thể nhận diện từ cấu hình và bundle. |
-| `node tools/diff-structure.mjs <tệp...>` | So sánh thứ tự token với `HEAD` khi refactor giữ nguyên hành vi. |
-| `node tools/diff-strings.mjs <tệp...>` | So sánh các chuỗi với `HEAD`, gồm khóa bản dịch và lưu trữ. |
-| `node tools/diff-numbers.mjs <tệp...>` | So sánh các hằng số với `HEAD`. |
-
-## Đầu Ra Có Thể Sinh Lại
-
-- `build/web/` và `build/mobile-www/` là payload được Git bỏ qua. Có thể sinh lại bằng `npm run build:web` và `npm run build:mobile`.
-- `game/compressed/codeNw.js`, `game/compressed/tagUi.js` và `game/i18n/languages.js` là đầu ra của Windows. Bundle theo dõi trong Git được cập nhật bằng bản build thường. Thêm `-- --prod` vào lệnh build tương ứng để thu gọn mã đầu ra.
-
-| Nền tảng | Mục tiêu hiện tại |
-|---|---|
-| Windows | `chrome158` theo Chromium của NW.js 0.121.0. |
-| Web | `chrome158` theo Chrome Stable. |
-| Android | `chrome158` theo ngưỡng Android System WebView trong `capacitor.config.json`. |
-
-Mỗi lần build chỉ ghi vào thư mục của nền tảng tương ứng. Khi nâng NW.js, cập nhật mốc Windows trong `build.mjs`. Khi nâng mốc Android, kiểm tra khả năng cập nhật WebView trên thiết bị và chạy lại APK.
-
-## Khi Chạy Bản Web Tĩnh
-
-`npm run web` build payload vào `build/web/` rồi serve qua HTTP tại `http://127.0.0.1:4179/`.
-
-Tuỳ chọn thường dùng:
-
-```powershell
-npm run web -- --port 4200
-npm run web -- --no-build --port 4179
-npm run web -- --quick-test
-npm run build:web
-```
-
-Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
-
-Tùy chọn `--quick-test` mở phiên debug tại `http://127.0.0.1:4180/` theo mặc định và đọc trực tiếp mã nguồn QuickTest trong `game/mods/techtycoon-quickTest/`. Xem [cách sử dụng và chỉnh QuickTest](QUICK_TEST.md#mod-quicktest).
-
-## Khi Thêm Hoặc Sửa Giao Diện TAG
-
-1. Mở một màn TAG có tác vụ tương tự trong game. Dùng CSS và ảnh chụp màn đó để đối chiếu khoảng cách, phân cấp nội dung, kích thước nút, icon và trạng thái được chọn, bị khóa hoặc có lỗi.
-2. Dùng lại thành phần TAG phù hợp cho hộp thoại, nút, thẻ, danh sách và trạng thái. Đặt nội dung chính và thao tác xác nhận ở vị trí dễ thấy, kể cả khi danh sách dài hoặc bản dịch xuống dòng. Dùng khoảng cách, nhãn, icon và màu trạng thái để phân nhóm. Tránh viền nhấn một bên chỉ để trang trí.
-3. Tự viết SVG cho icon mới và lưu tệp trong `game/tag-ui/Img/SVG/`. Chỉ dùng lại icon trong repo nếu nó đúng nghĩa và hợp với nét vẽ, tỷ lệ, độ tương phản của màn TAG. Kiểm tra SVG ở kích thước hiển thị thực tế trong chế độ sáng và tối. Tất cả icon UI phải đến từ một trong hai nguồn này.
-4. Mở tính năng bằng luồng thật của game. Dùng QuickTest, bản lưu thử hoặc kịch bản debug cục bộ để chuẩn bị trạng thái nếu màn chỉ xuất hiện muộn trong tiến trình. Khi bàn giao, ghi rõ các màn, chế độ hiển thị và thao tác đã thử theo [hướng dẫn kiểm thử UI TAG](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
-
-## Quy Tắc Source
-
-- Core trong `src/` dùng ESM và được esbuild đóng gói thành script đồng bộ. `build/parts.json` ghi thứ tự khởi tạo. Dùng import tĩnh đến module đứng trước và tra phụ thuộc vòng lúc sử dụng qua `src/runtime/compatibility.js`.
-- TAG dùng ESM trong `src/presentation/tag/`. Đăng ký các màn theo thứ tự trong `index.js` và khai báo phụ thuộc nội bộ bằng import. Kiểm tra bản thường và production theo từng mốc runtime khi đổi cú pháp. API trình duyệt mới cần kiểm tra riêng trên WebView và NW.js hoặc đi qua adapter hiện có.
-- `game/i18n/languages.js` là output runtime. Source bản dịch nằm trong `game/i18n/languages/*.js`.
-- Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
-- Key save game, key localization, DataStore key và string gameplay phải giữ ổn định.
-- Thêm tính năng mới vào namespace/thư mục hiện có trước khi tạo global mới.
-- Test mới ưu tiên hành vi core/runtime mong muốn.
-
-## Khi Thêm Module Mới
-
-- Content: `src/domain/content/`
-- Logic mô phỏng: `src/domain/simulation/`
-- Model/save: `src/domain/models/` hoặc `src/persistence/`
-- Hành vi UI: `src/presentation/ui/` và `src/presentation/tag/`. CSS, icon SVG và tài nguyên TAG nằm trong `game/tag-ui/`.
-- Visual/canvas: `src/presentation/visuals/`
-- Platform/native/WebView: `src/platform/`
-
-## Khi Thêm Ngôn Ngữ Mới
-
-1. Tạo file `game/i18n/languages/<code>.js`.
-2. File phải bắt đầu bằng `var Languages = Languages || {};`.
-3. Gán pack chính bằng `Languages["<code>"] = { "values": [...] };`.
-4. Nếu có credits, thêm các key cùng file: `<code>_moderators`, `<code>_topContributors`, `<code>_qualityAssurance`, `<code>_html`, `<code>_discussionLink`.
-5. Thêm `<code>` vào `game/i18n/languages/manifest.json`.
-6. Chạy `npm run build:i18n`.
-
-Runtime vẫn load `game/i18n/languages.js` một lần như game hiện tại, nên tách file chỉ ảnh hưởng workflow phát triển.
-
-## Khi Export Desktop
-
-`npm run export:game` copy payload từ `game/` sang thư mục game cha, nhưng không thay runtime binary như `nw.exe`, `TechIndustryTycoon.exe`, DLL NW hoặc temp runtime.
-
-## Khi Build APK
-
-1. `npm run mobile:sync`
-2. `cd android`
-3. `.\gradlew.bat assembleDebug`
-
-Hoặc dùng lệnh gọn:
+Dùng JDK 21 và Android SDK Platform 36. Có thể đặt `JAVA_HOME` và `ANDROID_HOME` trỏ tới bộ công cụ đã cài nếu terminal chưa nhận được chúng.
 
 ```powershell
 npm run apk:debug
 ```
 
-APK debug nằm tại:
+Lệnh build và đồng bộ payload qua `npm run mobile:sync`, sau đó chạy Gradle để tạo `android/app/build/outputs/apk/debug/app-debug.apk`. Trên thiết bị, game yêu cầu WebView 158 trở lên. Capacitor mở trang hướng dẫn cập nhật khi WebView thấp hơn ngưỡng cấu hình. Xem [các thao tác cần thử trên APK](QUICK_TEST.md#apk).
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-```
+## Khi thêm hoặc sửa giao diện TAG
 
-Trong APK hiện tại, WebView dùng `AndroidModBridge` để đọc mod ngoài app từ `/sdcard/Tech Industry Tycoon/mods` khi người dùng cấp quyền quản lý tệp.
+1. Mở một màn TAG có tác vụ tương tự để đối chiếu bố cục, khoảng cách, kích thước nút và trạng thái tương tác. Tái dùng thành phần phù hợp trong `src/presentation/tag/` và CSS trong `game/tag-ui/`.
+2. Giữ nội dung chính và nút xác nhận dễ thấy khi nhãn dài hoặc danh sách có vùng cuộn. Dùng khoảng cách, nhãn, icon và màu trạng thái có ý nghĩa để phân nhóm. Tránh viền nhấn một bên chỉ để trang trí.
+3. Tự viết SVG mới trong `game/tag-ui/Img/SVG/`. Chỉ dùng lại icon sẵn có khi ý nghĩa, nét vẽ, tỷ lệ và độ tương phản phù hợp trong cả chế độ sáng lẫn tối.
+4. Thử đúng luồng người chơi và ghi lại kết quả theo [kiểm thử giao diện TAG trên web](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
+
+## Khi thêm ngôn ngữ mới
+
+1. Tạo `game/i18n/languages/<code>.js` và bắt đầu bằng `var Languages = Languages || {};`.
+2. Gán pack chính theo dạng `Languages["<code>"] = { "values": [...] };`. Nếu có phần ghi công, dùng các khóa `<code>_moderators`, `<code>_topContributors`, `<code>_qualityAssurance` và `<code>_discussionLink`.
+3. Thêm mã ngôn ngữ vào `game/i18n/languages/manifest.json` rồi chạy `npm run build:i18n` để sinh `game/i18n/languages.js`. Build lại web hoặc Android để đưa cùng nguồn bản dịch vào payload của nền tảng đó.

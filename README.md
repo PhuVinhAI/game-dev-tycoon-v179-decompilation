@@ -1,55 +1,27 @@
 # Tech Industry Tycoon
 
-Workspace phát triển core của Tech Industry Tycoon v1.7.9. Game chạy cục bộ trên web, Windows và Android. Giao diện TAG của Bellwood Studios được tích hợp vào core và xuất hiện ngay khi mở game.
+Dự án phát triển Tech Industry Tycoon v1.7.9 cho web, Windows và Android. Game chạy cục bộ và mở thẳng vào giao diện TAG của Bellwood Studios.
 
-## Chạy Game
+## Cài đặt và chạy
 
-Từ thư mục repo, cài các gói Node một lần.
+Từ thư mục repo, dùng Node.js 22 trở lên và chạy `npm install`.
 
-```powershell
-npm install
-```
+| Nền tảng | Lệnh | Kết quả |
+| --- | --- | --- |
+| Web | `npm run web` | Mở [bản web cục bộ](http://127.0.0.1:4179/). |
+| Windows | `npm run dev:game` | Build và mở game bằng NW.js SDK. |
+| Android | `npm run apk:debug` | Tạo APK debug để cài lên thiết bị hoặc giả lập. Xem [yêu cầu và đường dẫn APK](docs/DEVELOPMENT_WORKFLOW.md#build-apk-android). |
 
-**Bản web** dùng mục tiêu Chrome 158 và chạy tại [127.0.0.1:4179](http://127.0.0.1:4179/) bằng lệnh sau.
+Chạy `npm run verify` trước khi bàn giao thay đổi. Với giao diện, làm thêm [kiểm thử TAG trên web](docs/QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
 
-```powershell
-npm run web
-```
-
-**Bản Windows** chạy trực tiếp bằng NW.js SDK 0.121.0. Lệnh tự chuẩn bị SDK và mở DevTools. Thêm `-- --no-devtools` để mở game bình thường.
-
-```powershell
-npm run dev:game
-```
-
-**Bản Android** cần JDK 21 và Android SDK để build, và Android System WebView 158 trở lên để chơi. APK debug được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
-
-```powershell
-npm run apk:debug
-```
-
-## Phát Triển
-
-```powershell
-npm run verify
-git diff --check
-```
-
-`npm run verify` chạy test core, ghép bundle, kiểm tra tài nguyên, cú pháp và biến tự do. Với thay đổi giao diện, mở bản web để [thử trực tiếp trong game](docs/QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
+## Tài liệu
 
 | Tài liệu | Nội dung |
-|---|---|
-| [Quy tắc repo](AGENTS.md) | Quy tắc chỉnh source, bản dịch và giao diện TAG. |
-| [Kiến trúc](docs/ARCHITECTURE.md) | Thứ tự nạp script, phần dùng chung và khác biệt giữa các nền tảng. |
-| [Quy trình phát triển](docs/DEVELOPMENT_WORKFLOW.md) | Lệnh build, debug, cách thêm tính năng và kiểm tra trước khi bàn giao. |
-| [Kiểm tra nhanh](docs/QUICK_TEST.md) | Kiểm thử UI, lưu và tải lại, QuickTest, desktop và APK. |
-| [Luồng gameplay](docs/GAME_FEATURE_FLOW.md) | Tính năng hiện có theo tiến trình người chơi. |
+| --- | --- |
+| [Quy tắc repo](AGENTS.md) | Quy tắc chỉnh mã nguồn, bản dịch và giao diện TAG. |
+| [Quy trình phát triển](docs/DEVELOPMENT_WORKFLOW.md) | Lệnh, mục tiêu và đầu ra của từng bản build. |
+| [Kiến trúc](docs/ARCHITECTURE.md) | Bố cục repo, cấu trúc bundle và khác biệt giữa các nền tảng. |
 | [Bản đồ runtime](docs/RUNTIME_SOURCE_MAP.md) | Điểm vào, thứ tự nạp, API dùng chung và phụ thuộc tra lúc chạy. |
-| [Thương hiệu và ghi công](docs/BRANDING.md) | Định danh ứng dụng, icon chính thức và tư liệu được giữ lại. |
-
-## Bố Cục Repo
-
-- `src/` chứa logic core và UI runtime. `build/parts.json` xác định thứ tự ghép `game/compressed/codeNw.js`.
-- `src/presentation/tag/` chứa mã giao diện TAG. `game/tag-ui/` chứa CSS, SVG và tài nguyên TAG. `game/i18n/languages/` chứa source bản dịch.
-- `game/mods/` chứa các mod chạy cùng game. Sửa QuickTest trực tiếp trong `game/mods/techtycoon-quickTest/` và dùng `npm run web -- --quick-test` để [mở nhanh các màn trên web](docs/QUICK_TEST.md#mod-quicktest).
-- `android/` chứa dự án Capacitor. `tests/` chứa test Vitest cho hành vi core và runtime.
+| [Kiểm tra nhanh](docs/QUICK_TEST.md) | Các luồng kiểm thử trực tiếp và cách dùng QuickTest. |
+| [Luồng gameplay](docs/GAME_FEATURE_FLOW.md) | Tính năng theo tiến trình người chơi. |
+| [Thương hiệu và ghi công](docs/BRANDING.md) | Định danh ứng dụng, icon và nguồn tài nguyên. |

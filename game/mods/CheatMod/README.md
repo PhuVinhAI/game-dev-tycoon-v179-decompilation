@@ -1,7 +1,16 @@
-#CheatMod By Kristof1104	
+# CheatMod
 
-This is a mod for Tech Industry Tycoon, it enables users to use cheats through an in-game menu.
-Using this mod is a safer method then changing the save game directly with an editor.
+Mod của Kristof1104. Các lệnh trong menu có thể thay đổi tiền, điểm nghiên cứu, người hâm mộ và tiến trình của ván.
+
+## Sử dụng trên Windows
+
+1. Chạy `npm run dev:game` từ thư mục repo. CheatMod đã có sẵn trong `game/mods/CheatMod/`.
+2. Trong menu **Mods**, bật **CheatMod - Gian lận** rồi khởi động lại game.
+3. Mở ván thử, bấm vào văn phòng hoặc nhân viên và chọn **Chế độ gian lận...** trong menu thao tác.
+
+Xem [cấu hình chạy bản Windows](../../../docs/DEVELOPMENT_WORKFLOW.md#chạy-và-xuất-payload-windows) và [manifest CheatMod](package.json).
+
+## Lịch sử phiên bản
 
 version 0.1.1
 Features:
@@ -82,34 +91,3 @@ version 1.0.4
 	- Unlock Sequels when starting new games
 version 1.0.5
 	- Added simple way to set money and fans for mod testing.
-	
-How to add CheatMod to your Tech Industry Tycoon:
-
-	
-
-    First of all you need to have the beta version of Tech Industry Tycoon on steam. 
-	To do so:
-        -Go to your Steam library
-        -Right-click on Tech Industry Tycoon
-        -Select properties
-        -Go to the 'BETA's' tab
-        -Select 'Beta - beta' from the list
-		
-		
-	Next download the latest version of Cheatmod normally cheatmod.zip on Github.
-	
-    Now you have to go to you steamapps folder  (STEAM INSTALL PATH) /steamapps/common/Tech Industry Tycoon/mods
-
-    Paste the Cheatmod folder in the mods folder
-	
-	Now startup the game and open the main menu.
-	In the main menu open up the mods screen.
-	Select Cheatmod and reboot Tech Industry Tycoon.
-	
-Now when you press the left mouse button a new option called "cheatmode..." is added.
-
-That's it :)
-For questions or feedback
-send me(Kristof1104) a message at http://forum.techindustrylabs.com
-
-	

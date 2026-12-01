@@ -1,8 +1,6 @@
 # Luồng tính năng gameplay hiện có
 
-Tài liệu này mô tả các tính năng của core Tech Industry Tycoon theo hành trình người chơi, từ lúc tạo công ty đến cuối ván. Thứ tự mở nội dung phụ thuộc vào tiến trình và lựa chọn trong game.
-
-Thứ tự bên dưới là thứ tự trải nghiệm phổ biến. Một số tính năng có thể tới sớm hoặc muộn hơn tùy điểm review, tiền, số fan, research, game length, pirate mode và các lựa chọn của người chơi.
+Tài liệu mô tả hành trình chơi Tech Industry Tycoon từ lúc tạo công ty đến cuối ván. Thời điểm mở tính năng phụ thuộc vào tiến trình, tiền, số fan, nghiên cứu và lựa chọn trong ván.
 
 ## 1. Bắt đầu ván mới
 
@@ -301,7 +299,7 @@ Nhiều sự kiện cho người chơi chọn hướng xử lý. Lựa chọn c�
 
 Game có achievement dạng toast hiện giữa màn hình và panel riêng để xem lại. Một số achievement hiện rõ từ đầu, một số ẩn cho tới khi đạt được.
 
-High score được ghi sau khi hoàn thành game. Người chơi có thể xem danh sách điểm cao từ màn chính hoặc panel trong game.
+Điểm cao của ván được lưu cục bộ. Mở mục điểm cao từ menu chính để xem lại.
 
 Game history giúp xem lại từng game đã làm, gồm doanh số, lợi nhuận, fan, platform, topic, genre, điểm review và thông tin liên quan.
 
