@@ -44,6 +44,7 @@ Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được n
 | `src/domain/simulation/` | Hệ thống mô phỏng tuần/gameplay như sales, reviews, media và achievements. |
 | `src/domain/content/` | Catalog tĩnh: topics, platforms, research, training, decisions. |
 | `src/presentation/ui/` | UI DOM/dialog/menu/sidebar. |
+| `game/tag-ui/Code/`, `game/tag-ui/css/`, `game/tag-ui/Img/SVG/` | Thành phần giao diện TAG, CSS và icon SVG dùng trong game. |
 | `src/presentation/visuals/` | Class visual Canvas/EaselJS, overlay và dữ liệu sprite sheet. |
 | `src/persistence/` | Save data, converter, migrator và serializer. |
 | `src/platform/` | Tích hợp runtime và guard Android/WebView. |
@@ -54,6 +55,8 @@ Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được n
 ## Hợp Đồng Phát Triển
 
 Dự án hiện phát triển trực tiếp trên core trong `src/`. Test mới mô tả hành vi core/runtime mong muốn, kèm ràng buộc tương thích save, mod API và public globals. Source active là runtime local-only: Steam, Greenworks, Steam Cloud và Workshop không phải đường chạy hiện tại.
+
+UI tính năng mới dùng thành phần TAG tích hợp trong core. Xem [quy trình thiết kế UI và icon SVG](DEVELOPMENT_WORKFLOW.md#khi-thêm-hoặc-sửa-giao-diện-tag) và [cách kiểm tra UI trên game web](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
 
 Khi thay đổi một bề mặt tương thích, cần có migration/default handling và test:
 

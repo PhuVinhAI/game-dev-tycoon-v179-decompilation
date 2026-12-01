@@ -6,7 +6,7 @@ Dự án đang phát triển trực tiếp trên core hiện tại. Mọi thay �
 
 1. Sửa source trong `src/`.
 2. Nếu thêm file source mới, thêm path đúng thứ tự vào `build/parts.json`.
-3. Nếu thêm asset, đặt vào `game/images`, `game/audio`, `game/animations`, `game/css`, hoặc thư mục payload tương ứng.
+3. Nếu thêm asset, đặt vào thư mục payload tương ứng. Icon của giao diện TAG đặt trong `game/tag-ui/Img/SVG/`.
 4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
 5. Nếu đổi hành vi, thêm hoặc cập nhật test theo hợp đồng core/runtime mong muốn.
 6. Chạy verify:
@@ -28,7 +28,7 @@ npm run dev:game
 
 `npm run dev:game` tự chuẩn bị NW.js SDK từ package `nw`, mặc định bật remote debugging ở `http://127.0.0.1:9222` và mở DevTools **gắn trong cửa sổ game** (`--auto-open-devtools-for-tabs`). Nếu cần chạy không DevTools, dùng `npm run dev:game -- --no-devtools`; nếu chỉ muốn bật cổng debug (cho `chrome://inspect`) nhưng không tự mở DevTools, dùng `npm run dev:game -- --no-open-devtools`. Trong game: **F12** để mở/đóng DevTools.
 
-8. Khi cần smoke test bản web tĩnh không mod đọc thư mục:
+8. Nếu tính năng thêm hoặc sửa UI, mở bản web và kiểm tra theo [hướng dẫn kiểm thử UI TAG](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
 
 ```powershell
 npm run web
@@ -56,6 +56,13 @@ npm run build:web
 
 Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
 
+## Khi Thêm Hoặc Sửa Giao Diện TAG
+
+1. Mở một màn TAG có tác vụ tương tự trong game. Dùng CSS và ảnh chụp màn đó để đối chiếu khoảng cách, phân cấp nội dung, kích thước nút, icon và trạng thái được chọn, bị khóa hoặc có lỗi.
+2. Dùng lại thành phần TAG phù hợp cho hộp thoại, nút, thẻ, danh sách và trạng thái. Đặt nội dung chính và thao tác xác nhận ở vị trí dễ thấy, kể cả khi danh sách dài hoặc bản dịch xuống dòng. Dùng khoảng cách, nhãn, icon và màu trạng thái để phân nhóm. Tránh viền nhấn một bên chỉ để trang trí.
+3. Tự viết SVG cho icon mới và lưu tệp trong `game/tag-ui/Img/SVG/`. Chỉ dùng lại icon trong repo nếu nó đúng nghĩa và hợp với nét vẽ, tỷ lệ, độ tương phản của màn TAG. Kiểm tra SVG ở kích thước hiển thị thực tế trong chế độ sáng và tối. Tất cả icon UI phải đến từ một trong hai nguồn này.
+4. Mở tính năng bằng luồng thật của game. Dùng QuickTest, bản lưu thử hoặc kịch bản debug cục bộ để chuẩn bị trạng thái nếu màn chỉ xuất hiện muộn trong tiến trình. Khi bàn giao, ghi rõ các màn, chế độ hiển thị và thao tác đã thử theo [hướng dẫn kiểm thử UI TAG](QUICK_TEST.md#kiểm-thử-giao-diện-tag-trên-web).
+
 ## Quy Tắc Source
 
 - Build hiện tại vẫn là legacy global bundle theo `build/parts.json`.
@@ -71,7 +78,7 @@ Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn
 - Content: `src/domain/content/`
 - Logic mô phỏng: `src/domain/simulation/`
 - Model/save: `src/domain/models/` hoặc `src/persistence/`
-- UI: `src/presentation/ui/`
+- Hành vi UI: `src/presentation/ui/`. Các mẫu, CSS và tài nguyên giao diện TAG nằm trong `game/tag-ui/` và HTML vào game.
 - Visual/canvas: `src/presentation/visuals/`
 - Platform/native/WebView: `src/platform/`
 
