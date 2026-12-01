@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installNotifications() {
   function decorateSidebarNotification(notification) {
     const notificationItem = $(
       ".sidebarNotificationItem[gdt-notification-id='" + notification.id + "']"
@@ -141,4 +143,4 @@ $(function () {
       game.flags.tmPostMortem = latestNotification.text;
     }
   });
-});
+}

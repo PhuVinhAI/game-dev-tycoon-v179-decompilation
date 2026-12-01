@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installInfoStats() {
   let activeSeries = null;
   let chartGranularity = "weekly";
   let chartTheme = null;
@@ -229,4 +231,4 @@ $(function () {
         return weeks;
     }
   }
-});
+}

@@ -4,60 +4,60 @@
  *
  * Bật Mod API và Dev Mod (Core) trên desktop, hoặc chạy npm run web -- --quick-test.
  */
-(function () {
+{
   const TAG = "[techtycoon-devMod]";
   const DIALOG_ID = "techtycoonDevModDialog";
 
-  function log() {
+  const log = function () {
     if (typeof console !== "undefined" && console.log) {
       console.log.apply(console, arguments);
     }
-  }
+  };
 
-  function pushUnique(list, item) {
+  const pushUnique = function (list, item) {
     if (list && item && list.indexOf(item) == -1) {
       list.push(item);
       return true;
     }
     return false;
-  }
+  };
 
-  function removeItem(list, item) {
+  const removeItem = function (list, item) {
     let index;
     if (!list || !item) return;
     index = list.indexOf(item);
     if (index != -1) list.splice(index, 1);
-  }
+  };
 
-  function getCompany() {
+  const getCompany = function () {
     return typeof GameManager !== "undefined" && GameManager.company ? GameManager.company : null;
-  }
+  };
 
-  function getAllResearchItems() {
+  const getAllResearchItems = function () {
     return typeof Research !== "undefined" && Research.getAllItems ? Research.getAllItems() : [];
-  }
+  };
 
-  function showToast(text) {
+  const showToast = function (text) {
     $("#" + DIALOG_ID + " .quickTestStatus").text(text);
     log(TAG, text);
-  }
+  };
 
-  function refreshStatusBar() {
+  const refreshStatusBar = function () {
     if (typeof UI !== "undefined" && UI.updateStatusBar && getCompany()) {
       UI.updateStatusBar(GameManager.company);
     }
     if (typeof VisualsManager !== "undefined" && VisualsManager.updatePoints) {
       VisualsManager.updatePoints();
     }
-  }
+  };
 
-  function unlockResearchItem(company, item) {
+  const unlockResearchItem = function (company, item) {
     if (!item || item === Research.ResearchTopicItem) return false;
     removeItem(company.availableResearch, item);
     return pushUnique(company.researchCompleted, item);
-  }
+  };
 
-  function unlockProgressFlags(company) {
+  const unlockProgressFlags = function (company) {
     company.flags || (company.flags = {});
     company.researchEnabled = true;
     company.trainingEnabled = true;
@@ -75,9 +75,9 @@
     company.flags.multiPlatformOptimizeResearchAvailable = true;
     company.flags.oculusRiftAnnounced = true;
     company.flags.customConference = true;
-  }
+  };
 
-  function unlockAllResearch() {
+  const unlockAllResearch = function () {
     const company = getCompany();
     let items;
     let count = 0;
@@ -103,9 +103,9 @@
       company.flags.productPlacement1Active = true;
     }
     return count;
-  }
+  };
 
-  function unlockAllTopics() {
+  const unlockAllTopics = function () {
     const company = getCompany();
     const topics = typeof Topics !== "undefined" && Topics.topics ? Topics.topics : [];
     let count = 0;
@@ -114,9 +114,9 @@
       if (pushUnique(company.topics, topics[i])) count++;
     }
     return count;
-  }
+  };
 
-  function unlockAllPlatforms() {
+  const unlockAllPlatforms = function () {
     const company = getCompany();
     const platforms =
       typeof Platforms !== "undefined" && Platforms.allPlatforms ? Platforms.allPlatforms : [];
@@ -127,9 +127,9 @@
       if (pushUnique(company.licencedPlatforms, platforms[i])) count++;
     }
     return count;
-  }
+  };
 
-  function unlockLabs() {
+  const unlockLabs = function () {
     const company = getCompany();
     let previousLevel;
     if (!company) return;
@@ -156,9 +156,9 @@
         if (VisualsManager.updateProjectStatusCards) VisualsManager.updateProjectStatusCards();
       }
     }
-  }
+  };
 
-  function getAllEngineParts(company) {
+  const getAllEngineParts = function (company) {
     const parts = [];
     const items = getAllResearchItems();
     if (typeof General !== "undefined" && General.getAvailableEngineParts && company) {
@@ -174,9 +174,9 @@
       }
     }
     return parts;
-  }
+  };
 
-  function getEngineTechLevel(parts) {
+  const getEngineTechLevel = function (parts) {
     let total = 0;
     let count = 0;
     for (let i = 0; i < parts.length; i++) {
@@ -186,17 +186,17 @@
       }
     }
     return count ? total / count : 0;
-  }
+  };
 
-  function getEngineCost(parts) {
+  const getEngineCost = function (parts) {
     let total = 0;
     for (let i = 0; i < parts.length; i++) {
       total += Research.getEngineCost(parts[i]);
     }
     return total;
-  }
+  };
 
-  function createFullEngine() {
+  const createFullEngine = function () {
     const company = getCompany();
     let parts;
     let engine;
@@ -229,13 +229,13 @@
       });
     }
     return engine;
-  }
+  };
 
-  function getChassisSlotCount(chassis, category) {
+  const getChassisSlotCount = function (chassis, category) {
     return chassis && chassis.slots && 0 < chassis.slots[category] ? chassis.slots[category] : 1;
-  }
+  };
 
-  function getBestWorkstationChassis() {
+  const getBestWorkstationChassis = function () {
     const chassisList =
       typeof WorkstationService !== "undefined" && WorkstationService.getAllChassis
         ? WorkstationService.getAllChassis()
@@ -264,9 +264,9 @@
         best = chassis;
     }
     return best;
-  }
+  };
 
-  function getBestPartForCategory(category, tierMax) {
+  const getBestPartForCategory = function (category, tierMax) {
     const parts =
       typeof WorkstationService !== "undefined" && WorkstationService.getAllParts
         ? WorkstationService.getAllParts()
@@ -288,9 +288,9 @@
         best = part;
     }
     return best;
-  }
+  };
 
-  function getBestPartsForChassis(chassis, category) {
+  const getBestPartsForChassis = function (chassis, category) {
     const count = getChassisSlotCount(chassis, category),
       best = getBestPartForCategory(category, chassis.tierMax),
       ids = [],
@@ -300,9 +300,9 @@
       costs.push(best ? best.cost || 0 : 0);
     }
     return { ids: ids, costs: costs };
-  }
+  };
 
-  function replaceAllWorkstationsWithBest() {
+  const replaceAllWorkstationsWithBest = function () {
     const company = getCompany();
     if (!company) {
       showToast("Chưa có công ty đang chạy. Hãy bắt đầu hoặc load game trước.");
@@ -346,9 +346,9 @@
     showToast(
       "Đã thay " + count + " máy trạm thành " + bestChassis.name.localize() + " với linh kiện tối đa."
     );
-  }
+  };
 
-  function seedReleasedGamesIfNeeded(company, desiredCount) {
+  const seedReleasedGamesIfNeeded = function (company, desiredCount) {
     desiredCount = desiredCount || 3;
     const existing = (company.gameLog || []).length;
     if (existing >= desiredCount) return 0;
@@ -403,9 +403,9 @@
     }
     company.conferenceHype = savedConferenceHype;
     return created;
-  }
+  };
 
-  function unlockAllFeaturesAndCreateEngine() {
+  const unlockAllFeaturesAndCreateEngine = function () {
     const company = getCompany();
     let researchCount;
     let topicCount;
@@ -434,9 +434,9 @@
         (engine ? ", engine đầy đủ: " + engine.name : ".") +
         (seededGames ? " Tạo thêm " + seededGames + " game đã phát hành." : "")
     );
-  }
+  };
 
-  function unlockCoreProgression() {
+  const unlockCoreProgression = function () {
     const company = getCompany();
     if (!company) return;
     unlockProgressFlags(company);
@@ -452,18 +452,18 @@
     unlockResearchItem(company, Research.MMO);
     refreshStatusBar();
     showToast("Đã mở khóa các mốc gameplay chính.");
-  }
+  };
 
-  function openResearchList() {
+  const openResearchList = function () {
     const company = getCompany();
     if (!company) return;
     company.researchEnabled = true;
     if (Research.checkForNewResearch) Research.checkForNewResearch();
     refreshStatusBar();
     showToast("Đã bật research và quét research khả dụng.");
-  }
+  };
 
-  function createScreenTestGame(company, engine, readyToRelease) {
+  const createScreenTestGame = function (company, engine, readyToRelease) {
     const game = company.createNewGame();
     let missions = [Missions.PreparationMission].concat(
       Missions.Stage1Missions,
@@ -502,9 +502,9 @@
       game.flags.devCompleted = game.flags.releaseReady = game.flags.releasePlanningReady = true;
     }
     return game;
-  }
+  };
 
-  function openStageFour(company) {
+  const openStageFour = function (company) {
     const game = createScreenTestGame(company, createFullEngine(), false);
     Missions.Stage4Missions.forEach((mission) => {
       game.flags.featureResponsibility[mission.id] = company.staff[0].id;
@@ -525,34 +525,34 @@
         });
       }
     );
-  }
+  };
 
-  function openReleasePlanning(company) {
+  const openReleasePlanning = function (company) {
     createScreenTestGame(company, company.engines[company.engines.length - 1], true);
     GameManager.state = State.ReleaseGame;
     UI.showReleasePlanningDialog();
-  }
+  };
 
-  function openEnterpriseContracts(company) {
+  const openEnterpriseContracts = function (company) {
     company.flags.enterpriseContractsEnabled = true;
     GameManager.uiSettings.selectedContractType = "generic";
     const notification = new Notification("{FindContractWork}");
     company.activeNotifications.push(notification);
     GameManager.pause(true);
     UI.showFindContractWorkMenu(notification);
-  }
+  };
 
-  function openGameDefinition() {
+  const openGameDefinition = function () {
     GameManager.flags.selectGameActive = false;
     GameManager.flags.createPack = false;
     GameManager.transitionToState(State.CreateGame);
-  }
+  };
 
-  function openWorkstation(company) {
+  const openWorkstation = function (company) {
     UI.showWorkstationWindow(company.staff[0].slot);
-  }
+  };
 
-  function addButton(container, id, text, action) {
+  const addButton = function (container, id, text, action) {
     const button = $('<button type="button" class="btn-tm-action btn-tm-action-light"></button>');
     button.attr("id", id).css({ "min-width": 0, margin: "0", "white-space": "normal" });
     button.text(text);
@@ -561,9 +561,9 @@
       action();
     });
     container.append(button);
-  }
+  };
 
-  function addScreenButton(group, id, text, open, needsFreeCompany) {
+  const addScreenButton = function (group, id, text, open, needsFreeCompany) {
     addButton(group, id, text, function () {
       const company = getCompany();
       if (!company) return;
@@ -586,9 +586,9 @@
         })
         .dialog("close");
     });
-  }
+  };
 
-  function addButtonGroup(container, title) {
+  const addButtonGroup = function (container, title) {
     const group = $("<div></div>").css({
       display: "grid",
       "grid-template-columns": "repeat(2, minmax(0, 1fr))",
@@ -597,9 +597,9 @@
     container.append($('<div class="tm-titled-separator"></div>').text(title));
     container.append(group);
     return group;
-  }
+  };
 
-  function ensureDialog() {
+  const ensureDialog = function () {
     let dialog = $("#" + DIALOG_ID);
     if (dialog.length) return dialog;
     dialog = $("<div></div>");
@@ -688,9 +688,9 @@
     addButton(setup, "devModRefreshResearch", "Bật research và quét research mới", openResearchList);
     $("body").append(dialog);
     return dialog;
-  }
+  };
 
-  function showDevDialog() {
+  const showDevDialog = function () {
     const dialog = ensureDialog();
     GameManager.pause(true);
     dialog.gdDialog({
@@ -704,9 +704,9 @@
         if (nextScreen) nextScreen();
       },
     });
-  }
+  };
 
-  function addContextMenuItem(event) {
+  const addContextMenuItem = function (event) {
     if (!event || !event.items) return;
     event.items.push({
       label: "Dev Mod...",
@@ -715,9 +715,9 @@
         showDevDialog();
       },
     });
-  }
+  };
 
-  function onReady() {
+  const onReady = function () {
     const body = $("body");
     if (body.data("quickTestHookInstalled")) return;
     body.data("quickTestHookInstalled", true);
@@ -729,11 +729,11 @@
     TechTycoon.on(TechTycoon.eventKeys.mod.loadError, function (e) {
       log(TAG, "mod load error", e);
     });
-  }
+  };
 
   if (typeof TechTycoon !== "undefined") {
     onReady();
   } else {
     log(TAG, "Thiếu TechTycoon - hãy bật techtycoon-modAPI.");
   }
-})();
+}

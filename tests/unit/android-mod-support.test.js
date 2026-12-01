@@ -50,6 +50,8 @@ describe('Android mod support', () => {
     expect(sandbox.__createdScripts).toHaveLength(1);
     expect(sandbox.__readFiles).toEqual(['/sdcard/Tech Industry Tycoon/mods/CheatMod/source/source.js']);
     expect(sandbox.__createdScripts[0].attributes['data-android-mod-dir']).toBe('/sdcard/Tech Industry Tycoon/mods/CheatMod/source');
+    expect(vm.runInContext('typeof normalizePath', sandbox)).toBe('undefined');
+    expect(vm.runInContext('typeof getSubscribers', sandbox)).toBe('undefined');
   });
 
   it('provides Android WebView shims for common Node/NW calls used by mods without opening external URLs', () => {

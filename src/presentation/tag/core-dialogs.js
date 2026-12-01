@@ -1,5 +1,7 @@
+import { tagMod } from "./state.js";
+
 /* Áp dụng các thành phần TAG cho những hộp thoại mới của core. */
-$(function () {
+export function installCoreDialogs() {
   const releaseDialog = $("#releasePlanningDialog");
   releaseDialog.find(".releasePlanningSection").addClass("tm-modal-section");
   releaseDialog
@@ -34,4 +36,4 @@ $(function () {
   $(".notificationSkipButton, .skipButton")
     .removeClass("whiteButton")
     .addClass("btn-tm-action btn-tm-action-light tag-glyph-action tag-glyph-skip");
-});
+}

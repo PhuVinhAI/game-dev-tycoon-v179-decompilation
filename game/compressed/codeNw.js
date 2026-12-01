@@ -1,3 +1,4 @@
+/* Đích runtime: desktop (chrome158) */
 (() => {
   var __defProp = Object.defineProperty;
   var __name = (target, value2) => __defProp(target, "name", { value: value2, configurable: true });
@@ -22072,7 +22073,7 @@
     isInstalled: /* @__PURE__ */ __name(function(fontName) {
       fontName = fontName.replace(/['"<>]/g, "");
       let body = document.body, probe = document.createElement("div"), installed = false;
-      fontName && (probe.innerHTML = "<b style=\"display:inline !important; width:auto !important; font:normal 10px/1 'X',sans-serif !important\">mmmmmmmmwwwwwwww</b><b style=\"display:inline !important; width:auto !important; font:normal 10px/1 'X',monospace !important\">mmmmmmmmwwwwwwww</b>".replace(
+      fontName && (probe.innerHTML = `<b style="display:inline !important; width:auto !important; font:normal 10px/1 'X',sans-serif !important">mmmmmmmmwwwwwwww</b><b style="display:inline !important; width:auto !important; font:normal 10px/1 'X',monospace !important">mmmmmmmmwwwwwwww</b>`.replace(
         /X/g,
         fontName
       ), probe.style.cssText = "position: absolute; visibility: hidden; display: block !important", body.insertBefore(probe, body.firstChild), fontName = probe.getElementsByTagName("b"), installed = fontName[0].offsetWidth === fontName[1].offsetWidth, body.removeChild(probe));

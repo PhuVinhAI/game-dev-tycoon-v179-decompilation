@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installStaff() {
   function renderStaffList(modalRoot, listContainer, staffMembers, options) {
     modalRoot
       .find(".staffWinTitle")
@@ -6,16 +8,14 @@ $(function () {
     listContainer.empty();
 
     for (let staffIndex = 0; staffIndex < staffMembers.length; staffIndex++) {
-      let staffMember = staffMembers[staffIndex];
-      let staffItem = tagMod.buildStaffItem(staffMember, options);
+      const staffMember = staffMembers[staffIndex];
+      const staffItem = tagMod.buildStaffItem(staffMember, options);
 
-      (function (selectedStaff) {
-        staffItem.click(function (event) {
-          listContainer.find(".tm-staff-item").removeClass("tm-staff-item-selected");
-          $(event.currentTarget).addClass("tm-staff-item-selected");
-          tagMod.showStaffSideMenu(modalRoot, selectedStaff, options);
-        });
-      })(staffMember);
+      staffItem.click(function (event) {
+        listContainer.find(".tm-staff-item").removeClass("tm-staff-item-selected");
+        $(event.currentTarget).addClass("tm-staff-item-selected");
+        tagMod.showStaffSideMenu(modalRoot, staffMember, options);
+      });
 
       listContainer.append(staffItem);
     }
@@ -267,4 +267,4 @@ $(function () {
     filterItems.slice(1, 2).addClass("tm-icon tm-icon-lg tm-icon-game-controller-purple");
     filterItems.slice(2, 3).addClass("tm-icon tm-icon-lg tm-icon-pencil");
   });
-});
+}

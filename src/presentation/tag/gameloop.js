@@ -1,4 +1,6 @@
-$(function () {
+import { tagMod } from "./state.js";
+
+export function installGameLoop() {
   let cachedCompany = null;
 
   function ensureCompanyCache() {
@@ -238,4 +240,4 @@ $(function () {
   tagMod.queryStat = queryStat;
   tagMod.queryStatPrevMonth = queryStatPrevMonth;
   tagMod.queryStatMonth = queryStatMonth;
-});
+}

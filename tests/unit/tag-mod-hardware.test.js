@@ -1,10 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repoRoot } from '../helpers/game-runtime.js';
+import { bundleRuntimeScript } from '../helpers/game-runtime.js';
 
-const hardwareSource = readFileSync(join(repoRoot, 'game/tag-ui/Code/hardware.js'), 'utf8');
+const hardwareSource = bundleRuntimeScript(`
+  import { installHardware } from './src/presentation/tag/hardware.js';
+  import { tagMod } from './src/presentation/tag/state.js';
+  tagMod.patch = () => {};
+  installHardware();
+  globalThis.tagMod = tagMod;
+`);
 
 describe('TAG Mod hardware menu', () => {
   it('trả về ảnh console chưa dùng khi tạo console đầu tiên', () => {
@@ -67,18 +71,9 @@ function loadHardwareSandbox(flags) {
       },
     },
     UI: {},
-    tagMod: {
-      patch() {},
-    },
-    $: function(callback) {
-      if (typeof callback === 'function') {
-        callback();
-      }
-      return {};
-    },
   };
 
   vm.createContext(sandbox);
-  vm.runInContext(hardwareSource, sandbox, { filename: 'game/tag-ui/Code/hardware.js' });
+  vm.runInContext(hardwareSource, sandbox, { filename: 'src/presentation/tag/hardware.js' });
   return sandbox;
 }

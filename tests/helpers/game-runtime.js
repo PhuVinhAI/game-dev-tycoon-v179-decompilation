@@ -3,9 +3,19 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { parse } from 'acorn';
+import { buildSync } from 'esbuild';
 import { publishRuntime } from '../../src/runtime/compatibility.js';
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+export function bundleRuntimeScript(entry) {
+  return buildSync({
+    stdin: { contents: entry, resolveDir: repoRoot },
+    bundle: true,
+    write: false,
+    format: 'iife',
+  }).outputFiles[0].text;
+}
 
 export function createGameSandbox(extraGlobals = {}) {
   const sandbox = {

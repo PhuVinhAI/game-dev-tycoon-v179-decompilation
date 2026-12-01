@@ -1,4 +1,6 @@
-tagMod.loadTranslations = function () {
+import { MOD_DIR } from "./state.js";
+
+export function loadTranslations() {
   return new Promise(function (resolve, reject) {
     $.ajax({
       url: MOD_DIR + "translations/tagmod-translations.json",
@@ -16,7 +18,7 @@ tagMod.loadTranslations = function () {
       },
     });
   });
-};
+}
 
 function mergeTranslationPacks(translationPacks) {
   for (let languageId in translationPacks) {

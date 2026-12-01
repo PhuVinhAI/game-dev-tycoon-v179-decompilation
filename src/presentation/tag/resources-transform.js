@@ -1,9 +1,11 @@
-$(function () {
+import { MOD_DIR } from "./state.js";
+
+export function installResourceStyles() {
   restyleMainMenuButtons();
   restyleResourceButtons();
   restyleCharacterSetupButtons();
   restyleProjectDialogs();
-});
+}
 
 function restyleMainMenuButtons() {
   $("#mainMenu .exitButton, #mainMenu .orangeButton")

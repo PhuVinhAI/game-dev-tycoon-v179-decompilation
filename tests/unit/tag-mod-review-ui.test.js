@@ -5,7 +5,7 @@ import * as walk from 'acorn-walk';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../helpers/game-runtime.js';
 
-const tagModCodeDir = join(repoRoot, 'game/tag-ui/Code');
+const tagModCodeDir = join(repoRoot, 'src/presentation/tag');
 const placeholderPattern = /\{\d+\}/;
 
 describe('TAG Mod UI templates', () => {
@@ -15,7 +15,7 @@ describe('TAG Mod UI templates', () => {
     for (const fileName of readdirSync(tagModCodeDir).filter((name) => name.endsWith('.js'))) {
       const filePath = join(tagModCodeDir, fileName);
       const source = readFileSync(filePath, 'utf8');
-      const ast = acorn.parse(source, { ecmaVersion: 'latest', locations: true });
+      const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
       const parents = new Map();
 
       walk.fullAncestor(ast, (node, ancestors) => {

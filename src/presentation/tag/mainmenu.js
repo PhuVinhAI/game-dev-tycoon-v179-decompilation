@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installMainMenu() {
   let isTagMainMenuOpen = false;
   const mainMenuIcons = [
     { cls: "continueButton", img: "chevron.png" },
@@ -207,4 +209,4 @@ $(function () {
       }
     });
   }
-});
+}

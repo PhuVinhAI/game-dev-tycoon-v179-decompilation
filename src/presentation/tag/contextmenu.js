@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installContextMenu() {
   const baseShowContextMenu = UI.showContextMenu.bind(UI);
 
   UI.showContextMenu = function (menuItems, event) {
@@ -187,4 +189,4 @@ $(function () {
       menuElement.remove();
     }
   };
-});
+}

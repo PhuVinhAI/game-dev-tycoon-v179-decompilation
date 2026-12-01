@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installConventions() {
   tagMod.patch(UI, "showConferenceBoothList", function () {
     $("#conferenceBoothPicker .okButton").replaceWith(
       '<div class="okButton selectorButton windowMainActionButton windowLargeOkButton btn-tm-action">' +
@@ -66,4 +68,4 @@ $(function () {
       activeTweens[tweenIndex].tick(1e9);
     }
   });
-});
+}

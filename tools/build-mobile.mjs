@@ -3,11 +3,10 @@
  *
  * Mục tiêu APK hiện tại:
  * - dùng core hiện tại trong WebView Android;
- * - tắt mod đọc thư mục;
+ * - dùng bridge Android cho mod đọc thư mục;
  * - copy asset offline cần thiết vào build/mobile-www;
  * - không copy runtime desktop hoặc cache runtime local.
  */
-import { spawnSync } from 'child_process';
 import {
   cpSync,
   existsSync,
@@ -19,12 +18,14 @@ import {
 } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { compileRuntime, writeRuntime } from '../build.mjs';
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const gameRoot = join(repoRoot, 'game');
 const mobileRoot = join(repoRoot, 'build', 'mobile-www');
 const mobileRuntimeFiles = [
   ['src/mobile/android-native-input.js', 'js/android-native-input.js'],
+  ['src/mobile/webview-error.html', 'webview-error.html'],
 ];
 
 const excludedTopLevel = new Set([
@@ -41,16 +42,6 @@ const excludedFiles = new Set([
   'debug.log',
 ]);
 
-function runBuild() {
-  const result = spawnSync(process.execPath, ['build.mjs'], {
-    cwd: repoRoot,
-    stdio: 'inherit',
-  });
-  if (result.status !== 0) {
-    throw new Error('build mobile: build.mjs failed');
-  }
-}
-
 function shouldSkip(sourcePath, entryName) {
   if (excludedTopLevel.has(entryName)) return true;
   if (excludedFiles.has(entryName)) return true;
@@ -63,7 +54,7 @@ function copyPayload() {
   rmSync(mobileRoot, { recursive: true, force: true });
   mkdirSync(mobileRoot, { recursive: true });
 
-  for (const entry of ['animations', 'audio', 'compressed', 'Content', 'css', 'fonts', 'i18n', 'images', 'js', 'libs', 'Scripts', 'tag-ui']) {
+  for (const entry of ['animations', 'audio', 'Content', 'css', 'fonts', 'images', 'js', 'libs', 'Scripts', 'tag-ui']) {
     const source = join(gameRoot, entry);
     if (existsSync(source)) {
       cpSync(source, join(mobileRoot, entry), {
@@ -190,12 +181,13 @@ function assertPayload() {
     'js/TechTycoon.js',
     'js/modSupport.js',
     'js/mod-persistence.js',
-    'tag-ui/Main.js',
+    'compressed/tagUi.js',
     'tag-ui/css/tag-ui.css',
     'tag-ui/translations/tagmod-translations.json',
     'i18n/languages.js',
     'css/mobile-apk.css',
     'js/android-native-input.js',
+    'webview-error.html',
     'images/splashscreen.png',
   ];
   for (const file of required) {
@@ -220,8 +212,9 @@ function assertPayload() {
   }
 }
 
-runBuild();
+const runtime = await compileRuntime('android', { production: process.argv.includes('--prod') });
 copyPayload();
+writeRuntime(runtime, mobileRoot);
 copyMobileRuntimeFiles();
 patchMobileRuntime();
 assertPayload();

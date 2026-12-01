@@ -1,4 +1,6 @@
-$(function () {
+import { applyReviewCircle } from "./review-circle.js";
+
+export function installGameReviews() {
   const reviewWindowHtml = (
     '<div id="tagReviewWindow">' +
     '<div class="tagReviewSideContainer windowBorder"><div class="tagSideTitleBox windowTitle">{0}</div>' +
@@ -104,26 +106,24 @@ $(function () {
       let elapsed = 0;
       const gameId = GameManager.gameId;
       for (let step = 0; step < 45; step++) {
-        (function (stepIndex, item) {
-          elapsed += ((stepIndex / 4) * 20) / reviewAnimator.reviewSpeedModifier;
-          setTimeout(function () {
-            if (gameId != GameManager.gameId || generation !== reviewAnimator.generation) {
-              return;
-            }
-            const progress = (stepIndex + 1) / 45;
-            const displayScore =
-              progress == 1
-                ? finalScore
-                : Math.floor(finalScore + 9 * Math.random() * (1 - progress) * Math.randomSign()).clamp(
-                    1,
-                    10
-                  );
-            if (parseInt(item.find(".tagReviewRatingNum").text(), 10) != displayScore) {
-              Sound.playSoundOnce("reviewTack", 0.15);
-            }
-            item.find(".tagReviewRatingNum").text(displayScore);
-          }, elapsed);
-        })(step, reviewItem);
+        elapsed += ((step / 4) * 20) / reviewAnimator.reviewSpeedModifier;
+        setTimeout(function () {
+          if (gameId != GameManager.gameId || generation !== reviewAnimator.generation) {
+            return;
+          }
+          const progress = (step + 1) / 45;
+          const displayScore =
+            progress == 1
+              ? finalScore
+              : Math.floor(finalScore + 9 * Math.random() * (1 - progress) * Math.randomSign()).clamp(
+                  1,
+                  10
+                );
+          if (parseInt(reviewItem.find(".tagReviewRatingNum").text(), 10) != displayScore) {
+            Sound.playSoundOnce("reviewTack", 0.15);
+          }
+          reviewItem.find(".tagReviewRatingNum").text(displayScore);
+        }, elapsed);
       }
       return elapsed + 300 / reviewAnimator.reviewSpeedModifier;
     }
@@ -285,4 +285,4 @@ $(function () {
         }
       );
   };
-});
+}

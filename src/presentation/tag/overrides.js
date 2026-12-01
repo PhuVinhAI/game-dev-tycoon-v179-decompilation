@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR } from "./state.js";
+
+export function installOverrides() {
   Knowledge.getAudienceHintHtml = function (audienceWeights, showLabels) {
     let html =
       '<div class="tm-audience-hint-wrapper' +
@@ -68,4 +70,4 @@ $(function () {
     }
     return baseTypewrite.apply(this, arguments);
   };
-});
+}

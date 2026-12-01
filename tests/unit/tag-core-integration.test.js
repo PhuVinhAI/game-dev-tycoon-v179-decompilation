@@ -1,37 +1,38 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repoRoot } from '../helpers/game-runtime.js';
+import { bundleRuntimeScript, repoRoot } from '../helpers/game-runtime.js';
 
-const tagRoot = join(repoRoot, 'game', 'tag-ui');
-const entry = readFileSync(join(tagRoot, 'Main.js'), 'utf8');
+const entry = bundleRuntimeScript('import "./src/presentation/tag/index.js";');
 
 describe('Giao diện TAG trong core', () => {
-  it('nạp hết các module TAG đúng một lần trước khi hiện menu', async () => {
-    const { context, loaded } = createLoader();
+  it('chỉ nạp dữ liệu và thư viện TAG bắt buộc một lần theo thứ tự', async () => {
+    const { context, loaded } = createLoader('libs/circle-progress.js');
+    expect(context.MOD_DIR).toBe('./tag-ui/');
+    expect(vm.runInContext('typeof installMainMenu', context)).toBe('undefined');
     const ready = context.tagMod.load();
 
     expect(context.tagMod.load()).toBe(ready);
-    await ready;
-    expect(loaded.slice(0, 5)).toEqual([
-      'Code/localization.js',
+    await expect(ready).rejects.toThrow('libs/circle-progress.js');
+    expect(loaded).toEqual([
       'translations/tagmod-translations.json',
       'libs/Chart.min.js',
       'libs/circle-progress.js',
-      'Code/polyfills.js',
     ]);
-    expect(loaded.at(-1)).toBe('Code/mainmenu.js');
-    expect(loaded.filter((path) => path.startsWith('Code/')).sort()).toEqual(
-      readdirSync(join(tagRoot, 'Code')).map((file) => 'Code/' + file).sort(),
-    );
+    expect(context.tagMod.showMainMenu).toBeUndefined();
   });
 
-  it('chặn việc mở menu khi một module TAG bắt buộc bị lỗi', async () => {
-    const { context, loaded } = createLoader('Code/hud.js');
+  it('chặn việc mở menu khi bước cài giao diện gặp lỗi', async () => {
+    const { context, loaded } = createLoader();
+    context.Knowledge = new Proxy({}, {
+      set() { throw new Error('Không mở được phần gợi ý TAG.'); },
+    });
 
-    await expect(context.tagMod.load()).rejects.toThrow('Code/hud.js');
-    expect(loaded).not.toContain('Code/mainmenu.js');
+    await expect(context.tagMod.load()).rejects.toThrow('Không mở được phần gợi ý TAG.');
+    expect(loaded.at(-1)).toBe('libs/circle-progress.js');
+    expect(context.tagMod.patch).toBeTypeOf('function');
+    expect(context.tagMod.showMainMenu).toBeUndefined();
   });
 
   it('bỏ mục TAG khỏi danh sách mod đã ghi trong bản lưu cũ', () => {
@@ -45,6 +46,38 @@ describe('Giao diện TAG trong core', () => {
   });
 });
 
+describe('QuickTest', () => {
+  it('chỉ thêm một mục Dev Mod khi nạp lại script và giữ hàm nội bộ trong block', () => {
+    const entries = [];
+    const data = new Map();
+    const body = {
+      data(key, value) {
+        if (value === undefined) return data.get(key);
+        data.set(key, value);
+      },
+    };
+    const context = vm.createContext({
+      console: { log() {} },
+      $: () => body,
+      TechTycoon: {
+        eventKeys: { ui: { contextMenuShowing: 'menu' }, mod: { loadError: 'error' } },
+        on(key, handler) { entries.push([key, handler]); },
+      },
+    });
+    const filename = 'game/mods/techtycoon-quickTest/main.js';
+    const source = readFileSync(join(repoRoot, filename), 'utf8');
+
+    vm.runInContext(source, context, { filename });
+    vm.runInContext(source, context, { filename });
+
+    expect(entries.map(([key]) => key)).toEqual(['menu', 'error']);
+    const menu = { items: [] };
+    entries[0][1](menu);
+    expect(menu.items.map(({ label }) => label)).toEqual(['Dev Mod...']);
+    expect(vm.runInContext('typeof openStageFour', context)).toBe('undefined');
+  });
+});
+
 function createLoader(failure) {
   const loaded = [];
   const element = {
@@ -54,7 +87,12 @@ function createLoader(failure) {
     append() { return this; },
   };
   const context = vm.createContext({
-    $: () => element,
+    $: Object.assign(() => element, {
+      ajax({ url, success }) {
+        loaded.push(url.replace('./tag-ui/', ''));
+        success({});
+      },
+    }),
     document: {
       createElement: () => ({}),
       head: {
@@ -64,12 +102,6 @@ function createLoader(failure) {
           if (path === failure) {
             script.onerror();
             return;
-          }
-          if (path === 'Code/localization.js') {
-            context.tagMod.loadTranslations = () => {
-              loaded.push('translations/tagmod-translations.json');
-              return Promise.resolve();
-            };
           }
           script.onload();
         },
@@ -82,6 +114,6 @@ function createLoader(failure) {
     TechTycoon: { getDataStore: () => ({ settings: {} }) },
   });
   vm.runInContext('String.prototype.localize = function() { return String(this); };', context);
-  vm.runInContext(entry, context, { filename: 'tag-ui/Main.js' });
+  vm.runInContext(entry, context, { filename: 'compressed/tagUi.js' });
   return { context, loaded };
 }

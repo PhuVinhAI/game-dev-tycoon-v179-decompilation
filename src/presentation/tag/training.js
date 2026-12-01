@@ -1,5 +1,7 @@
-$(function () {
-  (function rebuildTrainingOverlayTemplate() {
+import { tagMod } from "./state.js";
+
+export function installTraining() {
+  {
     const template = $("#trainingOverlayTemplate");
     template.find(".trainingInnerBorder").remove();
 
@@ -28,7 +30,7 @@ $(function () {
           "#trainingOverlayTemplate .tm-training-overlay-" + skillKey + " .tm-training-overlay-right"
         );
     }
-  })();
+  }
 
   tagMod.patch(
     UI,
@@ -119,4 +121,4 @@ $(function () {
       });
     }
   );
-});
+}

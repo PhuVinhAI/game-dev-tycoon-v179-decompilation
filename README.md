@@ -10,7 +10,7 @@ Từ thư mục repo, cài các gói Node một lần.
 npm install
 ```
 
-**Bản web** chạy tại [127.0.0.1:4179](http://127.0.0.1:4179/) bằng lệnh sau.
+**Bản web** dùng mục tiêu Chrome 158 và chạy tại [127.0.0.1:4179](http://127.0.0.1:4179/) bằng lệnh sau.
 
 ```powershell
 npm run web
@@ -22,7 +22,7 @@ npm run web
 npm run dev:game
 ```
 
-**Bản Android** cần JDK 21 và Android SDK. APK debug được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
+**Bản Android** cần JDK 21 và Android SDK để build, và Android System WebView 158 trở lên để chơi. APK debug được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ```powershell
 npm run apk:debug
@@ -50,6 +50,6 @@ git diff --check
 ## Bố Cục Repo
 
 - `src/` chứa logic core và UI runtime. `build/parts.json` xác định thứ tự ghép `game/compressed/codeNw.js`.
-- `game/tag-ui/` chứa thành phần giao diện TAG, CSS và SVG. `game/i18n/languages/` chứa source bản dịch.
+- `src/presentation/tag/` chứa mã giao diện TAG. `game/tag-ui/` chứa CSS, SVG và tài nguyên TAG. `game/i18n/languages/` chứa source bản dịch.
 - `game/mods/` chứa các mod chạy cùng game. Sửa QuickTest trực tiếp trong `game/mods/techtycoon-quickTest/` và dùng `npm run web -- --quick-test` để [mở nhanh các màn trên web](docs/QUICK_TEST.md#mod-quicktest).
 - `android/` chứa dự án Capacitor. `tests/` chứa test Vitest cho hành vi core và runtime.

@@ -1,4 +1,9 @@
-$(function () {
+import { runtimeGlobals } from "../../runtime/compatibility.js";
+import { MOD_DIR, tagMod } from "./state.js";
+import { tmPrettyCash, tmPrettyCashHtml, tmPrettyDelta, tmPrettyDeltaHtml } from "./format.js";
+import { applyReviewCircle } from "./review-circle.js";
+
+function installCanvasHud() {
   // Màu nền gradient theo chế độ tối/sáng
   function getBackgroundGradientColors() {
     return TechTycoon.getDataStore("TAGMod").settings["dark-mode"]
@@ -11,10 +16,10 @@ $(function () {
     return TechTycoon.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#4c5660";
   }
 
-  DESIGN_POINTS_COLOR = "#c22e5e";
-  TECHNOLOGY_POINTS_COLOR = "#1c9aa6";
-  RESEARCH_POINTS_COLOR = "#0080bf";
-  BUGS_COLOR = "#f25721";
+  runtimeGlobals.DESIGN_POINTS_COLOR = "#c22e5e";
+  runtimeGlobals.TECHNOLOGY_POINTS_COLOR = "#1c9aa6";
+  runtimeGlobals.RESEARCH_POINTS_COLOR = "#0080bf";
+  runtimeGlobals.BUGS_COLOR = "#f25721";
 
   const BUGS_GRADIENT_COLORS = ["#f7941d", "#ed1c24"];
   const DESIGN_GRADIENT_COLORS = ["#f64646", "#951a74"];
@@ -273,7 +278,7 @@ $(function () {
     bugShape.regY = 5;
     bugShape.scaleX = 0;
     bugShape.scaleY = 0;
-    BUGS_COLOR;
+    runtimeGlobals.BUGS_COLOR;
     const shapeGraphics = bugShape.graphics;
     shapeGraphics.beginLinearGradientFill(BUGS_GRADIENT_COLORS, [0, 1], 0, 0, 0, 90);
     shapeGraphics.beginStroke("white");
@@ -382,12 +387,12 @@ $(function () {
     pointContainer.targetScaleY = 1;
     const pointColor =
       "t" === pointType || "e" === pointType
-        ? TECHNOLOGY_POINTS_COLOR
+        ? runtimeGlobals.TECHNOLOGY_POINTS_COLOR
         : "d" === pointType
-          ? DESIGN_POINTS_COLOR
+          ? runtimeGlobals.DESIGN_POINTS_COLOR
           : "b" === pointType
-            ? BUGS_COLOR
-            : RESEARCH_POINTS_COLOR;
+            ? runtimeGlobals.BUGS_COLOR
+            : runtimeGlobals.RESEARCH_POINTS_COLOR;
     if (1 == GameManager.company.flags.currentZone) {
       Sound.playSpawnSound(pointType);
     }
@@ -396,16 +401,16 @@ $(function () {
     const shapeGraphics = circleShape.graphics;
     let gradientColors = [];
     switch (pointColor) {
-      case DESIGN_POINTS_COLOR:
+      case runtimeGlobals.DESIGN_POINTS_COLOR:
         gradientColors = DESIGN_GRADIENT_COLORS;
         break;
-      case TECHNOLOGY_POINTS_COLOR:
+      case runtimeGlobals.TECHNOLOGY_POINTS_COLOR:
         gradientColors = TECHNOLOGY_GRADIENT_COLORS;
         break;
-      case RESEARCH_POINTS_COLOR:
+      case runtimeGlobals.RESEARCH_POINTS_COLOR:
         gradientColors = RESEARCH_GRADIENT_COLORS;
         break;
-      case BUGS_COLOR:
+      case runtimeGlobals.BUGS_COLOR:
         gradientColors = BUGS_GRADIENT_COLORS;
         break;
       default:
@@ -495,9 +500,9 @@ $(function () {
     );
     return tweens;
   };
-});
+}
 
-$(function () {
+function installStatusBar() {
   let trendContainer;
 
   // Thanh trạng thái dưới cùng — ngày, fans, tiền, thu/chi
@@ -607,15 +612,14 @@ $(function () {
       }
       updateIfChanged(companyUpdate, "tmMonthlyRevenue", updateIncomeDisplay);
       updateIfChanged(companyUpdate, "tmMonthlyCost", updateLossDisplay);
-      (function (currentDate) {
-        if (null == lastValues.date || lastValues.date != tagMod.dateToInt(currentDate)) {
-          lastValues.date = tagMod.dateToInt(currentDate);
-          const dateText = "Y{0} M{1} W{2}"
-            .localize("date display")
-            .format(currentDate.year, currentDate.month, currentDate.week);
-          $("#tagDate").text(dateText);
-        }
-      })(companyUpdate.getCurrentDate());
+      const currentDate = companyUpdate.getCurrentDate();
+      if (null == lastValues.date || lastValues.date != tagMod.dateToInt(currentDate)) {
+        lastValues.date = tagMod.dateToInt(currentDate);
+        const dateText = "Y{0} M{1} W{2}"
+          .localize("date display")
+          .format(currentDate.year, currentDate.month, currentDate.week);
+        $("#tagDate").text(dateText);
+      }
       updateIfChanged(companyUpdate, "fans", updateFansDisplay);
       UI.updateGameSpeedIndicator();
       company = companyUpdate;
@@ -649,9 +653,9 @@ $(function () {
       }
     }
   }, true);
-});
+}
 
-$(function () {
+function installSalesCards() {
   let salesCards = [];
   const salesTweens = [];
   const salesChartWidth = 207;
@@ -1342,9 +1346,9 @@ $(function () {
     },
     function () {}
   );
-});
+}
 
-$(function () {
+function installProjectCards() {
   // Đổi icon RnD sang bộ ảnh của TAG Mod
   tagMod.patch(VisualsManager, "updateProjectStatusCards", function () {
     const projectIcon = $(".rndCard").find(".projectIcon");
@@ -1746,4 +1750,11 @@ $(function () {
       }
     }
   }, true);
-});
+}
+
+export function installHud() {
+  installCanvasHud();
+  installStatusBar();
+  installSalesCards();
+  installProjectCards();
+}

@@ -1,4 +1,7 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+import { generateReviewCircle } from "./review-circle.js";
+
+export function installContracts() {
   function buildRequirementRow(label, value) {
     return $(
       '<div class="tm-contract-requirement-item"><div class="tm-contract-requirement-item-label">' +
@@ -318,4 +321,4 @@ $(function () {
       GameManager.startContract(selectedContract);
     });
   });
-});
+}

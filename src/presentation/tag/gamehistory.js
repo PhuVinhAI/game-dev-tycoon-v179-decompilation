@@ -1,4 +1,7 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+import { generateReviewCircle } from "./review-circle.js";
+
+export function installGameHistory() {
   tagMod.patch(UI, "showGameHistory", function (notification, sequelPickerMode, onClose) {
     let games = sequelPickerMode
       ? GameManager.flags.createPack === true
@@ -362,4 +365,4 @@ $(function () {
     }
     return 9;
   }
-});
+}

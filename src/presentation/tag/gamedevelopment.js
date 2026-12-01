@@ -1,4 +1,6 @@
-!(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installGameDevelopment() {
   let baseUpdateFeatureFocusPreview = null;
   let pendingWorkloadGradients = [];
   const stageFourGlyphs = ["performance", "quality", "accessibility"];
@@ -172,7 +174,7 @@
     refreshStaffWorkloadGradients();
   };
 
-  function refreshStaffWorkloadGradients() {
+  const refreshStaffWorkloadGradients = function () {
     $("#selectFeatureMenu .staffListItem .workload").each(function () {
       const workloadElement = $(this);
       const overloadRatio = (
@@ -193,7 +195,7 @@
         ),
       });
     });
-  }
+  };
 
   GameManager.addTickListener(function () {
     if (pendingWorkloadGradients.length == 0) {
@@ -252,4 +254,4 @@
     }
     currentGame.flags.tmSliderPercentages["stage" + stageNumber] = sliderValues.slice();
   });
-})();
+}

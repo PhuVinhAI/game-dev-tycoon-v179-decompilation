@@ -5,6 +5,7 @@
   "description": "Tech Industry Tycoon v1.7.9 core development workspace",
   "scripts": {
     "build": "node build.mjs",
+    "build:desktop": "node build.mjs",
     "build:prod": "node build.mjs --prod",
     "setup:dev-runtime": "node tools/setup-dev-runtime.mjs",
     "dev:game": "node tools/run-dev-game.mjs",
@@ -22,7 +23,7 @@
     "validate-assets": "node tools/validate-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "npm test && npm run build && npm run validate-assets && node --check game/compressed/codeNw.js && node tools/check-free-vars.mjs"
+    "verify": "npm test && npm run build && npm run validate-assets && node --check game/compressed/codeNw.js && node --check game/compressed/tagUi.js && node tools/check-free-vars.mjs"
   },
   "devDependencies": {
     "@capacitor/android": "^8.4.0",

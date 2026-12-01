@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installModals() {
   UI.closeButtonTemplate =
     '<div class="closeDialogButton fontCharacterButton icon-remove btn-tm-icon btn-tm-icon-only btn-tm-icon-only-lg btn-velvet-red exitButton">' +
     '<div class="iconContainer"><img src="' +
@@ -12,4 +14,4 @@ $(function () {
       $(".notificationThreeOptions .notificationOption3").show();
     }
   });
-});
+}

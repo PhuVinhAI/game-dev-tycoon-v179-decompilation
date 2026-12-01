@@ -25,12 +25,14 @@ compressed/codeNw.js
 js/TechTycoon.js
 js/mod-persistence.js
 js/modSupport.js
-tag-ui/Main.js
+compressed/tagUi.js
 ```
 
-Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được nạp trước khi mở menu chính. Khóa lưu `TAGMod` tiếp tục được dùng cho thiết lập và thống kê ở bản lưu cũ.
+Giao diện TAG của Bellwood Studios dùng ESM trong `src/presentation/tag/`. Điểm vào `index.js` chờ bản dịch, Chart và circle-progress, sau đó cài từng màn theo thứ tự trước khi mở menu. `game/tag-ui/` chứa CSS, icon, ảnh và thư viện của TAG. Khóa lưu `TAGMod` tiếp tục được dùng cho thiết lập và thống kê ở bản lưu cũ.
 
 Core được viết bằng JavaScript hiện đại và ESM. esbuild đóng gói thành `codeNw.js` để HTML nạp đồng bộ. `src/runtime/compatibility.js` công bố các API core mà TAG và mod đọc từ window, đồng thời cho phép tra các phụ thuộc khởi tạo sau tại thời điểm sử dụng.
+
+TAG được đóng gói thành `tagUi.js`, nạp đồng bộ sau bộ nạp mod. Các module dùng chung trạng thái qua import, và runtime công bố `tagMod` cùng `MOD_DIR` để các điểm vào cũ hoạt động. QuickTest và bộ nạp mod dùng block để giữ các hàm nội bộ trong script thường.
 
 `i18n/languages.js` là bundle runtime sinh ra từ các source tách theo ngôn ngữ trong `game/i18n/languages/`, rồi build lại bằng `npm run build:i18n` hoặc bất kỳ lệnh `npm run build` bình thường.
 
@@ -44,14 +46,15 @@ Core được viết bằng JavaScript hiện đại và ESM. esbuild đóng gó
 | `src/domain/simulation/` | Hệ thống mô phỏng tuần/gameplay như sales, reviews, media và achievements. |
 | `src/domain/content/` | Catalog tĩnh: topics, platforms, research, training, decisions. |
 | `src/presentation/ui/` | UI DOM/dialog/menu/sidebar. |
-| `game/tag-ui/Code/`, `game/tag-ui/css/`, `game/tag-ui/Img/SVG/` | Thành phần giao diện TAG, CSS và icon SVG dùng trong game. |
+| `src/presentation/tag/` | Điểm vào, helper và các màn giao diện TAG. |
+| `game/tag-ui/css/`, `game/tag-ui/Img/SVG/` | CSS và icon SVG của TAG. |
 | `src/presentation/visuals/` | Class visual Canvas/EaselJS, overlay và dữ liệu sprite sheet. |
 | `src/persistence/` | Save data, converter, migrator và serializer. |
 | `src/platform/` | Tích hợp runtime và guard Android/WebView. |
 | `src/runtime/` | Cầu nối giữa export ESM và API classic script mà TAG và mod sử dụng. |
 | `src/framework/` | Mã hỗ trợ dùng chung. |
 
-`build/parts.json` quy định thứ tự khởi tạo runtime. Import tĩnh đi từ module đang nạp đến module đã khởi tạo ở trước trong danh sách. Core tra phụ thuộc vòng qua cầu nối ở thời điểm dùng để giữ trình tự startup cũ.
+`build/parts.json` quy định thứ tự khởi tạo bundle core. Import tĩnh đi từ module đang nạp đến module đã khởi tạo ở trước trong danh sách. Core tra phụ thuộc vòng qua cầu nối ở thời điểm dùng. Thứ tự khởi tạo TAG nằm trong `src/presentation/tag/index.js`.
 
 ## Hợp Đồng Phát Triển
 
@@ -82,6 +85,8 @@ Mặc định dùng `npm run dev:game` để chạy trực tiếp từ repo; l�
 ## Payload Android
 
 `tools/build-mobile.mjs` build payload WebView vào `build/mobile-www/`, tắt các đường chạy chỉ dành cho desktop, thêm bridge input Android và giữ `AndroidModBridge` để đọc mod ngoài app khi có quyền. Sau đó Capacitor sync copy payload này vào Android assets.
+
+Build Android dùng mốc WebView trong `capacitor.config.json`. Capacitor mở trang hướng dẫn cập nhật nếu WebView chưa đạt mốc đó.
 
 Android data bị ignore:
 

@@ -1,5 +1,5 @@
 var TechTycoon = {};
-(function () {
+{
   const fs = PlatformShim.hasNode && PlatformShim.hasNode() ? require("fs") : null;
 
   //dont' go more than one level deep.
@@ -77,21 +77,21 @@ var TechTycoon = {};
   const _androidModScriptStack = [];
   const _androidModScriptSources = {};
 
-  function isAndroidModRuntime() {
+  const isAndroidModRuntime = function () {
     return !!(PlatformShim.IS_MOBILE_WEBVIEW && window.AndroidModBridge);
-  }
+  };
 
-  function normalizePath(path) {
+  const normalizePath = function (path) {
     return (path || "").replace(/\\/g, "/").replace(/\/\.\//g, "/");
-  }
+  };
 
-  function dirname(path) {
+  const dirname = function (path) {
     path = normalizePath(path);
     const index = path.lastIndexOf("/");
     return 0 <= index ? path.substr(0, index) : "";
-  }
+  };
 
-  function toAndroidModScriptPath(scriptFile) {
+  const toAndroidModScriptPath = function (scriptFile) {
     scriptFile = normalizePath(scriptFile);
     if (/^[a-z]+:\/\//i.test(scriptFile) || scriptFile.startsWith("/")) return scriptFile;
     if (scriptFile.startsWith("./")) scriptFile = scriptFile.substr(2);
@@ -105,9 +105,9 @@ var TechTycoon = {};
         ? _androidModScriptStack[_androidModScriptStack.length - 1]
         : "");
     return baseFolder ? baseFolder + "/" + scriptFile : scriptFile;
-  }
+  };
 
-  function installAndroidModRequireShim() {
+  const installAndroidModRequireShim = function () {
     if (!isAndroidModRuntime() || window.__gdtAndroidModRequireInstalled) return;
     window.__gdtAndroidModRequireInstalled = true;
     const nodeRequire =
@@ -205,24 +205,24 @@ var TechTycoon = {};
       globalThis.path = pathShim;
       globalThis.process = processShim;
     }
-  }
+  };
 
-  function getAndroidScriptSource(scriptPath) {
+  const getAndroidScriptSource = function (scriptPath) {
     if (!_androidModScriptSources.hasOwnProperty(scriptPath)) {
       _androidModScriptSources[scriptPath] = window.AndroidModBridge.readTextFile(scriptPath);
     }
     return _androidModScriptSources[scriptPath];
-  }
+  };
 
-  function isAndroidFileUrl(value) {
+  const isAndroidFileUrl = function (value) {
     return "string" == typeof value && value.indexOf("file://") == 0;
-  }
+  };
 
-  function androidFileUrlToPath(url) {
+  const androidFileUrlToPath = function (url) {
     return decodeURIComponent(url.replace(/^file:\/\//, ""));
-  }
+  };
 
-  function pathToAndroidFileUrl(path) {
+  const pathToAndroidFileUrl = function (path) {
     return (
       "file://" +
       normalizePath(path)
@@ -232,18 +232,18 @@ var TechTycoon = {};
         })
         .join("/")
     );
-  }
+  };
 
-  function resolveAndroidAssetPath(assetPath, cssPath) {
+  const resolveAndroidAssetPath = function (assetPath, cssPath) {
     assetPath = normalizePath(assetPath);
     if (isAndroidFileUrl(assetPath)) return androidFileUrlToPath(assetPath);
     if (assetPath.charAt(0) == "/") return assetPath;
     if (/^[a-z]+:/i.test(assetPath) || assetPath.indexOf("data:") == 0 || assetPath.indexOf("#") == 0)
       return "";
     return pathShimResolve(dirname(cssPath), assetPath);
-  }
+  };
 
-  function pathShimResolve() {
+  const pathShimResolve = function () {
     const parts = [];
     for (let i = 0; i < arguments.length; i++) {
       let part = normalizePath(arguments[i]);
@@ -258,23 +258,23 @@ var TechTycoon = {};
       else resolved.push(part);
     });
     return (absolute ? "/" : "") + resolved.join("/");
-  }
+  };
 
-  function rewriteAndroidCssUrls(cssText, cssPath) {
+  const rewriteAndroidCssUrls = function (cssText, cssPath) {
     return cssText.replace(/url\((['"]?)([^'")]+)\1\)/g, function (match, quote, assetPath) {
       const resolvedPath = resolveAndroidAssetPath(assetPath, cssPath);
       if (!resolvedPath) return match;
       const dataUrl = window.AndroidModBridge.readFileAsDataUrl(resolvedPath);
       return dataUrl ? 'url("' + dataUrl + '")' : match;
     });
-  }
+  };
 
-  function androidFileUrlToDataUrl(url) {
+  const androidFileUrlToDataUrl = function (url) {
     if (!isAndroidModRuntime() || !isAndroidFileUrl(url)) return url;
     return window.AndroidModBridge.readFileAsDataUrl(androidFileUrlToPath(url)) || url;
-  }
+  };
 
-  function installAndroidModAssetShim() {
+  const installAndroidModAssetShim = function () {
     if (!isAndroidModRuntime() || window.__gdtAndroidModAssetShimInstalled || !window.jQuery) return;
     window.__gdtAndroidModAssetShimInstalled = true;
     const $ = window.jQuery;
@@ -400,9 +400,9 @@ var TechTycoon = {};
       }
       return originalCss.apply(this, arguments.length == 2 ? [name, value] : arguments);
     };
-  }
+  };
 
-  function loadAndroidScripts(scriptFiles, ready, error) {
+  const loadAndroidScripts = function (scriptFiles, ready, error) {
     installAndroidModRequireShim();
     installAndroidModAssetShim();
     if (!Array.isArray(scriptFiles)) scriptFiles = [scriptFiles];
@@ -446,7 +446,7 @@ var TechTycoon = {};
       }
     };
     loadNext();
-  }
+  };
 
   TechTycoon.loadJs = function (scriptFiles, ready, error) {
     let searchString;
@@ -644,4 +644,4 @@ var TechTycoon = {};
   };
 
   TechTycoon.on(TechTycoon.eventKeys.mod.loaded, ultimateLibFix);
-})();
+}

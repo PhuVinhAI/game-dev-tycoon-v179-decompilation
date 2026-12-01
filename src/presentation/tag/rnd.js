@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installResearchAndDevelopment() {
   tagMod.patch(UI, "showGenericProjectWindow", function (projectType) {
     const company = GameManager.company;
     const projects = General.getAvailableProjects(company, projectType);
@@ -46,4 +48,4 @@ $(function () {
       }
     );
   });
-});
+}

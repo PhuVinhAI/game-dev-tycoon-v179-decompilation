@@ -2,32 +2,33 @@
 
 File này dành cho AI đọc trước khi sửa game runtime core. Nội dung được sinh từ `build/parts.json`, comment đầu file, phân tích AST top-level và đọc các entry runtime ngoài bundle; không thay thế việc đọc source thật khi sửa code.
 
-Phạm vi của file này là game runtime core: `src/`, entry HTML, manifest NW, vendor/CSS/i18n/asset runtime, các file loader trong `game/js/` và giao diện trong `game/tag-ui/`. Core vẫn biết có thư mục `game/mods` cho hệ mod, nhưng file này không đi sâu liệt kê source của từng mod. Không liệt kê build tool, test tool hoặc script phát triển Node.
+Phạm vi của file này gồm `src/`, entry HTML, manifest NW, vendor, tài nguyên runtime, các file loader trong `game/js/` và tài nguyên TAG trong `game/tag-ui/`. Thư mục `game/mods` do bộ nạp quản lý. Bản đồ tập trung vào runtime được tích hợp với game.
 
 Sinh lại file này bằng `npm run docs:runtime-map`. Kiểm tra file còn khớp source bằng `npm run docs:runtime-map:check`.
 
 ## Quy Tắc Nhanh
 
-- `build/parts.json` quy định trình tự khởi tạo các module ESM trong `src/`. esbuild sinh script đồng bộ `game/compressed/codeNw.js` cho HTML.
+- `build/parts.json` quy định trình tự khởi tạo các module ESM của core. `src/presentation/tag/index.js` quy định thứ tự cài giao diện TAG. esbuild sinh `compressed/codeNw.js` và `compressed/tagUi.js` theo từng nền tảng.
 - Import tĩnh đi đến module đã khởi tạo. Cầu nối `src/runtime/compatibility.js` công bố API cho TAG, mod và các tham chiếu được tra sau khi khởi tạo.
-- Khi thêm, xoá hoặc đổi vị trí file runtime, cập nhật `build/parts.json`, chạy `npm run docs:runtime-map`, rồi kiểm tra build/test phù hợp.
+- Khi thêm, xóa hoặc đổi vị trí file runtime, cập nhật manifest hoặc import tương ứng, kiểm tra build/test rồi chạy `npm run docs:runtime-map`.
 - Bảng dưới chỉ là bản đồ định hướng. Trước khi sửa một vùng, vẫn phải đọc file source liên quan và các dependency được liệt kê.
-- Không sửa trực tiếp file sinh ra như `game/compressed/codeNw.js`; sửa source trong `src/` rồi build lại.
+- Sửa source trong `src/` rồi chạy lại build cho nền tảng cần kiểm tra.
 
 ## Load Order HTML
 
-`game/defaultBrowser.html` load vendor trước: jQuery 1.7.2, jQuery UI 1.8.19, html5Preloader, SimpleModal, WipeTouch, Transit, Timeago, ArcText, Touch Punch, EaselJS, TweenJS, SoundJS, PreloadJS, Mersenne Twister, GreenSock, JSZip, RequireJS, mkdirp, RoyalSlider. Sau đó load `i18n/languages.js`, `compressed/codeNw.js`, `js/TechTycoon.js`, `js/mod-persistence.js`, `js/modSupport.js` và `tag-ui/Main.js`. Khi boot, TAG nạp xong trước khi mở menu và khởi tạo các mod tùy chọn.
+`game/defaultBrowser.html` nạp jQuery 1.7.2, jQuery UI 1.8.19, html5Preloader, SimpleModal, WipeTouch, Transit, Timeago, ArcText, Touch Punch, EaselJS, TweenJS, SoundJS, PreloadJS, Mersenne Twister, GreenSock, JSZip, RequireJS, mkdirp và RoyalSlider. Sau đó nạp `i18n/languages.js`, `compressed/codeNw.js`, `js/TechTycoon.js`, `js/mod-persistence.js`, `js/modSupport.js` và `compressed/tagUi.js`. Khi boot, TAG nạp dữ liệu bản dịch và thư viện biểu đồ rồi cài giao diện trước khi mở menu và khởi tạo mod tùy chọn.
 
 ## Game Runtime Ngoài Source Bundle
 
 | File/thư mục | Vai trò runtime | Khi cần đọc/chạm | Ghi chú |
 | --- | --- | --- | --- |
 | `game/package.json` | Manifest NW.js của game local: `main`, cấu hình cửa sổ, quota storage, `chromium-args`. | Khi đổi entry app, cửa sổ, fullscreen, storage quota hoặc flag Chromium/NW. | Runtime config, không phải package npm của repo. |
-| `game/defaultBrowser.html` | HTML entry của game: load vendor CSS/JS, `i18n/languages.js`, `compressed/codeNw.js`, `js/TechTycoon.js`, `js/mod-persistence.js`, `js/modSupport.js`, `tag-ui/Main.js`, rồi chứa template DOM/UI runtime. | Luôn đọc khi đổi load order, CSS/JS runtime, selector/template UI, hoặc thêm vendor runtime. | Inline `ll:{}` token được `Localization` xử lý sau khi bundle load. |
+| `game/defaultBrowser.html` | HTML entry của game chứa thứ tự nạp vendor, bundle, loader và template UI. | Luôn đọc khi đổi load order, CSS/JS runtime, selector/template UI, hoặc thêm vendor runtime. | Token `ll:{}` được `Localization` xử lý sau khi nạp bundle. |
 | `game/compressed/codeNw.js` | Bundle runtime sinh từ `src/` theo thứ tự `build/parts.json`. | Chỉ dùng để đối chiếu bản build đang chạy. | Không sửa trực tiếp; sửa `src/` và build lại. |
 | `game/js/TechTycoon.js` | Loader/event bus nằm trong game runtime: khai báo `TechTycoon`, event keys, `on/off/fire`, load script phụ, helper path và settings tab. | Khi sửa event hook runtime, script loader, bridge desktop/Android hoặc integration sau khi core bundle đã load. | File thuộc game runtime dù nó phục vụ API mở rộng. |
 | `game/js/modSupport.js` | Loader mở rộng nằm trong game runtime: scan `game/mods` trên NW hoặc thư mục mod Android, quản lý package mở rộng, bật/tắt, dependency order, mismatch dialog và metadata lưu kèm save. | Khi sửa luồng khởi động sau bundle, trạng thái mở rộng, hoặc cảnh báo mismatch liên quan save. | Biết thư mục mod tồn tại, nhưng không dùng file này để liệt kê source của từng mod. |
-| `game/tag-ui/` | Giao diện TAG của Bellwood Studios tích hợp trong core. `Main.js` nạp bản dịch, thư viện biểu đồ và các module UI theo thứ tự cố định. CSS và tài nguyên được phục vụ cùng payload. | Khi sửa menu, HUD, lịch sử, review hoặc giao diện hộp thoại TAG. | Dùng các API core và giữ khóa lưu `TAGMod` để đọc thiết lập cũ. |
+| `src/presentation/tag/` → `compressed/tagUi.js` | Mã giao diện TAG của Bellwood Studios. `index.js` nạp dữ liệu và thư viện rồi cài các màn theo thứ tự. | Khi sửa menu, HUD, lịch sử, review hoặc giao diện hộp thoại TAG. | Công bố `tagMod`, `MOD_DIR` và giữ khóa lưu `TAGMod` để đọc thiết lập cũ. |
+| `game/tag-ui/` | CSS, tài nguyên, thư viện biểu đồ và dữ liệu bản dịch TAG. | Khi đổi bố cục, icon SVG, bản dịch TAG hoặc đường dẫn tài nguyên. | Tài nguyên nằm ở cùng đường dẫn trên các nền tảng. |
 | `game/js/mod-persistence.js` | Khởi tạo kho dữ liệu dùng chung của TAG và API mod, đọc ghi theo các sự kiện save/load. | Khi sửa thiết lập hoặc dữ liệu lưu của giao diện hay mod. | Nạp trước TAG và các mod tùy chọn. |
 | `game/i18n/languages.js` | Bundle ngôn ngữ được HTML load trực tiếp; tạo global `Languages` cho `Localization`. | Khi đổi cách game nạp bản dịch hoặc debug lỗi thiếu chuỗi sau khi build i18n. | Thường là output tổng hợp; tránh sửa tay nếu có nguồn lẻ tương ứng. |
 | `game/i18n/languages/manifest.json` và `game/i18n/languages/*.js` | Dữ liệu ngôn ngữ lẻ theo locale, gồm `vi.js` và các locale khác. | Khi sửa bản dịch hoặc thêm/bớt ngôn ngữ. | Cần giữ format mà `Localization` và bước build i18n đang đọc. |

@@ -4,7 +4,7 @@ Dự án đang phát triển trực tiếp trên core hiện tại. Mọi thay �
 
 ## Vòng Lặp Làm Tính Năng
 
-1. Sửa logic trong `src/` hoặc thành phần giao diện trong `game/tag-ui/`.
+1. Sửa logic trong `src/`, mã giao diện TAG trong `src/presentation/tag/` và tài nguyên TAG trong `game/tag-ui/`.
 2. Nếu thêm file vào bundle core, khai báo đường dẫn đúng thứ tự trong `build/parts.json`. Sau khi kiểm tra thay đổi file, global hoặc thứ tự nạp runtime, chạy `npm run docs:runtime-map` và `npm run docs:runtime-map:check`.
 3. Nếu thêm asset, đặt vào thư mục payload tương ứng. Icon của giao diện TAG đặt trong `game/tag-ui/Img/SVG/`.
 4. Nếu sửa hoặc thêm bản dịch, sửa file trong `game/i18n/languages/` rồi chạy `npm run build:i18n`.
@@ -42,7 +42,9 @@ npm run apk:debug
 
 | Lệnh | Dùng khi |
 |---|---|
-| `npm run build` | Biên dịch module core và sinh bản dịch. |
+| `npm run build` hoặc `npm run build:desktop` | Sinh bundle Windows trong `game/`. |
+| `npm run build:web` | Sinh bundle và payload Chrome trong `build/web/`. |
+| `npm run build:mobile` | Sinh bundle và payload Android WebView trong `build/mobile-www/`. |
 | `npm run verify` | Chạy Vitest, build, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
 | `npm run dev:game:no-build` | Mở payload Windows đã build. |
 | `npm run dev:game:wait` | Mở bản Windows và giữ terminal tới khi game đóng. |
@@ -55,7 +57,15 @@ npm run apk:debug
 ## Đầu Ra Có Thể Sinh Lại
 
 - `build/web/` và `build/mobile-www/` là payload được Git bỏ qua. Có thể sinh lại bằng `npm run build:web` và `npm run build:mobile`.
-- `game/compressed/codeNw.js` và `game/i18n/languages.js` là bundle runtime đang được theo dõi trong Git. Cập nhật chúng từ source bằng lệnh build.
+- `game/compressed/codeNw.js`, `game/compressed/tagUi.js` và `game/i18n/languages.js` là đầu ra của Windows. Bundle theo dõi trong Git được cập nhật bằng bản build thường. Thêm `-- --prod` vào lệnh build tương ứng để thu gọn mã đầu ra.
+
+| Nền tảng | Mục tiêu hiện tại |
+|---|---|
+| Windows | `chrome158` theo Chromium của NW.js 0.121.0. |
+| Web | `chrome158` theo Chrome Stable. |
+| Android | `chrome158` theo ngưỡng Android System WebView trong `capacitor.config.json`. |
+
+Mỗi lần build chỉ ghi vào thư mục của nền tảng tương ứng. Khi nâng NW.js, cập nhật mốc Windows trong `build.mjs`. Khi nâng mốc Android, kiểm tra khả năng cập nhật WebView trên thiết bị và chạy lại APK.
 
 ## Khi Chạy Bản Web Tĩnh
 
@@ -84,7 +94,7 @@ Tùy chọn `--quick-test` mở phiên debug tại `http://127.0.0.1:4180/` theo
 ## Quy Tắc Source
 
 - Core trong `src/` dùng ESM và được esbuild đóng gói thành script đồng bộ. `build/parts.json` ghi thứ tự khởi tạo. Dùng import tĩnh đến module đứng trước và tra phụ thuộc vòng lúc sử dụng qua `src/runtime/compatibility.js`.
-- Build thường và production cùng biên dịch theo mục tiêu `chrome58`. Khi đổi cú pháp, kiểm tra cả build thường lẫn production. Khi thêm API trình duyệt, kiểm tra riêng trên WebView và NW.js hoặc dùng adapter hiện có.
+- TAG dùng ESM trong `src/presentation/tag/`. Đăng ký các màn theo thứ tự trong `index.js` và khai báo phụ thuộc nội bộ bằng import. Kiểm tra bản thường và production theo từng mốc runtime khi đổi cú pháp. API trình duyệt mới cần kiểm tra riêng trên WebView và NW.js hoặc đi qua adapter hiện có.
 - `game/i18n/languages.js` là output runtime. Source bản dịch nằm trong `game/i18n/languages/*.js`.
 - Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
 - Key save game, key localization, DataStore key và string gameplay phải giữ ổn định.
@@ -96,7 +106,7 @@ Tùy chọn `--quick-test` mở phiên debug tại `http://127.0.0.1:4180/` theo
 - Content: `src/domain/content/`
 - Logic mô phỏng: `src/domain/simulation/`
 - Model/save: `src/domain/models/` hoặc `src/persistence/`
-- Hành vi UI: `src/presentation/ui/`. Các mẫu, CSS và tài nguyên giao diện TAG nằm trong `game/tag-ui/` và HTML vào game.
+- Hành vi UI: `src/presentation/ui/` và `src/presentation/tag/`. CSS, icon SVG và tài nguyên TAG nằm trong `game/tag-ui/`.
 - Visual/canvas: `src/presentation/visuals/`
 - Platform/native/WebView: `src/platform/`
 

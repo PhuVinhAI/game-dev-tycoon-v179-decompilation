@@ -1,69 +1,66 @@
-/** Ghép các module core thành script đồng bộ cho HTML entry của game. */
+/** Đóng gói core và TAG theo runtime của từng nền tảng. */
 import * as esbuild from 'esbuild';
-import { spawnSync } from 'child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { renderLanguageBundle } from './tools/build-i18n.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const devGameRoot = join(__dirname, 'game');
-const outFile = join(devGameRoot, 'compressed', 'codeNw.js');
-const partsFile = join(__dirname, 'build', 'parts.json');
+const scriptFile = fileURLToPath(import.meta.url);
+const repoRoot = dirname(scriptFile);
+const androidConfig = JSON.parse(readFileSync(join(repoRoot, 'capacitor.config.json'), 'utf8'));
+const targets = {
+  desktop: 'chrome158',
+  web: 'chrome158',
+  android: `chrome${androidConfig.android.minWebViewVersion}`,
+};
 
-const SPLIT_PARTS = existsSync(partsFile)
-  ? JSON.parse(readFileSync(partsFile, 'utf8'))
-  : [];
+export async function compileRuntime(platform, { production = false } = {}) {
+  if (!Object.hasOwn(targets, platform)) throw new Error(`Đích build không hợp lệ: ${platform}`);
+  const target = targets[platform];
+  const parts = JSON.parse(readFileSync(join(repoRoot, 'build', 'parts.json'), 'utf8'));
+  if (!Array.isArray(parts) || !parts.length) throw new Error('Thiếu module core trong build/parts.json.');
+  const entry = parts.map((file) => `import ${JSON.stringify('./' + file)};`).join('\n');
 
-const args = new Set(process.argv.slice(2));
-const isProd = args.has('--prod');
-
-function splitBuildAvailable() {
-  return SPLIT_PARTS.length > 0 && SPLIT_PARTS.every((p) => existsSync(join(__dirname, p)));
-}
-
-async function buildRuntime() {
-  const entry = SPLIT_PARTS.map((file) => `import ${JSON.stringify('./' + file)};`).join('\n');
-  const result = await esbuild.build({
-    stdin: { contents: entry, resolveDir: __dirname, sourcefile: 'game-runtime-entry.js' },
+  const options = {
+    absWorkingDir: repoRoot,
     bundle: true,
     format: 'iife',
     platform: 'browser',
-    external: ['fs', 'path', 'nw.gui'],
-    target: 'chrome58',
+    target,
     charset: 'utf8',
     keepNames: true,
     legalComments: 'inline',
     write: false,
-    minify: isProd,
-  });
-  const output = result.outputFiles[0];
-  mkdirSync(dirname(outFile), { recursive: true });
-  writeFileSync(outFile, output.contents);
-  console.log(`Đã build ${SPLIT_PARTS.length} module → ${outFile} (${output.contents.length} byte)`);
+    minify: production,
+    banner: { js: `/* Đích runtime: ${platform} (${target}) */` },
+  };
+  const [core, tag] = await Promise.all([
+    esbuild.build({
+      ...options,
+      stdin: { contents: entry, resolveDir: repoRoot, sourcefile: 'game-runtime-entry.js' },
+      external: ['fs', 'path', 'nw.gui'],
+    }),
+    esbuild.build({ ...options, entryPoints: ['src/presentation/tag/index.js'] }),
+  ]);
+  return {
+    'compressed/codeNw.js': core.outputFiles[0].contents,
+    'compressed/tagUi.js': tag.outputFiles[0].contents,
+    'i18n/languages.js': renderLanguageBundle(),
+  };
 }
 
-function buildI18n() {
-  const script = join(__dirname, 'tools', 'build-i18n.mjs');
-  const result = spawnSync(process.execPath, [script], {
-    cwd: __dirname,
-    stdio: 'inherit',
-  });
-  if (result.status !== 0) {
-    throw new Error('build-i18n failed');
+export function writeRuntime(files, destination) {
+  for (const [file, content] of Object.entries(files)) {
+    const output = join(destination, file);
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, content, 'utf8');
+    console.log(`Đã build ${output}`);
   }
 }
 
-async function main() {
-  buildI18n();
-
-  if (!splitBuildAvailable()) {
-    throw new Error('build/parts.json is missing, empty, or references missing src files.');
-  }
-
-  await buildRuntime();
+if (process.argv[1] && resolve(process.argv[1]) === scriptFile) {
+  const { values } = parseArgs({ options: { prod: { type: 'boolean' } } });
+  const files = await compileRuntime('desktop', { production: values.prod });
+  writeRuntime(files, join(repoRoot, 'game'));
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});

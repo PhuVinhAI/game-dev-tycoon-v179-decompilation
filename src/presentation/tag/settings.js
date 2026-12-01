@@ -1,4 +1,4 @@
-$(function () {
+export function installSettings() {
   const settingsConfig = [
     { name: "dark-mode", label: "Dark Mode".localize(), defaultValue: false, group: "display" },
     { name: "insta-reviews", label: "Insta Reviews".localize(), defaultValue: false, group: "instant" },
@@ -25,7 +25,7 @@ $(function () {
   }
 
   TechTycoon.addSettingsTab("TAG Interface".localize(), settingsPanel);
-});
+}
 
 function appendSettingsHeading(settingsPanel, settingIndex) {
   if (settingIndex == 0) {

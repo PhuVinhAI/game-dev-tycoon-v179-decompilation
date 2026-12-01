@@ -2,9 +2,29 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repoRoot, runRuntimeFile } from '../helpers/game-runtime.js';
+import { bundleRuntimeScript, repoRoot, runRuntimeFile } from '../helpers/game-runtime.js';
+import { compileRuntime } from '../../build.mjs';
 
 describe('mobile build config', () => {
+  it('biên dịch core, TAG và bản dịch độc lập cho từng đích', async () => {
+    const config = JSON.parse(readFileSync(join(repoRoot, 'capacitor.config.json'), 'utf8'));
+    const targets = [
+      ['desktop', 'chrome158'],
+      ['web', 'chrome158'],
+      ['android', `chrome${config.android.minWebViewVersion}`],
+    ];
+
+    const bundles = await Promise.all(targets.map(([platform]) => compileRuntime(platform)));
+    for (const [index, [platform, version]] of targets.entries()) {
+      const files = bundles[index];
+      const marker = `/* Đích runtime: ${platform} (${version}) */`;
+      expect(Buffer.from(files['compressed/codeNw.js']).toString().split('\n')[0]).toBe(marker);
+      expect(Buffer.from(files['compressed/tagUi.js']).toString().split('\n')[0]).toBe(marker);
+      expect(files['i18n/languages.js']).toContain('Languages["vi"]');
+    }
+    expect(config.server.errorPath).toBe('webview-error.html');
+  });
+
   it('injects the Android native input bridge and APK-style WebView viewport into the payload', () => {
     const source = readFileSync(join(repoRoot, 'tools/build-mobile.mjs'), 'utf8');
 
@@ -66,8 +86,11 @@ describe('mobile build config', () => {
   it('hiển thị nút Mods trong menu chính trên Android WebView không có Node', () => {
     const sandbox = createMainMenuSandbox({ hasNode: false, isMobileWebView: true });
     runRuntimeFile(sandbox, 'src/presentation/ui/shell/main-menu.js');
-    const tagMenu = readFileSync(join(repoRoot, 'game/tag-ui/Code/mainmenu.js'), 'utf8');
-    vm.runInContext(tagMenu, sandbox, { filename: 'game/tag-ui/Code/mainmenu.js' });
+    const tagMenu = bundleRuntimeScript(`
+      import { installMainMenu } from './src/presentation/tag/mainmenu.js';
+      installMainMenu();
+    `);
+    vm.runInContext(tagMenu, sandbox, { filename: 'src/presentation/tag/mainmenu.js' });
     sandbox.UI.toggleMainMenu();
 
     const modsButton = sandbox.__mainMenuControls.modsButton;

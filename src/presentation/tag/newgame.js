@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installNewGame() {
   $("#resources .dialogNextButton").addClass("btn-tm-action");
 
   const pickTopicButton = $("#gameDefinitionContentTemplate .pickTopicButton");
@@ -365,4 +367,4 @@ $(function () {
       }
     });
   });
-});
+}

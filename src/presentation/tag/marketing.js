@@ -1,4 +1,6 @@
-$(function () {
+import { MOD_DIR, tagMod } from "./state.js";
+
+export function installMarketing() {
   tagMod.patch(UI, "showMarketingList", function () {
     tagMod.setupSingleContainerListDisplay(
       $("#marketingPicker .dialogScreen1ContentContainer"),
@@ -37,4 +39,4 @@ $(function () {
       }
     );
   });
-});
+}

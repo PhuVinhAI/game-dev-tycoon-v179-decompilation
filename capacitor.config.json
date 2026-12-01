@@ -1,5 +1,12 @@
 {
   "appId": "com.phuvinhai.techindustrytycoon",
   "appName": "Tech Industry Tycoon",
-  "webDir": "build/mobile-www"
+  "webDir": "build/mobile-www",
+  "android": {
+    "minWebViewVersion": 158,
+    "minHuaweiWebViewVersion": 158
+  },
+  "server": {
+    "errorPath": "webview-error.html"
+  }
 }

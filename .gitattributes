@@ -8,7 +8,5 @@ game/i18n/languages/** text diff merge
 src/**/*.js text eol=lf
 game/package.json text diff merge
 game/js/*.js text diff merge eol=lf
-game/tag-ui/Main.js text diff merge eol=lf
-game/tag-ui/Code/*.js text diff merge eol=lf
 game/mods/**/*.js text diff merge eol=lf
 game/mods/techtycoon-quickTest/*.json text diff merge

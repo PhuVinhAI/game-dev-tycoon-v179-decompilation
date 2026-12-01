@@ -1,15 +1,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import vm from 'vm';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const scriptFile = fileURLToPath(import.meta.url);
+const root = join(dirname(scriptFile), '..');
 const i18nRoot = join(root, 'game', 'i18n');
 const sourceDir = join(i18nRoot, 'languages');
 const manifestFile = join(sourceDir, 'manifest.json');
 const bundleFile = join(i18nRoot, 'languages.js');
-
-const args = new Set(process.argv.slice(2));
 
 function readLanguages(file) {
   const source = readFileSync(file, 'utf8');
@@ -70,7 +69,7 @@ function loadManifest() {
   return manifest;
 }
 
-function buildBundle() {
+export function renderLanguageBundle() {
   const manifest = loadManifest();
   const chunks = ['var Languages = {};', '(function(){'];
   for (const lang of manifest) {
@@ -85,12 +84,14 @@ function buildBundle() {
     chunks.push(source);
   }
   chunks.push('})();');
-  writeFileSync(bundleFile, chunks.join('\n') + '\n', 'utf8');
-  console.log(`[i18n build] ${manifest.length} language file(s) -> ${bundleFile}`);
+  return chunks.join('\n') + '\n';
 }
 
-if (args.has('--split-current')) {
-  splitCurrentBundle();
-} else {
-  buildBundle();
+if (process.argv[1] && resolve(process.argv[1]) === scriptFile) {
+  if (process.argv.includes('--split-current')) {
+    splitCurrentBundle();
+  } else {
+    writeFileSync(bundleFile, renderLanguageBundle(), 'utf8');
+    console.log(`[i18n build] ${bundleFile}`);
+  }
 }

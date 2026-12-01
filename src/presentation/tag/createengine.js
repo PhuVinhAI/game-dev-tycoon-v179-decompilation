@@ -1,4 +1,6 @@
-$(function () {
+import { tagMod } from "./state.js";
+
+export function installCreateEngine() {
   tagMod.patch(UI, "showCreateEngineMenu", function () {
     function updateEngineCostLabel() {
       const costLabel = $("#createEngineMenu .windowCostLabel");
@@ -10,4 +12,4 @@ $(function () {
     $("#createEngineMenu").on("click", updateEngineCostLabel);
     updateEngineCostLabel();
   });
-});
+}

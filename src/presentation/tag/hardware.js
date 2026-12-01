@@ -1,4 +1,6 @@
-$(function () {
+import { tagMod } from "./state.js";
+
+export function installHardware() {
   tagMod.getAvailableConsoleImages = function () {
     let generation;
 
@@ -103,4 +105,4 @@ $(function () {
       }),
     };
   });
-});
+}
