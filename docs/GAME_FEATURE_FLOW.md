@@ -345,6 +345,6 @@ Sau khi tính điểm, score được lưu vào high score. Người chơi vẫn
 
 ## Ghi chú khi đọc tài liệu này
 
-- Xem [bản đồ runtime](RUNTIME_SOURCE_MAP.md) để lần từ tính năng tới source.
+- Xem [bản đồ runtime](RUNTIME_SOURCE_MAP.md) khi cần tra điểm vào và API dùng chung giữa core, TAG và mod.
 - Các tên như Custom Engine, R&D lab, MMO, AAA, Grid, Target Audience được giữ theo tên tính năng trong game để dễ đối chiếu khi chơi.
 - Nếu sau này thêm tính năng mới, nên đặt nó vào đúng giai đoạn trong hành trình này để biết người chơi gặp nó ở đâu và nó ảnh hưởng hệ thống nào.

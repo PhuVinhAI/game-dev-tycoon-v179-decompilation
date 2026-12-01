@@ -44,7 +44,7 @@ git diff --check
 | [Quy trình phát triển](docs/DEVELOPMENT_WORKFLOW.md) | Lệnh build, debug, cách thêm tính năng và kiểm tra trước khi bàn giao. |
 | [Kiểm tra nhanh](docs/QUICK_TEST.md) | Kiểm thử UI, lưu và tải lại, QuickTest, desktop và APK. |
 | [Luồng gameplay](docs/GAME_FEATURE_FLOW.md) | Tính năng hiện có theo tiến trình người chơi. |
-| [Bản đồ runtime](docs/RUNTIME_SOURCE_MAP.md) | Bản đồ source được sinh từ manifest và các điểm vào runtime. |
+| [Bản đồ runtime](docs/RUNTIME_SOURCE_MAP.md) | Điểm vào, thứ tự nạp, API dùng chung và phụ thuộc tra lúc chạy. |
 | [Thương hiệu và ghi công](docs/BRANDING.md) | Định danh ứng dụng, icon chính thức và tư liệu được giữ lại. |
 
 ## Bố Cục Repo
