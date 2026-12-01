@@ -11,6 +11,7 @@ const localShops = { id: "localShops", name: "Local Game Shops", reachWeight: 0.
 const mailOrder = { id: "mailOrder", name: "Mail Order", reachWeight: 0.72, additionalReach: 0.1, cost: 5e2 };
 const steam = { id: "steam", name: "Steam", reachWeight: 1, opens: "14/9/2" };
 const playStationStore = { id: "playstationstore", name: "PlayStation Store", reachWeight: 1, opens: "17/12/4" };
+const gridStore = { id: "grid", name: "Grid Store", reachWeight: 1, digital: true, cost: 2e3 };
 const physicalStores = [retail, localShops, mailOrder];
 
 ReleasePlanning.storefrontsByPlatform = {
@@ -43,6 +44,7 @@ ReleasePlanning.storefrontsByPlatform = {
     { id: "metahorizon", name: "Meta Horizon Store", reachWeight: 0.95, additionalReach: 0.2, opens: "25/9/2" },
     playStationStore,
   ],
+  custom: [gridStore, ...physicalStores],
   physical: physicalStores,
 };
 
@@ -59,7 +61,7 @@ ReleasePlanning.platformIdToStorefrontGroup = function (platformId) {
 };
 
 ReleasePlanning.getStorefrontGroupForPlatform = function (platform) {
-  return ReleasePlanning.platformIdToStorefrontGroup(platform?.id);
+  return platform?.isCustom ? "custom" : ReleasePlanning.platformIdToStorefrontGroup(platform?.id);
 };
 
 function getPCMarketMaturity(week) {
@@ -68,25 +70,31 @@ function getPCMarketMaturity(week) {
   return Math.max(0, Math.min(1, (week - start) / (mature - start)));
 }
 
-ReleasePlanning.getStorefrontsForPlatform = function (platform, week = Math.floor(GameManager.company?.currentWeek ?? 0)) {
+ReleasePlanning.getStorefrontsForPlatform = function (platform, week, company = GameManager.company) {
+  week ??= Math.floor(company?.currentWeek ?? 0);
   const group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
   const stores = (ReleasePlanning.storefrontsByPlatform[group] || []).filter((store) => {
+    if (store.id === gridStore.id) return Boolean(company?.flags?.grid);
     if (store.id === "xboxstore" && ["Xbox", "Xbox360"].includes(platform.id)) return false;
     if (store.id === "xboxlivearcade" && !["Xbox", "Xbox360"].includes(platform.id)) return false;
     return !store.opens || week >= General.getWeekFromDateString(store.opens);
   });
-  const digitalAdoption = group === "PC" ? getPCMarketMaturity(week) : stores.some((store) => store.opens) ? 0.35 : 0;
+  const digitalAdoption = group === "PC"
+    ? getPCMarketMaturity(week)
+    : stores.some((store) => store.opens || store.digital) ? 0.35 : 0;
   if (!digitalAdoption) return stores;
-  return stores.map((store) => store.opens ? store : {
+  const physicalReachFactor = 1 - 0.65 * digitalAdoption;
+  return stores.map((store) => store.opens || store.digital ? store : {
     ...store,
-    reachWeight: store.reachWeight * (1 - 0.4 * digitalAdoption),
+    reachWeight: store.reachWeight * physicalReachFactor,
+    additionalReach: (store.additionalReach ?? store.reachWeight) * physicalReachFactor,
   });
 };
 
-ReleasePlanning.getStorefrontsForGame = function (game, week) {
+ReleasePlanning.getStorefrontsForGame = function (game, week, company = GameManager.company) {
   const result = new Map();
   for (const platform of game?.platforms || []) {
-    for (const store of ReleasePlanning.getStorefrontsForPlatform(platform, week)) {
+    for (const store of ReleasePlanning.getStorefrontsForPlatform(platform, week, company)) {
       result.set(store.id, store);
     }
   }
@@ -132,8 +140,8 @@ ReleasePlanning.calculateStorefrontReach = function (selectedStorefrontIds) {
   return sumStorefrontReach(stores, 1.25);
 };
 
-function platformReach(platform, selectedIds, launchWeek) {
-  const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek);
+function platformReach(platform, selectedIds, launchWeek, company) {
+  const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company);
   const selected = stores.filter((store) => selectedIds.includes(store.id));
   const group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
   const isPC = group === "PC";
@@ -216,7 +224,7 @@ ReleasePlanning.getDefaultReleasePlan = function (game, company = GameManager.co
   const week = Math.floor(company?.currentWeek ?? game?.configuredWeek ?? 0);
   const storefronts = new Set();
   for (const platform of game?.platforms || []) {
-    const primary = ReleasePlanning.getStorefrontsForPlatform(platform, week + 1)[0];
+    const primary = ReleasePlanning.getStorefrontsForPlatform(platform, week + 1, company)[0];
     if (primary) storefronts.add(primary.id);
   }
   return {
@@ -241,12 +249,12 @@ ReleasePlanning.validateReleasePlan = function (game, plan, company = GameManage
       launchWeek > Math.floor(company?.currentWeek ?? 0) + 24)) {
     errors.push("Select a valid release week".localize());
   }
-  const available = ReleasePlanning.getStorefrontsForGame(game, launchWeek);
+  const available = ReleasePlanning.getStorefrontsForGame(game, launchWeek, company);
   if (selectedIds.some((id) => !available.some((store) => store.id === id))) {
     errors.push("Some storefronts are unavailable on the selected release date.".localize());
   }
   for (const platform of game?.platforms || []) {
-    const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek);
+    const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company);
     if (!stores.some((store) => selectedIds.includes(store.id))) {
       errors.push("Select a storefront for {0}".localize().format(platform.name));
     }
@@ -271,11 +279,11 @@ ReleasePlanning.calculateReleaseFactor = function (game, company, {
   let totalWeight = 0;
   for (let i = 0; i < game.platforms.length; i++) {
     const platform = game.platforms[i];
-    let reach = platformReach(platform, selectedIds, launchWeek);
+    let reach = platformReach(platform, selectedIds, launchWeek, company);
     // Bản lưu cũ có thể đã mua kênh số trước thời điểm mở bán.
     if (!preview && reach === 0) {
-      const primary = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek)[0];
-      if (primary) reach = platformReach(platform, [primary.id], launchWeek);
+      const primary = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company)[0];
+      if (primary) reach = platformReach(platform, [primary.id], launchWeek, company);
     }
     const weight = platformWeights ? Math.max(0, platformWeights[i]) : 1;
     totalReach += reach * weight;

@@ -1446,21 +1446,23 @@ manager.openLoadView = function () {
   manager.pause(true);
   runtimeGlobals.UI.showLoadView(manager.getSaveGames());
 };
-// Cảnh báo một lần theo nhóm văn phòng, sau đó kiểm tra hạn mức thấu chi.
+// Cảnh báo dự trữ thấp và thấu chi theo từng nhóm văn phòng.
 manager.checkGameOver = function () {
   const company = manager.company;
-  const [warningFlag, warningThreshold, overdraft] = company.currentLevel === 1
+  const [reserveFlag, warningThreshold, overdraft] = company.currentLevel === 1
     ? ["lvl1BankruptWarning", -5e3, 5e4]
     : company.currentLevel <= 3
       ? ["lvl2BankruptWarning", 4e4, 2e5]
       : ["lvl3BankruptWarning", 15e4, 2e6];
   if (company.cash > warningThreshold) return;
 
+  const inOverdraft = company.cash < 0;
+  const warningFlag = inOverdraft && company.currentLevel > 1 ? reserveFlag + "Overdraft" : reserveFlag;
   if (company.flags[warningFlag] === undefined) {
     const limit = overdraft >= 1e6
       ? "{0}M".localize().format(overdraft / 1e6)
       : "{0}K".localize().format(overdraft / 1e3);
-    const warningText = company.cash < 0
+    const warningText = inOverdraft
       ? "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize()
       : "Your cash reserves are running low. The bank allows an overdraft of up to {0}. If your balance falls below -{0}, you will go bankrupt.".localize();
     company.notifications.push(new runtimeGlobals.Notification(
@@ -1558,11 +1560,9 @@ manager.getCurrentWeekFractional = function () {
   return manager.gameTime / (1e3 * manager.SECONDS_PER_WEEK);
 };
 // Cập nhật tiến độ feature hiện tại theo các nhân viên đang làm nó:
-// progress = TRUNG BÌNH progress cá nhân; ghi devTime + staffContribution
-// (phục vụ getRatioWorked). Easter egg: làm "Graphic" cho game tên "pong" ở
-// level 1 thì nhân vật chơi pong. BUG GỐC GIỮ NGUYÊN: so sánh "Bugfixing" ==
-// id nhưng id thật là "BugFixing" (hoa F) — nhánh chờ điểm bay xong không bao
-// giờ chạy, BugFixing luôn finishCurrentMission() thẳng.
+// progress = trung bình tiến độ cá nhân; ghi devTime và staffContribution.
+// Ở bước sửa lỗi, chờ điểm đang bay được áp dụng rồi mới chốt nhiệm vụ.
+// Ở cấp 1, làm mục Graphic cho game tên "pong" sẽ hiện nhân vật chơi Pong.
 // QUIRK: tmpA = map staffContribution -> mission definition.
 manager.updateFeatures = function () {
   let progressSum, workerCount, anyWorking, i;
@@ -1615,7 +1615,7 @@ manager.updateFeatures = function () {
           runtimeGlobals.VisualsManager.getCharacterOverlay(manager.company.staff.first()).playPong(),
         (manager.currentFeature.progress = progressSum),
         1 == manager.currentFeature.progress &&
-          ("Bugfixing" == manager.currentFeature.id
+          ("BugFixing" === manager.currentFeature.id
             ? 0 >= manager.spawnedPoints && manager.finishCurrentMission()
             : manager.finishCurrentMission()),
         manager.currentFeature && manager.updateGameProgress());

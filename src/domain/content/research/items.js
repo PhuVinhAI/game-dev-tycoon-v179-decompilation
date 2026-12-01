@@ -1951,8 +1951,7 @@ Research.getDevCost = function (item, game, selectedFeatures) {
       General.getMultiPlatformCostFactor(game) *
       General.getRaytracingCostFactor(game, item.id, selectedFeatures) *
       General.getDirectStorageBenefitFactor(game, item.id, selectedFeatures) *
-      General.getPerformanceOptimizationFactor(game, item.id) *
-      General.getPerformanceMultiPlatformFactor(game)),
+      General.getPerformanceOptimizationFactor(game, item.id)),
     (cost = 1e3 * Math.floor(cost / 1e3)));
   return cost;
 };

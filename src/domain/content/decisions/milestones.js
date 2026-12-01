@@ -206,9 +206,8 @@ decisions.inDevBailout = {
   },
   getNotification: function (company) {
     // Vay đủ sống đến khi game đang dev phát hành (+6 tuần đệm), phí 5%
-    const amount =
-      Math.abs(company.cash) +
-      General.getMonthlyCosts(company) * (General.getApproxWeeksToCompletion(company.currentGame) + 6);
+    const remainingWeeks = General.getApproxWeeksToCompletion(company.currentGame) + 6;
+    const amount = Math.abs(company.cash) + General.getMonthlyCosts(company) * (remainingWeeks / 4);
     company.currentGame.flags.miniBailoutAmount = amount;
     // Tái sử dụng biến (quirk gốc): company -> nội dung thông điệp.
     // Quirk gốc: {0} (tên game) không xuất hiện trong chuỗi nên đối số đầu bị bỏ qua.
@@ -242,18 +241,18 @@ decisions.inDevBailout = {
       : GameManager.checkGameOver();
   },
   // Gọi khi game phát hành: hẹn trừ tiền vay + 5% phí sau (releaseDelay + 5) tuần.
-  // Quirk gốc: thông điệp hiển thị "-amount - 25E3" nhưng thực trừ "amount + 5%".
   triggerPayBack: function (game, releaseDelayWeeks) {
     const company = GameManager.company,
       amount = game.flags.miniBailoutAmount,
+      repayment = amount + 0.05 * amount,
       paybackNotification = new Notification(
         "Bank".localize("heading"),
         "The amount of {0} has been deducted from your account."
           .localize()
-          .format(runtimeGlobals.UI.getLongNumberString(-amount - 25e3)),
+          .format(runtimeGlobals.UI.getLongNumberString(-repayment)),
         { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" }
       );
-    paybackNotification.adjustCash(-amount - 0.05 * amount, "Bailout payback".localize("heading"));
+    paybackNotification.adjustCash(-repayment, "Bailout payback".localize("heading"));
     paybackNotification.weeksUntilFired = releaseDelayWeeks + 5;
     paybackNotification.type = NotificationType.AutoPopup;
     company.notifications.push(paybackNotification);

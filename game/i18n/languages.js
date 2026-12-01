@@ -120555,6 +120555,10 @@ Languages["vi"] = {
       "translation": "Chuỗi bán lẻ băng đĩa"
     },
     {
+      "value": "Grid Store",
+      "translation": "Cửa hàng Grid"
+    },
+    {
       "value": "Local Game Shops",
       "translation": "Cửa hàng game địa phương"
     },
@@ -123851,14 +123855,14 @@ Languages["vi"] = {
       "translation": "Cảnh báo kỹ thuật"
     },
     {
-      "value": "Your technician reports that {0} out of {1} workstations are running on discontinued hardware. This is causing increased bug rates and slower development.{n}Upgrading all legacy workstations would resolve these issues. Should we proceed?",
+      "value": "Your technician reports that {0} out of {1} staffed workstations are using discontinued parts that fall short of the current project's requirements. This is causing increased bug rates and slower development.{n}Should we apply any available quick upgrades to the affected workstations?",
       "comment": "workstation legacy crisis notification text",
-      "translation": "Kỹ thuật viên báo cáo rằng {0} trong số {1} máy trạm đang chạy trên phần cứng đã ngừng bán. Điều này gây tăng tỷ lệ bug và làm chậm tiến độ phát triển.{n}Nâng cấp tất cả máy trạm cũ sẽ giải quyết vấn đề. Tiếp tục không?"
+      "translation": "Kỹ thuật viên báo cáo rằng {0} trong số {1} máy trạm đang được sử dụng có linh kiện đã ngừng bán và chưa đáp ứng yêu cầu của dự án hiện tại. Điều này làm tăng lỗi và chậm tiến độ.{n}Bạn có muốn nâng cấp nhanh các máy bị ảnh hưởng nếu có linh kiện phù hợp không?"
     },
     {
-      "value": "{0} workstation(s) upgraded successfully for {1}. Bug rates should improve noticeably.",
+      "value": "{0} workstation(s) upgraded successfully for {1}.",
       "comment": "workstation legacy crisis upgraded",
-      "translation": "Đã nâng cấp thành công {0} máy trạm với chi phí {1}. Tỷ lệ bug sẽ cải thiện rõ rệt."
+      "translation": "Đã nâng cấp thành công {0} máy trạm với chi phí {1}."
     },
     {
       "value": "Understood. Note that running legacy hardware may increase bug rates in your projects.",

@@ -1792,11 +1792,13 @@
   };
   manager.checkGameOver = function() {
     const company = manager.company;
-    const [warningFlag, warningThreshold, overdraft] = company.currentLevel === 1 ? ["lvl1BankruptWarning", -5e3, 5e4] : company.currentLevel <= 3 ? ["lvl2BankruptWarning", 4e4, 2e5] : ["lvl3BankruptWarning", 15e4, 2e6];
+    const [reserveFlag, warningThreshold, overdraft] = company.currentLevel === 1 ? ["lvl1BankruptWarning", -5e3, 5e4] : company.currentLevel <= 3 ? ["lvl2BankruptWarning", 4e4, 2e5] : ["lvl3BankruptWarning", 15e4, 2e6];
     if (company.cash > warningThreshold) return;
+    const inOverdraft = company.cash < 0;
+    const warningFlag = inOverdraft && company.currentLevel > 1 ? reserveFlag + "Overdraft" : reserveFlag;
     if (company.flags[warningFlag] === void 0) {
       const limit = overdraft >= 1e6 ? "{0}M".localize().format(overdraft / 1e6) : "{0}K".localize().format(overdraft / 1e3);
-      const warningText = company.cash < 0 ? "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize() : "Your cash reserves are running low. The bank allows an overdraft of up to {0}. If your balance falls below -{0}, you will go bankrupt.".localize();
+      const warningText = inOverdraft ? "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize() : "Your cash reserves are running low. The bank allows an overdraft of up to {0}. If your balance falls below -{0}, you will go bankrupt.".localize();
       company.notifications.push(new runtimeGlobals.Notification(
         "Warning".localize("heading"),
         warningText.format(limit),
@@ -1882,7 +1884,7 @@
           "Finishing ...".localize()
         ) : runtimeGlobals.VisualsManager.gameStatusBar.updateStatusMessage(tmpA.name)) : runtimeGlobals.VisualsManager.gameStatusBar.updateStatusMessage(
           manager.currentFeature.name
-        )), "Graphic" == manager.currentFeature.id && 1 === manager.company.currentLevel && manager.company.currentGame.title.toLocaleLowerCase() == "pong".toLocaleLowerCase() && runtimeGlobals.VisualsManager.getCharacterOverlay(manager.company.staff.first()).playPong(), manager.currentFeature.progress = progressSum, 1 == manager.currentFeature.progress && ("Bugfixing" == manager.currentFeature.id ? 0 >= manager.spawnedPoints && manager.finishCurrentMission() : manager.finishCurrentMission()), manager.currentFeature && manager.updateGameProgress());
+        )), "Graphic" == manager.currentFeature.id && 1 === manager.company.currentLevel && manager.company.currentGame.title.toLocaleLowerCase() == "pong".toLocaleLowerCase() && runtimeGlobals.VisualsManager.getCharacterOverlay(manager.company.staff.first()).playPong(), manager.currentFeature.progress = progressSum, 1 == manager.currentFeature.progress && ("BugFixing" === manager.currentFeature.id ? 0 >= manager.spawnedPoints && manager.finishCurrentMission() : manager.finishCurrentMission()), manager.currentFeature && manager.updateGameProgress());
       }
     }
   };
@@ -6321,6 +6323,7 @@
   var Company = /* @__PURE__ */ __name(function(companyName) {
     this.name = companyName;
     this.timePlayed = 0;
+    this.randomCalled = 0;
     this.currentGame = void 0;
     this.cash = 0;
     this.cashLog = [];
@@ -6673,7 +6676,7 @@
     company.conferenceHype = data.conferenceHype ? data.conferenceHype : 0;
     company.seed = data.seed;
     company.seed || (company.seed = Math.floor(65535 * Math.random()));
-    company.randomCalled = data.randomCalled;
+    company.randomCalled = Number.isSafeInteger(data.randomCalled) && data.randomCalled >= 0 ? data.randomCalled : 0;
     company._mersenneTwister = new MersenneTwister(company.seed);
     for (let i = 0; i < company.randomCalled; i++) company._mersenneTwister.random();
     company.knowledge = data.knowledge;
@@ -7575,7 +7578,7 @@
   };
   proto3._doContractWork = function(elapsed) {
     let tmpD, tmpK, designGain;
-    if ("thinking" != this.currentAnimation && this.isWorking) {
+    if (this.isWorking()) {
       let contract = GameManager.currentContract, company = GameManager.company;
       if (contract && company) {
         const contractWorkstation = this.getWorkstationContractStatus(), contractModifiers = contractWorkstation.modifiers;
@@ -8408,6 +8411,9 @@
     const stageCount = General.getMainMissionCountForGame(game2) / 3;
     return workload * General.getOptimalTeamSize(game2) / stageCount;
   };
+  General.hasSameTopicAndGenre = function(game2, other) {
+    return other.topic?.id === game2.topic?.id && other.genre?.id === game2.genre?.id && other.secondGenre?.id === game2.secondGenre?.id;
+  };
   getPointsForWorkItem = /* @__PURE__ */ __name(function(game2, workItem, statType) {
     let features, i;
     let genreWeighting = GameGenre.getGenreWeighting(
@@ -8733,8 +8739,8 @@
     return points;
   };
   General.getApproxWeeksToCompletion = function(game2) {
-    const progress = GameManager.getCurrentGameProgress();
-    return runtimeGlobals.Missions.BASE_DURATION * General.getMainMissionCountForGame(game2) * General.getGameSizeDurationFactor(game2.gameSize) * General.getMultiPlatformDurationFactor(game2) * progress / (1e3 * GameManager.SECONDS_PER_WEEK);
+    const remaining = 1 - GameManager.getCurrentGameProgress().clamp(0, 1);
+    return runtimeGlobals.Missions.BASE_DURATION * General.getMainMissionCountForGame(game2) * General.getGameSizeDurationFactor(game2.gameSize) * General.getMultiPlatformDurationFactor(game2) * remaining / (1e3 * GameManager.SECONDS_PER_WEEK);
   };
   publishRuntime({
     get LOGWEEKSALES() {
@@ -11728,6 +11734,7 @@
   var mailOrder = { id: "mailOrder", name: "Mail Order", reachWeight: 0.72, additionalReach: 0.1, cost: 500 };
   var steam = { id: "steam", name: "Steam", reachWeight: 1, opens: "14/9/2" };
   var playStationStore = { id: "playstationstore", name: "PlayStation Store", reachWeight: 1, opens: "17/12/4" };
+  var gridStore = { id: "grid", name: "Grid Store", reachWeight: 1, digital: true, cost: 2e3 };
   var physicalStores = [retail, localShops, mailOrder];
   ReleasePlanning.storefrontsByPlatform = {
     PC: [
@@ -11759,6 +11766,7 @@
       { id: "metahorizon", name: "Meta Horizon Store", reachWeight: 0.95, additionalReach: 0.2, opens: "25/9/2" },
       playStationStore
     ],
+    custom: [gridStore, ...physicalStores],
     physical: physicalStores
   };
   var storefrontGroups = {
@@ -11787,7 +11795,7 @@
     return Object.hasOwn(storefrontGroups, platformId) ? storefrontGroups[platformId] : "physical";
   };
   ReleasePlanning.getStorefrontGroupForPlatform = function(platform) {
-    return ReleasePlanning.platformIdToStorefrontGroup(platform?.id);
+    return platform?.isCustom ? "custom" : ReleasePlanning.platformIdToStorefrontGroup(platform?.id);
   };
   function getPCMarketMaturity(week) {
     const start = General.getWeekFromDateString(steam.opens);
@@ -11795,24 +11803,28 @@
     return Math.max(0, Math.min(1, (week - start) / (mature - start)));
   }
   __name(getPCMarketMaturity, "getPCMarketMaturity");
-  ReleasePlanning.getStorefrontsForPlatform = function(platform, week = Math.floor(GameManager.company?.currentWeek ?? 0)) {
+  ReleasePlanning.getStorefrontsForPlatform = function(platform, week, company = GameManager.company) {
+    week ??= Math.floor(company?.currentWeek ?? 0);
     const group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
     const stores = (ReleasePlanning.storefrontsByPlatform[group] || []).filter((store) => {
+      if (store.id === gridStore.id) return Boolean(company?.flags?.grid);
       if (store.id === "xboxstore" && ["Xbox", "Xbox360"].includes(platform.id)) return false;
       if (store.id === "xboxlivearcade" && !["Xbox", "Xbox360"].includes(platform.id)) return false;
       return !store.opens || week >= General.getWeekFromDateString(store.opens);
     });
-    const digitalAdoption = group === "PC" ? getPCMarketMaturity(week) : stores.some((store) => store.opens) ? 0.35 : 0;
+    const digitalAdoption = group === "PC" ? getPCMarketMaturity(week) : stores.some((store) => store.opens || store.digital) ? 0.35 : 0;
     if (!digitalAdoption) return stores;
-    return stores.map((store) => store.opens ? store : {
+    const physicalReachFactor = 1 - 0.65 * digitalAdoption;
+    return stores.map((store) => store.opens || store.digital ? store : {
       ...store,
-      reachWeight: store.reachWeight * (1 - 0.4 * digitalAdoption)
+      reachWeight: store.reachWeight * physicalReachFactor,
+      additionalReach: (store.additionalReach ?? store.reachWeight) * physicalReachFactor
     });
   };
-  ReleasePlanning.getStorefrontsForGame = function(game2, week) {
+  ReleasePlanning.getStorefrontsForGame = function(game2, week, company = GameManager.company) {
     const result = /* @__PURE__ */ new Map();
     for (const platform of game2?.platforms || []) {
-      for (const store of ReleasePlanning.getStorefrontsForPlatform(platform, week)) {
+      for (const store of ReleasePlanning.getStorefrontsForPlatform(platform, week, company)) {
         result.set(store.id, store);
       }
     }
@@ -11854,8 +11866,8 @@
     const stores = [...new Set(selectedStorefrontIds)].map(ReleasePlanning.getStorefrontById).filter(Boolean);
     return sumStorefrontReach(stores, 1.25);
   };
-  function platformReach(platform, selectedIds, launchWeek) {
-    const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek);
+  function platformReach(platform, selectedIds, launchWeek, company) {
+    const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company);
     const selected = stores.filter((store) => selectedIds.includes(store.id));
     const group = ReleasePlanning.getStorefrontGroupForPlatform(platform);
     const isPC = group === "PC";
@@ -11921,7 +11933,7 @@
     const week = Math.floor(company?.currentWeek ?? game2?.configuredWeek ?? 0);
     const storefronts = /* @__PURE__ */ new Set();
     for (const platform of game2?.platforms || []) {
-      const primary = ReleasePlanning.getStorefrontsForPlatform(platform, week + 1)[0];
+      const primary = ReleasePlanning.getStorefrontsForPlatform(platform, week + 1, company)[0];
       if (primary) storefronts.add(primary.id);
     }
     return {
@@ -11943,12 +11955,12 @@
     if (plan.releaseMode === "scheduled" && (!Number.isInteger(launchWeek) || launchWeek <= Math.floor(company?.currentWeek ?? 0) || launchWeek > Math.floor(company?.currentWeek ?? 0) + 24)) {
       errors.push("Select a valid release week".localize());
     }
-    const available = ReleasePlanning.getStorefrontsForGame(game2, launchWeek);
+    const available = ReleasePlanning.getStorefrontsForGame(game2, launchWeek, company);
     if (selectedIds.some((id) => !available.some((store) => store.id === id))) {
       errors.push("Some storefronts are unavailable on the selected release date.".localize());
     }
     for (const platform of game2?.platforms || []) {
-      const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek);
+      const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company);
       if (!stores.some((store) => selectedIds.includes(store.id))) {
         errors.push("Select a storefront for {0}".localize().format(platform.name));
       }
@@ -11970,10 +11982,10 @@
     let totalWeight = 0;
     for (let i = 0; i < game2.platforms.length; i++) {
       const platform = game2.platforms[i];
-      let reach = platformReach(platform, selectedIds, launchWeek);
+      let reach = platformReach(platform, selectedIds, launchWeek, company);
       if (!preview && reach === 0) {
-        const primary = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek)[0];
-        if (primary) reach = platformReach(platform, [primary.id], launchWeek);
+        const primary = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek, company)[0];
+        if (primary) reach = platformReach(platform, [primary.id], launchWeek, company);
       }
       const weight = platformWeights ? Math.max(0, platformWeights[i]) : 1;
       totalReach += reach * weight;
@@ -16879,7 +16891,7 @@
     );
     tmpV = game2.genre.name;
     game2.secondGenre && (tmpV += "-" + game2.secondGenre.name);
-    (techPoints = company.gameLog.last()) && !game2.flags.isExtensionPack && techPoints.genre === game2.genre && techPoints.secondGenre === game2.secondGenre && techPoints.topic === game2.topic && (badPoints += 1, techPoints = "Another {0}/{1} game?".localize().format(tmpV, game2.topic.name), negatives.push(techPoints), game2.flags.sameGenreTopic = true, "repeat genre/topic penalty: {0}:".format(-0.4).log(), modifier += -0.4);
+    (techPoints = company.gameLog.last()) && !game2.flags.isExtensionPack && General.hasSameTopicAndGenre(game2, techPoints) && (badPoints += 1, techPoints = "Another {0}/{1} game?".localize().format(tmpV, game2.topic.name), negatives.push(techPoints), game2.flags.sameGenreTopic = true, "repeat genre/topic penalty: {0}:".format(-0.4).log(), modifier += -0.4);
     techPoints = Platforms.getGenreWeighting(game2.platforms, game2.genre, game2.secondGenre);
     if (0.6 >= techPoints) {
       for (score = Platforms.getNormGenreWeighting(
@@ -18011,10 +18023,8 @@
     source.type = "blog";
   });
   getSources = /* @__PURE__ */ __name(function(company) {
-    const date2 = company.getCurrentDate();
-    10 <= date2.year && magazines.concat(tvShows);
-    16 <= date2.year && magazines.concat(blogs);
-    return magazines;
+    const { year } = company.getCurrentDate();
+    return magazines.concat(year >= 10 ? tvShows : [], year >= 16 ? blogs : []);
   }, "getSources");
   events.getPossibleSources = getSources;
   publishRuntime({
@@ -18419,7 +18429,8 @@
       return !company.currentGame.flags.miniBailoutAmount;
     }, "canUse"),
     getNotification: /* @__PURE__ */ __name(function(company) {
-      const amount = Math.abs(company.cash) + General.getMonthlyCosts(company) * (General.getApproxWeeksToCompletion(company.currentGame) + 6);
+      const remainingWeeks = General.getApproxWeeksToCompletion(company.currentGame) + 6;
+      const amount = Math.abs(company.cash) + General.getMonthlyCosts(company) * (remainingWeeks / 4);
       company.currentGame.flags.miniBailoutAmount = amount;
       company = "We see that you are, again, in serious financial difficulties. We are willing to offer you a mini-credit to tie you over until your current game is on the market.\n\nWe will give you {1} to cover your costs and expect to be paid back the full amount, plus a fee of {2}, one month after the game is released.".localize().format(
         company.currentGame.title,
@@ -18442,14 +18453,13 @@
       0 === choice ? (choice = GameManager.company, choice.adjustCash(choice.currentGame.flags.miniBailoutAmount, "Bailout".localize("heading"))) : GameManager.checkGameOver();
     }, "complete"),
     // Gọi khi game phát hành: hẹn trừ tiền vay + 5% phí sau (releaseDelay + 5) tuần.
-    // Quirk gốc: thông điệp hiển thị "-amount - 25E3" nhưng thực trừ "amount + 5%".
     triggerPayBack: /* @__PURE__ */ __name(function(game2, releaseDelayWeeks) {
-      const company = GameManager.company, amount = game2.flags.miniBailoutAmount, paybackNotification = new Notification(
+      const company = GameManager.company, amount = game2.flags.miniBailoutAmount, repayment = amount + 0.05 * amount, paybackNotification = new Notification(
         "Bank".localize("heading"),
-        "The amount of {0} has been deducted from your account.".localize().format(runtimeGlobals.UI.getLongNumberString(-amount - 25e3)),
+        "The amount of {0} has been deducted from your account.".localize().format(runtimeGlobals.UI.getLongNumberString(-repayment)),
         { previewImage: "./images/notificationIcons/icon_notification_new_money_penalty.png" }
       );
-      paybackNotification.adjustCash(-amount - 0.05 * amount, "Bailout payback".localize("heading"));
+      paybackNotification.adjustCash(-repayment, "Bailout payback".localize("heading"));
       paybackNotification.weeksUntilFired = releaseDelayWeeks + 5;
       paybackNotification.type = NotificationType.AutoPopup;
       company.notifications.push(paybackNotification);
@@ -19682,12 +19692,14 @@
   decisions9.patentTroll = {
     id: "patentTroll",
     isRandomEvent: true,
+    maxTriggers: 3,
     // Cần >= 2M cash, năm 10+, engine mới phát hành 1-20 tuần trước, cách lần troll trước >= 192 tuần
     trigger: /* @__PURE__ */ __name(function(company) {
       return 2e6 <= company.cash && company.isLaterOrEqualThan(10) && company.engines && 3 <= company.engines.length && company.engines.last().releaseWeek > company.currentWeek - 20 && company.engines.last().releaseWeek < company.currentWeek - 1 && (!company.flags.lastPatentTroll || !company.flags.lastPatentTroll.disabled && company.flags.lastPatentTroll.week + 192 < company.currentWeek);
     }, "trigger"),
     getNotification: /* @__PURE__ */ __name(function(company) {
-      company.flags.lastPatentTroll = { week: company.currentWeek, count: 0 };
+      const previousCount = company.flags.lastPatentTroll?.count ?? 0;
+      company.flags.lastPatentTroll = { week: company.currentWeek, count: previousCount };
       let engine = company.engines.last(), cost = company.cash / 8, minCost = 1e5 + 2e5 * company.getRandom();
       cost < minCost && (cost = minCost);
       cost = Math.floor(cost);
@@ -19735,9 +19747,11 @@
         fansGained && resultNotification.adjustFans(fansGained);
         company.notifications.push(resultNotification);
       }
-      company.flags.lastPatentTroll.count ? company.flags.lastPatentTroll.count++ : company.flags.lastPatentTroll.count = 1;
-      if (3 == company.flags.lastPatentTroll || trollDefeated)
-        company.flags.lastPatentTroll.disabled = true;
+      const encounter = company.flags.lastPatentTroll;
+      encounter.count = (encounter.count ?? 0) + 1;
+      if (encounter.count >= decisions9.patentTroll.maxTriggers || trollDefeated) {
+        encounter.disabled = true;
+      }
     }, "complete")
   };
   decisions9.buySharesOffer = {
@@ -19846,15 +19860,14 @@
     return count;
   }
   __name(countWorkstations, "countWorkstations");
-  function countLegacyWorkstations(company) {
-    if (!company || !company.workstations) return 0;
-    let count = 0;
-    for (let slot in company.workstations)
-      if (company.workstations.hasOwnProperty(slot) && WorkstationService.hasLegacyInstalledParts(company, parseInt(slot, 10)))
-        count++;
-    return count;
+  function getProjectWorkstationsWithLegacyDeficit(company) {
+    const game2 = company.currentGame;
+    if (game2?.state !== GameState.development || game2.flags?.devCompleted) return [];
+    return company.staff.filter(
+      (member) => WorkstationService.getStaffProjectHardwareStatus(company, member, game2).legacyScore > 0
+    );
   }
-  __name(countLegacyWorkstations, "countLegacyWorkstations");
+  __name(getProjectWorkstationsWithLegacyDeficit, "getProjectWorkstationsWithLegacyDeficit");
   function findWeakestWorkstationSlot(company) {
     let bestSlot = null, bestTier = 999;
     for (let slot in company.workstations)
@@ -19970,18 +19983,16 @@
     id: "workstationLegacyCrisis",
     maxTriggers: 1,
     trigger: /* @__PURE__ */ __name(function(company) {
-      const total = countWorkstations(company);
-      if (2 > total) return false;
-      const legacy = countLegacyWorkstations(company);
-      return legacy > 0 && legacy / total > 0.5;
+      const total = company.staff.length;
+      return total >= 2 && getProjectWorkstationsWithLegacyDeficit(company).length > total / 2;
     }, "trigger"),
     getNotification: /* @__PURE__ */ __name(function(company) {
-      const legacy = countLegacyWorkstations(company), total = countWorkstations(company);
+      const legacy = getProjectWorkstationsWithLegacyDeficit(company).length, total = company.staff.length;
       company.flags.workstationLegacyCrisisData = { legacyCount: legacy, totalCount: total };
       return new Notification({
         sourceId: "workstationLegacyCrisis",
         header: "Technical Alert".localize("heading"),
-        text: "Your technician reports that {0} out of {1} workstations are running on discontinued hardware. This is causing increased bug rates and slower development.{n}Upgrading all legacy workstations would resolve these issues. Should we proceed?".localize("workstation legacy crisis notification text").format(legacy, total),
+        text: "Your technician reports that {0} out of {1} staffed workstations are using discontinued parts that fall short of the current project's requirements. This is causing increased bug rates and slower development.{n}Should we apply any available quick upgrades to the affected workstations?".localize("workstation legacy crisis notification text").format(legacy, total),
         options: [
           "Upgrade all".localize("decision action button"),
           "Not now".localize("decision action button")
@@ -19989,24 +20000,23 @@
       });
     }, "getNotification"),
     complete: /* @__PURE__ */ __name(function(choice) {
-      const company = GameManager.company, data = company.flags.workstationLegacyCrisisData;
+      const company = GameManager.company;
       if (0 === choice) {
-        let totalCost = 0, upgradedSlots = [];
-        for (let slot in company.workstations)
-          if (company.workstations.hasOwnProperty(slot) && WorkstationService.hasLegacyInstalledParts(company, parseInt(slot, 10))) {
-            let quickResult = WorkstationService.canQuickUpgradeParts(company, parseInt(slot, 10));
-            if (quickResult.ok) {
-              WorkstationService.quickUpgradeParts(company, parseInt(slot, 10));
-              totalCost += quickResult.netCost;
-              upgradedSlots.push(parseInt(slot, 10));
-            }
+        let totalCost = 0;
+        let upgradedCount = 0;
+        for (const member of getProjectWorkstationsWithLegacyDeficit(company)) {
+          const upgrade = WorkstationService.quickUpgradeParts(company, member.slot);
+          if (upgrade.ok) {
+            totalCost += upgrade.netCost;
+            upgradedCount++;
           }
-        company.flags.legacyCrisisUpgraded = true;
+        }
+        company.flags.legacyCrisisUpgraded = upgradedCount > 0;
         company.activeNotifications.insertAt(
           0,
           new Notification({
             header: "Technical Alert".localize("heading"),
-            text: "{0} workstation(s) upgraded successfully for {1}. Bug rates should improve noticeably.".localize("workstation legacy crisis upgraded").format(upgradedSlots.length, runtimeGlobals.UI.getShortNumberString(totalCost))
+            text: upgradedCount > 0 ? "{0} workstation(s) upgraded successfully for {1}.".localize("workstation legacy crisis upgraded").format(upgradedCount, runtimeGlobals.UI.getShortNumberString(totalCost)) : "No quick upgrades available".localize("workstation quick upgrade")
           })
         );
       } else {
@@ -24397,21 +24407,19 @@
    * hơn mọi game cũ), isNewCombination + researchFactor (bộ topic + genre
    * + genre phụ chưa từng làm), isNewTopic, usesSameEngineAsSequel /
    * hasBetterEngineThanSequel, hasCustomName (tên khác lúc mở dialog),
-   * isExtensionPack. Xét trên cả gameLog lẫn trashedGames. */
+   * isExtensionPack. Xét game đã phát hành, đang chờ phát hành và đã hủy. */
   applyConceptFlags = /* @__PURE__ */ __name(function() {
-    let tmpA = GameManager.company, currentGame = tmpA.currentGame, sequelSource = null;
-    currentGame.sequelTo && (sequelSource = tmpA.getGameById(currentGame.sequelTo));
-    tmpA = tmpA.gameLog.concat(tmpA.trashedGames);
-    currentGame.engine && (currentGame.flags.isNewBetterEngine = !tmpA.some((pastGame) => {
+    const company = GameManager.company;
+    const currentGame = company.currentGame;
+    const sequelSource = currentGame.sequelTo && company.getGameById(currentGame.sequelTo);
+    const pastGames = company.gameLog.concat(company.scheduledReleases, company.trashedGames);
+    currentGame.engine && (currentGame.flags.isNewBetterEngine = !pastGames.some((pastGame) => {
       return pastGame.engine && pastGame.engine.techLevel >= currentGame.engine.techLevel;
     }));
-    tmpA.some((pastGame) => {
-      return pastGame.secondGenre === currentGame.secondGenre && pastGame.genre === currentGame.genre && pastGame.topic === currentGame.topic;
-    }) || (currentGame.researchFactor = runtimeGlobals.Research.FACTOR_FOR_NEW_COMBINATIONS, currentGame.flags.isNewCombination = true);
-    tmpA = !tmpA.some((pastGame) => {
-      return pastGame.topic.id === currentGame.topic.id;
-    });
-    currentGame.flags.isNewTopic = tmpA;
+    const isNewCombination = !pastGames.some((pastGame) => General.hasSameTopicAndGenre(currentGame, pastGame));
+    currentGame.flags.isNewCombination = isNewCombination;
+    if (isNewCombination) currentGame.researchFactor = runtimeGlobals.Research.FACTOR_FOR_NEW_COMBINATIONS;
+    currentGame.flags.isNewTopic = !pastGames.some((pastGame) => pastGame.topic?.id === currentGame.topic.id);
     sequelSource && (sequelSource.engine && currentGame.engine && sequelSource.engine.id === currentGame.engine.id ? currentGame.flags.usesSameEngineAsSequel = true : currentGame.engine && (!sequelSource.engine || currentGame.engine.techLevel > sequelSource.engine.techLevel) && (currentGame.flags.hasBetterEngineThanSequel = true));
     currentGame.flags.hasCustomName = currentGame.title != initialGameTitle;
     true === GameManager.flags.createPack && (currentGame.flags.isExtensionPack = true);
@@ -32494,7 +32502,7 @@
     let cost = [1, 2, 4, 6, 8, 10, 12, 14].indexOf(item.v);
     if (-1 == cost) throw "invalid v";
     cost = 1e3 * [5, 10, 30, 60, 100, 150, 300, 400][cost];
-    game2 && (cost = cost * General.getGameSizeDurationFactor(game2.gameSize) * General.getMultiPlatformCostFactor(game2) * General.getRaytracingCostFactor(game2, item.id, selectedFeatures3) * General.getDirectStorageBenefitFactor(game2, item.id, selectedFeatures3) * General.getPerformanceOptimizationFactor(game2, item.id) * General.getPerformanceMultiPlatformFactor(game2), cost = 1e3 * Math.floor(cost / 1e3));
+    game2 && (cost = cost * General.getGameSizeDurationFactor(game2.gameSize) * General.getMultiPlatformCostFactor(game2) * General.getRaytracingCostFactor(game2, item.id, selectedFeatures3) * General.getDirectStorageBenefitFactor(game2, item.id, selectedFeatures3) * General.getPerformanceOptimizationFactor(game2, item.id), cost = 1e3 * Math.floor(cost / 1e3));
     return cost;
   };
   Research.getResearchCost = function(item) {
@@ -32646,7 +32654,6 @@
     iconUri: "./images/projectIcons/superb/graphics-v7.png",
     description: "The ultimate in graphics technology. This will look better than reality. If anyone ever builds a holodeck then this is the graphics engine it would run on.".localize(),
     targetZone,
-    // Quirk/bug gốc tương tự V6: push Research.ThreeDGraphicsV7 (undefined)
     complete: /* @__PURE__ */ __name(function(company) {
       company.flags.graphicsV7 = true;
       company.researchCompleted.push(research2.ThreeDGraphicsV7);

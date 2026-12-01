@@ -278,6 +278,21 @@ describe('Stage 4: Modern Production Features', function() {
     expect(costWith).toBeLessThan(costWithout);
   });
 
+  it('tính giảm chi phí chuyển hệ máy một lần cho feature phổ thông', () => {
+    const { General, Research } = loadStage4Runtime();
+    const game = createMockGame({
+      gameSize: 'small',
+      platforms: [{ id: 'PC' }],
+      engine: { parts: [{ id: 'RenderDocFrameCapture', category: 'Performance Optimization' }] },
+      features: [],
+    });
+    const feature = { id: 'engine-test-feature', v: 14 };
+    expect(Research.getDevCost(feature, game)).toBe(400000);
+    game.platforms.push({ id: 'Switch' });
+    expect(General.getMultiPlatformCostFactor(game)).toBeCloseTo(1.475);
+    expect(Research.getDevCost(feature, game)).toBe(590000);
+  });
+
   it('QA & Playtesting giảm bug penalty factor', function() {
     var ctx = loadStage4Runtime();
     var gameWithout = createMockGame({});

@@ -267,9 +267,7 @@ Reviews.rateGame = function (company, game = company.currentGame) {
   // Lặp lại đúng combo genre+topic của game trước (không phải expansion) -> phạt nặng.
   (techPoints = company.gameLog.last()) &&
     !game.flags.isExtensionPack &&
-    techPoints.genre === game.genre &&
-    techPoints.secondGenre === game.secondGenre &&
-    techPoints.topic === game.topic &&
+    General.hasSameTopicAndGenre(game, techPoints) &&
     ((badPoints += 1),
     (techPoints = "Another {0}/{1} game?".localize().format(tmpV, game.topic.name)),
     negatives.push(techPoints),

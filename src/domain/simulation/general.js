@@ -502,6 +502,11 @@ General.getEffectiveWorkload = function (staffMember, game, workload = staffMemb
   const stageCount = General.getMainMissionCountForGame(game) / 3;
   return (workload * General.getOptimalTeamSize(game)) / stageCount;
 };
+General.hasSameTopicAndGenre = function (game, other) {
+  return other.topic?.id === game.topic?.id &&
+    other.genre?.id === game.genre?.id &&
+    other.secondGenre?.id === game.secondGenre?.id;
+};
 // (gốc: var a) Công thức điểm D/T cho 1 work item "focus": điểm nền theo
 // mission + điểm nền của game (techLevel/9), nhân hệ số D-hoặc-T của mission,
 // tỉ trọng slider, cộng bonus feature (theo hiệu suất focus), nhân hệ số nhân
@@ -980,13 +985,13 @@ General.getGameBasePoints = function (game) {
 };
 // Ước lượng số tuần còn lại để hoàn thành game đang dev (cho UI).
 General.getApproxWeeksToCompletion = function (game) {
-  const progress = GameManager.getCurrentGameProgress();
+  const remaining = 1 - GameManager.getCurrentGameProgress().clamp(0, 1);
   return (
     (runtimeGlobals.Missions.BASE_DURATION *
       General.getMainMissionCountForGame(game) *
       General.getGameSizeDurationFactor(game.gameSize) *
       General.getMultiPlatformDurationFactor(game) *
-      progress) /
+      remaining) /
     (1e3 * GameManager.SECONDS_PER_WEEK)
   );
 };

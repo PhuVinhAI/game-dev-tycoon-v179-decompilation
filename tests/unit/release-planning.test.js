@@ -263,6 +263,39 @@ describe('Kế hoạch phát hành', () => {
       .toBe(ReleasePlanning.calculateReleaseFactor(game, company, { platformWeights: [1, 0] }));
   });
 
+  it('kênh bán vật lý trên PC giảm cả độ phủ chính lẫn phần khách bổ sung vào cuối ván', () => {
+    const { ReleasePlanning, General } = loadReleasePlanningRuntime();
+    const early = fakeCompany(0);
+    const late = fakeCompany(General.getWeekFromDateString('30/1/1'));
+    const game = fakeGame(['PC']);
+    const plan = { storefronts: ['steam'], regions: ['worldwide'], releaseMode: 'now' };
+    const preview = (company, storefronts) =>
+      ReleasePlanning.calculateReleaseFactor(game, company, { plan: { ...plan, storefronts }, preview: true });
+    expect(preview(early, ['retail'])).toBe(1);
+    const retail = ReleasePlanning.getStorefrontsForPlatform(game.platforms[0], late.currentWeek)
+      .find((store) => store.id === 'retail');
+    expect(retail.reachWeight).toBeCloseTo(0.35);
+    expect(retail.additionalReach).toBeCloseTo(0.15 * 0.35);
+    expect(preview(late, ['steam', 'retail'])).toBeLessThan(preview(late, ['steam', 'gog']));
+  });
+
+  it('chỉ mở Grid trên console tự sản xuất của công ty đã nghiên cứu Grid', () => {
+    const { ReleasePlanning } = loadReleasePlanningRuntime({
+      GameManager: { company: { flags: { grid: false } } },
+    });
+    const game = fakeGame(['own-console']);
+    game.platforms[0].isCustom = true;
+    const locked = { ...fakeCompany(1100), flags: { grid: false } };
+    const unlocked = { ...locked, flags: { grid: true } };
+    const defaultPlan = ReleasePlanning.getDefaultReleasePlan(game, unlocked);
+    expect(defaultPlan.storefronts).toEqual(['grid']);
+    expect(ReleasePlanning.getDefaultReleasePlan(game, locked).storefronts).toEqual(['retail']);
+    expect(ReleasePlanning.validateReleasePlan(game, defaultPlan, unlocked)).toEqual([]);
+    expect(ReleasePlanning.validateReleasePlan(game, defaultPlan, locked)).not.toEqual([]);
+    expect(ReleasePlanning.validateReleasePlan(fakeGame(['PC']), defaultPlan, unlocked)).not.toEqual([]);
+    expect(ReleasePlanning.calculateReleaseFactor(game, unlocked, { plan: defaultPlan })).toBe(1.08);
+  });
+
   it('phát hành game đến hạn trong khi dự án mới và hợp đồng khác vẫn chạy', () => {
     const published = [];
     const settled = [];
@@ -406,7 +439,7 @@ describe('Kế hoạch phát hành', () => {
 });
 
 describe('Cảnh báo tiền mặt và ngân sách phòng lab', () => {
-  it.each([[2, 40000], [3, 40000], [4, 150000]])('cảnh báo ở văn phòng %s khi tiền mặt còn %s', (level, threshold) => {
+  it.each([[2, 40000], [3, 40000], [4, 150000]])('cảnh báo ở văn phòng %s khi còn %s rồi cảnh báo riêng khi âm', (level, threshold) => {
     const { GameManager } = loadGameManagerRuntime({
       ...gameManagerGlobals(),
       NotificationType: { AutoPopup: 'AutoPopup' },
@@ -420,6 +453,32 @@ describe('Cảnh báo tiền mặt và ngân sách phòng lab', () => {
     GameManager.checkGameOver();
     expect(company.notifications).toHaveLength(1);
     expect(company.notifications[0].text).toContain('cash reserves');
+    company.cash = -1;
+    GameManager.checkGameOver();
+    GameManager.checkGameOver();
+    expect(company.notifications).toHaveLength(2);
+    expect(company.notifications[1].text).toContain('in the red');
+  });
+
+  it('chỉ kết thúc giai đoạn sửa lỗi sau khi các điểm đang bay được áp dụng', () => {
+    const { GameManager } = loadGameManagerRuntime(gameManagerGlobals());
+    const feature = { id: 'BugFixing', progress: 1, lastUpdate: 10 };
+    GameManager.currentFeature = feature;
+    GameManager.company = {
+      currentGame: { flags: {} },
+      staff: [{ id: 0, currentFeature: feature, efficiency: 1, isWorking: () => true }],
+    };
+    GameManager.updateGameProgress = () => {};
+    let completed = 0;
+    GameManager.finishCurrentMission = () => { completed++; };
+    GameManager.gameTime = 20;
+    GameManager.spawnedPoints = 1;
+    GameManager.updateFeatures();
+    expect(completed).toBe(0);
+    GameManager.gameTime = 30;
+    GameManager.spawnedPoints = 0;
+    GameManager.updateFeatures();
+    expect(completed).toBe(1);
   });
 
   it('mỗi chuyên gia bổ sung giảm ngân sách lab tương ứng đến sàn 500.000', () => {

@@ -273,6 +273,7 @@ decisions.OldEngine = {
 decisions.patentTroll = {
   id: "patentTroll",
   isRandomEvent: true,
+  maxTriggers: 3,
   // Cần >= 2M cash, năm 10+, engine mới phát hành 1-20 tuần trước, cách lần troll trước >= 192 tuần
   trigger: function (company) {
     return (
@@ -288,7 +289,8 @@ decisions.patentTroll = {
     );
   },
   getNotification: function (company) {
-    company.flags.lastPatentTroll = { week: company.currentWeek, count: 0 };
+    const previousCount = company.flags.lastPatentTroll?.count ?? 0;
+    company.flags.lastPatentTroll = { week: company.currentWeek, count: previousCount };
     let engine = company.engines.last(),
       cost = company.cash / 8,
       minCost = 1e5 + 2e5 * company.getRandom();
@@ -368,13 +370,11 @@ decisions.patentTroll = {
       fansGained && resultNotification.adjustFans(fansGained);
       company.notifications.push(resultNotification);
     }
-    company.flags.lastPatentTroll.count
-      ? company.flags.lastPatentTroll.count++
-      : (company.flags.lastPatentTroll.count = 1);
-    // Quirk/bug gốc (giữ nguyên): so sánh `3 == lastPatentTroll` (object) luôn false —
-    // event chỉ tắt hẳn khi thắng nhờ rally fan (trollDefeated)
-    if (3 == company.flags.lastPatentTroll || trollDefeated)
-      company.flags.lastPatentTroll.disabled = true;
+    const encounter = company.flags.lastPatentTroll;
+    encounter.count = (encounter.count ?? 0) + 1;
+    if (encounter.count >= decisions.patentTroll.maxTriggers || trollDefeated) {
+      encounter.disabled = true;
+    }
   },
 };
 decisions.buySharesOffer = {

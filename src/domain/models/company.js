@@ -26,6 +26,7 @@ import { publishRuntime, runtimeGlobals } from "../../runtime/compatibility.js";
 let Company = function (companyName) {
   this.name = companyName;
   this.timePlayed = 0;
+  this.randomCalled = 0;
   this.currentGame = undefined;
   this.cash = 0;
   this.cashLog = [];
@@ -200,9 +201,6 @@ proto.canDevelopEngine = function () {
   return -1 != this.researchCompleted.indexOf(runtimeGlobals.Research.CustomEngine);
 };
 // RNG có thể tua lại được: đếm số lần gọi để Company.load replay đúng vị trí.
-// Lưu ý: company mới không khởi tạo randomCalled (undefined) → thành NaN
-// sau lần gọi đầu; JSON lưu NaN thành null nên phiên chơi ĐẦU TIÊN không được
-// tua lại chính xác khi load.
 proto.getRandom = function () {
   this.randomCalled += 1;
   return this._mersenneTwister.random();
@@ -458,7 +456,9 @@ Company.load = function (data) {
   company.conferenceHype = data.conferenceHype ? data.conferenceHype : 0;
   company.seed = data.seed;
   company.seed || (company.seed = Math.floor(65535 * Math.random()));
-  company.randomCalled = data.randomCalled;
+  company.randomCalled = Number.isSafeInteger(data.randomCalled) && data.randomCalled >= 0
+    ? data.randomCalled
+    : 0;
   // Tua lại RNG về đúng vị trí đã lưu: tạo MersenneTwister từ seed rồi gọi random() đủ randomCalled lần.
   company._mersenneTwister = new MersenneTwister(company.seed);
   for (let i = 0; i < company.randomCalled; i++) company._mersenneTwister.random();

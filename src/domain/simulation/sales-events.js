@@ -399,13 +399,10 @@ const blogs = [
 blogs.forEach((source) => {
   source.type = "blog";
 });
-// Quirk gốc: concat() không gán kết quả — TV show/blog thực tế KHÔNG bao giờ
-// được thêm vào danh sách nguồn. Giữ nguyên hành vi.
+// Tạp chí có từ đầu, truyền hình từ năm 10 và blog từ năm 16.
 getSources = function (company) {
-  const date = company.getCurrentDate();
-  10 <= date.year && magazines.concat(tvShows);
-  16 <= date.year && magazines.concat(blogs);
-  return magazines;
+  const { year } = company.getCurrentDate();
+  return magazines.concat(year >= 10 ? tvShows : [], year >= 16 ? blogs : []);
 };
 events.getPossibleSources = getSources;
 

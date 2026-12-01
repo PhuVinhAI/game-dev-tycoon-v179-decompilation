@@ -772,31 +772,20 @@ UI._saveSelectedGameFeatureSettings = function (predicate) {
    * hơn mọi game cũ), isNewCombination + researchFactor (bộ topic + genre
    * + genre phụ chưa từng làm), isNewTopic, usesSameEngineAsSequel /
    * hasBetterEngineThanSequel, hasCustomName (tên khác lúc mở dialog),
-   * isExtensionPack. Xét trên cả gameLog lẫn trashedGames. */
+   * isExtensionPack. Xét game đã phát hành, đang chờ phát hành và đã hủy. */
   (applyConceptFlags = function () {
-    // tmpA: (1) company → (2) toàn bộ game cũ (gameLog + trashedGames) → (3) cờ isNewTopic.
-    let tmpA = GameManager.company,
-      currentGame = tmpA.currentGame,
-      sequelSource = null;
-    currentGame.sequelTo && (sequelSource = tmpA.getGameById(currentGame.sequelTo));
-    tmpA = tmpA.gameLog.concat(tmpA.trashedGames);
+    const company = GameManager.company;
+    const currentGame = company.currentGame;
+    const sequelSource = currentGame.sequelTo && company.getGameById(currentGame.sequelTo);
+    const pastGames = company.gameLog.concat(company.scheduledReleases, company.trashedGames);
     currentGame.engine &&
-      (currentGame.flags.isNewBetterEngine = !tmpA.some((pastGame) => {
+      (currentGame.flags.isNewBetterEngine = !pastGames.some((pastGame) => {
         return pastGame.engine && pastGame.engine.techLevel >= currentGame.engine.techLevel;
       }));
-    tmpA.some((pastGame) => {
-      return (
-        pastGame.secondGenre === currentGame.secondGenre &&
-        pastGame.genre === currentGame.genre &&
-        pastGame.topic === currentGame.topic
-      );
-    }) ||
-      ((currentGame.researchFactor = runtimeGlobals.Research.FACTOR_FOR_NEW_COMBINATIONS),
-      (currentGame.flags.isNewCombination = true));
-    tmpA = !tmpA.some((pastGame) => {
-      return pastGame.topic.id === currentGame.topic.id;
-    });
-    currentGame.flags.isNewTopic = tmpA;
+    const isNewCombination = !pastGames.some((pastGame) => General.hasSameTopicAndGenre(currentGame, pastGame));
+    currentGame.flags.isNewCombination = isNewCombination;
+    if (isNewCombination) currentGame.researchFactor = runtimeGlobals.Research.FACTOR_FOR_NEW_COMBINATIONS;
+    currentGame.flags.isNewTopic = !pastGames.some((pastGame) => pastGame.topic?.id === currentGame.topic.id);
     sequelSource &&
       (sequelSource.engine && currentGame.engine && sequelSource.engine.id === currentGame.engine.id
         ? (currentGame.flags.usesSameEngineAsSequel = true)

@@ -2,6 +2,34 @@
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Project Hardware Requirement và buff Workstation', () => {
+  it('chỉ sinh điểm hợp đồng khi nhân viên đang gõ hoặc ghi chép', () => {
+    const ctx = loadCharacterRuntime();
+    ctx.Missions.BASE_ENGINE_DURATION = 1000;
+    ctx.Missions.BASE_POINTS = 20;
+    ctx.GameManager.company = { getRandom: () => 0 };
+    const contract = { requiredD: 100, spawnedD: 0, remainingD: 100, requiredT: 0, spawnedT: 0 };
+    ctx.GameManager.currentContract = contract;
+    const staff = Object.create(ctx.Character.prototype);
+    Object.assign(staff, {
+      working: true,
+      designFactor: 1,
+      efficiency: 1,
+      researchFactor: 0,
+      contractProgress: { d: 0, t: 0, r: 0 },
+      getCurrentQualityFactor: () => 1,
+      getWorkstationContractStatus: () => ({ modifiers: ctx.WorkstationService.DEFAULT_PROJECT_MODIFIERS }),
+      spawnPoints() {},
+    });
+    for (const animation of ['sitBack', 'thinking']) {
+      staff.currentAnimation = animation;
+      staff._doContractWork(1000);
+    }
+    expect(contract.remainingD).toBe(100);
+    staff.currentAnimation = 'typing';
+    staff._doContractWork(1000);
+    expect(contract.remainingD).toBeLessThan(100);
+  });
+
   it('tính requirement từ game size và selected features theo tier rõ ràng', () => {
     const ctx = loadWorkstationServiceRuntime();
 

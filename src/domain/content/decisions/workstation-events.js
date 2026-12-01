@@ -10,6 +10,7 @@
 import { DecisionNotifications } from "./core.js";
 import { WorkstationService } from "../../workstation/workstation-service.js";
 import { Notification } from "../../models/notification.js";
+import { GameState } from "../../models/game-state.js";
 import { GameManager } from "../../../core/game-manager.js";
 import { runtimeGlobals } from "../../../runtime/compatibility.js";
 
@@ -22,16 +23,12 @@ function countWorkstations(company) {
   return count;
 }
 
-function countLegacyWorkstations(company) {
-  if (!company || !company.workstations) return 0;
-  let count = 0;
-  for (let slot in company.workstations)
-    if (
-      company.workstations.hasOwnProperty(slot) &&
-      WorkstationService.hasLegacyInstalledParts(company, parseInt(slot, 10))
-    )
-      count++;
-  return count;
+function getProjectWorkstationsWithLegacyDeficit(company) {
+  const game = company.currentGame;
+  if (game?.state !== GameState.development || game.flags?.devCompleted) return [];
+  return company.staff.filter((member) =>
+    WorkstationService.getStaffProjectHardwareStatus(company, member, game).legacyScore > 0
+  );
 }
 
 function findWeakestWorkstationSlot(company) {
@@ -173,19 +170,17 @@ decisions.workstationLegacyCrisis = {
   id: "workstationLegacyCrisis",
   maxTriggers: 1,
   trigger: function (company) {
-    const total = countWorkstations(company);
-    if (2 > total) return false;
-    const legacy = countLegacyWorkstations(company);
-    return legacy > 0 && legacy / total > 0.5;
+    const total = company.staff.length;
+    return total >= 2 && getProjectWorkstationsWithLegacyDeficit(company).length > total / 2;
   },
   getNotification: function (company) {
-    const legacy = countLegacyWorkstations(company),
-      total = countWorkstations(company);
+    const legacy = getProjectWorkstationsWithLegacyDeficit(company).length,
+      total = company.staff.length;
     company.flags.workstationLegacyCrisisData = { legacyCount: legacy, totalCount: total };
     return new Notification({
       sourceId: "workstationLegacyCrisis",
       header: "Technical Alert".localize("heading"),
-      text: "Your technician reports that {0} out of {1} workstations are running on discontinued hardware. This is causing increased bug rates and slower development.{n}Upgrading all legacy workstations would resolve these issues. Should we proceed?"
+      text: "Your technician reports that {0} out of {1} staffed workstations are using discontinued parts that fall short of the current project's requirements. This is causing increased bug rates and slower development.{n}Should we apply any available quick upgrades to the affected workstations?"
         .localize("workstation legacy crisis notification text")
         .format(legacy, total),
       options: [
@@ -195,31 +190,27 @@ decisions.workstationLegacyCrisis = {
     });
   },
   complete: function (choice) {
-    const company = GameManager.company,
-      data = company.flags.workstationLegacyCrisisData;
+    const company = GameManager.company;
     if (0 === choice) {
-      let totalCost = 0,
-        upgradedSlots = [];
-      for (let slot in company.workstations)
-        if (
-          company.workstations.hasOwnProperty(slot) &&
-          WorkstationService.hasLegacyInstalledParts(company, parseInt(slot, 10))
-        ) {
-          let quickResult = WorkstationService.canQuickUpgradeParts(company, parseInt(slot, 10));
-          if (quickResult.ok) {
-            WorkstationService.quickUpgradeParts(company, parseInt(slot, 10));
-            totalCost += quickResult.netCost;
-            upgradedSlots.push(parseInt(slot, 10));
-          }
+      let totalCost = 0;
+      let upgradedCount = 0;
+      for (const member of getProjectWorkstationsWithLegacyDeficit(company)) {
+        const upgrade = WorkstationService.quickUpgradeParts(company, member.slot);
+        if (upgrade.ok) {
+          totalCost += upgrade.netCost;
+          upgradedCount++;
         }
-      company.flags.legacyCrisisUpgraded = true;
+      }
+      company.flags.legacyCrisisUpgraded = upgradedCount > 0;
       company.activeNotifications.insertAt(
         0,
         new Notification({
           header: "Technical Alert".localize("heading"),
-          text: "{0} workstation(s) upgraded successfully for {1}. Bug rates should improve noticeably."
-            .localize("workstation legacy crisis upgraded")
-            .format(upgradedSlots.length, runtimeGlobals.UI.getShortNumberString(totalCost)),
+          text: upgradedCount > 0
+            ? "{0} workstation(s) upgraded successfully for {1}."
+              .localize("workstation legacy crisis upgraded")
+              .format(upgradedCount, runtimeGlobals.UI.getShortNumberString(totalCost))
+            : "No quick upgrades available".localize("workstation quick upgrade"),
         })
       );
     } else {

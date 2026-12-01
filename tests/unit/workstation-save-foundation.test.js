@@ -46,6 +46,26 @@ describe('Nền save Workstation', () => {
     expect(saved.staff.map((staff) => staff.slot)).toEqual([0, 1]);
   });
 
+  it('tua lại đúng chuỗi ngẫu nhiên sau lần lưu đầu và khôi phục được bản lưu có bộ đếm null', () => {
+    const ctx = loadWorkstationRuntime();
+    const company = new ctx.Company('Studio');
+    company.seed = 42;
+    const saved = createCompanySaveFixture();
+    saved.seed = company.seed;
+    company._mersenneTwister = ctx.Company.load(saved)._mersenneTwister;
+    company.getRandom();
+    company.getRandom();
+
+    const snapshot = JSON.parse(JSON.stringify(company.save()));
+    expect(snapshot.randomCalled).toBe(2);
+    expect(ctx.Company.load(snapshot).getRandom()).toBe(company.getRandom());
+    snapshot.randomCalled = null;
+    const legacy = ctx.Company.load(snapshot);
+    expect(legacy.randomCalled).toBe(0);
+    legacy.getRandom();
+    expect(legacy.save().randomCalled).toBe(1);
+  });
+
   it('lưu hàng đợi phát hành riêng với dự án đang phát triển', () => {
     const ctx = loadWorkstationRuntime();
     const save = createCompanySaveFixture();

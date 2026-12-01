@@ -7,6 +7,7 @@ describe('DecisionNotifications sự kiện máy trạm', () => {
       [
         'src/domain/workstation/workstation-service.js',
         'src/domain/models/notification.js',
+        'src/domain/models/game-state.js',
         'src/domain/simulation/general.js',
         'src/domain/content/decisions/core.js',
         'src/domain/content/decisions/workstation-events.js',
@@ -75,14 +76,18 @@ describe('DecisionNotifications sự kiện máy trạm', () => {
     expect(company.cash).toBe(cashBefore);
   });
 
-  it('workstationLegacyCrisis: trigger cần >50% workstation dùng part legacy', () => {
+  it('workstationLegacyCrisis: chỉ báo khi hơn nửa số máy có người dùng thực sự bị phạt', () => {
     const ctx = loadDecisionRuntime();
     const healthyCompany = createCompanyWithActiveParts(ctx, 3);
     expect(ctx.DecisionNotifications.workstationLegacyCrisis.trigger(healthyCompany)).toBe(false);
 
     const legacyCompany = createLegacyCompany(ctx, 3);
-    const result = ctx.DecisionNotifications.workstationLegacyCrisis.trigger(legacyCompany);
-    expect(result).toBe(true);
+    const event = ctx.DecisionNotifications.workstationLegacyCrisis;
+    expect(event.trigger(legacyCompany)).toBe(true);
+    legacyCompany.currentGame.gameSize = 'small';
+    expect(event.trigger(legacyCompany)).toBe(false);
+    legacyCompany.currentGame = null;
+    expect(event.trigger(legacyCompany)).toBe(false);
   });
 
   it('workstationLegacyCrisis: tạo notification với 2 lựa chọn', () => {
@@ -329,6 +334,7 @@ function createLegacyCompany(ctx, workstationCount) {
   const currentWeek = weekFromDate(12, 1, 1);
   const company = createCompanyAtWeek(currentWeek, workstationCount);
   company.currentLevel = 3;
+  company.currentGame = { state: ctx.GameState.development, gameSize: 'large' };
   for (let i = 0; i < workstationCount; i++) {
     company.workstations[i] = {
       slot: i,

@@ -551,14 +551,13 @@ proto._doEngineWork = function (elapsed) {
 };
 // Tick làm contract generic: sinh điểm D/T theo yêu cầu còn thiếu (+40% nếu chỉ
 // còn 1 loại), kèm điểm R phụ. Áp dụng workstation buffs (speedFactor, outputFactor,
-// researchFactor) giống các hoạt động khác. BUG GỐC GIỮ NGUYÊN: điều kiện
-// `this.isWorking` KHÔNG có () — tham chiếu hàm luôn truthy.
+// researchFactor) giống các hoạt động khác.
 // QUIRK: elapsed tái sử dụng làm điểm cơ sở; company tái sử dụng làm lượng R;
 // tmpD = cờ cần-D -> mốc tiến độ cũ/diff của D, T rồi R; tmpK = cờ cần-T -> lượng điểm T.
 proto._doContractWork = function (elapsed) {
   let tmpD, tmpK, designGain;
 
-  if ("thinking" != this.currentAnimation && this.isWorking) {
+  if (this.isWorking()) {
     let contract = GameManager.currentContract,
       company = GameManager.company;
     if (contract && company) {

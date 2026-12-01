@@ -147,8 +147,7 @@ research.ThreeDGraphicsV6Project = {
   targetZone: targetZone,
   complete: function (company) {
     company.flags.graphicsV6 = true;
-    // Quirk/bug gốc (giữ nguyên): Research.ThreeDGraphicsV6 không tồn tại (tên đúng là
-    // ThreeDGraphicsV6Project) nên push undefined vào researchCompleted
+    // Dự án phòng lab mở khóa hạng mục đồ họa V6 trong danh mục nghiên cứu.
     company.researchCompleted.push(research.ThreeDGraphicsV6);
     company.notifications.push(
       new Notification({
@@ -173,7 +172,6 @@ research.ThreeDGraphicsV7PRoject = {
   description:
     "The ultimate in graphics technology. This will look better than reality. If anyone ever builds a holodeck then this is the graphics engine it would run on.".localize(),
   targetZone: targetZone,
-  // Quirk/bug gốc tương tự V6: push Research.ThreeDGraphicsV7 (undefined)
   complete: function (company) {
     company.flags.graphicsV7 = true;
     company.researchCompleted.push(research.ThreeDGraphicsV7);
