@@ -95,12 +95,6 @@ function copyMobileRuntimeFiles() {
 }
 
 function patchMobileRuntime() {
-  const codePath = join(mobileRoot, 'compressed', 'codeNw.js');
-  let code = readFileSync(codePath, 'utf8');
-  code = code.replace(/IS_STEAM:\s*!0/g, 'IS_STEAM: !1');
-  code = code.replace(/SHOW_FPS:\s*!1/g, 'SHOW_FPS: !1');
-  writeFileSync(codePath, code, 'utf8');
-
   const htmlPath = join(mobileRoot, 'defaultBrowser.html');
   let html = readFileSync(htmlPath, 'utf8');
   html = html.replace(

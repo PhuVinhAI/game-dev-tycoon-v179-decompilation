@@ -10,13 +10,14 @@
 //   mặc định: chỉ báo tên 1-2 ký tự (nghi là biến minify bị vỡ scope)
 //   --all   : báo mọi tên không khai báo (ồn hơn — gồm cả global game chưa liệt kê)
 import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const parts = JSON.parse(readFileSync(join(root, 'build', 'parts.json'), 'utf8'));
+const sourceOrder = new Map(parts.map((part, index) => [resolve(root, part), index]));
 const showAll = process.argv.includes('--all');
 
 // Global của trình duyệt/NW.js + global do chính game bundle định nghĩa (file khác định nghĩa là hợp lệ)
@@ -36,9 +37,21 @@ for (const rel of parts) {
   try { src = readFileSync(file, 'utf8'); } catch { continue; }
   let ast;
   try {
-    ast = acorn.parse(src, { ecmaVersion: 2020, allowReturnOutsideFunction: true });
-  } catch {
+    ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' });
+  } catch (error) {
+    console.error(`${rel}: ${error.message}`);
+    totalIssues++;
     continue;
+  }
+  for (const statement of ast.body) {
+    if (statement.type !== 'ImportDeclaration') continue;
+    const dependency = statement.source.value;
+    if (!dependency.startsWith('.')) continue;
+    const order = sourceOrder.get(resolve(dirname(file), dependency));
+    if (order === undefined || order >= sourceOrder.get(file)) {
+      console.error(`${rel}: import ${dependency} phải đứng trước module hiện tại trong build/parts.json.`);
+      totalIssues++;
+    }
   }
 
   // Gom binding theo scope-node (Program / Function), kèm chain cha để tra cứu
@@ -93,6 +106,9 @@ for (const rel of parts) {
         node.declarations.forEach(d => declarePattern(target, d.id));
         break;
       }
+      case 'ImportDeclaration':
+        for (const specifier of node.specifiers) addBinding(ast, specifier.local.name);
+        break;
     }
     for (const key of Object.keys(node)) {
       if (key === 'type' || key === 'start' || key === 'end' || key === 'loc') continue;

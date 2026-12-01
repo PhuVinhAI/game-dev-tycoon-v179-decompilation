@@ -5,13 +5,16 @@
  * - ghg7/IS_STEAM: cờ phân phối cũ, bản local luôn tắt
  * - *_DURATION_FACTOR / *_POINTS_FACTOR: hệ số thời gian & điểm theo cỡ game
  */
-var GameFlags = {
-  ghg6: !0,
-  TUTORIAL_DISABLED: !1,
-  CONFERENCE_DISABLED: !1,
-  GAME_OVER_DISABLED: !1,
-  BUBBLE_SOUND_AT_SPAWN_TIME: !0,
-  BUBBLE_SOUND_AT_END_OF_ANIMATION: !0,
+
+import { publishRuntime } from "../runtime/compatibility.js";
+
+let GameFlags = {
+  ghg6: true,
+  TUTORIAL_DISABLED: false,
+  CONFERENCE_DISABLED: false,
+  GAME_OVER_DISABLED: false,
+  BUBBLE_SOUND_AT_SPAWN_TIME: true,
+  BUBBLE_SOUND_AT_END_OF_ANIMATION: true,
   SMALL_GAME_DURATION_FACTOR: 1,
   MEDIUM_GAME_DURATION_FACTOR: 2,
   LARGE_GAME_DURATION_FACTOR: 3,
@@ -23,21 +26,32 @@ var GameFlags = {
   LARGE_GAME_POINTS_FACTOR: 1.4,
   AAA_GAME_POINTS_FACTOR: 1.8,
   CONSOLE_SALES_LENGTH: 144,
-  TEXT_CACHING: !1,
+  TEXT_CACHING: false,
   MAIN_MISSIONS_PER_GAME: 9,
-  RANDOMIZE_TOPICS: !0,
-  SHOW_FPS: !0,
-  GROUP_POINTS: !0,
-  SKIP_FRAME: !1,
-  ESC_MENU: !1,
-  RCLICK_MENU: !1,
-  ARM_VERSION: !1,
-  LIMIT_SPAWN_SOUNDS: !1,
-  LIMIT_SOUND_INSTANCE: !1,
-  IS_LOW_RES: !1,
-  ghg7: !1,
-  SLOWDOWN_BASEIMAGE: !1,
-  IS_STEAM: !1,
-  G782: !1,
+  RANDOMIZE_TOPICS: true,
+  SHOW_FPS: true,
+  GROUP_POINTS: true,
+  SKIP_FRAME: false,
+  ESC_MENU: false,
+  RCLICK_MENU: false,
+  ARM_VERSION: false,
+  LIMIT_SPAWN_SOUNDS: false,
+  LIMIT_SOUND_INSTANCE: false,
+  IS_LOW_RES: false,
+  ghg7: false,
+  SLOWDOWN_BASEIMAGE: false,
+  IS_STEAM: false,
+  G782: false,
 };
 GameFlags = Object.freeze(GameFlags);
+
+publishRuntime({
+  get GameFlags() {
+    return GameFlags;
+  },
+  set GameFlags(value) {
+    GameFlags = value;
+  },
+});
+
+export { GameFlags };

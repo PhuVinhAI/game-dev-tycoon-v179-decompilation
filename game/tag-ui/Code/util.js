@@ -3,12 +3,12 @@ function tmCommas(value) {
 }
 
 function tmPrettyCash(value) {
-  var isNegative = value < 0;
+  const isNegative = value < 0;
   return (isNegative ? "-" : "") + "$" + tmCommas(Math.abs(value));
 }
 
 function tmPrettyCashHtml(value, invertColors) {
-  var isNegative = value < 0;
+  let isNegative = value < 0;
   if (invertColors) {
     isNegative = !isNegative;
   }
@@ -26,26 +26,38 @@ function tmPrettyDeltaHtml(value, invertColors) {
   if (value == 0) {
     return "<span>0</span>";
   }
-  var isNegative = value < 0;
+  let isNegative = value < 0;
   if (invertColors) {
     isNegative = !isNegative;
   }
-  return (isNegative ? '<span class="red">' : '<span class="green">') + tmPrettyDelta(value) + "</span>";
+  return (
+    (isNegative ? '<span class="red">' : '<span class="green">') + tmPrettyDelta(value) + "</span>"
+  );
 }
 
 function htmlSmallDec(value, decimals) {
-  var text = Math.roundToDecimals(value, decimals).toString();
-  var dotIndex = text.indexOf(".");
+  const text = Math.roundToDecimals(value, decimals).toString();
+  const dotIndex = text.indexOf(".");
   if (dotIndex != -1) {
     return (
-      '<span class="tm-dec-big">' + text.substr(0, dotIndex + 1) +
-      '</span><span class="tm-dec-small">' + text.substr(dotIndex + 1) + "</span>"
+      '<span class="tm-dec-big">' +
+      text.substr(0, dotIndex + 1) +
+      '</span><span class="tm-dec-small">' +
+      text.substr(dotIndex + 1) +
+      "</span>"
     );
   }
   return text;
 }
 
-function applyReviewCircle(container, score, skipAnimation, gradientColors, maxScore, updateOnProgress) {
+function applyReviewCircle(
+  container,
+  score,
+  skipAnimation,
+  gradientColors,
+  maxScore,
+  updateOnProgress
+) {
   if (skipAnimation == null) {
     skipAnimation = false;
   }
@@ -56,13 +68,13 @@ function applyReviewCircle(container, score, skipAnimation, gradientColors, maxS
     maxScore = 10;
   }
 
-  var decimals = 2;
+  let decimals = 2;
   if (maxScore == 100) {
     decimals = 0;
   }
 
-  var displayText = null;
-  var useFancyCircle = false;
+  let displayText = null;
+  let useFancyCircle = false;
   if (score == null) {
     skipAnimation = true;
     score = 0;
@@ -75,8 +87,8 @@ function applyReviewCircle(container, score, skipAnimation, gradientColors, maxS
     useFancyCircle = true;
   }
 
-  var outerSize = container.find(".tagReviewCircleOuter").width();
-  var scoreElement = container.find(".tagReviewRatingNum");
+  const outerSize = container.find(".tagReviewCircleOuter").width();
+  const scoreElement = container.find(".tagReviewRatingNum");
 
   function showFancyCircle() {
     if (!useFancyCircle) {
@@ -91,12 +103,12 @@ function applyReviewCircle(container, score, skipAnimation, gradientColors, maxS
       thickness: outerSize * 0.12,
       startAngle: Math.PI / 2,
       emptyFill: "rgba(0,0,0,0)",
-      fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 }
+      fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 },
     });
     if (skipAnimation) {
       container.find(".tm-review-fancy").css("-webkit-transition", "none");
     }
-    setTimeout(function() {
+    setTimeout(function () {
       container.find(".tm-review-fancy").css("-webkit-transform", "scale(1.02)");
     }, 0);
   }
@@ -106,22 +118,26 @@ function applyReviewCircle(container, score, skipAnimation, gradientColors, maxS
     scoreElement.html(displayText != null ? displayText : htmlSmallDec(score, decimals));
   }
 
-  var progressWidget = container.find(".tagReviewRating").circleProgress({
-    value: score / maxScore,
-    animation: true,
-    size: outerSize * 0.8,
-    thickness: outerSize * 0.12,
-    startAngle: Math.PI / 2,
-    animation: skipAnimation ? null : { duration: 800 },
-    emptyFill: "rgba(0,0,0,0)",
-    fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 }
-  }).on("circle-animation-progress", function(event, animation, progress) {
-    if (!updateOnProgress) {
-      scoreElement.html(htmlSmallDec(progress * maxScore, decimals));
-    }
-  }).on("circle-animation-end", function() {
-    showFancyCircle();
-  });
+  const progressWidget = container
+    .find(".tagReviewRating")
+    .circleProgress({
+      value: score / maxScore,
+      animation: true,
+      size: outerSize * 0.8,
+      thickness: outerSize * 0.12,
+      startAngle: Math.PI / 2,
+      animation: skipAnimation ? null : { duration: 800 },
+      emptyFill: "rgba(0,0,0,0)",
+      fill: { gradient: gradientColors, gradientAngle: Math.PI / 4 },
+    })
+    .on("circle-animation-progress", function (event, animation, progress) {
+      if (!updateOnProgress) {
+        scoreElement.html(htmlSmallDec(progress * maxScore, decimals));
+      }
+    })
+    .on("circle-animation-end", function () {
+      showFancyCircle();
+    });
 
   if (skipAnimation) {
     showFancyCircle();
@@ -131,10 +147,15 @@ function applyReviewCircle(container, score, skipAnimation, gradientColors, maxS
 }
 
 function generateReviewCircle(container, size, score, skipAnimation, gradientColors, maxScore) {
-  container.empty().append(
-    '<div class="tagReviewCircleOuter" style="width:' + size + "px;height:" + size +
-    'px;"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div>'
-  );
+  container
+    .empty()
+    .append(
+      '<div class="tagReviewCircleOuter" style="width:' +
+        size +
+        "px;height:" +
+        size +
+        'px;"> <div class="tagReviewRatingTrack"> <div class="tagReviewRatingNum">0</div><div class="tagReviewRating"></div> </div> </div>'
+    );
   return applyReviewCircle(container, score, skipAnimation, gradientColors, maxScore);
 }
 
@@ -142,19 +163,19 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-tagMod.dateToInt = function(date) {
+tagMod.dateToInt = function (date) {
   return 12 * (date.year - 1) * 4 + 4 * (date.month - 1) + date.week - 1;
 };
 
-tagMod.intToDate = function(dateIndex) {
+tagMod.intToDate = function (dateIndex) {
   return {
     year: Math.floor(dateIndex / 48) + 1,
-    month: Math.floor(dateIndex % 48 / 4) + 1,
-    week: dateIndex % 4 + 1
+    month: Math.floor((dateIndex % 48) / 4) + 1,
+    week: (dateIndex % 4) + 1,
   };
 };
 
-tagMod.dateToString = function(date, granularity) {
+tagMod.dateToString = function (date, granularity) {
   if (typeof date == "number") {
     date = tagMod.intToDate(date);
   }
@@ -172,23 +193,23 @@ tagMod.dateToString = function(date, granularity) {
   }
 };
 
-tagMod.toPercent = function(value) {
+tagMod.toPercent = function (value) {
   return Math.round(100 * value) + "%";
 };
 
 // Bọc hàm gốc: chạy beforeCallback, gọi hàm cũ, rồi afterCallback.
-tagMod.patch = function(target, methodName, beforeCallback, afterCallback) {
+tagMod.patch = function (target, methodName, beforeCallback, afterCallback) {
   if (afterCallback == null) {
     afterCallback = beforeCallback;
     beforeCallback = null;
   }
 
-  var originalMethod = target[methodName];
-  target[methodName] = function() {
+  const originalMethod = target[methodName];
+  target[methodName] = function () {
     if (beforeCallback != null) {
       beforeCallback.apply(target, arguments);
     }
-    var result = originalMethod.apply(target, arguments);
+    const result = originalMethod.apply(target, arguments);
     if (afterCallback != null) {
       afterCallback.apply(target, arguments);
     }
@@ -196,36 +217,43 @@ tagMod.patch = function(target, methodName, beforeCallback, afterCallback) {
   };
 };
 
-tagMod.convertSelectItemContent = function(contentElement) {
-  var labelText = contentElement.text().trim();
-  var creditsLabel = "cr.".localize("cr. short for credits");
-  var researchLabel = "RP".localize("RP short for research points");
-  var thousandLabel = "{0}K".localize().format("");
-  var millionLabel = "{0}M".localize().format("");
-  var costPattern = new RegExp(
-    "^([^\\(]+)\\((([0-9]+) ?" + escapeRegExp(researchLabel) + ",? ?)? ?(([0-9]+(" +
-    escapeRegExp(thousandLabel) + "|" + escapeRegExp(millionLabel) + ")?) ?(" +
-    escapeRegExp(creditsLabel) + ")?)?\\)$",
+tagMod.convertSelectItemContent = function (contentElement) {
+  let labelText = contentElement.text().trim();
+  const creditsLabel = "cr.".localize("cr. short for credits");
+  const researchLabel = "RP".localize("RP short for research points");
+  const thousandLabel = "{0}K".localize().format("");
+  const millionLabel = "{0}M".localize().format("");
+  const costPattern = new RegExp(
+    "^([^\\(]+)\\((([0-9]+) ?" +
+      escapeRegExp(researchLabel) +
+      ",? ?)? ?(([0-9]+(" +
+      escapeRegExp(thousandLabel) +
+      "|" +
+      escapeRegExp(millionLabel) +
+      ")?) ?(" +
+      escapeRegExp(creditsLabel) +
+      ")?)?\\)$",
     "i"
   );
 
-  var reqIndex = labelText.indexOf("Req.");
-  var designReq = null;
-  var techReq = null;
+  const reqIndex = labelText.indexOf("Req.");
+  let designReq = null;
+  let techReq = null;
 
   if (reqIndex != -1) {
-    var reqStart = reqIndex - 1;
-    var reqEnd = labelText.charAt(reqIndex - 1) == "[" ? labelText.indexOf("]") : labelText.indexOf(")");
-    var reqText = labelText.substr(reqStart, reqEnd - reqStart + 1);
+    const reqStart = reqIndex - 1;
+    const reqEnd =
+      labelText.charAt(reqIndex - 1) == "[" ? labelText.indexOf("]") : labelText.indexOf(")");
+    const reqText = labelText.substr(reqStart, reqEnd - reqStart + 1);
     labelText = labelText.substr(0, reqStart - 1) + labelText.substr(reqEnd + 1);
 
-    var reqPattern = /(([DT]).?)?([0-9]+)(.?([DT]))?/gi;
-    var match = null;
+    const reqPattern = /(([DT]).?)?([0-9]+)(.?([DT]))?/gi;
+    let match = null;
     while ((match = reqPattern.exec(reqText)) != null) {
-      var prefix = match[2];
-      var value = parseInt(match[3], 10);
-      var suffix = match[5];
-      var statType = prefix || suffix;
+      let prefix = match[2];
+      let value = parseInt(match[3], 10);
+      let suffix = match[5];
+      let statType = prefix || suffix;
       if (statType != null) {
         if (statType.toUpperCase() == "D") {
           designReq = value;
@@ -236,31 +264,32 @@ tagMod.convertSelectItemContent = function(contentElement) {
     }
   }
 
-  var costMatch = costPattern.exec(labelText);
+  const costMatch = costPattern.exec(labelText);
   if (costMatch == null) {
     return;
   }
 
-  var featureName = costMatch[1];
+  let featureName = costMatch[1];
   if (featureName != null) {
     featureName = featureName.trim();
   }
 
-  var researchCost = costMatch[3];
-  var cashCost = costMatch[5];
-  var iconClass = tagMod.getIconClassFromCategory(featureName);
+  const researchCost = costMatch[3];
+  const cashCost = costMatch[5];
+  const iconClass = tagMod.getIconClassFromCategory(featureName);
 
   if (iconClass != null) {
     contentElement.closest(".selectableGameFeatureItem").addClass(iconClass + " tm-icon-bordered");
   }
 
   contentElement.html(
-    '<div class="tm-select-content"><div class="tm-select-content-label">' + featureName +
-    '</div><div class="tm-select-content-req"></div><div class="tm-select-content-cost"></div></div>'
+    '<div class="tm-select-content"><div class="tm-select-content-label">' +
+      featureName +
+      '</div><div class="tm-select-content-req"></div><div class="tm-select-content-cost"></div></div>'
   );
 
-  var reqElement = contentElement.find(".tm-select-content-req");
-  var costElement = contentElement.find(".tm-select-content-cost");
+  const reqElement = contentElement.find(".tm-select-content-req");
+  const costElement = contentElement.find(".tm-select-content-cost");
 
   if (researchCost != null) {
     costElement.append('<div class="tm-rp">' + researchCost + "</div>");
@@ -270,10 +299,14 @@ tagMod.convertSelectItemContent = function(contentElement) {
   }
 
   if (designReq != null && techReq != null) {
-    reqElement.append("[Req. {0} / {1}]".localize().format(
-      '<span class="tm-d">' + designReq + "</span>",
-      '<span class="tm-t">' + techReq + "</span>"
-    ));
+    reqElement.append(
+      "[Req. {0} / {1}]"
+        .localize()
+        .format(
+          '<span class="tm-d">' + designReq + "</span>",
+          '<span class="tm-t">' + techReq + "</span>"
+        )
+    );
   } else if (designReq != null) {
     reqElement.append("[Req. {0}]".localize().format('<span class="tm-d">' + designReq + "</span>"));
   } else if (techReq != null) {
@@ -283,10 +316,10 @@ tagMod.convertSelectItemContent = function(contentElement) {
   }
 };
 
-tagMod.convertSelectItem = function(itemElement) {
+tagMod.convertSelectItem = function (itemElement) {
   itemElement.find(".selectionPip").remove();
-  itemElement.find("div").each(function() {
-    var row = $(this);
+  itemElement.find("div").each(function () {
+    const row = $(this);
     if (row.text().indexOf("Effect: ".localize()) == 0) {
       row.remove();
     }
@@ -294,17 +327,17 @@ tagMod.convertSelectItem = function(itemElement) {
   tagMod.convertSelectItemContent(itemElement.find(".featureContent"));
 };
 
-tagMod.convertSelectList = function(listElement, options) {
+tagMod.convertSelectList = function (listElement, options) {
   if (options == null) {
     options = {};
   }
 
-  listElement.find(".selectableGameFeatureItem").each(function() {
+  listElement.find(".selectableGameFeatureItem").each(function () {
     tagMod.convertSelectItem($(this));
   });
 
-  listElement.find(".featureSelectionCategoryHeading").each(function() {
-    var heading = $(this);
+  listElement.find(".featureSelectionCategoryHeading").each(function () {
+    const heading = $(this);
     heading.addClass(tagMod.getIconClassFromCategory(heading.text().trim()));
   });
 
@@ -312,27 +345,32 @@ tagMod.convertSelectList = function(listElement, options) {
     return;
   }
 
-  var tabsRoot = $(
+  const tabsRoot = $(
     '<div class="tm-tabs"><ul class="tm-tabs-titles"></ul><div class="tm-tabs-content"></div></div>'
   );
-  var tabTitles = tabsRoot.find(".tm-tabs-titles");
-  var tabPanels = tabsRoot.find(".tm-tabs-content");
-  var activePanel = null;
+  const tabTitles = tabsRoot.find(".tm-tabs-titles");
+  const tabPanels = tabsRoot.find(".tm-tabs-content");
+  let activePanel = null;
 
-  listElement.find(".featureSelectionCategoryHeading, .selectableGameFeatureItem").each(function() {
-    var element = $(this);
+  listElement.find(".featureSelectionCategoryHeading, .selectableGameFeatureItem").each(function () {
+    const element = $(this);
     if (element.hasClass("featureSelectionCategoryHeading")) {
-      var categoryLabel = element.text().trim();
+      const categoryLabel = element.text().trim();
 
       function addTabPanel(label) {
-        var panelId = "tm-tab-" + GameManager.getGUID();
+        const panelId = "tm-tab-" + GameManager.getGUID();
         tabTitles.append('<li><a href="#' + panelId + '">' + label + "</a></li>");
-        tabPanels.append('<div id="' + panelId + '" data-label="' + label + '" class="tm-tabs-content-item"></div>');
+        tabPanels.append(
+          '<div id="' + panelId + '" data-label="' + label + '" class="tm-tabs-content-item"></div>'
+        );
         activePanel = tabPanels.find("#" + panelId);
       }
 
       if (options.tabMerge != null && options.tabMerge[categoryLabel] != null) {
-        if (tabPanels.find(".tm-tabs-content-item[data-label='" + options.tabMerge[categoryLabel] + "']").length == 0) {
+        if (
+          tabPanels.find(".tm-tabs-content-item[data-label='" + options.tabMerge[categoryLabel] + "']")
+            .length == 0
+        ) {
           addTabPanel(options.tabMerge[categoryLabel]);
         }
         activePanel.append(element);
@@ -349,7 +387,7 @@ tagMod.convertSelectList = function(listElement, options) {
   tabsRoot.tabs();
 };
 
-tagMod.getHint = function(value) {
+tagMod.getHint = function (value) {
   if (value >= 1) {
     return "+++";
   }
@@ -359,21 +397,21 @@ tagMod.getHint = function(value) {
   return "+";
 };
 
-tagMod.getFriendlyStat = function(value) {
+tagMod.getFriendlyStat = function (value) {
   return Math.floor(500 * value).toString();
 };
 
-tagMod.getFriendlyEfficiency = function(value) {
+tagMod.getFriendlyEfficiency = function (value) {
   return Math.floor(100 * value).toString();
 };
 
-tagMod.setupListDisplay = function(listContainer, detailContainer, items, renderDetail, filterItem) {
+tagMod.setupListDisplay = function (listContainer, detailContainer, items, renderDetail, filterItem) {
   listContainer.empty();
 
-  var isFirstItem = true;
-  for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
-    var item = items[itemIndex];
-    var listButton = null;
+  let isFirstItem = true;
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+    let item = items[itemIndex];
+    let listButton = null;
     if (filterItem != null) {
       listButton = filterItem(item, itemIndex);
       if (listButton === false) {
@@ -383,15 +421,17 @@ tagMod.setupListDisplay = function(listContainer, detailContainer, items, render
 
     if (listButton === null || listButton === true) {
       listButton = $(
-        '<div class="btn-tm-action btn-tm-action-light btn-tm-list-select' + (isFirstItem ? " selected" : "") + '">' +
-        item.name +
-        "</div>"
+        '<div class="btn-tm-action btn-tm-action-light btn-tm-list-select' +
+          (isFirstItem ? " selected" : "") +
+          '">' +
+          item.name +
+          "</div>"
       );
     }
 
-    (function(selectedItem) {
-      listButton.click(function(event) {
-        var button = $(event.currentTarget);
+    (function (selectedItem) {
+      listButton.click(function (event) {
+        const button = $(event.currentTarget);
         listContainer.find(".btn-tm-list-select").removeClass("selected");
         button.addClass("selected");
         showSelectedItem(selectedItem);
@@ -411,11 +451,13 @@ tagMod.setupListDisplay = function(listContainer, detailContainer, items, render
   }
 };
 
-tagMod.setupSingleContainerListDisplay = function(container, items, renderDetail, filterItem) {
-  container.empty().append(
-    '<div class="tm-list-select"><div class="tm-list-select-left"></div>' +
-    '<div class="tm-list-select-right"><div class="tm-list-select-list"></div></div></div>'
-  );
+tagMod.setupSingleContainerListDisplay = function (container, items, renderDetail, filterItem) {
+  container
+    .empty()
+    .append(
+      '<div class="tm-list-select"><div class="tm-list-select-left"></div>' +
+        '<div class="tm-list-select-right"><div class="tm-list-select-list"></div></div></div>'
+    );
   tagMod.setupListDisplay(
     container.find(".tm-list-select-list"),
     container.find(".tm-list-select-left"),
@@ -425,26 +467,26 @@ tagMod.setupSingleContainerListDisplay = function(container, items, renderDetail
   );
 };
 
-tagMod.getGameTopicGenreString = function(game) {
+tagMod.getGameTopicGenreString = function (game) {
   if (game.secondGenre) {
     return game.topic.name + "/" + game.genre.name + "-" + game.secondGenre.name;
   }
   return game.topic.name + "/" + game.genre.name;
 };
 
-tagMod.getAverageGameScore = function(game) {
-  return game.reviews.average(function(review) {
+tagMod.getAverageGameScore = function (game) {
+  return game.reviews.average(function (review) {
     return review.score;
   });
 };
 
-tagMod.moveModal = function(element, offsetX, offsetY) {
-  var modal = element.closest(".simplemodal-container");
+tagMod.moveModal = function (element, offsetX, offsetY) {
+  const modal = element.closest(".simplemodal-container");
   modal.css("left", parseFloat(modal.css("left")) + offsetX + "px");
   modal.css("top", parseFloat(modal.css("top")) + offsetY + "px");
 };
 
-tagMod.getConsoleGenerationString = function(consolePlatform) {
+tagMod.getConsoleGenerationString = function (consolePlatform) {
   switch (consolePlatform.version) {
     case 1:
       return "1st Generation".localize();
@@ -457,23 +499,25 @@ tagMod.getConsoleGenerationString = function(consolePlatform) {
   }
 };
 
-tagMod.getConsoleCost = function(consolePlatform) {
-  var modData = TechTycoon.getDataStore("TAGMod").data;
+tagMod.getConsoleCost = function (consolePlatform) {
+  const modData = TechTycoon.getDataStore("TAGMod").data;
 
   function easeInOutCubic(t, start, change, duration) {
-    var scaled = t / duration;
-    var squared = scaled * scaled;
-    var cubed = squared * scaled;
-    return start + change * (-0.5 * cubed * scaled + 3 * squared * squared + -3.5 * cubed + 2 * squared);
+    const scaled = t / duration;
+    const squared = scaled * scaled;
+    const cubed = squared * scaled;
+    return (
+      start + change * (-0.5 * cubed * scaled + 3 * squared * squared + -3.5 * cubed + 2 * squared)
+    );
   }
 
-  var minQuality = 1;
-  var maxQuality = 20;
-  var qualityFactor = consolePlatform.qF;
-  var qualityRatio = minQuality + (maxQuality - minQuality) * easeInOutCubic(qualityFactor, 0, 1, 1);
+  const minQuality = 1;
+  const maxQuality = 20;
+  const qualityFactor = consolePlatform.qF;
+  let qualityRatio = minQuality + (maxQuality - minQuality) * easeInOutCubic(qualityFactor, 0, 1, 1);
   qualityRatio = Math.floor(qualityRatio);
 
-  var baseCost = 1e7 + qualityRatio * 1e6;
+  let baseCost = 1e7 + qualityRatio * 1e6;
   if (modData.consoles != null && modData.consoles[consolePlatform.id] != null) {
     baseCost += modData.consoles[consolePlatform.id].featureCost;
   }
@@ -481,14 +525,16 @@ tagMod.getConsoleCost = function(consolePlatform) {
   return baseCost;
 };
 
-tagMod.staffAvailableToWork = function(staffMember) {
-  return staffMember.state != CharacterState.Researching
-    && staffMember.state != CharacterState.Training
-    && staffMember.state != CharacterState.Vacation;
+tagMod.staffAvailableToWork = function (staffMember) {
+  return (
+    staffMember.state != CharacterState.Researching &&
+    staffMember.state != CharacterState.Training &&
+    staffMember.state != CharacterState.Vacation
+  );
 };
 
-tagMod.getIconClassFromCategory = function(categoryName) {
-  var iconName = null;
+tagMod.getIconClassFromCategory = function (categoryName) {
+  let iconName = null;
   switch (categoryName) {
     case "Engine".localize():
       iconName = "engine";

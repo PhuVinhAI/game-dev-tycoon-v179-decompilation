@@ -1,15 +1,25 @@
-$(function() {
-  var settingsConfig = [
+$(function () {
+  const settingsConfig = [
     { name: "dark-mode", label: "Dark Mode".localize(), defaultValue: false, group: "display" },
     { name: "insta-reviews", label: "Insta Reviews".localize(), defaultValue: false, group: "instant" },
-    { name: "insta-convention", label: "Insta Convention".localize(), defaultValue: false, group: "instant" },
-    { name: "insta-typewriter", label: "Insta Typewriter".localize(), defaultValue: false, group: "instant" }
+    {
+      name: "insta-convention",
+      label: "Insta Convention".localize(),
+      defaultValue: false,
+      group: "instant",
+    },
+    {
+      name: "insta-typewriter",
+      label: "Insta Typewriter".localize(),
+      defaultValue: false,
+      group: "instant",
+    },
   ];
-  var storedSettings = TechTycoon.getDataStore("TAGMod").settings;
-  var settingsPanel = $('<div class="tm-settings-tab"></div>');
+  const storedSettings = TechTycoon.getDataStore("TAGMod").settings;
+  const settingsPanel = $('<div class="tm-settings-tab"></div>');
 
-  for (var settingIndex = 0; settingIndex < settingsConfig.length; settingIndex++) {
-    var setting = settingsConfig[settingIndex];
+  for (let settingIndex = 0; settingIndex < settingsConfig.length; settingIndex++) {
+    let setting = settingsConfig[settingIndex];
     appendSettingsHeading(settingsPanel, settingIndex);
     appendSettingsSelect(settingsPanel, setting, storedSettings);
   }
@@ -27,20 +37,24 @@ function appendSettingsHeading(settingsPanel, settingIndex) {
 
 function appendSettingsSelect(settingsPanel, setting, storedSettings) {
   settingsPanel.append("<h3>{0}</h3>".format(setting.label));
-  var selectHtml = (
-    '<select class="tm-settings-' + setting.name + '">' +
+  const selectHtml = (
+    '<select class="tm-settings-' +
+    setting.name +
+    '">' +
     '<option value="on">{0}</option>' +
     '<option value="off">{1}</option>' +
     "</select>"
   ).format("On".localize(), "Off".localize());
   settingsPanel.append(selectHtml);
 
-  var select = settingsPanel.find(".tm-settings-" + setting.name);
-  var currentValue = (null != storedSettings[setting.name] ? storedSettings[setting.name] : setting.defaultValue)
+  const select = settingsPanel.find(".tm-settings-" + setting.name);
+  const currentValue = (
+    null != storedSettings[setting.name] ? storedSettings[setting.name] : setting.defaultValue
+  )
     ? "on"
     : "off";
 
-  select.val(currentValue).change(function() {
+  select.val(currentValue).change(function () {
     storedSettings[setting.name] = $(this).val() == "on";
     DataStore.saveSettings();
 

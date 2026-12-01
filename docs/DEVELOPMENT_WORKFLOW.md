@@ -42,7 +42,7 @@ npm run apk:debug
 
 | Lệnh | Dùng khi |
 |---|---|
-| `npm run build` | Ghép bundle core và sinh bản dịch. |
+| `npm run build` | Biên dịch module core và sinh bản dịch. |
 | `npm run verify` | Chạy Vitest, build, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
 | `npm run dev:game:no-build` | Mở payload Windows đã build. |
 | `npm run dev:game:wait` | Mở bản Windows và giữ terminal tới khi game đóng. |
@@ -83,8 +83,8 @@ Tùy chọn `--quick-test` mở phiên debug tại `http://127.0.0.1:4180/` theo
 
 ## Quy Tắc Source
 
-- Build hiện tại vẫn là legacy global bundle theo `build/parts.json`.
-- `build/parts.json` là nguồn duy nhất cho thứ tự load.
+- Core trong `src/` dùng ESM và được esbuild đóng gói thành script đồng bộ. `build/parts.json` ghi thứ tự khởi tạo. Dùng import tĩnh đến module đứng trước và tra phụ thuộc vòng lúc sử dụng qua `src/runtime/compatibility.js`.
+- Build thường và production cùng biên dịch theo mục tiêu `chrome58`. Khi đổi cú pháp, kiểm tra cả build thường lẫn production. Khi thêm API trình duyệt, kiểm tra riêng trên WebView và NW.js hoặc dùng adapter hiện có.
 - `game/i18n/languages.js` là output runtime. Source bản dịch nằm trong `game/i18n/languages/*.js`.
 - Không đổi tên global/API public nếu chưa kiểm tra mod/save game.
 - Key save game, key localization, DataStore key và string gameplay phải giữ ổn định.

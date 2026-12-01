@@ -15,7 +15,7 @@ describe('TAG Mod UI templates', () => {
     for (const fileName of readdirSync(tagModCodeDir).filter((name) => name.endsWith('.js'))) {
       const filePath = join(tagModCodeDir, fileName);
       const source = readFileSync(filePath, 'utf8');
-      const ast = acorn.parse(source, { ecmaVersion: 5, locations: true });
+      const ast = acorn.parse(source, { ecmaVersion: 'latest', locations: true });
       const parents = new Map();
 
       walk.fullAncestor(ast, (node, ancestors) => {

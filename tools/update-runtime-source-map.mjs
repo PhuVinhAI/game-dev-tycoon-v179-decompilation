@@ -99,8 +99,8 @@ function generateDocument() {
     '',
     '## Quy Tắc Nhanh',
     '',
-    '- `build/parts.json` là nguồn sự thật cho thứ tự ghép `src/` thành `game/compressed/codeNw.js`; không thêm comment vào JSON này vì build dùng `JSON.parse`.',
-    '- Runtime game là legacy global script ES5-style/ES5-ish, không phải ESM/ES6 module.',
+    '- `build/parts.json` quy định trình tự khởi tạo các module ESM trong `src/`. esbuild sinh script đồng bộ `game/compressed/codeNw.js` cho HTML.',
+    '- Import tĩnh đi đến module đã khởi tạo. Cầu nối `src/runtime/compatibility.js` công bố API cho TAG, mod và các tham chiếu được tra sau khi khởi tạo.',
     '- Khi thêm, xoá hoặc đổi vị trí file runtime, cập nhật `build/parts.json`, chạy `npm run docs:runtime-map`, rồi kiểm tra build/test phù hợp.',
     '- Bảng dưới chỉ là bản đồ định hướng. Trước khi sửa một vùng, vẫn phải đọc file source liên quan và các dependency được liệt kê.',
     '- Không sửa trực tiếp file sinh ra như `game/compressed/codeNw.js`; sửa source trong `src/` rồi build lại.',
@@ -145,8 +145,8 @@ function parseRuntimeFile(relativePath, order) {
   const source = fs.readFileSync(absolutePath, 'utf8');
   const comments = [];
   const ast = parse(source, {
-    ecmaVersion: 2020,
-    sourceType: 'script',
+    ecmaVersion: 'latest',
+    sourceType: 'module',
     allowHashBang: true,
     locations: true,
     onComment: comments
@@ -181,6 +181,10 @@ function collectTopLevelGlobals(ast) {
   const globals = [];
 
   for (const statement of ast.body) {
+    if (statement.type === 'ExportNamedDeclaration' && statement.declaration) {
+      globals.push(...collectTopLevelGlobals({ body: [statement.declaration] }));
+      continue;
+    }
     if (statement.type === 'FunctionDeclaration' && statement.id) {
       globals.push(labelGlobal(statement.id.name, 'function', statement.loc.start.line));
       continue;
@@ -189,7 +193,7 @@ function collectTopLevelGlobals(ast) {
     if (statement.type === 'VariableDeclaration') {
       for (const declaration of statement.declarations) {
         for (const name of namesFromPattern(declaration.id)) {
-          globals.push(labelGlobal(name, 'var', declaration.loc.start.line));
+          globals.push(labelGlobal(name, statement.kind, declaration.loc.start.line));
         }
       }
       continue;
@@ -338,6 +342,12 @@ function collectGlobalReferences(ast, declaredGlobalNames, globalNames) {
   const references = new Set();
 
   walk.ancestor(ast, {
+    MemberExpression(node) {
+      if (node.object.type === 'Identifier' && node.object.name === 'runtimeGlobals') {
+        const name = propertyName(node.property, node.computed);
+        if (globalNames.has(name)) references.add(name);
+      }
+    },
     Identifier(node, ancestors) {
       const parent = ancestors[ancestors.length - 2];
       if (!parent || !globalNames.has(node.name) || declaredGlobalNames.has(node.name)) {
@@ -349,6 +359,14 @@ function collectGlobalReferences(ast, declaredGlobalNames, globalNames) {
       references.add(node.name);
     }
   });
+
+  for (const statement of ast.body) {
+    if (statement.type === 'ImportDeclaration') {
+      for (const specifier of statement.specifiers) {
+        if (specifier.type === 'ImportSpecifier') references.add(specifier.imported.name);
+      }
+    }
+  }
 
   for (const vendorName of VENDOR_GLOBALS) {
     references.delete(vendorName);

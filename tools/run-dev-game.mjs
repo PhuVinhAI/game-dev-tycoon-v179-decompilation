@@ -25,7 +25,7 @@ const chromiumDebugArgs = devtoolsEnabled
       ...(shouldOpenDevtools ? ['--auto-open-devtools-for-tabs'] : []),
     ]
   : [];
-const nwArgs = [...chromiumDebugArgs, '.'];
+const nwArgs = [...chromiumDebugArgs, `--nwapp=${gameRoot}`];
 
 function getArgValue(name, fallback) {
   const inlinePrefix = `${name}=`;
@@ -55,7 +55,7 @@ async function resolveNwLaunchCommand() {
   const sdkExe = await getSdkExecutable(manifest);
   const localExe = join(gameRoot, getExecutableName(manifest));
   if (existsSync(localExe)) {
-    console.log('[dev:game] bỏ qua game/nw.exe (bản ship/cũ); dev dùng NW SDK 0.112 có DevTools.');
+    console.log(`[dev:game] bỏ qua game/nw.exe; bản dev dùng NW.js SDK ${manifest.nwVersion} có DevTools.`);
   }
   return { command: sdkExe, args: nwArgs, cwd: gameRoot, label: `${sdkExe} (sdk)` };
 }

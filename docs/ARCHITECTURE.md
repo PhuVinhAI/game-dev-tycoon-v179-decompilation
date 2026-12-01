@@ -4,7 +4,7 @@
 
 | Thành phần | Công nghệ |
 |---|---|
-| Shell desktop | NW.js SDK 0.112 local runtime |
+| Shell desktop | NW.js SDK 0.121.0 |
 | Shell Android | Capacitor WebView |
 | HTML vào game | `game/defaultBrowser.html` |
 | Logic game | `game/compressed/codeNw.js`, build từ `src/` |
@@ -30,7 +30,7 @@ tag-ui/Main.js
 
 Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được nạp trước khi mở menu chính. Khóa lưu `TAGMod` tiếp tục được dùng cho thiết lập và thống kê ở bản lưu cũ.
 
-`codeNw.js` là legacy global script được ghép theo thứ tự trong `build/parts.json`.
+Core được viết bằng JavaScript hiện đại và ESM. esbuild đóng gói thành `codeNw.js` để HTML nạp đồng bộ. `src/runtime/compatibility.js` công bố các API core mà TAG và mod đọc từ window, đồng thời cho phép tra các phụ thuộc khởi tạo sau tại thời điểm sử dụng.
 
 `i18n/languages.js` là bundle runtime sinh ra từ các source tách theo ngôn ngữ trong `game/i18n/languages/`, rồi build lại bằng `npm run build:i18n` hoặc bất kỳ lệnh `npm run build` bình thường.
 
@@ -48,9 +48,10 @@ Giao diện TAG của Bellwood Studios nằm trong `game/tag-ui/` và được n
 | `src/presentation/visuals/` | Class visual Canvas/EaselJS, overlay và dữ liệu sprite sheet. |
 | `src/persistence/` | Save data, converter, migrator và serializer. |
 | `src/platform/` | Tích hợp runtime và guard Android/WebView. |
+| `src/runtime/` | Cầu nối giữa export ESM và API classic script mà TAG và mod sử dụng. |
 | `src/framework/` | Mã hỗ trợ dùng chung. |
 
-`build/parts.json` là nguồn sự thật duy nhất cho thứ tự load runtime. Di chuyển file trên disk không đổi thứ tự load nếu manifest này không đổi.
+`build/parts.json` quy định thứ tự khởi tạo runtime. Import tĩnh đi từ module đang nạp đến module đã khởi tạo ở trước trong danh sách. Core tra phụ thuộc vòng qua cầu nối ở thời điểm dùng để giữ trình tự startup cũ.
 
 ## Hợp Đồng Phát Triển
 

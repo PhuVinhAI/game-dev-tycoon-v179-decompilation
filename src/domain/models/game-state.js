@@ -5,4 +5,17 @@
  * Giá trị số được lưu trong save game — KHÔNG đổi.
  */
 "use strict";
-var GameState = { notStarted: 0, concept: 1, development: 2, publishing: 3, released: 4 };
+import { publishRuntime } from "../../runtime/compatibility.js";
+
+let GameState = { notStarted: 0, concept: 1, development: 2, publishing: 3, released: 4 };
+
+publishRuntime({
+  get GameState() {
+    return GameState;
+  },
+  set GameState(value) {
+    GameState = value;
+  },
+});
+
+export { GameState };

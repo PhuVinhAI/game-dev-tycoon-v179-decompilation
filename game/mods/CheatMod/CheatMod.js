@@ -1,10 +1,9 @@
 (function () {
-	var ready = function () {
-		console.log("CheatMod is ready for action");
-	};
+  const ready = function () {
+    console.log("CheatMod is ready for action");
+  };
 
-	var error = function () {
-	};
+  const error = function () {};
 
-	TechTycoon.loadJs(['source/source.js'], ready, error);
+  TechTycoon.loadJs(["source/source.js"], ready, error);
 })();

@@ -24,7 +24,7 @@ npm run dev:game
 
 ## Debug Keyboard
 
-File `src/boot/game-flags.js` có `ghg6: !0` — phím tắt khi **không** mở dialog:
+File `src/boot/game-flags.js` có `ghg6: true` để bật phím tắt khi không mở hộp thoại.
 
 | Phím | Tác dụng |
 |------|----------|
@@ -82,4 +82,4 @@ Sửa trực tiếp [`game/mods/techtycoon-quickTest/main.js`](../game/mods/tech
 
 ## Tắt Debug Trước Khi Chơi Thật
 
-Trên web, mở lại bằng `npm run web`. Trên Windows, tắt **Dev Mod (Core)** trong **Mods** rồi khởi động lại game. Nếu đã bật thêm phím debug, đặt lại `ghg6: !1` trong `src/boot/game-flags.js` và build lại.
+Trên web, mở lại bằng `npm run web`. Trên Windows, tắt **Dev Mod (Core)** trong **Mods** rồi khởi động lại game. Nếu đã bật thêm phím debug, đặt lại `ghg6: false` trong `src/boot/game-flags.js` và build lại.

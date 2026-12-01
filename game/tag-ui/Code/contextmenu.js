@@ -1,8 +1,8 @@
-$(function() {
-  var baseShowContextMenu = UI.showContextMenu.bind(UI);
+$(function () {
+  const baseShowContextMenu = UI.showContextMenu.bind(UI);
 
-  UI.showContextMenu = function(menuItems, event) {
-    for (var itemIndex = 0; itemIndex < menuItems.length; itemIndex++) {
+  UI.showContextMenu = function (menuItems, event) {
+    for (let itemIndex = 0; itemIndex < menuItems.length; itemIndex++) {
       if (
         menuItems[itemIndex].icon == "./images/context menu icons/icon_game_report.svg" ||
         menuItems[itemIndex].icon == "./images/context menu icons/icon_staff.svg"
@@ -14,9 +14,9 @@ $(function() {
 
     baseShowContextMenu(menuItems, event);
 
-    var character = UI.getCharUnderCursor();
-    var isStaffMenu = false;
-    var isFirstUnknownItem = true;
+    const character = UI.getCharUnderCursor();
+    let isStaffMenu = false;
+    let isFirstUnknownItem = true;
 
     if (character) {
       if (GameManager.company.currentLevel > 1) {
@@ -34,18 +34,18 @@ $(function() {
       .removeClass("contextMenuItem contextMenuButton showState")
       .addClass("btn-tm-icon" + (isStaffMenu ? " btn-tm-icon-only" : ""));
 
-    $("#contextMenu .btn-tm-icon").each(function(buttonIndex) {
+    $("#contextMenu .btn-tm-icon").each(function (buttonIndex) {
       if (buttonIndex >= menuItems.length) {
         return;
       }
 
-      var button = $(this);
-      var menuItem = menuItems[buttonIndex];
-      var iconPath = menuItem.icon || menuItem.label;
-      var label = menuItem.label;
-      var iconName = "";
-      var buttonClass = "";
-      var isUnknown = false;
+      const button = $(this);
+      const menuItem = menuItems[buttonIndex];
+      const iconPath = menuItem.icon || menuItem.label;
+      let label = menuItem.label;
+      let iconName = "";
+      let buttonClass = "";
+      let isUnknown = false;
 
       switch (iconPath) {
         case "./images/context menu icons/icon_new_game.svg":
@@ -157,7 +157,9 @@ $(function() {
       }
 
       if (!isUnknown) {
-        button.find(".iconContainer").html('<img src="' + MOD_DIR + "Img/SVG/tag-" + iconName + '.svg" />');
+        button
+          .find(".iconContainer")
+          .html('<img src="' + MOD_DIR + "Img/SVG/tag-" + iconName + '.svg" />');
       }
 
       button.find(".label").text(label);
@@ -175,8 +177,8 @@ $(function() {
     });
   };
 
-  var baseCloseContextMenu = UI.closeContextMenu.bind(UI);
-  UI.closeContextMenu = function(menuElement, keepOpen) {
+  const baseCloseContextMenu = UI.closeContextMenu.bind(UI);
+  UI.closeContextMenu = function (menuElement, keepOpen) {
     baseCloseContextMenu();
     if (!menuElement) {
       menuElement = $("#contextMenu");

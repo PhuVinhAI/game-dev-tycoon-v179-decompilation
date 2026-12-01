@@ -16,13 +16,13 @@ npm install
 npm run web
 ```
 
-**Bản Windows** chạy trực tiếp bằng NW.js SDK. Lệnh tự chuẩn bị SDK và mở DevTools. Thêm `-- --no-devtools` để mở game bình thường.
+**Bản Windows** chạy trực tiếp bằng NW.js SDK 0.121.0. Lệnh tự chuẩn bị SDK và mở DevTools. Thêm `-- --no-devtools` để mở game bình thường.
 
 ```powershell
 npm run dev:game
 ```
 
-**Bản Android** cần môi trường JDK và Android SDK. APK debug được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
+**Bản Android** cần JDK 21 và Android SDK. APK debug được tạo tại `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ```powershell
 npm run apk:debug

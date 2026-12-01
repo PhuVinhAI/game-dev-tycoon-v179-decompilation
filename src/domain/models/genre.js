@@ -4,10 +4,31 @@
  * và nằm trong dữ liệu save (property `name` là format save — không đổi).
  */
 "use strict";
-var Genre = function(name) { this.name = name };
-(function() {
+import { publishRuntime } from "../../runtime/compatibility.js";
+
+let Genre = function (name) {
+  this.name = name;
+};
+(function () {
   // Khôi phục instance từ dữ liệu save
-  Genre.load = function(data) { return new Genre(data.name) };
+  Genre.load = function (data) {
+    return new Genre(data.name);
+  };
   // Xuất instance ra object thuần để serialize
-  Genre.prototype.save = function() { var data = {};
-    data.name = this.name; return data } })();
+  Genre.prototype.save = function () {
+    const data = {};
+    data.name = this.name;
+    return data;
+  };
+})();
+
+publishRuntime({
+  get Genre() {
+    return Genre;
+  },
+  set Genre(value) {
+    Genre = value;
+  },
+});
+
+export { Genre };

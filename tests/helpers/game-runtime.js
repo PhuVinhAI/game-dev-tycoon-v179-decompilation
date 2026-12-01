@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { parse } from 'acorn';
+import { publishRuntime } from '../../src/runtime/compatibility.js';
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -105,9 +107,31 @@ export function createGameSandbox(extraGlobals = {}) {
 export function loadRefactorRuntime(paths, extraGlobals = {}) {
   const sandbox = createGameSandbox(extraGlobals);
   for (const relPath of paths) {
-    vm.runInContext(readFileSync(join(repoRoot, relPath), 'utf8'), sandbox, { filename: relPath });
+    runRuntimeFile(sandbox, relPath);
   }
   return sandbox;
+}
+
+export function runRuntimeFile(sandbox, relPath) {
+  let source = readFileSync(join(repoRoot, relPath), 'utf8');
+  if (relPath.startsWith('src/')) {
+    const { body } = parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
+    const moduleStatements = body.filter((node) =>
+      node.type === 'ImportDeclaration' || node.type === 'ExportNamedDeclaration');
+    if (moduleStatements.length) {
+      // Unit test thay các dependency bằng giá trị đã nạp trong sandbox.
+      sandbox.runtimeGlobals ??= vm.runInContext('globalThis', sandbox);
+      sandbox.publishRuntime ??= (bindings) => publishRuntime(bindings, sandbox);
+      for (const statement of moduleStatements.reverse()) {
+        const replacement = statement.declaration
+          ? source.slice(statement.declaration.start, statement.declaration.end)
+          : source.slice(statement.start, statement.end).replace(/[^\n]+/g, '');
+        source = source.slice(0, statement.start) + replacement + source.slice(statement.end);
+      }
+      source = '(() => {\n"use strict";\n' + source + '\n})();';
+    }
+  }
+  vm.runInContext(source, sandbox, { filename: relPath });
 }
 
 function createJQueryStub() {

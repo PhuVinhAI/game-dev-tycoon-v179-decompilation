@@ -1,5 +1,6 @@
 ﻿{
   "name": "Tech Industry Tycoon - Local",
+  "version": "1.7.9",
   "main": "defaultBrowser.html",
   "window":{
     "toolbar":false,

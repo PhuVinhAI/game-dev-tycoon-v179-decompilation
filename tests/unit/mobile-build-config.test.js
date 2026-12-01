@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repoRoot } from '../helpers/game-runtime.js';
+import { repoRoot, runRuntimeFile } from '../helpers/game-runtime.js';
 
 describe('mobile build config', () => {
   it('injects the Android native input bridge and APK-style WebView viewport into the payload', () => {
@@ -27,20 +27,20 @@ describe('mobile build config', () => {
     const activity = readFileSync(join(repoRoot, 'android/app/src/main/java/com/phuvinhai/techindustrytycoon/MainActivity.java'), 'utf8');
 
     expect(source).toContain('window.AndroidInputBridge');
-    expect(source).toContain('bridge.openInput(id, getNativeTitle(target)');
+    expect(source).toMatch(/bridge\.openInput\(\s*id,\s*getNativeTitle\(target\)/);
     expect(source).toContain('activeInputId = id');
     expect(source).toContain('if (now < suppressUntil || activeInputId) return');
     expect(source).toContain('if (activeInputId == id) activeInputId = null');
-    expect(source).toContain('document.addEventListener("pointerdown", interceptInputEvent, !0)');
-    expect(source).toContain('document.addEventListener("focusin", interceptFocusEvent, !0)');
-    expect(source).toContain('document.addEventListener("selectstart", suppressSelectionEvent, !0)');
-    expect(source).toContain('document.addEventListener("contextmenu", suppressSelectionEvent, !0)');
-    expect(source).toContain('document.addEventListener("dblclick", suppressSelectionEvent, !0)');
-    expect(source).toContain('document.addEventListener("selectionchange", clearWebSelection, !0)');
+    expect(source).toContain('document.addEventListener("pointerdown", interceptInputEvent, true)');
+    expect(source).toContain('document.addEventListener("focusin", interceptFocusEvent, true)');
+    expect(source).toContain('document.addEventListener("selectstart", suppressSelectionEvent, true)');
+    expect(source).toContain('document.addEventListener("contextmenu", suppressSelectionEvent, true)');
+    expect(source).toContain('document.addEventListener("dblclick", suppressSelectionEvent, true)');
+    expect(source).toContain('document.addEventListener("selectionchange", clearWebSelection, true)');
     expect(source).toContain('if (nowMs() < suppressUntil || activeInputId) return');
     expect(source).not.toContain('mobileInputProxy');
     expect(source).not.toContain('mobile-input-proxy-open');
-    expect(source).not.toContain('document.addEventListener("focusin", interceptInputEvent, !0)');
+    expect(source).not.toContain('document.addEventListener("focusin", interceptInputEvent, true)');
     expect(activity).toContain('addJavascriptInterface(new AndroidInputBridge(), "AndroidInputBridge")');
     expect(activity).toContain('GAME_WEBVIEW_INITIAL_SCALE = 50');
     expect(activity).toContain("width=1024, initial-scale=0.5, maximum-scale=0.5, minimum-scale=0.5, user-scalable=no, viewport-fit=cover");
@@ -65,9 +65,7 @@ describe('mobile build config', () => {
 
   it('hiển thị nút Mods trong menu chính trên Android WebView không có Node', () => {
     const sandbox = createMainMenuSandbox({ hasNode: false, isMobileWebView: true });
-    const source = readFileSync(join(repoRoot, 'src/presentation/ui/shell/main-menu.js'), 'utf8');
-
-    vm.runInContext(source, sandbox, { filename: 'src/presentation/ui/shell/main-menu.js' });
+    runRuntimeFile(sandbox, 'src/presentation/ui/shell/main-menu.js');
     const tagMenu = readFileSync(join(repoRoot, 'game/tag-ui/Code/mainmenu.js'), 'utf8');
     vm.runInContext(tagMenu, sandbox, { filename: 'game/tag-ui/Code/mainmenu.js' });
     sandbox.UI.toggleMainMenu();

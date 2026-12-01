@@ -9,8 +9,24 @@
  * QUIRK GIỮ NGUYÊN: getAllImages trả mảng RỖNG — ảnh animation không được preload
  * qua ResourceManager (FlippingCounter.getAllImages thì trả danh sách thật).
  */
-var AnimationSpriteSheets = {};
-(function() {
-  var a = AnimationSpriteSheets;
-  a.getAllImages = function() { return [] }
+
+import { publishRuntime } from "../../../runtime/compatibility.js";
+
+let AnimationSpriteSheets = {};
+(function () {
+  const a = AnimationSpriteSheets;
+  a.getAllImages = function () {
+    return [];
+  };
 })();
+
+publishRuntime({
+  get AnimationSpriteSheets() {
+    return AnimationSpriteSheets;
+  },
+  set AnimationSpriteSheets(value) {
+    AnimationSpriteSheets = value;
+  },
+});
+
+export { AnimationSpriteSheets };

@@ -1,5 +1,5 @@
-$(function() {
-  var cachedCompany = null;
+$(function () {
+  let cachedCompany = null;
 
   function ensureCompanyCache() {
     if (cachedCompany != null && GameManager.company == cachedCompany) {
@@ -12,8 +12,8 @@ $(function() {
   }
 
   function getRevenueDataStore() {
-    var data = TechTycoon.getDataStore("TAGMod").data;
-    if (data.revenue === void 0) {
+    const data = TechTycoon.getDataStore("TAGMod").data;
+    if (data.revenue === undefined) {
       data.revenue = [];
     }
     return data;
@@ -22,11 +22,13 @@ $(function() {
   // Ghi một điểm doanh thu/chi phí cho tuần hiện tại, thay bản ghi cũ cùng type/id nếu có.
   function recordRevenueStat(type, id, value) {
     ensureCompanyCache();
-    var dataStore = getRevenueDataStore();
-    var existing = dataStore.revenue.find(function(entry) {
-      return tagMod.dateToInt(entry.date) == tagMod.dateToInt(cachedCompany.getCurrentDate())
-        && entry.type == type
-        && entry.id == id;
+    const dataStore = getRevenueDataStore();
+    const existing = dataStore.revenue.find((entry) => {
+      return (
+        tagMod.dateToInt(entry.date) == tagMod.dateToInt(cachedCompany.getCurrentDate()) &&
+        entry.type == type &&
+        entry.id == id
+      );
     });
 
     if (existing != null) {
@@ -37,7 +39,7 @@ $(function() {
       date: cachedCompany.getCurrentDate(),
       type: type,
       id: id,
-      value: value
+      value: value,
     });
   }
 
@@ -47,7 +49,7 @@ $(function() {
       return [];
     }
 
-    var dataStore = getRevenueDataStore();
+    const dataStore = getRevenueDataStore();
     if (typeof types == "string") {
       types = [types];
     }
@@ -55,9 +57,9 @@ $(function() {
       options = {};
     }
 
-    var periodSize = 1;
-    var startIndex = null;
-    var endIndex = null;
+    let periodSize = 1;
+    let startIndex = null;
+    let endIndex = null;
 
     if (options.granularity != null) {
       if (options.granularity == "monthly") {
@@ -77,14 +79,14 @@ $(function() {
       endIndex = Math.floor(endIndex / periodSize) * periodSize + periodSize - 1;
     }
 
-    var results = [];
-    for (var typeIndex = 0; typeIndex < types.length; typeIndex++) {
-      var statType = types[typeIndex];
-      var bucket = { lastDate: -1, count: 0, value: 0, total: 0 };
+    const results = [];
+    for (let typeIndex = 0; typeIndex < types.length; typeIndex++) {
+      let statType = types[typeIndex];
+      let bucket = { lastDate: -1, count: 0, value: 0, total: 0 };
 
-      for (var entryIndex = 0; entryIndex < dataStore.revenue.length; entryIndex++) {
-        var entry = dataStore.revenue[entryIndex];
-        var dateIndex = tagMod.dateToInt(entry.date);
+      for (let entryIndex = 0; entryIndex < dataStore.revenue.length; entryIndex++) {
+        let entry = dataStore.revenue[entryIndex];
+        let dateIndex = tagMod.dateToInt(entry.date);
 
         if (entry.type != statType) {
           continue;
@@ -99,7 +101,10 @@ $(function() {
           continue;
         }
 
-        if (bucket.lastDate != -1 && Math.floor(dateIndex / periodSize) != Math.floor(bucket.lastDate / periodSize)) {
+        if (
+          bucket.lastDate != -1 &&
+          Math.floor(dateIndex / periodSize) != Math.floor(bucket.lastDate / periodSize)
+        ) {
           pushAggregatedStat(results, bucket, options);
           bucket = { lastDate: -1, count: 0, value: 0, total: 0 };
         }
@@ -121,12 +126,12 @@ $(function() {
     if (options.aggregation == "average") {
       results.push({
         date: tagMod.intToDate(bucket.lastDate),
-        value: bucket.value / bucket.count
+        value: bucket.value / bucket.count,
       });
     } else {
       results.push({
         date: tagMod.intToDate(bucket.lastDate),
-        value: bucket.value
+        value: bucket.value,
       });
     }
   }
@@ -141,12 +146,12 @@ $(function() {
       options = {};
     }
 
-    var prevMonthDate = tagMod.intToDate(tagMod.dateToInt(cachedCompany.getCurrentDate()) - 4);
+    const prevMonthDate = tagMod.intToDate(tagMod.dateToInt(cachedCompany.getCurrentDate()) - 4);
     options.start = prevMonthDate;
     options.end = prevMonthDate;
     options.granularity = "monthly";
 
-    var rows = queryStat(types, options);
+    const rows = queryStat(types, options);
     return rows.length > 0 ? rows[0].value : 0;
   }
 
@@ -160,25 +165,29 @@ $(function() {
       options = {};
     }
 
-    var currentDate = cachedCompany.getCurrentDate();
+    const currentDate = cachedCompany.getCurrentDate();
     options.start = currentDate;
     options.end = currentDate;
     options.granularity = "monthly";
 
-    var rows = queryStat(types, options);
+    const rows = queryStat(types, options);
     return rows.length > 0 ? rows[0].value : 0;
   }
 
   function recordWeeklySales() {
-    for (var gameIndex = 0; gameIndex < cachedCompany.gameLog.length; gameIndex++) {
-      var game = cachedCompany.gameLog[gameIndex];
+    for (let gameIndex = 0; gameIndex < cachedCompany.gameLog.length; gameIndex++) {
+      let game = cachedCompany.gameLog[gameIndex];
       if (game.isOnSale() && game.salesCashLog.length > 0) {
         recordRevenueStat("game.sales", game.id, game.salesCashLog.last());
       }
     }
 
-    for (var platformIndex = 0; platformIndex < cachedCompany.licencedPlatforms.length; platformIndex++) {
-      var platform = cachedCompany.licencedPlatforms[platformIndex];
+    for (
+      let platformIndex = 0;
+      platformIndex < cachedCompany.licencedPlatforms.length;
+      platformIndex++
+    ) {
+      let platform = cachedCompany.licencedPlatforms[platformIndex];
       if (platform.isCustom && !platform.soldOut && platform.salesCashLog.length > 0) {
         recordRevenueStat("console.sales", platform.id, platform.salesCashLog.last());
       }
@@ -186,26 +195,28 @@ $(function() {
   }
 
   function recordMonthlySummary() {
-    var totalSalary = 0;
-    for (var staffIndex = 0; staffIndex < cachedCompany.staff.length; staffIndex++) {
+    let totalSalary = 0;
+    for (let staffIndex = 0; staffIndex < cachedCompany.staff.length; staffIndex++) {
       totalSalary += cachedCompany.staff[staffIndex].salary;
     }
     recordRevenueStat("staff.salary", null, totalSalary);
 
-    var rndBudget = cachedCompany.flags.rndBudget != null
-      ? cachedCompany.flags.rndBudget * GameManager.MAX_RND_COST
-      : 0;
+    const rndBudget =
+      cachedCompany.flags.rndBudget != null
+        ? cachedCompany.flags.rndBudget * GameManager.MAX_RND_COST
+        : 0;
     recordRevenueStat("rnd.budget", null, rndBudget);
 
-    var hwBudget = cachedCompany.flags.hwBudget != null
-      ? cachedCompany.flags.hwBudget * GameManager.MAX_HW_COST
-      : 0;
+    const hwBudget =
+      cachedCompany.flags.hwBudget != null ? cachedCompany.flags.hwBudget * GameManager.MAX_HW_COST : 0;
     recordRevenueStat("hardware.budget", null, hwBudget);
 
-    cachedCompany.tmMonthlyRevenue = queryStatPrevMonth(["game.sales"]) + queryStatPrevMonth(["console.sales"]);
-    cachedCompany.tmMonthlyCost = General.getMonthlyCosts(cachedCompany)
-      + queryStatMonth(["rnd.budget"])
-      + queryStatMonth(["hardware.budget"]);
+    cachedCompany.tmMonthlyRevenue =
+      queryStatPrevMonth(["game.sales"]) + queryStatPrevMonth(["console.sales"]);
+    cachedCompany.tmMonthlyCost =
+      General.getMonthlyCosts(cachedCompany) +
+      queryStatMonth(["rnd.budget"]) +
+      queryStatMonth(["hardware.budget"]);
 
     recordRevenueStat("revenue", null, cachedCompany.tmMonthlyRevenue);
     recordRevenueStat("cost", null, cachedCompany.tmMonthlyCost);
@@ -213,7 +224,7 @@ $(function() {
 
   TechTycoon.on(TechTycoon.eventKeys.saves.loading, ensureCompanyCache);
 
-  TechTycoon.on(TechTycoon.eventKeys.gameplay.weekProceeded, function() {
+  TechTycoon.on(TechTycoon.eventKeys.gameplay.weekProceeded, function () {
     ensureCompanyCache();
     if (cachedCompany == null) {
       return;

@@ -10,7 +10,7 @@ import * as acorn from "acorn";
 function tokenSignature(source) {
   const out = [];
   let prevLabel = "";
-  for (const token of acorn.tokenizer(source, { ecmaVersion: 2020 })) {
+  for (const token of acorn.tokenizer(source, { ecmaVersion: "latest" })) {
     const label = token.type.label;
     if (label === "name") {
       // Sau "." hoặc "?." là property access → giữ nguyên tên; còn lại là biến → ID

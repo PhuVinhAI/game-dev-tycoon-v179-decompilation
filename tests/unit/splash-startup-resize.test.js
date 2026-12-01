@@ -1,15 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repoRoot } from '../helpers/game-runtime.js';
+import { runRuntimeFile } from '../helpers/game-runtime.js';
 
 describe('splash startup resize guard', () => {
   it('ignores Android/WebView resize events before CanvasManager is initialized', () => {
     const sandbox = createStartupSandbox();
-    const source = readFileSync(join(repoRoot, 'src/boot/splash-startup.js'), 'utf8');
 
-    vm.runInContext(source, sandbox, { filename: 'src/boot/splash-startup.js' });
+    runRuntimeFile(sandbox, 'src/boot/splash-startup.js');
 
     expect(() => sandbox.__handlers.resize()).not.toThrow();
     expect(sandbox.__bodySizeWrites).toEqual([]);
@@ -18,9 +15,8 @@ describe('splash startup resize guard', () => {
 
   it('ignores touch resize events while a text input owns focus', () => {
     const sandbox = createStartupSandbox();
-    const source = readFileSync(join(repoRoot, 'src/boot/splash-startup.js'), 'utf8');
 
-    vm.runInContext(source, sandbox, { filename: 'src/boot/splash-startup.js' });
+    runRuntimeFile(sandbox, 'src/boot/splash-startup.js');
     sandbox.__handlers.ready();
     sandbox.__bodySizeWrites.length = 0;
     sandbox.CanvasManager.updateSizeCalls = 0;
@@ -39,9 +35,8 @@ describe('splash startup resize guard', () => {
 
   it('ignores touch resize events while Android native input is active', () => {
     const sandbox = createStartupSandbox();
-    const source = readFileSync(join(repoRoot, 'src/boot/splash-startup.js'), 'utf8');
 
-    vm.runInContext(source, sandbox, { filename: 'src/boot/splash-startup.js' });
+    runRuntimeFile(sandbox, 'src/boot/splash-startup.js');
     sandbox.__handlers.ready();
     sandbox.__bodySizeWrites.length = 0;
     sandbox.CanvasManager.updateSizeCalls = 0;

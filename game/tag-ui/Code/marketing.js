@@ -1,18 +1,18 @@
-$(function() {
-  tagMod.patch(UI, "showMarketingList", function() {
+$(function () {
+  tagMod.patch(UI, "showMarketingList", function () {
     tagMod.setupSingleContainerListDisplay(
       $("#marketingPicker .dialogScreen1ContentContainer"),
       Missions.MarketingMissions,
-      function(mission) {
-        var detailPanel = $(
+      function (mission) {
+        const detailPanel = $(
           '<div class="tm-list-content rsActiveSlide"><img class="tm-marketing-select-img" /><div class="tm-marketing-select-title marketingTitle"></div>' +
-          '<div class="tm-marketing-select-desc"></div><div class="tm-marketing-select-cost"></div></div>'
+            '<div class="tm-marketing-select-desc"></div><div class="tm-marketing-select-cost"></div></div>'
         );
-        var imageElement = detailPanel.find(".tm-marketing-select-img");
-        var titleElement = detailPanel.find(".tm-marketing-select-title");
-        var descriptionElement = detailPanel.find(".tm-marketing-select-desc");
-        var costElement = detailPanel.find(".tm-marketing-select-cost");
-        var imageSuffix = "";
+        const imageElement = detailPanel.find(".tm-marketing-select-img");
+        const titleElement = detailPanel.find(".tm-marketing-select-title");
+        const descriptionElement = detailPanel.find(".tm-marketing-select-desc");
+        const costElement = detailPanel.find(".tm-marketing-select-cost");
+        let imageSuffix = "";
 
         switch (mission.shortName) {
           case "Magazines".localize():

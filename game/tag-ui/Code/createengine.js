@@ -1,8 +1,8 @@
-$(function() {
-  tagMod.patch(UI, "showCreateEngineMenu", function() {
+$(function () {
+  tagMod.patch(UI, "showCreateEngineMenu", function () {
     function updateEngineCostLabel() {
-      var costLabel = $("#createEngineMenu .windowCostLabel");
-      var costValue = costLabel.text().trim().substr("Cost: {0}".localize().format("").length);
+      const costLabel = $("#createEngineMenu .windowCostLabel");
+      const costValue = costLabel.text().trim().substr("Cost: {0}".localize().format("").length);
       costLabel.html("Cost: {0}".localize().format('<span class="tm-cr">' + costValue + "</span>"));
     }
 

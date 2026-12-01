@@ -1,56 +1,56 @@
-$(function() {
-  var activeSeries = null;
-  var chartGranularity = "weekly";
-  var chartTheme = null;
+$(function () {
+  let activeSeries = null;
+  let chartGranularity = "weekly";
+  let chartTheme = null;
 
   $("#resources").append(buildInfoStatsTemplate());
 
-  tagMod.showInfoStatsChartOptions = function() {
+  tagMod.showInfoStatsChartOptions = function () {
     $("#tagInfoStatsWindow").find(".tagChartOptionsSlide").slideToggle(200);
   };
 
-  tagMod.makeInfoChartWeekly = function() {
+  tagMod.makeInfoChartWeekly = function () {
     selectChartGranularity(0, "weekly");
   };
 
-  tagMod.makeInfoChartMonthly = function() {
+  tagMod.makeInfoChartMonthly = function () {
     selectChartGranularity(1, "monthly");
   };
 
-  tagMod.makeInfoChartAnnually = function() {
+  tagMod.makeInfoChartAnnually = function () {
     selectChartGranularity(2, "yearly");
   };
 
-  tagMod.infStMoneyTab = function() {
+  tagMod.infStMoneyTab = function () {
     selectSeriesTab(".tagInfStMoneyTab", ["revenue", "cost"]);
   };
 
-  tagMod.infStGamesTab = function() {
+  tagMod.infStGamesTab = function () {
     selectSeriesTab(".tagInfStGamesTab", ["game.sales"]);
   };
 
-  tagMod.infStConsoleTab = function() {
+  tagMod.infStConsoleTab = function () {
     selectSeriesTab(".tagInfStConsoleTab", ["console.sales"]);
   };
 
-  tagMod.infStPayrollTab = function() {
+  tagMod.infStPayrollTab = function () {
     selectSeriesTab(".tagInfStPayrollTab", ["staff.salary"]);
   };
 
-  tagMod.showInfoStats = function() {
-    var windowTemplate = $("#tagInfoStatsWindowTemplate").clone();
-    var modalOptions = {
+  tagMod.showInfoStats = function () {
+    const windowTemplate = $("#tagInfoStatsWindowTemplate").clone();
+    const modalOptions = {
       close: true,
       disableCheckForNotifications: true,
-      onOpen: function() {
+      onOpen: function () {
         UI.closeContextMenu();
         windowTemplate.attr("id", "tagInfoStatsWindow");
         resetChartOptions();
         tagMod.infStMoneyTab();
       },
-      onClose: function() {
+      onClose: function () {
         GameManager.resume(true);
-      }
+      },
     };
 
     UI.showModalContent(windowTemplate, modalOptions);
@@ -59,28 +59,30 @@ $(function() {
   function buildInfoStatsTemplate() {
     return (
       '<div id="tagInfoStatsWindowTemplate" class="tagInfoStatsWindow">' +
-      '<div class="tagInfStHeader"><img class="tagInfStIcon" src="' + MOD_DIR + 'Img/SVG/tag-infoStatsIcon.svg"></img>{0}</div>' +
-      '<hr>' +
+      '<div class="tagInfStHeader"><img class="tagInfStIcon" src="' +
+      MOD_DIR +
+      'Img/SVG/tag-infoStatsIcon.svg"></img>{0}</div>' +
+      "<hr>" +
       '<div class="tagInfStNav">' +
       '<div class="tagInfStMoneyTab tagInfStTab" onclick="tagMod.infStMoneyTab();">{1}</div>' +
       '<div class="tagInfStPayrollTab tagInfStTab" onclick="tagMod.infStPayrollTab();">{2}</div>' +
       '<div class="tagInfStGamesTab tagInfStTab" onclick="tagMod.infStGamesTab();">{3}</div>' +
       '<div class="tagInfStConsoleTab tagInfStTab" onclick="tagMod.infStConsoleTab();">{4}</div>' +
-      '</div>' +
-      '<hr>' +
+      "</div>" +
+      "<hr>" +
       '<div class="tagInfStStatContainer">' +
       '<div class="tagInfStChartContainer"></div>' +
       '<div class="tagInfStChartOptsIcon icon-reorder" onclick="tagMod.showInfoStatsChartOptions();"></div>' +
       '<div class="tagChartOptionsSlide">' +
       '<div class="tagInfStSlideOpt" onclick="tagMod.makeInfoChartWeekly();">{5}</div>' +
-      '<hr>' +
+      "<hr>" +
       '<div class="tagInfStSlideOpt" onclick="tagMod.makeInfoChartMonthly();">{6}</div>' +
-      '<hr>' +
+      "<hr>" +
       '<div class="tagInfStSlideOpt" onclick="tagMod.makeInfoChartAnnually();">{7}</div>' +
-      '</div>' +
+      "</div>" +
       '<div class="tagVR"></div>' +
-      '</div>' +
-      '</div>'
+      "</div>" +
+      "</div>"
     ).format(
       "Info & Stats".localize(),
       "Money".localize(),
@@ -94,14 +96,14 @@ $(function() {
   }
 
   function resetChartOptions() {
-    var infoStatsWindow = $("#tagInfoStatsWindow");
+    const infoStatsWindow = $("#tagInfoStatsWindow");
     infoStatsWindow.find(".tagChartOptionsSlide").hide();
     infoStatsWindow.find(".tagInfStSlideOpt").removeClass("tagBoldFont");
     infoStatsWindow.find(".tagInfStSlideOpt").eq(0).addClass("tagBoldFont");
   }
 
   function selectChartGranularity(optionIndex, granularity) {
-    var infoStatsWindow = $("#tagInfoStatsWindow");
+    const infoStatsWindow = $("#tagInfoStatsWindow");
     infoStatsWindow.find(".tagChartOptionsSlide").hide();
     infoStatsWindow.find(".tagInfStSlideOpt").removeClass("tagBoldFont");
     infoStatsWindow.find(".tagInfStSlideOpt").eq(optionIndex).addClass("tagBoldFont");
@@ -110,7 +112,7 @@ $(function() {
   }
 
   function selectSeriesTab(tabSelector, seriesKeys) {
-    var selectedTab = $("#tagInfoStatsWindow").find(tabSelector);
+    const selectedTab = $("#tagInfoStatsWindow").find(tabSelector);
     selectedTab.siblings(".tagInfStTab").removeClass("tagInfStTabSelected");
     selectedTab.addClass("tagInfStTabSelected");
     activeSeries = seriesKeys;
@@ -118,18 +120,20 @@ $(function() {
   }
 
   function renderChart() {
-    var chartContainer = $("#tagInfoStatsWindow").find(".tagInfStChartContainer");
+    const chartContainer = $("#tagInfoStatsWindow").find(".tagInfStChartContainer");
     chartContainer.empty();
     chartContainer.html(
       '<canvas class="tagInfStChart"></canvas>' +
-      '<div class="tm-info-stats-no-data" style="display: none">{0}</div>'.format("No Data".localize())
+        '<div class="tm-info-stats-no-data" style="display: none">{0}</div>'.format(
+          "No Data".localize()
+        )
     );
 
-    var canvasContext = chartContainer.find(".tagInfStChart").get(0).getContext("2d");
-    var chartOptions = buildChartOptions();
+    const canvasContext = chartContainer.find(".tagInfStChart").get(0).getContext("2d");
+    const chartOptions = buildChartOptions();
     ensureChartTheme(canvasContext);
 
-    var chartData = buildChartData();
+    const chartData = buildChartData();
     if (chartData.labels.length > 0) {
       new Chart(canvasContext).Line(chartData, chartOptions);
     } else {
@@ -140,7 +144,7 @@ $(function() {
   function buildChartOptions() {
     return {
       scaleLineColor: "rgba(20,20,20,.7)",
-      scaleLabel: function(label) {
+      scaleLabel: function (label) {
         return UI.getShortNumberString(label.value);
       },
       tooltipTemplate: "<%=UI.getShortNumberString(value)%>",
@@ -153,7 +157,7 @@ $(function() {
       scaleFontColor: TechTycoon.getDataStore("TAGMod").settings["dark-mode"] ? "#c1cedf" : "#666",
       pointDotRadius: 4,
       datasetStrokeWidth: 2,
-      bezierCurve: false
+      bezierCurve: false,
     };
   }
 
@@ -161,34 +165,38 @@ $(function() {
     if (chartTheme != null) return;
 
     chartTheme = [];
-    chartTheme.push(createSeriesTheme(canvasContext, "rgba(57, 181, 74, 0.5)", "rgba(250,250,250,0)", "#39b54a"));
-    chartTheme.push(createSeriesTheme(canvasContext, "rgba(224, 47, 37, 0.5)", "rgba(250,250,250,0)", "#e02f25"));
+    chartTheme.push(
+      createSeriesTheme(canvasContext, "rgba(57, 181, 74, 0.5)", "rgba(250,250,250,0)", "#39b54a")
+    );
+    chartTheme.push(
+      createSeriesTheme(canvasContext, "rgba(224, 47, 37, 0.5)", "rgba(250,250,250,0)", "#e02f25")
+    );
   }
 
   function createSeriesTheme(canvasContext, startColor, endColor, lineColor) {
-    var gradient = canvasContext.createLinearGradient(0, 0, 0, 350);
+    const gradient = canvasContext.createLinearGradient(0, 0, 0, 350);
     gradient.addColorStop(0, startColor);
     gradient.addColorStop(1, endColor);
     return {
       strokeColor: lineColor,
       pointColor: lineColor,
-      gradient: gradient
+      gradient: gradient,
     };
   }
 
   function buildChartData() {
-    var startDate = tagMod.intToDate(GameManager.company.currentWeek - getChartRangeInWeeks());
-    var chartLabels = [];
-    var datasets = [];
+    const startDate = tagMod.intToDate(GameManager.company.currentWeek - getChartRangeInWeeks());
+    const chartLabels = [];
+    const datasets = [];
 
-    for (var seriesIndex = 0; seriesIndex < activeSeries.length; seriesIndex++) {
-      var seriesData = tagMod.queryStat(activeSeries[seriesIndex], {
+    for (let seriesIndex = 0; seriesIndex < activeSeries.length; seriesIndex++) {
+      let seriesData = tagMod.queryStat(activeSeries[seriesIndex], {
         granularity: chartGranularity,
-        start: startDate
+        start: startDate,
       });
-      var values = [];
+      let values = [];
 
-      for (var dataIndex = 0; dataIndex < seriesData.length; dataIndex++) {
+      for (let dataIndex = 0; dataIndex < seriesData.length; dataIndex++) {
         values.push(seriesData[dataIndex].value);
         if (seriesIndex == 0) {
           chartLabels.push(tagMod.dateToString(seriesData[dataIndex].date, chartGranularity));
@@ -200,18 +208,18 @@ $(function() {
         strokeColor: chartTheme[seriesIndex].strokeColor,
         pointColor: chartTheme[seriesIndex].pointColor,
         pointStrokeColor: "#fff",
-        data: values
+        data: values,
       });
     }
 
     return {
       labels: chartLabels,
-      datasets: datasets
+      datasets: datasets,
     };
   }
 
   function getChartRangeInWeeks() {
-    var weeks = 24;
+    const weeks = 24;
     switch (chartGranularity) {
       case "monthly":
         return weeks * 4;

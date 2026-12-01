@@ -20,9 +20,12 @@ const extractStrings = (src) => {
   const bag = new Map();
   const add = (s) => bag.set(s, (bag.get(s) || 0) + 1);
   try {
-    const ast = acorn.parse(src, { ecmaVersion: 2020, allowReturnOutsideFunction: true });
-    walk.full(ast, (node) => {
-      if (node.type === 'Literal' && typeof node.value === 'string') add(node.value);
+    const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module', allowReturnOutsideFunction: true });
+    walk.fullAncestor(ast, (node, _state, ancestors) => {
+      const parent = ancestors.at(-2);
+      if (node.type === 'Literal' && typeof node.value === 'string' && parent?.source !== node) {
+        add(node.value);
+      }
     });
   } catch {
     // fragment không parse được — so khớp thô bằng regex chuỗi JS

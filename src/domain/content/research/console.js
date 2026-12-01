@@ -1,2 +1,7 @@
 // Khởi tạo danh sách research của console tự chế (rỗng — được đổ dữ liệu lúc runtime)
-(function() { Research.consoleItems = [] })();
+
+import { Research } from "./items.js";
+
+(function () {
+  Research.consoleItems = [];
+})();

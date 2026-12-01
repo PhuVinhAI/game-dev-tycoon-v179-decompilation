@@ -1,41 +1,25 @@
 (function () {
-	/*
-		adds topics to game.
-		takes array of topic objects defined like
-		{ 
-			id: "Tech Industry", //must be unique
-			name: "Tech Industry".localize("game topic"), //user-friendly name
-			iconUrl: "",//TechTycoon.getRelativePath() + "/images/myImage.png" (see documentation for details)
-			genreWeightings: [.6, .7, .6, 1, .6, .8],  //genreWeightings (see documentation for details)
-			audienceWeightings: [0.9, 1, 0.7]  //audienceWeightings (see documentation for details)
-		}
+  // Thêm các chủ đề có id và tên duy nhất. Mỗi chủ đề khai báo trọng số thể loại và đối tượng.
+  // Có thể cung cấp iconUrl và missionOverrides.
+  TechTycoon.addTopics = function (values) {
+    if (!values) return;
+    for (let i = 0; i < values.length; i++) {
+      const topic = values[i];
+      if (
+        !Checks.checkPropertiesPresent(topic, ["name", "id", "genreWeightings", "audienceWeightings"]) ||
+        !Checks.checkAudienceWeightings(topic.audienceWeightings) ||
+        !Checks.checkGenreWeightings(topic.genreWeightings) ||
+        !Checks.checkUniqueness(topic, "id", Topics.topics, true) ||
+        !Checks.checkUniqueness(topic, "name", Topics.topics, true)
+      ) {
+        continue;
+      }
 
-		additional option property missionOverrides. Example:
+      if (topic.missionOverrides && !Checks.checkMissionOverrides(topic.missionOverrides)) {
+        continue;
+      }
 
-
-	
-		id's must be unique
-		*/
-	TechTycoon.addTopics = function (values) {
-		if (!values)
-			return;
-		//filter out invalid topics
-		for (var i = 0; i < values.length; i++) {
-			var t = values[i];
-			if (!(Checks.checkPropertiesPresent(t, ['name', 'id', 'genreWeightings', 'audienceWeightings'])
-				&& Checks.checkAudienceWeightings(t.audienceWeightings)
-				&& Checks.checkGenreWeightings(t.genreWeightings)
-				&& Checks.checkUniqueness(t, 'id', Topics.topics, true)
-				&& Checks.checkUniqueness(t, 'name', Topics.topics, true)))
-				continue;
-
-			if (t.missionOverrides
-				&& !Checks.checkMissionOverrides(t.missionOverrides)) {
-				continue;
-			}
-
-			//add topic to game.
-			Topics.topics.push(t);
-		}
-	};
+      Topics.topics.push(topic);
+    }
+  };
 })();

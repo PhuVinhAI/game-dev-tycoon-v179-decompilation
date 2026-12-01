@@ -93,18 +93,9 @@ function copyPayload() {
 }
 
 function patchWebRuntime() {
-  const codePath = join(webRoot, 'compressed', 'codeNw.js');
-  let code = readFileSync(codePath, 'utf8');
-  code = code.replace(/IS_STEAM:\s*!0/g, 'IS_STEAM: !1');
-  code = code.replace(/SHOW_FPS:\s*!1/g, 'SHOW_FPS: !1');
-  code = code.replace(
-    /preload\.onComplete\s*=\s*\n\s*this\.playJingle;/,
-    'preload.onComplete = function() { if (PlatformShim.hasNode && PlatformShim.hasNode()) Sound.playJingle(); };'
-  );
-  writeFileSync(codePath, code, 'utf8');
-
   const htmlPath = join(webRoot, 'defaultBrowser.html');
   let html = readFileSync(htmlPath, 'utf8');
+  html = html.replace('<html>', '<html data-game-target="web">');
   html = html.replace(
     '<meta name="viewport" content="initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,width=device-width,user-scalable=no" />',
     '<meta name="viewport" content="width=1024,initial-scale=1.0,minimum-scale=0.5,maximum-scale=2.0,user-scalable=yes" />'
@@ -190,6 +181,9 @@ function assertPayload() {
   }
 
   const html = readFileSync(join(webRoot, 'index.html'), 'utf8');
+  if (!html.includes('data-game-target="web"')) {
+    throw new Error('Thiếu cấu hình đích web trong index.html.');
+  }
   if (html.includes('libs/mkdirp.js')) {
     throw new Error('build web: index.html still references libs/mkdirp.js');
   }

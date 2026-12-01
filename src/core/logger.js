@@ -5,14 +5,17 @@
  * - LogWarning: overlay mờ dưới màn hình, tự tan sau ~5s.
  * - LogInfo: chỉ ghi log, không hiển thị.
  */
-var Logger = {};
+
+import { publishRuntime, runtimeGlobals } from "../runtime/compatibility.js";
+
+let Logger = {};
 (function () {
-  var errorLogs = void 0;
+  let errorLogs = undefined;
 
   // Nạp log cũ từ DataStore (hỏng/thiếu thì bắt đầu mảng rỗng)
   Logger.load = function () {
-    DataStore.loadSlotAsync(
-      'errorLogs',
+    runtimeGlobals.DataStore.loadSlotAsync(
+      "errorLogs",
       function (data) {
         if (data) {
           try {
@@ -30,35 +33,35 @@ var Logger = {};
     );
   };
 
-  var saveInProgress = !1;
-  var saveQueued = !1;
+  let saveInProgress = false;
+  let saveQueued = false;
 
   // Ghi log async; nếu đang ghi dở thì xếp hàng ghi lại một lần sau khi xong
   Logger.save = function () {
     if (saveInProgress) {
-      saveQueued = !0;
+      saveQueued = true;
     } else {
-      var json = JSON.stringify(errorLogs);
-      saveInProgress = !0;
-      DataStore.saveToSlotAsync(
-        'errorLogs',
+      const json = JSON.stringify(errorLogs);
+      saveInProgress = true;
+      runtimeGlobals.DataStore.saveToSlotAsync(
+        "errorLogs",
         json,
         function () {
-          saveInProgress = !1;
+          saveInProgress = false;
           if (saveQueued) {
-            saveQueued = !1;
+            saveQueued = false;
             Logger.save();
           }
         },
         function () {
-          saveInProgress = !1;
+          saveInProgress = false;
         }
       );
     }
   };
 
   // Thêm một dòng log {date, level, msg, stacktrace}; cắt còn 100 dòng mới nhất
-  var pushLog = function (level, msg, err) {
+  const pushLog = function (level, msg, err) {
     try {
       if (errorLogs) {
         err || (err = {});
@@ -78,40 +81,51 @@ var Logger = {};
   };
 
   Logger.LogModError = function (msg, err, display) {
-    pushLog('MODERROR', msg, err);
+    pushLog("MODERROR", msg, err);
     msg = display ? display : msg;
     err
-      ? PlatformShim.alert(msg + ': ' + err, 'Error'.localize())
-      : PlatformShim.alert(msg, 'Error'.localize());
+      ? runtimeGlobals.PlatformShim.alert(msg + ": " + err, "Error".localize())
+      : runtimeGlobals.PlatformShim.alert(msg, "Error".localize());
   };
 
   Logger.LogError = function (msg, err, display) {
-    pushLog('ERROR', msg, err);
+    pushLog("ERROR", msg, err);
     msg = display ? display : msg;
     if (err) {
-      msg += '\n' + err + '\n';
+      msg += "\n" + err + "\n";
     }
-    PlatformShim.alert(msg, 'Error'.localize());
+    runtimeGlobals.PlatformShim.alert(msg, "Error".localize());
   };
 
   Logger.LogWarning = function (msg, err, display) {
-    pushLog('WARNING', msg, err);
+    pushLog("WARNING", msg, err);
     msg = display ? display : msg;
-    $('#gameErrorOverlay').css('top', CanvasManager.backgroundCanvas.height - 60);
-    $('#gameErrorOverlay')[0].innerText = msg;
-    $('#gameErrorOverlay')
-      .css('opacity', 0)
+    $("#gameErrorOverlay").css("top", runtimeGlobals.CanvasManager.backgroundCanvas.height - 60);
+    $("#gameErrorOverlay")[0].innerText = msg;
+    $("#gameErrorOverlay")
+      .css("opacity", 0)
       .show()
       .transit({ opacity: 1 }, 1e3, function () {
-        $('#gameErrorOverlay').transit({ opacity: 1 }, 3e3, function () {
-          $('#gameErrorOverlay').transit({ opacity: 0 }, 1e3, function () {
-            $('#gameErrorOverlay').hide();
+        $("#gameErrorOverlay").transit({ opacity: 1 }, 3e3, function () {
+          $("#gameErrorOverlay").transit({ opacity: 0 }, 1e3, function () {
+            $("#gameErrorOverlay").hide();
           });
         });
       });
   };
 
   Logger.LogInfo = function (msg, err) {
-    pushLog('INFO', msg, err);
+    pushLog("INFO", msg, err);
   };
 })();
+
+publishRuntime({
+  get Logger() {
+    return Logger;
+  },
+  set Logger(value) {
+    Logger = value;
+  },
+});
+
+export { Logger };

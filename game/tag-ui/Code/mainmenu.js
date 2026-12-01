@@ -1,6 +1,6 @@
-$(function() {
-  var isTagMainMenuOpen = false;
-  var mainMenuIcons = [
+$(function () {
+  let isTagMainMenuOpen = false;
+  const mainMenuIcons = [
     { cls: "continueButton", img: "chevron.png" },
     { cls: "newButton", img: "plus.png" },
     { cls: "saveButton", img: "save.png" },
@@ -10,7 +10,7 @@ $(function() {
     { cls: "highscoreButton", img: "star.png" },
     { cls: "achievementsButton", img: "badge.png" },
     { cls: "helpButton", img: "questionmark.png" },
-    { cls: "exitButton", img: "x.png" }
+    { cls: "exitButton", img: "x.png" },
   ];
 
   moveMainMenuIntoSplash();
@@ -27,8 +27,8 @@ $(function() {
   }
 
   function prependMainMenuIcons(icons) {
-    for (var iconIndex = 0; iconIndex < icons.length; iconIndex++) {
-      var icon = icons[iconIndex];
+    for (let iconIndex = 0; iconIndex < icons.length; iconIndex++) {
+      let icon = icons[iconIndex];
       $("#mainMenu ." + icon.cls).prepend(
         '<div class="iconContainer"><img src="' + MOD_DIR + "Img/MainMenuIcons/" + icon.img + '"></div>'
       );
@@ -36,7 +36,7 @@ $(function() {
   }
 
   function installMainMenuToggle() {
-    UI.toggleMainMenu = function() {
+    UI.toggleMainMenu = function () {
       if (UI.isMainMenuDisabled()) return;
 
       if (isTagMainMenuOpen) {
@@ -53,7 +53,7 @@ $(function() {
 
   function openTagMainMenu() {
     UI.closePanels();
-    var menu = $("#mainMenu");
+    const menu = $("#mainMenu");
     bindContinueButton(menu);
     bindNewButton(menu);
     bindSaveButton(menu);
@@ -66,10 +66,10 @@ $(function() {
   }
 
   function bindContinueButton(menu) {
-    var continueButton = menu.find(".continueButton");
-    if (GameManager.company || SplashScreen.isVisible() && GameManager.getGameToContinue()) {
+    const continueButton = menu.find(".continueButton");
+    if (GameManager.company || (SplashScreen.isVisible() && GameManager.getGameToContinue())) {
       continueButton.removeClass("disabled");
-      continueButton.clickExclOnce(function() {
+      continueButton.clickExclOnce(function () {
         Sound.click();
         closeTagMainMenu();
         if (GameManager.company) GameManager.resume(true, true);
@@ -82,7 +82,7 @@ $(function() {
   }
 
   function bindNewButton(menu) {
-    menu.find(".newButton").clickExclOnce(function() {
+    menu.find(".newButton").clickExclOnce(function () {
       Sound.click();
       GameManager.resume(true, true);
       if (!SplashScreen.isVisible()) UI.hideAboutBadge();
@@ -92,10 +92,10 @@ $(function() {
   }
 
   function bindSaveButton(menu) {
-    var saveButton = menu.find(".saveButton");
+    const saveButton = menu.find(".saveButton");
     if (GameManager.company) {
       saveButton.removeClass("disabled");
-      saveButton.clickExclOnce(function() {
+      saveButton.clickExclOnce(function () {
         Sound.click();
         closeTagMainMenu();
         GameManager.saveActualGame();
@@ -108,50 +108,64 @@ $(function() {
   }
 
   function bindLoadButton(menu) {
-    menu.find(".loadButton").off("click.tagMenu").on("click.tagMenu", function() {
-      Sound.click();
-      GameManager.openLoadView();
-      $("#loadViewContent").off("click.tagMenu", ".loadSaveButton").on("click.tagMenu", ".loadSaveButton", function() {
-        closeTagMainMenu();
+    menu
+      .find(".loadButton")
+      .off("click.tagMenu")
+      .on("click.tagMenu", function () {
+        Sound.click();
+        GameManager.openLoadView();
+        $("#loadViewContent")
+          .off("click.tagMenu", ".loadSaveButton")
+          .on("click.tagMenu", ".loadSaveButton", function () {
+            closeTagMainMenu();
+          });
       });
-    });
   }
 
   function bindPanelButtons(menu) {
-    menu.find(".highscoreButton").clickExclOnce(function() {
+    menu.find(".highscoreButton").clickExclOnce(function () {
       Sound.click();
       UI.toggleHighScorePanel();
     });
-    menu.find(".achievementsButton").clickExclOnce(function() {
+    menu.find(".achievementsButton").clickExclOnce(function () {
       Sound.click();
       UI.toggleAchievementPanel();
     });
-    menu.find(".settingsButton").off("click.tagMenu").on("click.tagMenu", function() {
-      Sound.click();
-      UI.toggleSettingsPanel();
-    });
-    var modsButton = menu.find(".modsButton").off("click.tagMenu");
-    if (!PlatformShim.ISWIN8 && (PlatformShim.IS_MOBILE_WEBVIEW || PlatformShim.hasNode && PlatformShim.hasNode())) {
-      modsButton.show().on("click.tagMenu", function() {
+    menu
+      .find(".settingsButton")
+      .off("click.tagMenu")
+      .on("click.tagMenu", function () {
+        Sound.click();
+        UI.toggleSettingsPanel();
+      });
+    const modsButton = menu.find(".modsButton").off("click.tagMenu");
+    if (
+      !PlatformShim.ISWIN8 &&
+      (PlatformShim.IS_MOBILE_WEBVIEW || (PlatformShim.hasNode && PlatformShim.hasNode()))
+    ) {
+      modsButton.show().on("click.tagMenu", function () {
         Sound.click();
         UI.toggleModsPanel();
       });
     } else {
       modsButton.hide();
     }
-    menu.find(".helpButton").off("click.tagMenu").on("click.tagMenu", function() {
-      Sound.click();
-      UI.toggleHelpPanel();
-    });
+    menu
+      .find(".helpButton")
+      .off("click.tagMenu")
+      .on("click.tagMenu", function () {
+        Sound.click();
+        UI.toggleHelpPanel();
+      });
     menu.find(".version").text((GameFlags.G782 ? "V" : "v") + PlatformShim.getVersion());
   }
 
   function bindExitButton(menu) {
-    var exitButton = menu.find(".exitButton");
+    const exitButton = menu.find(".exitButton");
     if (PlatformShim.ISWIN8 || !PlatformShim.hasNode || !PlatformShim.hasNode()) {
       exitButton.hide();
     } else {
-      exitButton.clickExclOnce(function() {
+      exitButton.clickExclOnce(function () {
         Sound.click();
         window.close();
       });
@@ -170,24 +184,26 @@ $(function() {
   }
 
   function bindFloatingPanelClose() {
-    $("#achievementsPanel, #highScorePanel").click(function() {
-      var menu = $("#mainMenu");
+    $("#achievementsPanel, #highScorePanel").click(function () {
+      const menu = $("#mainMenu");
       if (UI._isAchievementsPanelVisible) {
         UI.toggleAchievementPanel();
         if (GameManager.company) closeTagMainMenu();
-        else menu.find(".achievementsButton").clickExclOnce(function() {
-          Sound.click();
-          UI.toggleAchievementPanel();
-        });
+        else
+          menu.find(".achievementsButton").clickExclOnce(function () {
+            Sound.click();
+            UI.toggleAchievementPanel();
+          });
       }
 
       if (UI._isHighScorePanelVisible) {
         UI.toggleHighScorePanel();
         if (GameManager.company) closeTagMainMenu();
-        else menu.find(".highscoreButton").clickExclOnce(function() {
-          Sound.click();
-          UI.toggleHighScorePanel();
-        });
+        else
+          menu.find(".highscoreButton").clickExclOnce(function () {
+            Sound.click();
+            UI.toggleHighScorePanel();
+          });
       }
     });
   }

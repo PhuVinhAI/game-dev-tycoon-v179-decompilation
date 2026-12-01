@@ -1,25 +1,11 @@
-import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
-import vm from 'vm';
 import '../setup/globals-shim.js';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-
-function runInGameContext(paths) {
-  const sandbox = vm.createContext({ console, GameFlags: { ghg6: false } });
-  vm.runInContext('String.prototype.localize = function() { return String(this); };', sandbox);
-  for (const rel of paths) {
-    vm.runInContext(readFileSync(join(root, rel), 'utf8'), sandbox);
-  }
-  return sandbox;
-}
+import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('GameGenre', () => {
   let GameGenre;
 
   beforeAll(() => {
-    ({ GameGenre } = runInGameContext(['src/domain/models/game-genre.js']));
+    ({ GameGenre } = loadRefactorRuntime(['src/domain/models/game-genre.js']));
   });
 
   it('getAll returns the real-world timeline genre catalog', () => {

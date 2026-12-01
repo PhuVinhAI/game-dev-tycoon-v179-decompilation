@@ -8,7 +8,7 @@ import * as acorn from "acorn";
 function numbersOf(source) {
   const counts = new Map();
   try {
-    const tokens = acorn.tokenizer(source, { ecmaVersion: 2020 });
+    const tokens = acorn.tokenizer(source, { ecmaVersion: "latest" });
     for (const token of tokens) {
       if (token.type.label === "num") {
         const key = String(token.value);

@@ -4,11 +4,26 @@
  * floorImage/bgImage/fgImage: ảnh sàn, hậu cảnh, tiền cảnh của scene hội chợ.
  */
 "use strict";
-var Booth = function(id, name, standFactor, description, cost, floorImage, bgImage, fgImage) { this.id = id;
+import { publishRuntime } from "../../runtime/compatibility.js";
+
+let Booth = function (id, name, standFactor, description, cost, floorImage, bgImage, fgImage) {
+  this.id = id;
   this.name = name;
   this.standFactor = standFactor;
   this.description = description;
   this.cost = cost;
   this.floorImage = floorImage;
   this.bgImage = bgImage;
-  this.fgImage = fgImage };
+  this.fgImage = fgImage;
+};
+
+publishRuntime({
+  get Booth() {
+    return Booth;
+  },
+  set Booth(value) {
+    Booth = value;
+  },
+});
+
+export { Booth };

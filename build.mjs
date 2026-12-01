@@ -1,15 +1,8 @@
-/**
- * Build pipeline — outputs game/compressed/codeNw.js inside this repo.
- * Use `npm run export:game` to copy the dev payload back to the installed game folder.
- *
- * Modes:
- *   default — concat modules from build/parts.json
- *   --prod  — concat and minify
- */
+/** Ghép các module core thành script đồng bộ cho HTML entry của game. */
 import * as esbuild from 'esbuild';
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join, resolve } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -28,25 +21,25 @@ function splitBuildAvailable() {
   return SPLIT_PARTS.length > 0 && SPLIT_PARTS.every((p) => existsSync(join(__dirname, p)));
 }
 
-function buildConcat() {
-  mkdirSync(dirname(outFile), { recursive: true });
-  const chunks = SPLIT_PARTS.map((p) => readFileSync(join(__dirname, p), 'utf8').replace(/\r\n?/g, '\n'));
-  const combined = chunks.join('\n');
-  writeFileSync(outFile, combined, 'utf8');
-  console.log('[split concat]');
-  SPLIT_PARTS.forEach((p) => console.log(`  + ${p}`));
-  console.log(`         → ${outFile} (${combined.length} bytes)`);
-  return combined;
-}
-
-async function minifyOutput(source) {
-  const result = await esbuild.transform(source, {
-    minify: true,
+async function buildRuntime() {
+  const entry = SPLIT_PARTS.map((file) => `import ${JSON.stringify('./' + file)};`).join('\n');
+  const result = await esbuild.build({
+    stdin: { contents: entry, resolveDir: __dirname, sourcefile: 'game-runtime-entry.js' },
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    external: ['fs', 'path', 'nw.gui'],
     target: 'chrome58',
+    charset: 'utf8',
+    keepNames: true,
     legalComments: 'inline',
+    write: false,
+    minify: isProd,
   });
-  writeFileSync(outFile, result.code, 'utf8');
-  console.log(`[minify] → ${outFile} (${result.code.length} bytes)`);
+  const output = result.outputFiles[0];
+  mkdirSync(dirname(outFile), { recursive: true });
+  writeFileSync(outFile, output.contents);
+  console.log(`Đã build ${SPLIT_PARTS.length} module → ${outFile} (${output.contents.length} byte)`);
 }
 
 function buildI18n() {
@@ -67,10 +60,7 @@ async function main() {
     throw new Error('build/parts.json is missing, empty, or references missing src files.');
   }
 
-  const combined = buildConcat();
-  if (isProd) {
-    await minifyOutput(combined);
-  }
+  await buildRuntime();
 }
 
 main().catch((err) => {

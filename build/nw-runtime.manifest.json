@@ -1,5 +1,5 @@
 {
-  "nwVersion": "0.112.0",
+  "nwVersion": "0.121.0",
   "flavor": "sdk",
   "npmPackage": "nw",
   "sdkDirPattern": "nwjs-sdk-v",

@@ -5,9 +5,15 @@
  * getLevelResources(level...) trả về mảng URL ảnh của các level yêu cầu
  * (dùng để preload trước khi chuyển office).
  */
-var ResourceKeys = {};
-(function() {
-  var keys = ResourceKeys,
+
+import { PlatformShim } from "./platform-shim.js";
+import { publishRuntime } from "../runtime/compatibility.js";
+
+let ResourceKeys = {};
+(function () {
+  let objectValues, level2Images, level3Images, level4Images;
+
+  let keys = ResourceKeys,
     level1Images = {},
     basePath = "./images/";
   PlatformShim.ISLOWRES && (basePath = "./images1366/");
@@ -48,14 +54,29 @@ var ResourceKeys = {};
   level1Images.PreviewDesk = "./images/player/desk.png";
   $.extend(keys, level1Images);
   // Trả mảng URL ảnh của các level truyền vào (1-4); quirk gốc: `throw new "..."`
-  keys.getLevelResources = function() { for (var levelMaps = [level1Images, level2Images, level3Images, level4Images], results = [], i = 0; i < arguments.length; i++) { var level = arguments[i]; if (levelMaps.length < level) throw new "invalid level: " + level;
-      results.addRange(objectValues(levelMaps[level - 1])) } return results };
+  keys.getLevelResources = function () {
+    let levelMaps, results, i;
+    for (
+      levelMaps = [level1Images, level2Images, level3Images, level4Images], results = [], i = 0;
+      i < arguments.length;
+      i++
+    ) {
+      let level = arguments[i];
+      if (levelMaps.length < level) throw new "invalid level: "() + level;
+      results.addRange(objectValues(levelMaps[level - 1]));
+    }
+    return results;
+  };
   // Gom mọi giá trị (URL) trong một map thành mảng
-  var objectValues = function(map) { var values = [],
-        key; for (key in map) map.hasOwnProperty(key) && values.push(map[key]); return values },
-    level2Images = {},
-    level3Images = {},
-    level4Images = {};
+  ((objectValues = function (map) {
+    let values = [],
+      key;
+    for (key in map) map.hasOwnProperty(key) && values.push(map[key]);
+    return values;
+  }),
+    (level2Images = {}),
+    (level3Images = {}),
+    (level4Images = {}));
   level2Images.Level2 = basePath + "superb/level2.png";
   level2Images.Level2Desk = basePath + "superb/level2Desk.png";
   level2Images.Level2C1 = basePath + "superb/level2C1.png";
@@ -75,8 +96,7 @@ var ResourceKeys = {};
   level4Images.Level4 = basePath + "superb/level4.png";
   level4Images.Level4LockedLeft = basePath + "superb/level4LockedLeft.png";
   level4Images.Level4LockedRight = basePath + "superb/level4LockedRight.png";
-  level4Images.Level4Desk =
-    basePath + "superb/level4Desk.png";
+  level4Images.Level4Desk = basePath + "superb/level4Desk.png";
   level4Images.Level4C1 = basePath + "superb/level4C1.png";
   level4Images.Level4C2 = basePath + "superb/level4C2.png";
   level4Images.Level4C2Keyboard = basePath + "superb/level4C2Keyboard.png";
@@ -84,5 +104,16 @@ var ResourceKeys = {};
   level4Images.hwDesk2 = basePath + "superb/hwDesk2.png";
   level4Images.rndDesk1 = basePath + "superb/rndDesk1.png";
   level4Images.rndDesk2 = basePath + "superb/rndDesk2.png";
-  $.extend(keys, level4Images)
+  $.extend(keys, level4Images);
 })();
+
+publishRuntime({
+  get ResourceKeys() {
+    return ResourceKeys;
+  },
+  set ResourceKeys(value) {
+    ResourceKeys = value;
+  },
+});
+
+export { ResourceKeys };

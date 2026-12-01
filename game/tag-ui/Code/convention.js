@@ -1,14 +1,15 @@
-$(function() {
-  tagMod.patch(UI, "showConferenceBoothList", function() {
+$(function () {
+  tagMod.patch(UI, "showConferenceBoothList", function () {
     $("#conferenceBoothPicker .okButton").replaceWith(
       '<div class="okButton selectorButton windowMainActionButton windowLargeOkButton btn-tm-action">' +
-      "Choose".localize() + "</div>"
+        "Choose".localize() +
+        "</div>"
     );
 
-    $("#conferenceBoothPicker .okButton").clickExcl(function() {
+    $("#conferenceBoothPicker .okButton").clickExcl(function () {
       Sound.click();
-      var boothName = $("#conferenceBoothPicker .boothTitle").text().trim();
-      var selectedBooth = GameManager.company.booths.first(function(booth) {
+      const boothName = $("#conferenceBoothPicker .boothTitle").text().trim();
+      const selectedBooth = GameManager.company.booths.first(function (booth) {
         return booth.name == boothName;
       });
 
@@ -24,16 +25,16 @@ $(function() {
     tagMod.setupSingleContainerListDisplay(
       $("#conferenceBoothPicker .dialogScreen1ContentContainer"),
       GameManager.company.booths,
-      function(booth) {
-        var detailPanel = $(
+      function (booth) {
+        const detailPanel = $(
           '<div class="tm-list-content"><img class="tm-convention-select-img" /><div class="tm-marketing-select-title boothTitle"></div>' +
-          '<div class="tm-marketing-select-desc"></div><div class="tm-marketing-select-cost"></div></div>'
+            '<div class="tm-marketing-select-desc"></div><div class="tm-marketing-select-cost"></div></div>'
         );
-        var imageElement = detailPanel.find(".tm-convention-select-img");
-        var titleElement = detailPanel.find(".tm-marketing-select-title");
-        var descriptionElement = detailPanel.find(".tm-marketing-select-desc");
-        var costElement = detailPanel.find(".tm-marketing-select-cost");
-        var imageSuffix = "";
+        const imageElement = detailPanel.find(".tm-convention-select-img");
+        const titleElement = detailPanel.find(".tm-marketing-select-title");
+        const descriptionElement = detailPanel.find(".tm-marketing-select-desc");
+        const costElement = detailPanel.find(".tm-marketing-select-cost");
+        let imageSuffix = "";
 
         switch (booth.name) {
           case "Small Booth".localize():
@@ -50,18 +51,18 @@ $(function() {
         costElement.text("Costs: {0}".localize().format(UI.getShortNumberString(booth.cost)));
         return detailPanel;
       },
-      function(booth) {
+      function (booth) {
         return booth.description !== "";
       }
     );
   });
 
-  tagMod.patch(UI, "_startGameConferenceAnimations", function() {
+  tagMod.patch(UI, "_startGameConferenceAnimations", function () {
     if (!TechTycoon.getDataStore("TAGMod").settings["insta-convention"]) {
       return;
     }
-    var activeTweens = FlippingCounter._activeUITweens;
-    for (var tweenIndex = 0; tweenIndex < activeTweens.length; tweenIndex++) {
+    const activeTweens = FlippingCounter._activeUITweens;
+    for (let tweenIndex = 0; tweenIndex < activeTweens.length; tweenIndex++) {
       activeTweens[tweenIndex].tick(1e9);
     }
   });
