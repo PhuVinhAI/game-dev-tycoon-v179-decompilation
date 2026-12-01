@@ -50,6 +50,7 @@ function initializeLoadedGame(data, onSuccess, onError) {
     manager.systemPause = false;
     manager._timeModifier = data.timeModifier;
     manager._oldTimeModifier = data.oldTimeModifier;
+    manager.flags = data.flags || {};
     manager.company = runtimeGlobals.Company.load(data.company);
     manager.company.slot ? $("#mainBackground").fadeIn() : $("#mainBackground").fadeOut();
     manager.state = data.state;
@@ -72,8 +73,6 @@ function initializeLoadedGame(data, onSuccess, onError) {
     manager.currentRnDProject = data.currentRnDProject;
     manager.currentContract = data.currentContract;
     manager.uiSettings = data.uiSettings;
-    manager.flags = data.flags;
-    manager.flags || (manager.flags = {});
     manager.spawnedPoints = data.spawnedPoints;
     // Trả XP đã tích luỹ về cho mission definitions (XP nằm ngoài object company).
     const missionXP = data.missionXP;
@@ -96,6 +95,7 @@ function initializeLoadedGame(data, onSuccess, onError) {
       (manager.plannedFeatures = data.plannedFeatures.map((item) => {
         return runtimeGlobals.CompanyFeatureSerializer.load(item);
       }));
+    runtimeGlobals.General.restoreScheduledGame(manager.company);
     manager.gameId = Math.random();
     TechTycoon.fire(manager, TechTycoon.eventKeys.saves.loaded);
     onSuccess && onSuccess();
@@ -1446,45 +1446,31 @@ manager.openLoadView = function () {
   manager.pause(true);
   runtimeGlobals.UI.showLoadView(manager.getSaveGames());
 };
-// Kiểm tra phá sản khi cash <= -5000: mỗi level có 1 lần cảnh báo (hạn mức
-// thấu chi 50K/200K/2M theo level) rồi mới game over khi vượt hạn mức.
+// Cảnh báo một lần theo nhóm văn phòng, sau đó kiểm tra hạn mức thấu chi.
 manager.checkGameOver = function () {
-  if (!(-5e3 < manager.company.cash)) {
-    const warningText =
-      "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize();
-    1 === manager.company.currentLevel && -5e3 >= manager.company.cash
-      ? undefined === manager.company.flags.lvl1BankruptWarning
-        ? (manager.company.notifications.push(
-            new runtimeGlobals.Notification(
-              "Warning".localize("heading"),
-              warningText.format("{0}K".localize().format(50)),
-              { type: runtimeGlobals.NotificationType.AutoPopup }
-            )
-          ),
-          (manager.company.flags.lvl1BankruptWarning = 1))
-        : -5e4 > manager.company.cash && triggerGameOver()
-      : 3 >= manager.company.currentLevel && 4e4 >= manager.company.cash
-        ? undefined === manager.company.flags.lvl2BankruptWarning
-          ? (manager.company.notifications.push(
-              new runtimeGlobals.Notification(
-                "Warning".localize("heading"),
-                warningText.format("{0}K".localize().format(200)),
-                { type: runtimeGlobals.NotificationType.AutoPopup }
-              )
-            ),
-            (manager.company.flags.lvl2BankruptWarning = 1))
-          : -2e5 > manager.company.cash && triggerGameOver()
-        : 15e4 >= manager.company.cash &&
-          (undefined === manager.company.flags.lvl3BankruptWarning
-            ? (manager.company.notifications.push(
-                new runtimeGlobals.Notification(
-                  "Warning".localize("heading"),
-                  warningText.format("{0}M".localize().format(2)),
-                  { type: runtimeGlobals.NotificationType.AutoPopup }
-                )
-              ),
-              (manager.company.flags.lvl3BankruptWarning = 1))
-            : -2e6 > manager.company.cash && triggerGameOver());
+  const company = manager.company;
+  const [warningFlag, warningThreshold, overdraft] = company.currentLevel === 1
+    ? ["lvl1BankruptWarning", -5e3, 5e4]
+    : company.currentLevel <= 3
+      ? ["lvl2BankruptWarning", 4e4, 2e5]
+      : ["lvl3BankruptWarning", 15e4, 2e6];
+  if (company.cash > warningThreshold) return;
+
+  if (company.flags[warningFlag] === undefined) {
+    const limit = overdraft >= 1e6
+      ? "{0}M".localize().format(overdraft / 1e6)
+      : "{0}K".localize().format(overdraft / 1e3);
+    const warningText = company.cash < 0
+      ? "Your bank account is in the red.\nThankfully your bank has enabled you to overdraw your account up to {0} but be careful, if your account balance is below -{0} you will go bankrupt.".localize()
+      : "Your cash reserves are running low. The bank allows an overdraft of up to {0}. If your balance falls below -{0}, you will go bankrupt.".localize();
+    company.notifications.push(new runtimeGlobals.Notification(
+      "Warning".localize("heading"),
+      warningText.format(limit),
+      { type: runtimeGlobals.NotificationType.AutoPopup }
+    ));
+    company.flags[warningFlag] = 1;
+  } else if (company.cash < -overdraft) {
+    triggerGameOver();
   }
 };
 // Phá sản: ưu tiên các gói cứu trợ (miniBailout nếu vừa ra game, bailout,
@@ -1747,22 +1733,14 @@ manager.getUniqueSalesRank = function (rank, game) {
 // Ngân sách R&D/Hw tối đa giảm dần theo số chuyên gia (mỗi chuyên gia sau
 // người đầu giảm 1 nấc, tối đa 7), sàn 500K.
 manager.getMaxRndBudget = function () {
-  const specialists = manager.company.staff
-    .filter((item) => {
-      return item.flags.designSpecialist;
-    })
-    .count();
+  const specialists = manager.company.staff.filter((item) => item.flags.designSpecialist).length;
   return Math.max(
     5e5,
     manager.MAX_RND_COST - (specialists - 1).clamp(0, 7) * manager.RND_DECREASE_PER_SPECIALIST
   );
 };
 manager.getMaxHwBudget = function () {
-  const specialists = manager.company.staff
-    .filter((item) => {
-      return item.flags.technologySpecialist;
-    })
-    .count();
+  const specialists = manager.company.staff.filter((item) => item.flags.technologySpecialist).length;
   return Math.max(
     5e5,
     manager.MAX_HW_COST - (specialists - 1).clamp(0, 7) * manager.HW_DECREASE_PER_SPECIALIST
@@ -1787,7 +1765,7 @@ manager.addTickListener = function (listener, isGameTime) {
   tickListeners.push({ f: listener, isGameTime: isGameTime });
 };
 // TICK LÕI GAME: tăng gameTime, cập nhật currentWeek; mỗi tuần nguyên trôi qua
-// -> General.proceedOneWeek (có thể nhiều tuần nếu lag); cash âm -> checkGameOver;
+// -> General.proceedOneWeek (có thể nhiều tuần nếu lag) và kiểm tra số dư;
 // mỗi 0.1 tuần -> cập nhật status bar/research mới/achievement/notification.
 // QUIRK: tham số elapsed bị tái sử dụng làm số tuần (fractional) mới.
 manager.addTickListener(function (elapsed) {
@@ -1799,7 +1777,7 @@ manager.addTickListener(function (elapsed) {
     if (Math.floor(elapsed) > Math.floor(prevWeek)) {
       for (let weeksPassed = Math.floor(elapsed) - Math.floor(prevWeek), i = 1; i <= weeksPassed; i++)
         runtimeGlobals.General.proceedOneWeek(manager.company, prevWeek + i);
-      0 > manager.company.cash && manager.checkGameOver();
+      manager.checkGameOver();
     }
     Math.floor(10 * elapsed) > Math.floor(10 * prevWeek) &&
       (runtimeGlobals.UI.updateStatusBar(manager.company),

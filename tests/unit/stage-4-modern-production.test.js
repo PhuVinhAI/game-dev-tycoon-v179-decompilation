@@ -58,6 +58,33 @@ function createMockCompany(overrides) {
   return company;
 }
 
+describe('Cân bằng dự án nhiều giai đoạn và nền tảng', () => {
+  it('chia đều công việc cho đội tối ưu đạt 100% ở mọi quy mô', () => {
+    const { General } = loadStage4Runtime();
+    for (const [gameSize, phases, staffCount] of [
+      ['small', 3, 1], ['medium', 3, 3], ['large', 4, 5], ['aaa', 4, 6],
+    ]) {
+      const member = { flags: { workload: phases * 100 / staffCount } };
+      expect(General.getEffectiveWorkload(member, { gameSize })).toBeCloseTo(100);
+      expect(General.getEffectiveWorkload(member, { gameSize }, 1.25 * member.flags.workload))
+        .toBeCloseTo(125);
+    }
+  });
+
+  it('engine tối ưu chỉ giảm chi phí port và chi phí tăng theo số hệ máy', () => {
+    const { General, GameFlags } = loadStage4Runtime();
+    GameFlags.MULTIPLATFORM_DURATION_FACTOR = 1.45;
+    const game = { platforms: [{}], engine: { parts: [{ id: 'MultiPlatformOptimized' }] } };
+    expect(General.getMultiPlatformCostFactor(game)).toBe(1);
+    game.platforms.push({});
+    expect(General.getMultiPlatformCostFactor(game)).toBeCloseTo(1.225);
+    game.platforms.push({});
+    expect(General.getMultiPlatformCostFactor(game)).toBeGreaterThan(1.225);
+    game.engine = null;
+    expect(General.getMultiPlatformCostFactor(game)).toBeGreaterThan(1.225 ** 2);
+  });
+});
+
 function createMockGame(overrides) {
   var game = {
     gameSize: 'small',

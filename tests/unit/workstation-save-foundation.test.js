@@ -46,6 +46,20 @@ describe('Nền save Workstation', () => {
     expect(saved.staff.map((staff) => staff.slot)).toEqual([0, 1]);
   });
 
+  it('lưu hàng đợi phát hành riêng với dự án đang phát triển', () => {
+    const ctx = loadWorkstationRuntime();
+    const save = createCompanySaveFixture();
+    save.currentGame = { title: 'Dự án mới' };
+    save.scheduledReleases = [{
+      title: 'Game chờ phát hành',
+      releasePlan: { scheduledWeek: 17 },
+      flags: { scheduledContract: { type: 'gameContract', refNumber: 2 } },
+    }];
+    const loaded = ctx.Company.load(save).save();
+    expect(loaded.currentGame).toEqual(save.currentGame);
+    expect(loaded.scheduledReleases).toEqual(save.scheduledReleases);
+  });
+
   it('migrate save v8 thiếu Workstation lên v10 và không đổi tiền hoặc dữ liệu staff', () => {
     const ctx = loadMigrationRuntime();
     const save = {

@@ -108,9 +108,13 @@ Sales.calculatePiracyPenalty = function (company, game, score) {
   drmFeature = drmFeature.clamp(0, 0.98);
   return { piracyFactor: drmFeature, hasDrm: hasDrm };
 };
-// Tính tổng tiềm năng bán hàng khi game vừa phát hành (chạy 1 lần/game).
-// LƯU Ý: hàm gốc tái sử dụng biến rất mạnh — tmpC/tmpM/tmpT/tmpR/tmpV là
-// "thanh ghi" đổi nghĩa theo giai đoạn (chú thích tại chỗ).
+Sales.getReviewConversionRate = function (score, officeLevel) {
+  const progress = Math.max(0, Math.min(1, (score - 5) / 5));
+  const conversion = 0.008 + 0.00002667 * score ** 3 + 0.024 * progress ** 2;
+  return conversion * (officeLevel === 4 ? 1.15 : 1);
+};
+
+// Tính tổng tiềm năng bán hàng khi game vừa phát hành (chạy một lần cho mỗi game).
 Sales.calculateSales = function (company, game) {
   let quality, fanBase, tmpM, tmpT, tmpR, tmpV;
 
@@ -155,23 +159,21 @@ Sales.calculateSales = function (company, game) {
       : 1 == tmpR
         ? (shareFactor = 2 == game.platforms.length ? 0.55 : 0.4)
         : 2 == tmpR && (shareFactor = 0.3);
+    const platform = game.platforms[tmpR];
+    let marketSize = Platforms.getMarketSizeForWeek(platform, game.releaseWeek || company.currentWeek, company);
+    // Cơ sở máy PC gồm cả máy ít dùng để chơi game. Thị trường trả phí tăng
+    // chậm dần khi số máy phổ thông tăng, trong khi số máy hiển thị vẫn giữ nguyên.
+    if (platform.id === "PC") marketSize /= 1 + marketSize / 180e6;
     tmpM[tmpR] +=
-      Platforms.getMarketSize(game.platforms[tmpR], company) *
+      marketSize *
       shareFactor *
       (1 / tmpV) *
       tmpT *
       getGameSizeMarketFactor(company, game);
   }
-  // tmpT giờ là mảng "reach" từng platform; tmpV = tỉ lệ chuyển đổi theo điểm
-  // (điểm >9 tăng phi mã); tmpR = hệ số điều chỉnh theo level/năm.
+  // tmpT giữ độ phủ từng hệ máy, tmpV là tỷ lệ chuyển đổi theo điểm review.
   tmpT = [0, 0, 0];
-  tmpV = 0;
-  tmpR = 1;
-  9 >= score
-    ? ((tmpV = (Math.pow(score, 3) / 100) * 0.2), 4 === company.currentLevel && (tmpR = 1.25))
-    : ((tmpV = Math.pow(score, 3) / (100 - 35 * (score - 9))),
-      (tmpR = 6 > tmpC ? 0.65 : 4 === company.currentLevel ? 0.35 : 0.5));
-  tmpV = ((tmpV * tmpR) / 15) * 0.2 + 0.008;
+  tmpV = Sales.getReviewConversionRate(score, company.currentLevel);
   tmpV = [tmpV, tmpV, tmpV];
   for (tmpR = 0; tmpR < game.platforms.length; tmpR++)
     ((tmpV[tmpR] *=
@@ -232,9 +234,10 @@ Sales.calculateSales = function (company, game) {
         }) *
         company.getRandom()
   );
-  // Release planning MVP: nhân tổng unit theo reach của storefront, region và timing.
-  "undefined" != typeof ReleasePlanning &&
-    (tmpM = Math.floor(tmpM * ReleasePlanning.calculateReleaseFactor(game, company)));
+  // Độ phủ từng nền tảng đóng góp theo lượng người mua dự kiến trên nền tảng đó.
+  tmpM = Math.floor(tmpM * ReleasePlanning.calculateReleaseFactor(game, company, {
+    platformWeights: tmpT,
+  }));
   game.unitPrice = Sales.getUnitPrice(game);
   game.flags.mmo && "aaa" === game.gameSize && (tmpM *= 1.45);
   // Pirate mode: trừ unit theo piracyFactor, ghi piracyRate (%), có thể spawn
@@ -762,8 +765,19 @@ Sales.getConsoleIncome = function (company, consolePlatform) {
     (consolePlatform.unitsSold = (totalPotential + income) / 1e6 / Sales.consoleUnitPrice));
   return income;
 };
-// Anomaly cho console: game đang bán chạy trên console này kéo doanh số lên
-// (theo rank tốt nhất), độ hài lòng (satisFaction — typo gốc) thấp kéo xuống.
+// Cập nhật độ hài lòng theo tồn đọng bảo trì và thời gian trong game.
+Sales.updateConsoleSatisfaction = function (consolePlatform, elapsedMs) {
+  const backlog = consolePlatform.maintenancePoints;
+  let rate = 0;
+  if (backlog < 33) rate = 0.04 / 500;
+  else if (backlog < 66) rate = 0.02 / 500;
+  else if (backlog > 122) rate = -0.04 / 350;
+  else if (backlog > 99) rate = -0.02 / 350;
+  consolePlatform.satisFaction = ((consolePlatform.satisFaction ?? 1) + rate * elapsedMs).clamp(-0.3, 1.3);
+  return consolePlatform.satisFaction;
+};
+
+// Game bán chạy kéo doanh số console lên, độ hài lòng thấp kéo xuống.
 Sales.getSalesAnomalyForConsole = function (company, consolePlatform) {
   let week, anomaly, games, i, count;
 

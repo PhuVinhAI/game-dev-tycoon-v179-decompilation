@@ -9,9 +9,9 @@ import { runtimeGlobals } from "../runtime/compatibility.js";
 
 const manager = GameManager;
 manager.MAX_RND_COST = 3e6;
-manager.RND_DECREASE_PER_SPECIALIST = 1e5;
+manager.RND_DECREASE_PER_SPECIALIST = 425e3;
 manager.MAX_HW_COST = 3e6;
-manager.HW_DECREASE_PER_SPECIALIST = 1e5;
+manager.HW_DECREASE_PER_SPECIALIST = 425e3;
 // Khởi động một dự án lab từ định nghĩa research (zone 0 = HW, 2 = R&D).
 manager.startProject = function (projectDef) {
   const targetZone = projectDef.targetZone,

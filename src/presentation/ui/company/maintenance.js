@@ -11,17 +11,14 @@
  * - clearMaintenanceCards truyền record.id (số) vào removeMaintenanceCard vốn mong
  *   OBJECT (đọc .id) → first() so id === undefined không bao giờ khớp → card.remove()
  *   không chạy; vô hại vì ngay sau đó empty() cả container.
- * - updateSatisfaction: nhánh `122 <` CHẾT (đứng sau `99 <` trong chuỗi ternary nên
- *   không bao giờ tới); khoảng 66..99 không đổi satisfaction.
  * - rebuildCardFromLog gán record.maintenanceShapes = [] nhưng không bao giờ đổ vào
  *   (cột nằm ở record.shapes) — property chết.
- * - Tick listener khai 2 tham số nhưng GameManager chỉ gọi 1 đối số → `!unused` luôn
- *   true, lại còn được kiểm tra HAI lần trong cùng điều kiện.
  * - removeMaintenanceCard: tham số thứ 2 nhận !1 từ call site nhưng KHÔNG dùng.
  */
 
 import { UI } from "../init.js";
 import { GameManager } from "../../../core/game-manager.js";
+import { Sales } from "../../../domain/simulation/sales.js";
 import { runtimeGlobals } from "../../../runtime/compatibility.js";
 
 let createLine,
@@ -335,37 +332,17 @@ UI.removeMaintenanceCard = function (consolePlatform, unused) {
   });
   record && (record.card.remove(), cards.remove(record));
 };
-// Mỗi tick: backlog thấp kéo satisfaction lên, cao kéo xuống (nhánh 122 chết — xem
-// header), clamp −0.3..1.3; thanh hiển thị clamp 0..1, màu HSL hue 0→80 (đỏ→xanh).
-((updateSatisfaction = function (consolePlatform, elapsedMs) {
-  const record = cards.first(function (candidate) {
-    return candidate.id === consolePlatform.id;
-  });
-  consolePlatform.satisFaction || (consolePlatform.satisFaction = 1);
-  33 > consolePlatform.maintenancePoints
-    ? (consolePlatform.satisFaction += (0.04 * elapsedMs) / 500)
-    : 66 > consolePlatform.maintenancePoints
-      ? (consolePlatform.satisFaction += (0.02 * elapsedMs) / 500)
-      : 99 < consolePlatform.maintenancePoints
-        ? (consolePlatform.satisFaction -= (0.02 * elapsedMs) / 350)
-        : 122 < consolePlatform.maintenancePoints &&
-          (consolePlatform.satisFaction -= (0.04 * elapsedMs) / 350);
-  consolePlatform.satisFaction = consolePlatform.satisFaction.clamp(-0.3, 1.3);
-  record.progressBar.progress = consolePlatform.satisFaction.clamp(0, 1);
-  record.progressBar.color = createjs.Graphics.getHSL(
-    80 * consolePlatform.satisFaction.clamp(0, 1),
-    100,
-    50
-  );
+// Thanh độ hài lòng hiển thị từ 0 đến 100%, với màu chuyển từ đỏ sang xanh.
+((updateSatisfaction = function (record, elapsedMs) {
+  const satisfaction = Sales.updateConsoleSatisfaction(record.console, elapsedMs).clamp(0, 1);
+  record.progressBar.progress = satisfaction;
+  record.progressBar.color = createjs.Graphics.getHSL(80 * satisfaction, 100, 50);
 }),
   (activeTweens = []));
-// Tick theo giờ game (!0): chạy tween cột + satisfaction từng card rồi update stage.
-// unused: GameManager chỉ gọi 1 đối số — hai lần !unused luôn true (giữ).
-GameManager.addTickListener(function (elapsedMs, unused) {
-  let i;
-  if (!unused && activeTweens && 0 < activeTweens.length && !unused) {
-    for (i = 0; i < activeTweens.length; i++) activeTweens[i].tick(elapsedMs, false);
-    for (i = 0; i < cards.length; i++)
-      (updateSatisfaction(cards[i].console, elapsedMs), cards[i].stage.update());
+GameManager.addTickListener(function (elapsedMs) {
+  for (const tween of activeTweens) tween.tick(elapsedMs, false);
+  for (const record of cards) {
+    updateSatisfaction(record, elapsedMs);
+    record.stage.update();
   }
 }, true);

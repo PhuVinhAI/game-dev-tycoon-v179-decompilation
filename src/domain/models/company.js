@@ -31,6 +31,7 @@ let Company = function (companyName) {
   this.cashLog = [];
   this.fansChange = this.fans = 0;
   this.gameLog = []; // các game đã phát hành
+  this.scheduledReleases = []; // các game đã hoàn tất đang đợi ngày phát hành
   this.trashedGames = []; // các game huỷ giữa chừng
   this.notifications = []; // hàng đợi notification chưa tới hạn
   this.activeNotifications = []; // notification đang chờ hiển thị modal
@@ -138,7 +139,8 @@ const proto = Company.prototype;
 // chép phân công trách nhiệm feature (featureResponsibility) từ company sang game.
 proto.createNewGame = function () {
   const game = new runtimeGlobals.Game(this);
-  game.title = "Game #".localize("followed by number") + (this.gameLog.length + 1);
+  game.title = "Game #".localize("followed by number") +
+    (this.gameLog.length + this.scheduledReleases.length + 1);
   this.flags.nextGameHypeBonus &&
     ((game.hypePoints += this.flags.nextGameHypeBonus), (this.flags.nextGameHypeBonus = 0));
   this.currentGame = game;
@@ -433,6 +435,9 @@ Company.load = function (data) {
   // Load game TRƯỚC khi khôi phục conferenceHype: constructor Game "ăn" conferenceHype
   // của company (lúc này còn 0) nên load không làm mất hype tích trữ.
   company.currentGame = runtimeGlobals.Game.load(data.currentGame, company);
+  company.scheduledReleases = (data.scheduledReleases || []).map((item) =>
+    runtimeGlobals.Game.load(item, company)
+  );
   data.gameLog &&
     (company.gameLog = data.gameLog.map((item) => {
       return runtimeGlobals.Game.load(item, company);
@@ -498,6 +503,7 @@ proto.save = function () {
   data.maxStaff = this.maxStaff;
   data.workstations = WorkstationService.serializeCompanyWorkstations(this);
   this.currentGame && (data.currentGame = this.currentGame.save());
+  data.scheduledReleases = this.scheduledReleases.map((game) => game.save());
   data.currentWeek = this.currentWeek;
   data.gameLog = this.gameLog.map((item) => {
     return item.save();

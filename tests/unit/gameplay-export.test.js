@@ -30,7 +30,8 @@ describe('Gói Markdown để phân tích gameplay', () => {
       expect(code).toContain('const pointWeight = pointContainer.weight;');
       expect(code).toContain('proto._doWork = function');
       expect(code).toContain('xpGain = (80 + 32 * rng.random()) * xpMultiplier');
-      expect(code).toContain('function updateConsoleSatisfaction(consoleData, delta)');
+      expect(code.includes('Sales.updateConsoleSatisfaction = function (consolePlatform, elapsedMs)')).toBe(true);
+      expect(code.includes('runtimeGlobals.Sales.updateConsoleSatisfaction(maintenanceCard.console, delta)')).toBe(true);
       expect(code).toContain('GameManager.startContract(selectedContract);');
       expect(code).toContain('General.notificationShown(notification, optionIndex);');
       expect(code).toContain('DataStore.setScore(company.uid, company.name, finalScoreValue);');

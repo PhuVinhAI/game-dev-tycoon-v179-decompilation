@@ -2522,44 +2522,18 @@
         maintenanceCards.remove(maintenanceCard);
       }
     };
-    function updateConsoleSatisfaction(consoleData, delta) {
-      const maintenanceCard = maintenanceCards.first(function(card) {
-        return card.id === consoleData.id;
-      });
-      if (!consoleData.satisFaction) {
-        consoleData.satisFaction = 1;
-      }
-      if (consoleData.maintenancePoints < 33) {
-        consoleData.satisFaction += 0.04 * delta / 500;
-      } else if (consoleData.maintenancePoints < 66) {
-        consoleData.satisFaction += 0.02 * delta / 500;
-      } else if (99 < consoleData.maintenancePoints) {
-        consoleData.satisFaction -= 0.02 * delta / 350;
-      } else if (122 < consoleData.maintenancePoints) {
-        consoleData.satisFaction -= 0.04 * delta / 350;
-      }
-      consoleData.satisFaction = consoleData.satisFaction.clamp(-0.3, 1.3);
-      maintenanceCard.progressBar.progress = consoleData.satisFaction.clamp(0, 1);
-      maintenanceCard.progressBar.color = createjs.Graphics.getHSL(
-        80 * consoleData.satisFaction.clamp(0, 1),
-        100,
-        50
-      );
+    function updateConsoleSatisfaction(maintenanceCard, delta) {
+      const satisfaction = runtimeGlobals.Sales.updateConsoleSatisfaction(maintenanceCard.console, delta).clamp(0, 1);
+      maintenanceCard.progressBar.progress = satisfaction;
+      maintenanceCard.progressBar.color = createjs.Graphics.getHSL(80 * satisfaction, 100, 50);
     }
     __name(updateConsoleSatisfaction, "updateConsoleSatisfaction");
-    GameManager.addTickListener(function(delta, isPaused) {
-      let tweenIndex;
-      if (!isPaused && maintenanceTweens && 0 < maintenanceTweens.length && !isPaused) {
-        for (tweenIndex = 0; tweenIndex < maintenanceTweens.length; tweenIndex++) {
-          let tween = maintenanceTweens[tweenIndex];
-          tween._target;
-          tween.tick(delta, false);
-        }
-        for (tweenIndex = 0; tweenIndex < maintenanceCards.length; tweenIndex++) {
-          updateConsoleSatisfaction(maintenanceCards[tweenIndex].console, delta);
-          maintenanceCards[tweenIndex].stage.update();
-          updateMaintenanceStatusLabel(maintenanceCards[tweenIndex]);
-        }
+    GameManager.addTickListener(function(delta) {
+      for (const tween of maintenanceTweens) tween.tick(delta, false);
+      for (const card of maintenanceCards) {
+        updateConsoleSatisfaction(card, delta);
+        card.stage.update();
+        updateMaintenanceStatusLabel(card);
       }
     }, true);
   }
@@ -3187,12 +3161,12 @@
       reviewWindow.find(".tagReviewRating").off("circle-animation-end");
     }
     __name(stopReviewAnimation, "stopReviewAnimation");
-    UI.showReviewWindow = function(notification, onClosed) {
+    UI.showReviewWindow = function(notification, onClosed, game = GameManager.company.gameLog.last()) {
       const reviewWindow = $("#tagReviewWindow");
       const modalOptions = {
         disableCheckForNotifications: true,
         onOpen: /* @__PURE__ */ __name(function() {
-          reviewAnimator.animateReviews();
+          reviewAnimator.animateReviews(game);
         }, "onOpen"),
         onClose: /* @__PURE__ */ __name(function() {
           stopReviewAnimation(reviewWindow);
@@ -3208,7 +3182,7 @@
       reviewWindow.find(".tagReviewSkipButton").show().clickExclOnce(function() {
         Sound.click();
         stopReviewAnimation(reviewWindow);
-        const reviews = GameManager.company.gameLog.last().reviews;
+        const reviews = game.reviews;
         reviewWindow.find(".tagReview").each(function(index) {
           const review = reviews[index];
           const item = $(this).css({ marginLeft: 0, opacity: 1 }).show();
@@ -3291,8 +3265,8 @@
         );
       }, scoreDelay);
     };
-    reviewAnimator.animateAverageScore = function(onComplete) {
-      const averageScore = GameManager.company.gameLog.last().reviews.average(function(review) {
+    reviewAnimator.animateAverageScore = function(reviews, onComplete) {
+      const averageScore = reviews.average(function(review) {
         return review.score;
       });
       applyReviewCircle($("#tagReviewWindow").find(".tagReviewAverageScore"), averageScore).on(
@@ -3304,14 +3278,14 @@
         }
       );
     };
-    reviewAnimator.animateReviews = function() {
+    reviewAnimator.animateReviews = function(game) {
       reviewAnimator.reviewSpeedModifier = 1;
       if (TechTycoon.getDataStore("TAGMod").settings["insta-reviews"]) {
         reviewAnimator.reviewSpeedModifier = 300;
       }
       const reviewWindow = $("#tagReviewWindow");
-      const reviews = GameManager.company.gameLog.last().reviews;
-      reviewWindow.find(".tagReviewGameTitle span").text("Reviews for {0}".localize().format(GameManager.company.gameLog.last().title));
+      const reviews = game.reviews;
+      reviewWindow.find(".tagReviewGameTitle span").text("Reviews for {0}".localize().format(game.title));
       reviewWindow.find(".tagReviewsContainer").empty();
       reviewWindow.find(".tagVR").hide();
       reviewWindow.find(".tagReviewSideContainer").hide();
@@ -3372,7 +3346,7 @@
                                   { right: "0px" },
                                   600 / reviewAnimator.reviewSpeedModifier,
                                   function() {
-                                    reviewAnimator.animateAverageScore(function() {
+                                    reviewAnimator.animateAverageScore(reviews, function() {
                                       reviewWindow.find(".tagReviewSkipButton").hide();
                                       reviewWindow.find(".tagReviewContinueButton").fadeIn();
                                     });

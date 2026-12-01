@@ -155,11 +155,12 @@ decisions.gameInterviewQ2 = {
         weeksUntilFired: 0.6 + 0.2 * company.getRandom(),
         previewImage: "./images/notificationIcons/icon_notification_local_news_and_media.png",
       })));
-    // Quirk gốc (lỗi ưu tiên toán tử): (5 + 20*rnd*isCorrect) ? 2 : 0 — biểu thức luôn truthy
-    // nên hype luôn +2 khi có trả lời (không phải +5..25 như công thức gợi ý) — giữ nguyên
-    2 != choice &&
-      (isCorrect && newsNotification.adjustFans(Math.floor(200 + 1e3 * company.getRandom())),
-      newsNotification.adjustHype(Math.round(5 + 20 * company.getRandom() * isCorrect ? 2 : 0)));
+    if (isCorrect) {
+      newsNotification.adjustFans(Math.floor(200 + 1e3 * company.getRandom()));
+      newsNotification.adjustHype(Math.round(5 + 20 * company.getRandom()));
+    } else if (choice !== 2) {
+      newsNotification.adjustHype(2);
+    }
     company.notifications.push(
       new Notification(source.name, "Thank you for your time.".localize(), {
         type: NotificationType.AutoPopup,
@@ -226,19 +227,18 @@ decisions.OldEngine = {
           0.5 < company.getRandom() && (cashDelta *= 3);
           break;
         case 2:
-          // Quirk/bug gốc (giữ nguyên): `-1 * fansDelta` tính xong vứt kết quả thay vì gán,
-          // nên adjustFans(+fansDelta) CỘNG fan dù thông điệp nói "lost {1} fans"
-          0.3 > company.getRandom() &&
-            (-1 * fansDelta,
-            (choice = new Notification({
+          if (company.getRandom() < 0.3) {
+            const lostFans = Math.min(company.fans, Math.round(fansDelta));
+            const notice = new Notification({
               header: "Old Engine".localize(),
               text: "Boss, it seems the fans who requested that we open source {0} were particularly upset with our decision and have caused quite a negative stirr. We've lost {1} fans."
                 .localize()
-                .format(engine.name, runtimeGlobals.UI.getShortNumberString(fansDelta)),
+                .format(engine.name, runtimeGlobals.UI.getShortNumberString(lostFans)),
               weeksUntilFired: 0.2 + 0.3 * company.getRandom(),
-            })),
-            choice.adjustFans(Math.round(fansDelta)),
-            company.notifications.push(choice));
+            });
+            notice.adjustFans(-lostFans);
+            company.notifications.push(notice);
+          }
           return;
       }
       fansDelta = Math.round(fansDelta);

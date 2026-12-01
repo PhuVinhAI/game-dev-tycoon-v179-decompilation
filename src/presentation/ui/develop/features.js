@@ -463,7 +463,7 @@ UI._updateFeatureFocusPreview = function () {
         undefined !== tmpQ && tmpQ === member.id && (workload += percentages[tmpP]);
       }
       newWorkloads[member.id] = workload;
-      workload *= 100 / (300 / General.getOptimalTeamSize(game));
+      workload = General.getEffectiveWorkload(member, game, workload);
       tmpP = staffListItems.first(function (item) {
         return item.staffName == member.name;
       });

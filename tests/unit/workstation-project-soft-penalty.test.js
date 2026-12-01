@@ -99,6 +99,31 @@ describe('Project Hardware Requirement và buff Workstation', () => {
     expect(strongestStatus.modifiers.researchFactor).toBeGreaterThan(strongStatus.modifiers.researchFactor);
   });
 
+  it('khe trống không tăng yêu cầu và dàn máy tối đa vẫn có trần hiệu suất và tỷ lệ sinh lỗi', () => {
+    const ctx = loadWorkstationServiceRuntime();
+    const service = ctx.WorkstationService;
+    const company = createProjectCompany(ctx, { weakSlots: [0], strongSlots: [] });
+    const staff = company.staff[0];
+    const game = { gameSize: 'small', features: [] };
+    const base = service.getStaffProjectHardwareStatus(company, staff, game);
+    const chassis = service.getChassis('ai-mega-studio-chassis');
+    company.workstations[0].chassisId = chassis.id;
+    const emptySlots = service.getStaffProjectHardwareStatus(company, staff, game);
+    expect(emptySlots.modifiers).toEqual(base.modifiers);
+    expect(emptySlots.categoryStatus.gpu.requiredTier).toBe(base.categoryStatus.gpu.requiredTier);
+    expect(emptySlots.categoryStatus.gpu.slotCount).toBeGreaterThan(base.categoryStatus.gpu.slotCount);
+
+    for (const category of service.getPartCategories()) {
+      const part = service.getAllParts().filter((item) => item.category === category)
+        .sort((a, b) => b.tier - a.tier)[0];
+      company.workstations[0].parts[category] = Array(chassis.slots[category]).fill(part.id);
+    }
+    const modifiers = service.getStaffProjectHardwareStatus(company, staff, game).modifiers;
+    expect(modifiers.speedFactor).toBeCloseTo(1.2);
+    expect(modifiers.outputFactor).toBeCloseTo(1.25);
+    expect(modifiers.bugChanceMultiplier).toBeCloseTo(0.8);
+  });
+
   it('bug pressure tăng vì Workstation yếu hoặc legacy outdated nhưng skill vẫn còn tác dụng', () => {
     const ctx = loadCharacterRuntime();
     const company = createProjectCompany(ctx, {

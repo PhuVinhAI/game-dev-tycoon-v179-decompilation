@@ -42,11 +42,14 @@ UI._showNotification = function (notification, onDone) {
     notification: notification,
   });
   switch (notification.header) {
-    case "{Reviews}":
-      // Đánh dấu game mới nhất đã xem review TRƯỚC khi mở cửa sổ review.
-      GameManager.company.gameLog.last().reviewMessageDisplayed = true;
-      UI.showReviewWindow(notification, onDone);
+    case "{Reviews}": {
+      const company = GameManager.company;
+      const game = (notification.gameId && company.getGameById(notification.gameId)) ||
+        company.gameLog.last();
+      game.reviewMessageDisplayed = true;
+      UI.showReviewWindow(notification, onDone, game);
       break;
+    }
     case "{BoothPicker}":
       GameManager.showBoothList(notification, onDone);
       break;

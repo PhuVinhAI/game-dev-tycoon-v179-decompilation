@@ -2,6 +2,24 @@
 import { loadRefactorRuntime } from '../helpers/game-runtime.js';
 
 describe('Timeline phần cứng Workstation, shop và news', () => {
+  it.each([35 / 30, 42 / 30])('giãn lịch mở bán, tin và ngừng bán theo hệ số %s', (modifier) => {
+    const ctx = loadWorkstationServiceRuntime();
+    ctx.GameManager.flags = { gameLengthModifier: modifier };
+    const service = ctx.WorkstationService;
+    const chassis = service.getChassis('pro-office-chassis');
+    const releaseWeek = Math.round(weekFromDate(8, 1, 1) * modifier);
+    const retireWeek = Math.round(weekFromDate(11, 1, 1) * modifier);
+    const company = createCompanyAtWeek(releaseWeek - 1);
+    expect(service.getAvailabilityStatus(company, chassis)).toBe('unreleased');
+    company.currentWeek = releaseWeek;
+    expect(service.getAvailabilityStatus(company, chassis)).toBe('active');
+    expect(service.getTimelineNewsEvents(company).flatMap((event) => event.items)).toContain(chassis);
+    company.currentWeek = retireWeek - 8;
+    expect(service.getTimelineNewsEvents(company).flatMap((event) => event.items)).toContain(chassis);
+    company.currentWeek = retireWeek;
+    expect(service.getAvailabilityStatus(company, chassis)).toBe('discontinued');
+  });
+
   it('catalog có đủ HardwarePart, Chassis và WorkstationPreset bundle rõ ràng', () => {
     const ctx = loadWorkstationServiceRuntime();
 

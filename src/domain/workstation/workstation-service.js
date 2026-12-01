@@ -1743,8 +1743,8 @@ WorkstationService.getAvailabilityStatus = function (company, item) {
   if (!item.release && !item.discontinue) return "active";
   const now = getCompanyWeek(company);
   if (null === now) return "active";
-  const release = item.release ? dateToWeek(item.release) : 0,
-    discontinue = item.discontinue ? dateToWeek(item.discontinue) : 999999;
+  const release = item.release ? catalogDateToWeek(item.release) : 0,
+    discontinue = item.discontinue ? catalogDateToWeek(item.discontinue) : Infinity;
   if (now < release) return "unreleased";
   return now >= discontinue ? "discontinued" : "active";
 };
@@ -1862,7 +1862,7 @@ WorkstationService.getProactiveLegacyWarnings = function (company) {
           if (!partId) continue;
           let part = WorkstationService.getPart(partId, category);
           if (!part || !part.discontinue) continue;
-          let discontinueWeek = dateToWeek(part.discontinue);
+          let discontinueWeek = catalogDateToWeek(part.discontinue);
           if (now < discontinueWeek && now >= discontinueWeek - warningWeeks) {
             let id = "workstation-proactive-legacy-" + part.id;
             if (-1 !== shown.indexOf(id)) continue;
@@ -2608,15 +2608,15 @@ function getProjectModifiers(deficitScore, legacyScore, powerScore) {
   const speedPenalty = 0.08 * deficitScore + 0.06 * legacyScore,
     outputPenalty = 0.1 * deficitScore + 0.08 * legacyScore,
     bugPressure = 0.25 * deficitScore + 0.35 * legacyScore,
-    speedBonus = 0.04 * powerScore,
-    outputBonus = 0.06 * powerScore,
-    bugReduction = 0.06 * powerScore,
+    speedBonus = Math.min(0.2, 0.02 * powerScore),
+    outputBonus = Math.min(0.25, 0.025 * powerScore),
+    bugReduction = Math.min(0.2, 0.02 * powerScore),
     bugMultiplier = 1 + bugPressure - bugReduction;
   return {
     speedFactor: Math.max(0.05, 1 - speedPenalty + speedBonus),
     outputFactor: Math.max(0.05, 1 - outputPenalty + outputBonus),
     researchFactor: Math.max(0.05, 1 - outputPenalty + outputBonus),
-    bugChanceMultiplier: Math.max(0, bugMultiplier),
+    bugChanceMultiplier: bugMultiplier,
     bugQualityPenalty: (bugMultiplier - 1) * 0.1,
   };
 }
@@ -2634,7 +2634,7 @@ function getHardwareStatus(company, staffMember, requirement, weights) {
   weights || (weights = DEFAULT_WORK_ITEM_WEIGHTS);
   requirement || (requirement = { requiredTiers: copyCategoryValues(PROJECT_SIZE_REQUIREMENTS.small) });
   for (let i = 0; i < PART_CATEGORIES.length; i++) {
-    let category = PART_CATEGORIES[i],
+    const category = PART_CATEGORIES[i],
       chassis = workstation
         ? WorkstationService.getChassis(workstation.chassisId)
         : WorkstationService.getDefaultChassis(),
@@ -2643,16 +2643,19 @@ function getHardwareStatus(company, staffMember, requirement, weights) {
         requirement.requiredTiers && requirement.requiredTiers[category]
           ? requirement.requiredTiers[category]
           : 1,
-      requiredTotalTier = requiredTier * slotCount,
-      actualTotalTier = getInstalledTierTotal(workstation, category),
-      deficit = Math.max(0, requiredTotalTier - actualTotalTier),
-      legacyDeficit = getLegacyDeficit(company, workstation, category, requiredTier),
+      parts = getInstalledParts(workstation, category),
+      primaryTier = parts.reduce((bestTier, part) => Math.max(bestTier, part.tier), 0),
+      actualTotalTier = parts.reduce((total, part) => total + part.tier, 0),
+      deficit = Math.max(0, requiredTier - primaryTier),
+      legacyDeficit = primaryTier > 0 && deficit >= 2 && !parts.some((part) =>
+        part.tier === primaryTier && WorkstationService.getAvailabilityStatus(company, part) !== "discontinued"
+      ) ? deficit : 0,
       materiallyLegacy = 0 < legacyDeficit,
       weight =
         undefined !== weights[category] ? weights[category] : DEFAULT_WORK_ITEM_WEIGHTS[category],
       weightedDeficit = deficit * weight,
       weightedLegacy = legacyDeficit * weight * 0.75,
-      power = Math.max(0, actualTotalTier - slotCount),
+      power = deficit ? 0 : (primaryTier - requiredTier) + (actualTotalTier - primaryTier) * 0.25,
       weightedPower = power * weight;
     deficitScore += weightedDeficit;
     legacyScore += weightedLegacy;
@@ -2662,11 +2665,11 @@ function getHardwareStatus(company, staffMember, requirement, weights) {
       worstCategory = category;
     }
     categoryStatus[category] = {
-      parts: getInstalledParts(workstation, category),
+      parts: parts,
       slotCount: slotCount,
       actualTotalTier: actualTotalTier,
       requiredTier: requiredTier,
-      requiredTotalTier: requiredTotalTier,
+      requiredTotalTier: requiredTier,
       deficit: deficit,
       power: power,
       availability: 0 < legacyDeficit ? "legacy" : "active",
@@ -2783,11 +2786,12 @@ function collectTimelineEvents(groups, items, now, type, kind) {
     if (!item.important) continue;
     let targetDate = "warning" === type ? item.discontinue : item.release;
     if (!targetDate) continue;
-    let eventWeek = dateToWeek(targetDate);
-    "warning" === type && (eventWeek -= TIMELINE_WARNING_WEEKS);
+    let eventWeek = catalogDateToWeek(targetDate);
+    const leadTime = type === "warning" ? TIMELINE_WARNING_WEEKS : 0;
+    eventWeek -= leadTime;
     if (now !== eventWeek) continue;
     kind || (kind = "part");
-    let id = "workstation-" + kind + "-" + type + "-" + eventWeek,
+    let id = "workstation-" + kind + "-" + type + "-" + (dateToWeek(targetDate) - leadTime),
       group = groups[id];
     group || (group = groups[id] = { id: id, type: type, kind: kind, week: eventWeek, items: [] });
     group.items.push(item);
@@ -2896,7 +2900,10 @@ function resolveAvailableBaselineChassis(company, targetChassis) {
     )
       best = chassis;
   }
-  return best || WorkstationService.getDefaultChassis();
+  // Gói chuyển văn phòng có thể cấp mẫu đã ngừng bán nếu cửa hàng hết mẫu phù hợp.
+  return best || (WorkstationService.getAvailabilityStatus(company, targetChassis) === "discontinued"
+    ? targetChassis
+    : WorkstationService.getDefaultChassis());
 }
 
 function getStrongerChassisId(currentChassisId, targetChassisId) {
@@ -3013,25 +3020,6 @@ function sortPartsByTier(left, right) {
   return left.name < right.name ? -1 : left.name > right.name ? 1 : 0;
 }
 
-function getInstalledTierTotal(workstation, category) {
-  let parts = getInstalledParts(workstation, category),
-    total = 0;
-  for (let i = 0; i < parts.length; i++) total += parts[i].tier || 0;
-  return total;
-}
-
-function getLegacyDeficit(company, workstation, category, requiredTier) {
-  let parts = getInstalledParts(workstation, category),
-    deficit = 0;
-  for (let i = 0; i < parts.length; i++) {
-    let part = parts[i];
-    "discontinued" === WorkstationService.getAvailabilityStatus(company, part) &&
-      2 <= requiredTier - part.tier &&
-      (deficit += requiredTier - part.tier);
-  }
-  return deficit;
-}
-
 function enrichPartVendors() {
   for (let i = 0; i < PARTS.length; i++) {
     let part = PARTS[i];
@@ -3083,6 +3071,10 @@ function date(year, month, week) {
 
 function dateToWeek(value) {
   return 48 * (value.year - 1) + 4 * (value.month - 1) + (value.week - 1);
+}
+
+function catalogDateToWeek(value) {
+  return Math.round(dateToWeek(value) * (GameManager.flags?.gameLengthModifier || 1));
 }
 
 publishRuntime({

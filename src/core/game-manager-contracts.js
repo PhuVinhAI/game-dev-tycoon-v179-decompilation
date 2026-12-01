@@ -191,9 +191,8 @@ manager._setContractRequirements = function (game) {
   game.flags.royaltyRate = contract.royaltyRate;
 };
 // Hoàn tất hợp đồng (failed = hết giờ): gọi hook complete(company, success, contract).
-manager.finishContract = function (failed) {
-  const contract = manager.currentContract;
-  manager.currentContract = null;
+manager.finishContract = function (failed, contract = manager.currentContract) {
+  if (contract === manager.currentContract) manager.currentContract = null;
   contract.isGenericContract && runtimeGlobals.VisualsManager.gameStatusBar.finishContract();
   const definition = runtimeGlobals.ProjectContracts.getAllContracts().first(function (item) {
     return item.id === contract.id;

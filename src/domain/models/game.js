@@ -275,7 +275,7 @@ Game.load = function (data, company) {
       ? (game.releasePlan = data.releasePlan)
       : "undefined" != typeof runtimeGlobals.ReleasePlanning &&
         runtimeGlobals.ReleasePlanning.getDefaultReleasePlan &&
-        (game.releasePlan = runtimeGlobals.ReleasePlanning.getDefaultReleasePlan(game));
+        (game.releasePlan = runtimeGlobals.ReleasePlanning.getDefaultReleasePlan(game, company));
     data.confAmount && (game.confAmount = data.confAmount);
     return game;
   }

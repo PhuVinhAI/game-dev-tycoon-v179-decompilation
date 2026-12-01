@@ -341,18 +341,18 @@ General.payMonthlyCosts = function (company) {
       (company.adjustCash(-company.flags.fractionalRndLabCosts, "R&D lab".localize()),
       (company.flags.fractionalRndLabCosts = 0)));
 };
-// Phát hành game đang dev: chốt state, ghi công nhân viên (gamesContributed),
+// Phát hành game đang dev hoặc đã hẹn lịch: chốt state, ghi công nhân viên (gamesContributed),
 // chấm điểm review + tính doanh số, mở research sau game đầu, mở contracts sau
 // 3 game, chốt hợp đồng publisher (fail nếu dưới minScore), trả nợ miniBailout.
 // "ghg141kph"/"ghgnogfc" là tên game cheat nội bộ (giữ nguyên).
-General.releaseGame = function (company) {
-  const game = company.currentGame;
+General.releaseGame = function (company, game = company.currentGame, releaseWeek = Math.floor(company.currentWeek) + 1) {
+  const isCurrentGame = game === company.currentGame;
   TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeReleaseGame, {
     company: company,
     game: game,
   });
   game.state = GameState.released;
-  game.releaseWeek = Math.floor(company.currentWeek) + 1;
+  game.releaseWeek = releaseWeek;
   for (let i = 0; i < company.staff.length; i++) {
     let staffMember = company.staff[i];
     game.flags.staffContribution.hasOwnProperty(staffMember.id) &&
@@ -360,7 +360,7 @@ General.releaseGame = function (company) {
       (staffMember.flags.gamesContributed += game.getRatioWorked(staffMember)));
   }
   runtimeGlobals.Tutorial.gameReleased();
-  runtimeGlobals.Reviews.reviewGame(company);
+  runtimeGlobals.Reviews.reviewGame(company, game);
   runtimeGlobals.Sales.calculateSales(company, game);
   0 === company.gameLog.length &&
     ((company.researchEnabled = true),
@@ -368,11 +368,15 @@ General.releaseGame = function (company) {
     runtimeGlobals.Tutorial.firstGameFinished(game.releaseWeek - company.currentWeek + 0.4));
   company.gameLog.push(game);
   company.flags.contractsEnabled || (3 <= company.gameLog.length && GameManager.enableContracts());
-  company.flags.featureResponsibility = $.extend({}, game.flags.featureResponsibility);
-  company.currentGame = null;
-  GameManager.currentContract &&
-    "gameContract" == GameManager.currentContract.type &&
-    GameManager.finishContract(!(game.score >= GameManager.currentContract.minScore));
+  if (isCurrentGame) {
+    company.flags.featureResponsibility = $.extend({}, game.flags.featureResponsibility);
+    company.currentGame = null;
+  }
+  const contract = isCurrentGame ? GameManager.currentContract : game.flags.scheduledContract;
+  if (contract?.type === "gameContract") {
+    delete game.flags.scheduledContract;
+    GameManager.finishContract(!(game.score >= contract.minScore), contract);
+  }
   game.flags.miniBailoutAmount &&
     runtimeGlobals.DecisionNotifications.inDevBailout.triggerPayBack(
       game,
@@ -385,28 +389,50 @@ General.releaseGame = function (company) {
     game: game,
   });
 };
-// Lên lịch phát hành game: lưu releasePlan, chuyển game sang trạng thái
-// publishing, giữ currentGame để tự động phát hành đúng tuần đã chọn.
+function queueGameForRelease(company, game) {
+  game.state = GameState.publishing;
+  if (GameManager.currentContract?.type === "gameContract") {
+    game.flags.scheduledContract = GameManager.currentContract;
+    GameManager.currentContract = null;
+  }
+  company.flags.featureResponsibility = $.extend({}, game.flags.featureResponsibility);
+  company.currentGame = null;
+  company.scheduledReleases.push(game);
+}
+
+// Bản lưu cũ giữ game đã hẹn lịch trong ô dự án đang phát triển.
+General.restoreScheduledGame = function (company) {
+  const game = company.currentGame;
+  if (game?.state === GameState.publishing && game.releasePlan?.releaseMode === "scheduled") {
+    queueGameForRelease(company, game);
+  }
+};
+
 General.scheduleRelease = function (company, releasePlan) {
   const game = company.currentGame;
   if (!game) return;
   game.releasePlan = releasePlan;
-  game.state = GameState.publishing;
+  queueGameForRelease(company, game);
+  const date = company.getDate(releasePlan.scheduledWeek);
+  company.notifications.push(new Notification({
+    header: "Schedule Release".localize(),
+    text: "{0} is scheduled for year {1}, month {2}, week {3}. You can start another project now."
+      .localize().format(game.title, date.year, date.month, date.week),
+    type: NotificationType.Others,
+  }));
   TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.releaseScheduled, {
     company: company,
     game: game,
     releasePlan: releasePlan,
   });
 };
-// Mỗi tuần: nếu có game đang đợi phát hành đến hạn thì chốt release.
+// Nếu nhiều game đến hạn, xử lý theo ngày ra mắt rồi theo thứ tự đặt lịch.
 General.checkAndReleaseScheduledGame = function (company, week) {
-  if (
-    company.currentGame &&
-    company.currentGame.releasePlan &&
-    "scheduled" === company.currentGame.releasePlan.releaseMode &&
-    Math.floor(week) >= company.currentGame.releasePlan.scheduledWeek
-  ) {
-    General.releaseGame(company);
+  const due = company.scheduledReleases.filter((game) => game.releasePlan.scheduledWeek <= Math.floor(week));
+  due.sort((left, right) => left.releasePlan.scheduledWeek - right.releasePlan.scheduledWeek);
+  for (const game of due) {
+    company.scheduledReleases.splice(company.scheduledReleases.indexOf(game), 1);
+    General.releaseGame(company, game, Math.floor(week));
   }
 };
 // Huỷ game đang dev: cho vào trashedGames, fail hợp đồng publisher nếu có,
@@ -471,11 +497,10 @@ General.getResponsibleStaffFactor = function (company, mission, statType) {
   }
   return factor;
 };
-// Workload hiệu dụng (%): 100% = đúng tải khi team đúng cỡ tối ưu (mỗi người
-// gánh 300/teamSize "điểm" workload).
-General.getEffectiveWorkload = function (staffMember, game) {
-  const workload = staffMember.flags.workload;
-  return (100 / (300 / General.getOptimalTeamSize(game))) * workload;
+// Mỗi giai đoạn đóng góp 100 điểm khối lượng, chia theo cỡ đội tối ưu.
+General.getEffectiveWorkload = function (staffMember, game, workload = staffMember.flags.workload) {
+  const stageCount = General.getMainMissionCountForGame(game) / 3;
+  return (workload * General.getOptimalTeamSize(game)) / stageCount;
 };
 // (gốc: var a) Công thức điểm D/T cho 1 work item "focus": điểm nền theo
 // mission + điểm nền của game (techLevel/9), nhân hệ số D-hoặc-T của mission,
@@ -605,8 +630,7 @@ General.getDuration = function (game, workItem) {
     this.getGameSizeDurationFactor(game.gameSize) *
     General.getMultiPlatformDurationFactor(game) *
     synergyFactor *
-    General.getPerformanceOptimizationFactor(game, featureId) *
-    General.getPerformanceMultiPlatformFactor(game)
+    General.getPerformanceOptimizationFactor(game, featureId)
   );
 };
 General.getGameSizeDurationFactor = function (gameSize) {
@@ -620,34 +644,16 @@ General.getGameSizeDurationFactor = function (gameSize) {
           ? GameFlags.AAA_GAME_DURATION_FACTOR
           : 1;
 };
-// Hệ số thời lượng khi phát hành đa nền tảng (mỗi platform thêm ~x hệ số);
-// engine có part MultiPlatformOptimized giảm nửa phần cộng thêm.
-// skipEngineBonus: bỏ qua phần giảm đó (dùng bởi getMultiPlatformCostFactor).
+// Công nghệ tối ưu chỉ giảm thời lượng phát sinh khi chuyển sang hệ máy khác.
 General.getMultiPlatformDurationFactor = function (game, skipEngineBonus) {
-  let platforms = game.platforms,
-    factor = 1,
-    optimization = 1;
-  game.engine &&
-    undefined == skipEngineBonus &&
-    game.engine.parts.first(function (part) {
-      return "MultiPlatformOptimized" == part.id;
-    }) &&
-    (optimization = 0.5);
-  for (let i = 1; i < platforms.length; i++)
-    factor *= 1 + (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) * optimization;
-  return factor * General.getPerformanceMultiPlatformFactor(game);
+  const engineOptimized = !skipEngineBonus &&
+    game.engine && game.engine.parts.some((part) => part.id === "MultiPlatformOptimized");
+  const portingOverhead = (GameFlags.MULTIPLATFORM_DURATION_FACTOR - 1) *
+    (engineOptimized ? 0.5 : 1) * General.getPerformanceMultiPlatformFactor(game);
+  return Math.pow(1 + portingOverhead, Math.max(0, game.platforms.length - 1));
 };
-// Hệ số chi phí đa nền tảng: như duration (không tính bonus engine ở trong)
-// rồi nhân 0.5 nếu engine có MultiPlatformOptimized.
 General.getMultiPlatformCostFactor = function (game) {
-  if (1 >= game.platforms.length) return 1;
-  let optimization = 1;
-  game.engine &&
-    game.engine.parts.first(function (part) {
-      return "MultiPlatformOptimized" == part.id;
-    }) &&
-    (optimization = 0.5);
-  return General.getMultiPlatformDurationFactor(game, true) * optimization;
+  return General.getMultiPlatformDurationFactor(game);
 };
 // Số mission chính theo cỡ game: Small/Medium = 3 stage x 3 mission; Large/AAA/MMO = 4 stage x 3 mission.
 General.getMainMissionCountForGame = function (game) {

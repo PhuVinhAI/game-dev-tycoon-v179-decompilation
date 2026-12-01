@@ -5349,8 +5349,8 @@ Languages["vi"] = {
       "translation": "Khu vực phát hành"
     },
     {
-      "value": "Choose at least one region. Worldwide selects all regions.",
-      "translation": "Chọn ít nhất một khu vực. Toàn cầu sẽ chọn toàn bộ vùng."
+      "value": "Choose at least one region. Worldwide covers all regions.",
+      "translation": "Chọn ít nhất một khu vực. Gói Toàn cầu phủ mọi khu vực."
     },
     {
       "value": "Release Timing",
@@ -5363,6 +5363,34 @@ Languages["vi"] = {
     {
       "value": "Schedule Release",
       "translation": "Đặt lịch phát hành"
+    },
+    {
+      "value": "{0} is scheduled for year {1}, month {2}, week {3}. You can start another project now.",
+      "translation": "{0} sẽ ra mắt vào năm {1}, tháng {2}, tuần {3}. Bạn có thể bắt đầu dự án khác ngay."
+    },
+    {
+      "value": "Launch campaign: +{0}% sales reach",
+      "translation": "Quảng bá ra mắt: +{0}% độ phủ bán hàng"
+    },
+    {
+      "value": "Some storefronts are unavailable on the selected release date.",
+      "translation": "Một số kênh bán không hoạt động vào ngày phát hành đã chọn."
+    },
+    {
+      "value": "Physical Retail",
+      "translation": "Chuỗi bán lẻ băng đĩa"
+    },
+    {
+      "value": "Local Game Shops",
+      "translation": "Cửa hàng game địa phương"
+    },
+    {
+      "value": "Mail Order",
+      "translation": "Đặt hàng qua thư"
+    },
+    {
+      "value": "Your cash reserves are running low. The bank allows an overdraft of up to {0}. If your balance falls below -{0}, you will go bankrupt.",
+      "translation": "Tiền mặt dự trữ của bạn sắp cạn. Ngân hàng cho phép thấu chi tối đa {0}. Nếu số dư xuống dưới -{0}, công ty sẽ phá sản."
     },
     {
       "value": "Release week:",

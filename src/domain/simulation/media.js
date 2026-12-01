@@ -850,9 +850,8 @@ Media.allScheduledStories.addRange([
 ]);
 // Tin về game đầu tay của công ty (3 mức theo điểm review).
 // QUIRK gốc: return kèm phép gán (return text = ...).
-Media.createFirstGameStory = function (company) {
-  let game = company.currentGame,
-    text = "{0}, a newcomer in the game industry, has just released their first game '{1}'.\nThe game "
+Media.createFirstGameStory = function (company, game = company.currentGame) {
+  let text = "{0}, a newcomer in the game industry, has just released their first game '{1}'.\nThe game "
       .localize("fragment, continue with firstGameStoryRatingFragments")
       .format(company.name, game.title);
   return (text =

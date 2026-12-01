@@ -1709,45 +1709,18 @@ function installProjectCards() {
     }
   };
 
-  function updateConsoleSatisfaction(consoleData, delta) {
-    const maintenanceCard = maintenanceCards.first(function (card) {
-      return card.id === consoleData.id;
-    });
-    if (!consoleData.satisFaction) {
-      consoleData.satisFaction = 1;
-    }
-    if (consoleData.maintenancePoints < 33) {
-      consoleData.satisFaction += (0.04 * delta) / 500;
-    } else if (consoleData.maintenancePoints < 66) {
-      consoleData.satisFaction += (0.02 * delta) / 500;
-    } else if (99 < consoleData.maintenancePoints) {
-      consoleData.satisFaction -= (0.02 * delta) / 350;
-    } else if (122 < consoleData.maintenancePoints) {
-      consoleData.satisFaction -= (0.04 * delta) / 350;
-    }
-    consoleData.satisFaction = consoleData.satisFaction.clamp(-0.3, 1.3);
-    maintenanceCard.progressBar.progress = consoleData.satisFaction.clamp(0, 1);
-    maintenanceCard.progressBar.color = createjs.Graphics.getHSL(
-      80 * consoleData.satisFaction.clamp(0, 1),
-      100,
-      50
-    );
+  function updateConsoleSatisfaction(maintenanceCard, delta) {
+    const satisfaction = runtimeGlobals.Sales.updateConsoleSatisfaction(maintenanceCard.console, delta).clamp(0, 1);
+    maintenanceCard.progressBar.progress = satisfaction;
+    maintenanceCard.progressBar.color = createjs.Graphics.getHSL(80 * satisfaction, 100, 50);
   }
 
-  GameManager.addTickListener(function (delta, isPaused) {
-    let tweenIndex;
-
-    if (!isPaused && maintenanceTweens && 0 < maintenanceTweens.length && !isPaused) {
-      for (tweenIndex = 0; tweenIndex < maintenanceTweens.length; tweenIndex++) {
-        let tween = maintenanceTweens[tweenIndex];
-        tween._target;
-        tween.tick(delta, false);
-      }
-      for (tweenIndex = 0; tweenIndex < maintenanceCards.length; tweenIndex++) {
-        updateConsoleSatisfaction(maintenanceCards[tweenIndex].console, delta);
-        maintenanceCards[tweenIndex].stage.update();
-        updateMaintenanceStatusLabel(maintenanceCards[tweenIndex]);
-      }
+  GameManager.addTickListener(function (delta) {
+    for (const tween of maintenanceTweens) tween.tick(delta, false);
+    for (const card of maintenanceCards) {
+      updateConsoleSatisfaction(card, delta);
+      card.stage.update();
+      updateMaintenanceStatusLabel(card);
     }
   }, true);
 }

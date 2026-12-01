@@ -134,48 +134,40 @@ function bindScheduleWeekPicker(picker, weekSelect) {
   });
 }
 
-UI._buildReleasePlanningDialog = function (dialog, game) {
-  let i, checked, row;
-
-  const plan = game.releasePlan;
+function renderStorefronts(dialog, game, launchWeek, selectedIds) {
   const storefrontsContainer = dialog.find(".storefrontsContainer").empty();
-  const platforms = game.platforms || [];
-  for (i = 0; i < platforms.length; i++) {
-    let platform = platforms[i];
-    let group = $("<div class='storefrontPlatformGroup'></div>");
+  for (const platform of game.platforms) {
+    const group = $("<div class='storefrontPlatformGroup'></div>");
     group.append($("<div class='storefrontPlatformName'></div>").text(platform.name));
-    let options = $("<div class='storefrontOptions'></div>").appendTo(group);
-    let storefronts = ReleasePlanning.getStorefrontsForPlatform(platform);
-    for (let j = 0; j < storefronts.length; j++) {
-      let storefront = storefronts[j];
-      checked = -1 !== plan.storefronts.indexOf(storefront.id) ? "checked='checked'" : "";
-      row = $("<label class='storefrontOption'></label>");
+    const options = $("<div class='storefrontOptions'></div>").appendTo(group);
+    for (const storefront of ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek)) {
+      const row = $("<label class='storefrontOption'></label>");
       row.append(
-        "<input type='checkbox' class='storefrontCheckbox' data-storefront-id='" +
-          storefront.id +
-          "' " +
-          checked +
-          " />"
+        $("<input type='checkbox' class='storefrontCheckbox' />")
+          .attr("data-storefront-id", storefront.id)
+          .prop("checked", selectedIds.includes(storefront.id))
       );
-      row.append($("<span></span>").text(storefront.name));
+      row.append($("<span></span>").text(storefront.opens ? storefront.name : storefront.name.localize()));
       options.append(row);
     }
     storefrontsContainer.append(group);
   }
+  storefrontsContainer.data("launchWeek", launchWeek);
+}
+
+UI._buildReleasePlanningDialog = function (dialog, game) {
+  const plan = game.releasePlan;
   const regionsContainer = dialog.find(".regionsContainer").empty();
-  for (i = 0; i < ReleasePlanning.regions.length; i++) {
-    let region = ReleasePlanning.regions[i];
-    checked = -1 !== plan.regions.indexOf(region.id) ? "checked='checked'" : "";
-    row = $("<label class='regionOption'></label>").toggleClass(
+  for (const region of ReleasePlanning.regions) {
+    const checked = plan.regions.includes("worldwide") ? region.id === "worldwide" : plan.regions.includes(region.id);
+    const row = $("<label class='regionOption'></label>").toggleClass(
       "releaseWorldwideOption",
       region.id === "worldwide"
     );
     row.append(
-      "<input type='checkbox' class='regionCheckbox' data-region-id='" +
-        region.id +
-        "' " +
-        checked +
-        " />"
+      $("<input type='checkbox' class='regionCheckbox' />")
+        .attr("data-region-id", region.id)
+        .prop("checked", checked)
     );
     row.append($("<span></span>").text(region.name.localize()));
     region.id === "worldwide" ? regionsContainer.prepend(row) : regionsContainer.append(row);
@@ -209,7 +201,30 @@ UI._buildReleasePlanningDialog = function (dialog, game) {
     scheduleWeekSelect.val(plan.weeksUntilRelease || 4);
     scheduleWeekContainer.hide();
   }
-  dialog.find(".storefrontCheckbox, .regionCheckbox").change(function () {
+  const initialPlan = UI._collectReleasePlanFromDialog(dialog, game);
+  const launchWeek = ReleasePlanning.getLaunchWeek(GameManager.company, initialPlan);
+  const initialStorefronts = new Set(plan.storefronts);
+  for (const platform of game.platforms) {
+    const stores = ReleasePlanning.getStorefrontsForPlatform(platform, launchWeek);
+    if (stores.length && !stores.some((store) => initialStorefronts.has(store.id))) {
+      initialStorefronts.add(stores[0].id);
+    }
+  }
+  renderStorefronts(dialog, game, launchWeek, [...initialStorefronts]);
+  dialog.off("change.releasePlan").on("change.releasePlan", ".storefrontCheckbox, .regionCheckbox", function () {
+    const input = $(this);
+    const storefrontId = input.data("storefront-id");
+    if (storefrontId) {
+      dialog.find(".storefrontCheckbox").filter(function () {
+        return $(this).data("storefront-id") === storefrontId;
+      }).prop("checked", this.checked);
+    } else if (this.checked) {
+      if (input.data("region-id") === "worldwide") {
+        dialog.find(".regionCheckbox").not(this).prop("checked", false);
+      } else {
+        dialog.find(".regionCheckbox[data-region-id='worldwide']").prop("checked", false);
+      }
+    }
     UI._updateReleasePlanningDialog(dialog, game);
   });
   dialog
@@ -254,9 +269,9 @@ UI._buildReleasePlanningDialog = function (dialog, game) {
 };
 
 UI._collectReleasePlanFromDialog = function (dialog, game) {
-  const selectedStorefronts = [];
+  const selectedStorefronts = new Set();
   dialog.find(".storefrontCheckbox:checked").each(function () {
-    selectedStorefronts.push($(this).data("storefront-id"));
+    selectedStorefronts.add($(this).data("storefront-id"));
   });
   const selectedRegions = [];
   dialog.find(".regionCheckbox:checked").each(function () {
@@ -270,7 +285,7 @@ UI._collectReleasePlanFromDialog = function (dialog, game) {
       ? ReleasePlanning.calculateScheduledWeek(GameManager.company, weeksUntilRelease)
       : 0;
   return {
-    storefronts: selectedStorefronts,
+    storefronts: [...selectedStorefronts],
     regions: selectedRegions,
     releaseMode: releaseMode,
     scheduledWeek: scheduledWeek,
@@ -280,18 +295,14 @@ UI._collectReleasePlanFromDialog = function (dialog, game) {
 };
 
 UI._updateReleasePlanningDialog = function (dialog, game) {
-  const plan = UI._collectReleasePlanFromDialog(dialog, game);
+  let plan = UI._collectReleasePlanFromDialog(dialog, game);
+  const launchWeek = ReleasePlanning.getLaunchWeek(GameManager.company, plan);
+  if (launchWeek !== dialog.find(".storefrontsContainer").data("launchWeek")) {
+    renderStorefronts(dialog, game, launchWeek, plan.storefronts);
+    plan = UI._collectReleasePlanFromDialog(dialog, game);
+  }
   const errors = ReleasePlanning.validateReleasePlan(game, plan);
-  const storefrontReach = ReleasePlanning.calculateStorefrontReach(plan.storefronts);
-  const regionReach = ReleasePlanning.calculateRegionReach(plan.regions);
-  const timingFactor = ReleasePlanning.calculateTimingFactor(
-    game,
-    GameManager.company,
-    plan.releaseMode,
-    plan.scheduledWeek,
-    plan.weeksUntilRelease
-  );
-  const reach = Math.roundToDecimals(storefrontReach * regionReach * timingFactor, 3);
+  const reach = ReleasePlanning.calculateReleaseFactor(game, GameManager.company, { plan, preview: true });
   const cost = ReleasePlanning.calculateReleaseCost(game, plan);
   dialog.find(".reachValue").text(reach + "x");
   dialog.find(".costValue").text(UI.getShortNumberString(cost));
@@ -315,10 +326,15 @@ UI._updateReleasePlanningDialog = function (dialog, game) {
   const validationEl = dialog.find(".releasePlanningValidation").empty();
   if (0 < errors.length) {
     for (let i = 0; i < errors.length; i++)
-      validationEl.append("<div class='validationError'>" + errors[i] + "</div>");
+      validationEl.append($("<div class='validationError'></div>").text(errors[i]));
     dialog.find(".confirmReleasePlanningButton").addClass("disabledButton");
   } else dialog.find(".confirmReleasePlanningButton").removeClass("disabledButton");
   const scheduled = plan.releaseMode === "scheduled";
+  dialog.find(".releaseCampaignHint").prop("hidden", !scheduled).text(scheduled
+    ? "Launch campaign: +{0}% sales reach".localize().format(
+      Math.round(100 * ReleasePlanning.getCampaignBonus(plan.weeksUntilRelease))
+    )
+    : "");
   dialog
     .find(".confirmReleasePlanningButton")
     .prop("disabled", 0 < errors.length)
@@ -334,20 +350,18 @@ UI._confirmReleasePlanning = function (dialog, game) {
   if (0 < errors.length) return;
   const cost = ReleasePlanning.calculateReleaseCost(game, plan);
   0 < cost && GameManager.company.adjustCash(-cost, "Release setup".localize());
+  game.costs += cost;
   game.releasePlan = plan;
   releasePlanningConfirmed = true;
   UI.closeModal(function () {
+    game.flags.releasePlanningReady = false;
+    game.flags.releaseDialogStage = "";
     if (plan.releaseMode === "now") {
-      game.flags.releasePlanningReady = false;
-      game.flags.releaseDialogStage = "";
       General.releaseGame(GameManager.company);
-      GameManager.state = State.Idle;
-      GameManager.autoSave();
     } else {
-      game.flags.releaseDialogStage = "";
       General.scheduleRelease(GameManager.company, plan);
-      GameManager.state = State.Idle;
-      GameManager.autoSave();
     }
+    GameManager.state = State.Idle;
+    GameManager.autoSave();
   });
 };

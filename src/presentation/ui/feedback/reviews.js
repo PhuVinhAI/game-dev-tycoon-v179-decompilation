@@ -25,7 +25,7 @@ let renderReviews,
   animatedElements;
 
 // Mở cửa sổ review cho notification tương ứng; onClosed chạy khi người chơi bấm OK.
-UI.showReviewWindow = function (notification, onClosed) {
+UI.showReviewWindow = function (notification, onClosed, game = GameManager.company.gameLog.last()) {
   const windowElement = $("#reviewWindow");
   windowElement.find("#reviewAnimationContainer").empty();
   windowElement
@@ -33,7 +33,7 @@ UI.showReviewWindow = function (notification, onClosed) {
     .hide()
     .clickExclOnce(function () {
       Sound.click();
-      finishReviewAnimations();
+      finishReviewAnimations(game);
     });
   windowElement
     .find(".okButton")
@@ -45,16 +45,16 @@ UI.showReviewWindow = function (notification, onClosed) {
   UI.showModalContent("#reviewWindow", {
     disableCheckForNotifications: true,
     onOpen: function () {
-      renderReviews();
+      renderReviews(game);
     },
     onClose: function () {
       GameManager.company.activeNotifications.remove(notification);
     },
   });
 };
-// Dựng các dòng review cho game mới nhất + chạy hiệu ứng; chạy xong hết mới hiện nút OK.
-((renderReviews = function () {
-  let modalData, animationContainer, latestGame, itemTemplate, delayAccum, titleTween, i;
+// Dựng các dòng review của game trong thông báo và hiện nút OK khi hoàn tất.
+((renderReviews = function (latestGame) {
+  let modalData, animationContainer, itemTemplate, delayAccum, titleTween, i;
 
   activeTweens = [];
   animatedElements = [];
@@ -62,7 +62,6 @@ UI.showReviewWindow = function (notification, onClosed) {
   for (
     modalData = $(".simplemodal-data"),
       animationContainer = modalData.find("#reviewAnimationContainer"),
-      latestGame = GameManager.company.gameLog.last(),
       itemTemplate = $("#reviewItemTemplate"),
       delayAccum = "Reviews for {0}".localize().format(latestGame.title),
       titleTween = modalData.find(".windowTitle").text(delayAccum).typewrite({
@@ -288,9 +287,8 @@ UI.showReviewWindow = function (notification, onClosed) {
     }
     return (totalDelay += 300);
   }),
-  (finishReviewAnimations = function () {
-    const modalData = $(".simplemodal-data"),
-      latestGame = GameManager.company.gameLog.last();
+  (finishReviewAnimations = function (latestGame) {
+    const modalData = $(".simplemodal-data");
     clearReviewAnimationState();
     modalData.find(".windowTitle").text("Reviews for {0}".localize().format(latestGame.title));
     modalData

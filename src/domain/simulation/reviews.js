@@ -52,7 +52,7 @@ const getTopScoreTarget = function (company) {
   },
   // (gốc: var b) Ghi nhận đỉnh điểm mới (points = điểm chất lượng thô vừa đạt):
   // cập nhật lastTopScore/Increase/Week/GameSize + previousTopScore (mốc nội suy).
-  recordTopScore = function (company, points) {
+  recordTopScore = function (company, points, game) {
     if (!company.lastTopScore || company.lastTopScore < points) {
       const target = getTopScoreTarget(company);
       company.lastTopScore
@@ -67,27 +67,26 @@ const getTopScoreTarget = function (company) {
       company.previousTopScore > points && (company.previousTopScore = points);
       company.lastTopScore = points;
       company.lastTopScoreWeek = company.currentWeek;
-      company.lastTopScoreGameSize = company.currentGame.gameSize;
+      company.lastTopScoreGameSize = game.gameSize;
     }
   },
   // (gốc: var c) Trao "top score": tăng bộ đếm thành tích, gắn cờ cho game
   // hiện tại rồi ghi nhận đỉnh mới.
-  awardTopScore = function (company, points) {
+  awardTopScore = function (company, points, game) {
     company.topScoreAchievements++;
-    company.currentGame.flags.topScore = true;
-    recordTopScore(company, points);
+    game.flags.topScore = true;
+    recordTopScore(company, points, game);
   };
 // Chấm điểm game hiện tại rồi xếp lịch các notification review/news.
 // QUIRK gốc: biến reviews (mảng review) bị tái sử dụng làm chuỗi thông báo;
 // biến game bị tái sử dụng làm news story (Notification) ở dòng cuối.
-Reviews.reviewGame = function (company) {
-  let game = company.currentGame,
-    reviews = Reviews.rateGame(company),
+Reviews.reviewGame = function (company, game = company.currentGame) {
+  let reviews = Reviews.rateGame(company, game),
     weeksUntilRelease = game.releaseWeek - company.currentWeek;
-  company.currentGame.reviews = reviews;
+  game.reviews = reviews;
   reviews = "The first reviews for our newly released game, {0}, came in!"
     .localize()
-    .format(company.currentGame.title);
+    .format(game.title);
   company.notifications.push(
     new Notification(
       "Game review".localize("heading"),
@@ -97,12 +96,14 @@ Reviews.reviewGame = function (company) {
       { type: NotificationType.AutoPopup }
     )
   );
-  company.notifications.push(new Notification("{Reviews}", null, null, weeksUntilRelease + 0.3));
+  company.notifications.push(new Notification("{Reviews}", null, null, weeksUntilRelease + 0.3, {
+    gameId: game.id,
+  }));
   0 === company.gameLog.length &&
     company.notifications.push(
       new Notification(
         "News".localize("heading"),
-        Media.createFirstGameStory(company),
+        Media.createFirstGameStory(company, game),
         "OK".localize(),
         weeksUntilRelease + 0.7,
         {
@@ -155,13 +156,12 @@ const getTechCapScore = function (company, game) {
 // tmpA/tmpB/tmpW là "thanh ghi" đổi nghĩa theo từng giai đoạn (đọc chú thích
 // tại chỗ); techPoints/designPoints/goodPoints/badPoints cũng bị đổi nghĩa
 // ở nửa sau hàm (giữ nguyên hành vi gốc, chỉ chú thích).
-Reviews.rateGame = function (company) {
+Reviews.rateGame = function (company, game = company.currentGame) {
   let tmpR, tmpV, score, tmpB, minTechLevel, idx, tmpW;
 
   let negatives = [],
     positives = [],
-    rawScore = 1,
-    game = company.currentGame;
+    rawScore = 1;
   TechTycoon.fire(GameManager, TechTycoon.eventKeys.gameplay.beforeGameReview, {
     company: company,
     game: game,
@@ -487,7 +487,7 @@ Reviews.rateGame = function (company) {
           ? 8.15 + (0.95 / game.flags.newStaffIds.length) * company.getRandom()
           : 8.45 + 0.65 * company.getRandom()),
       0.1 > company.getRandom() && (score = 9 + 0.25 * company.getRandom()),
-      recordTopScore(company, rawScore)));
+      recordTopScore(company, rawScore, game)));
   // Lời bình riêng cho sequel/expansion theo 3 mức điểm.
   sequelSource &&
     (4 >= score
@@ -506,11 +506,11 @@ Reviews.rateGame = function (company) {
   2 > company.topScoreAchievements &&
     4 > company.getCurrentDate().year &&
     (10 == score
-      ? ((score -= 1.05 + 0.45 * company.getRandom()), awardTopScore(company, rawScore))
+      ? ((score -= 1.05 + 0.45 * company.getRandom()), awardTopScore(company, rawScore, game))
       : 9 <= score
-        ? ((score -= 1.05 + 0.2 * company.getRandom()), awardTopScore(company, rawScore))
+        ? ((score -= 1.05 + 0.2 * company.getRandom()), awardTopScore(company, rawScore, game))
         : 8.5 < score && (score -= 0.4 + 0.2 * company.getRandom()));
-  9 <= score && awardTopScore(company, rawScore);
+  9 <= score && awardTopScore(company, rawScore, game);
   // Lần đạt top score thứ 3 được "tròn trịa" thành 10.
   10 != score && game.flags.topScore && 3 === company.topScoreAchievements && (score = 10);
   game.score = score;
