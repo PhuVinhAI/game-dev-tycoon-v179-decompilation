@@ -1,8 +1,8 @@
 /**
  * Dev Mod hỗ trợ kiểm thử core hiện tại.
- * Được copy sang game/mods/techtycoon-quickTest mỗi lần chạy npm run build.
+ * Sửa trực tiếp tệp này. Desktop và web QuickTest dùng cùng mã nguồn.
  *
- * Bật trong game: Mod API + Dev Mod (Core) -> restart game.
+ * Bật Mod API và Dev Mod (Core) trên desktop, hoặc chạy npm run web -- --quick-test.
  */
 (function () {
   var TAG = "[techtycoon-devMod]";
@@ -38,10 +38,7 @@
   }
 
   function showToast(text) {
-    var company = getCompany();
-    if (company && company.notifications && typeof Notification !== "undefined") {
-      company.notifications.push(new Notification("Dev Mod", text));
-    }
+    $("#" + DIALOG_ID + " .quickTestStatus").text(text);
     log(TAG, text);
   }
 
@@ -400,24 +397,115 @@
     showToast("Đã bật research và quét research khả dụng.");
   }
 
-  function addButton(container, id, text, action) {
-    var button = $("<div></div>");
-    button.attr("id", id);
-    button.addClass("selectorButton whiteButton");
-    button.css({
-      "margin-left": "50px",
-      width: "450px",
-      "min-height": "34px",
-      "line-height": "26px",
-      "padding-top": "6px",
-      "padding-bottom": "6px"
+  function createScreenTestGame(company, engine, readyToRelease) {
+    var game = company.createNewGame();
+    var missions = [Missions.PreparationMission].concat(Missions.Stage1Missions, Missions.Stage2Missions, Missions.Stage3Missions);
+    if (readyToRelease) missions = missions.concat(Missions.Stage4Missions, Missions.BugFixingMission);
+    game.title = "QuickTest Game".localize("debug project title");
+    game.topic = company.topics[0] || Topics.topics[0];
+    game.genre = GameGenre.Action;
+    game.platforms = [Platforms.getPlatformById("PC")];
+    game.engine = engine;
+    game.gameSize = "large";
+    game.state = GameState.development;
+    game.features = [];
+    game.designPoints = 300;
+    game.technologyPoints = 300;
+    game.flags.techLevel = engine ? engine.techLevel : 1;
+    game.flags.staffContribution = {};
+    game.missionLog = missions;
+    game.featureLog = missions.map(function(mission) {
+      var workItem = {
+        type: "focus",
+        id: mission.id,
+        missionType: mission.missionType === "dev" ? "mission" : mission.missionType,
+        progress: 1,
+        finished: true
+      };
+      workItem.duration = General.getDuration(game, workItem);
+      return workItem;
     });
+    game.flags.devTime = game.featureLog.reduce(function(total, workItem) {
+      return total + workItem.duration;
+    }, 0);
+    if (readyToRelease) {
+      game.flags.devCompleted = game.flags.releaseReady = game.flags.releasePlanningReady = true;
+    }
+    return game;
+  }
+
+  function openStageFour(company) {
+    var game = createScreenTestGame(company, createFullEngine(), false);
+    Missions.Stage4Missions.forEach(function(mission) {
+      game.flags.featureResponsibility[mission.id] = company.staff[0].id;
+    });
+    GameManager.state = State.PickWorkItems;
+    UI.showFeatureList(Missions.Stage4Missions, {});
+    var footer = $("#selectFeatureMenu #selectFeatureMenuTemplate > .centeredButtonWrapper");
+    addButton(footer, "devModExitStagePreview", "Exit Stage Preview".localize("debug action"), function() {
+      UI.closeModal(function() {
+        if (getCompany() === company && company.currentGame === game) {
+          company.currentGame = null;
+          GameManager.state = State.Idle;
+        }
+      });
+    });
+  }
+
+  function openReleasePlanning(company) {
+    createScreenTestGame(company, company.engines[company.engines.length - 1], true);
+    GameManager.state = State.ReleaseGame;
+    UI.showReleasePlanningDialog();
+  }
+
+  function openEnterpriseContracts(company) {
+    company.flags.enterpriseContractsEnabled = true;
+    GameManager.uiSettings.selectedContractType = "generic";
+    var notification = new Notification("{FindContractWork}");
+    company.activeNotifications.push(notification);
+    GameManager.pause(true);
+    UI.showFindContractWorkMenu(notification);
+  }
+
+  function openGameDefinition() {
+    GameManager.flags.selectGameActive = false;
+    GameManager.flags.createPack = false;
+    GameManager.transitionToState(State.CreateGame);
+  }
+
+  function openWorkstation(company) {
+    UI.showWorkstationWindow(company.staff[0].slot);
+  }
+
+  function addButton(container, id, text, action) {
+    var button = $('<button type="button" class="btn-tm-action btn-tm-action-light"></button>');
+    button.attr("id", id).css({ "min-width": 0, "margin": "0", "white-space": "normal" });
     button.text(text);
     button.clickExcl(function () {
       Sound.click();
       action();
     });
     container.append(button);
+  }
+
+  function addScreenButton(group, id, text, open, needsFreeCompany) {
+    addButton(group, id, text, function() {
+      var company = getCompany();
+      if (!company) return;
+      if (needsFreeCompany && (!GameManager.isIdle() || company.currentGame ||
+        GameManager.currentContract || GameManager.currentEngineDev || GameManager.currentFeature)) {
+        showToast("Finish or close the active project before opening this test screen.".localize("debug status"));
+        return;
+      }
+      $("#" + DIALOG_ID).data("nextQuickTestScreen", function() { open(company); }).dialog("close");
+    });
+  }
+
+  function addButtonGroup(container, title) {
+    var group = $("<div></div>").css({ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "8px" });
+    container.append($('<div class="tm-titled-separator"></div>').text(title));
+    container.append(group);
+    return group;
   }
 
   function ensureDialog() {
@@ -428,45 +516,59 @@
     dialog.addClass("windowBorder tallWindow");
     dialog.css({ "z-index": "5400", overflow: "auto", display: "none" });
     dialog.append($("<div></div>").addClass("windowTitle smallerWindowTitle").text("Dev Mod"));
-    dialog.append($("<div></div>").css({ "margin-left": "50px", width: "450px" }).text("Công cụ dev để mở khóa nhanh state game hiện tại. Không tự cấp tiền và không đổi tốc độ game."));
-    addButton(dialog, "devModUnlockAll", "Mở khóa tất cả + tạo engine đầy đủ", unlockAllFeaturesAndCreateEngine);
-    addButton(dialog, "devModFullEngine", "Tạo engine đầy đủ", function () {
+    var body = $("<div></div>").css({ padding: "0 22px 16px" }).appendTo(dialog);
+    body.append($('<div class="quickTestStatus" role="status"></div>')
+      .css({ "min-height": "32px", "font-size": ".8rem" })
+      .text("Use a test save to prepare data and open game screens.".localize("debug status")));
+    var screens = addButtonGroup(body, "Open Game Screens".localize("debug section"));
+    addScreenButton(screens, "devModShowWorkstation", "Open Founder Workstation".localize("debug action"), openWorkstation, false);
+    addScreenButton(screens, "devModShowGameDefinition", "Open Game Concept".localize("debug action"), openGameDefinition, true);
+    addScreenButton(screens, "devModShowStageFour", "Open Stage 4 Test Game".localize("debug action"), openStageFour, true);
+    addScreenButton(screens, "devModShowReleasePlanning", "Open Release Planning Test Game".localize("debug action"), openReleasePlanning, true);
+    addScreenButton(screens, "devModShowEnterpriseContracts", "Unlock and Open Enterprise Contracts".localize("debug action"), openEnterpriseContracts, true);
+
+    var setup = addButtonGroup(body, "Prepare Test Data".localize("debug section"));
+    addButton(setup, "devModUnlockAll", "Mở khóa tất cả + tạo engine đầy đủ", unlockAllFeaturesAndCreateEngine);
+    addButton(setup, "devModFullEngine", "Tạo engine đầy đủ", function () {
       var engine = createFullEngine();
       refreshStatusBar();
       showToast(engine ? "Đã tạo engine đầy đủ: " + engine.name : "Không tạo được engine đầy đủ.");
     });
-    addButton(dialog, "devModMaxWorkstations", "Thay toàn bộ máy trạm thành xịn nhất", replaceAllWorkstationsWithBest);
-    addButton(dialog, "devModUnlockResearch", "Mở khóa toàn bộ research", function () {
+    addButton(setup, "devModMaxWorkstations", "Thay toàn bộ máy trạm thành xịn nhất", replaceAllWorkstationsWithBest);
+    addButton(setup, "devModUnlockResearch", "Mở khóa toàn bộ research", function () {
       showToast("Đã mở khóa " + unlockAllResearch() + " research.");
       refreshStatusBar();
     });
-    addButton(dialog, "devModUnlockTopics", "Mở khóa toàn bộ chủ đề", function () {
+    addButton(setup, "devModUnlockTopics", "Mở khóa toàn bộ chủ đề", function () {
       showToast("Đã mở khóa " + unlockAllTopics() + " chủ đề.");
       refreshStatusBar();
     });
-    addButton(dialog, "devModUnlockPlatforms", "Mở khóa toàn bộ nền tảng", function () {
+    addButton(setup, "devModUnlockPlatforms", "Mở khóa toàn bộ nền tảng", function () {
       showToast("Đã mở khóa " + unlockAllPlatforms() + " nền tảng.");
       refreshStatusBar();
     });
-    addButton(dialog, "devModUnlockLabs", "Mở khóa level 4 + Hardware/R&D lab", function () {
+    addButton(setup, "devModUnlockLabs", "Mở khóa level 4 + Hardware/R&D lab", function () {
       unlockLabs();
       showToast("Đã mở khóa level 4, Hardware Lab và R&D Lab.");
     });
-    addButton(dialog, "devModCoreProgression", "Mở khóa các mốc gameplay chính", unlockCoreProgression);
-    addButton(dialog, "devModRefreshResearch", "Bật research và quét research mới", openResearchList);
+    addButton(setup, "devModCoreProgression", "Mở khóa các mốc gameplay chính", unlockCoreProgression);
+    addButton(setup, "devModRefreshResearch", "Bật research và quét research mới", openResearchList);
     $("body").append(dialog);
     return dialog;
   }
 
   function showDevDialog() {
     var dialog = ensureDialog();
-    GameManager.resume(true);
+    GameManager.pause(true);
     dialog.gdDialog({
       popout: true,
       close: true,
       zIndex: 5400,
       onClose: function () {
+        var nextScreen = dialog.data("nextQuickTestScreen");
+        dialog.removeData("nextQuickTestScreen");
         GameManager.resume(true);
+        if (nextScreen) nextScreen();
       }
     });
   }
@@ -483,11 +585,13 @@
   }
 
   function onReady() {
+    var body = $("body");
+    if (body.data("quickTestHookInstalled")) return;
+    body.data("quickTestHookInstalled", true);
     log(TAG, "active - core dev mod");
     if (typeof PlatformShim !== "undefined" && PlatformShim.getFullVersionString) {
       log(TAG, "build:", PlatformShim.getFullVersionString());
     }
-    ensureDialog();
     TechTycoon.on(TechTycoon.eventKeys.ui.contextMenuShowing, addContextMenuItem);
     TechTycoon.on(TechTycoon.eventKeys.mod.loadError, function (e) {
       log(TAG, "mod load error", e);

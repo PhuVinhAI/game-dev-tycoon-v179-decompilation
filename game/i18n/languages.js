@@ -115177,6 +115177,61 @@ Languages["uk_qualityAssurance"] = "Roman Salomatin 'Zorelit', Olha Toms 'Astra'
 Languages["vi"] = {
   "values": [
     {
+      "value": "QuickTest Game",
+      "comment": "debug project title",
+      "translation": "Game thử QuickTest"
+    },
+    {
+      "value": "Exit Stage Preview",
+      "comment": "debug action",
+      "translation": "Thoát màn thử"
+    },
+    {
+      "value": "Finish or close the active project before opening this test screen.",
+      "comment": "debug status",
+      "translation": "Hãy hoàn tất hoặc đóng dự án đang chạy trước khi mở màn thử này."
+    },
+    {
+      "value": "Use a test save to prepare data and open game screens.",
+      "comment": "debug status",
+      "translation": "Dùng bản lưu thử để chuẩn bị dữ liệu và mở nhanh các màn game."
+    },
+    {
+      "value": "Open Game Screens",
+      "comment": "debug section",
+      "translation": "Mở nhanh giao diện"
+    },
+    {
+      "value": "Prepare Test Data",
+      "comment": "debug section",
+      "translation": "Chuẩn bị dữ liệu thử"
+    },
+    {
+      "value": "Open Founder Workstation",
+      "comment": "debug action",
+      "translation": "Mở máy trạm của người sáng lập"
+    },
+    {
+      "value": "Open Game Concept",
+      "comment": "debug action",
+      "translation": "Mở khái niệm game"
+    },
+    {
+      "value": "Open Stage 4 Test Game",
+      "comment": "debug action",
+      "translation": "Mở Giai đoạn 4 với game thử"
+    },
+    {
+      "value": "Open Release Planning Test Game",
+      "comment": "debug action",
+      "translation": "Mở cấu hình phát hành với game thử"
+    },
+    {
+      "value": "Unlock and Open Enterprise Contracts",
+      "comment": "debug action",
+      "translation": "Mở khóa và xem hợp đồng doanh nghiệp"
+    },
+    {
       "value": "Could not load the TAG interface",
       "translation": "Không thể nạp giao diện TAG"
     },

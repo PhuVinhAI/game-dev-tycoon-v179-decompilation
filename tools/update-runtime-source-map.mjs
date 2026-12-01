@@ -93,7 +93,7 @@ function generateDocument() {
     '',
     'File này dành cho AI đọc trước khi sửa game runtime core. Nội dung được sinh từ `build/parts.json`, comment đầu file, phân tích AST top-level và đọc các entry runtime ngoài bundle; không thay thế việc đọc source thật khi sửa code.',
     '',
-    'Phạm vi của file này là game runtime core: `src/`, entry HTML, manifest NW, vendor/CSS/i18n/asset runtime, các file loader trong `game/js/` và giao diện trong `game/tag-ui/`. Core vẫn biết có thư mục `game/mods` cho hệ mod, nhưng file này không đi sâu liệt kê source của từng mod. Không liệt kê `dev-mods/`, build tool, test tool hoặc script phát triển Node.',
+    'Phạm vi của file này là game runtime core: `src/`, entry HTML, manifest NW, vendor/CSS/i18n/asset runtime, các file loader trong `game/js/` và giao diện trong `game/tag-ui/`. Core vẫn biết có thư mục `game/mods` cho hệ mod, nhưng file này không đi sâu liệt kê source của từng mod. Không liệt kê build tool, test tool hoặc script phát triển Node.',
     '',
     `Sinh lại file này bằng \`npm run docs:runtime-map\`. Kiểm tra file còn khớp source bằng \`npm run docs:runtime-map:check\`.`,
     '',

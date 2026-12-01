@@ -42,7 +42,7 @@ const excludedFiles = new Set([
 ]);
 
 function runBuild() {
-  const result = spawnSync(process.execPath, ['build.mjs', '--no-deploy'], {
+  const result = spawnSync(process.execPath, ['build.mjs'], {
     cwd: repoRoot,
     stdio: 'inherit',
   });

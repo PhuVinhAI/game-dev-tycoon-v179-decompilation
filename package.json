@@ -10,7 +10,6 @@
     "dev:game": "node tools/run-dev-game.mjs",
     "dev:game:no-build": "node tools/run-dev-game.mjs --no-build",
     "dev:game:wait": "node tools/run-dev-game.mjs --wait",
-    "deploy-mods": "node tools/deploy-dev-mods.mjs",
     "export:game": "node tools/export-game.mjs",
     "web": "node tools/run-web.mjs",
     "build:web": "node tools/build-web.mjs",
@@ -23,7 +22,7 @@
     "validate-assets": "node tools/validate-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "npm test && node build.mjs --no-deploy && npm run validate-assets && node --check game/compressed/codeNw.js && node tools/check-free-vars.mjs"
+    "verify": "npm test && npm run build && npm run validate-assets && node --check game/compressed/codeNw.js && node tools/check-free-vars.mjs"
   },
   "devDependencies": {
     "@capacitor/android": "^8.4.0",

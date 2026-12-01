@@ -3,3 +3,7 @@ game/** -text -diff -merge
 
 # Split localization sources are edited in-repo and should remain reviewable text.
 game/i18n/languages/** text diff merge
+
+# Theo dõi thay đổi trực tiếp trong mã nguồn QuickTest.
+game/mods/techtycoon-quickTest/*.js text diff merge
+game/mods/techtycoon-quickTest/*.json text diff merge

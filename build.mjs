@@ -49,17 +49,6 @@ async function minifyOutput(source) {
   console.log(`[minify] → ${outFile} (${result.code.length} bytes)`);
 }
 
-function deployDevMods() {
-  const script = join(__dirname, 'tools', 'deploy-dev-mods.mjs');
-  const result = spawnSync(process.execPath, [script], {
-    cwd: __dirname,
-    stdio: 'inherit',
-  });
-  if (result.status !== 0) {
-    throw new Error('deploy-dev-mods failed');
-  }
-}
-
 function buildI18n() {
   const script = join(__dirname, 'tools', 'build-i18n.mjs');
   const result = spawnSync(process.execPath, [script], {
@@ -81,10 +70,6 @@ async function main() {
   const combined = buildConcat();
   if (isProd) {
     await minifyOutput(combined);
-  }
-
-  if (!args.has('--no-deploy')) {
-    deployDevMods();
   }
 }
 

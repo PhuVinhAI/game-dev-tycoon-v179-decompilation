@@ -42,12 +42,11 @@ npm run apk:debug
 
 | Lệnh | Dùng khi |
 |---|---|
-| `npm run build` | Ghép bundle core và triển khai dev mod từ `dev-mods/`. |
-| `node build.mjs --no-deploy` | Chỉ ghép bundle và sinh bản dịch. |
-| `npm run verify` | Chạy Vitest, build với `--no-deploy`, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
+| `npm run build` | Ghép bundle core và sinh bản dịch. |
+| `npm run verify` | Chạy Vitest, build, kiểm tra tài nguyên, cú pháp bundle và biến tự do. |
 | `npm run dev:game:no-build` | Mở payload Windows đã build. |
 | `npm run dev:game:wait` | Mở bản Windows và giữ terminal tới khi game đóng. |
-| `npm run deploy-mods` | Triển khai lại dev mod từ mã nguồn. |
+| `npm run web -- --quick-test` | Mở bản web cục bộ có QuickTest để kiểm tra giao diện. |
 | `npm run validate-assets` | Kiểm tra đường dẫn tài nguyên mà công cụ có thể nhận diện từ cấu hình và bundle. |
 | `node tools/diff-structure.mjs <tệp...>` | So sánh thứ tự token với `HEAD` khi refactor giữ nguyên hành vi. |
 | `node tools/diff-strings.mjs <tệp...>` | So sánh các chuỗi với `HEAD`, gồm khóa bản dịch và lưu trữ. |
@@ -57,7 +56,6 @@ npm run apk:debug
 
 - `build/web/` và `build/mobile-www/` là payload được Git bỏ qua. Có thể sinh lại bằng `npm run build:web` và `npm run build:mobile`.
 - `game/compressed/codeNw.js` và `game/i18n/languages.js` là bundle runtime đang được theo dõi trong Git. Cập nhật chúng từ source bằng lệnh build.
-- `game/mods/techtycoon-quickTest/` là bản triển khai của `dev-mods/techtycoon-quickTest/`. Kiểm tra thay đổi cục bộ ở bản triển khai trước khi chạy lại lệnh chép dev mod.
 
 ## Khi Chạy Bản Web Tĩnh
 
@@ -68,10 +66,13 @@ Tuỳ chọn thường dùng:
 ```powershell
 npm run web -- --port 4200
 npm run web -- --no-build --port 4179
+npm run web -- --quick-test
 npm run build:web
 ```
 
 Bản web tĩnh không dùng runtime NW.js, tắt mod đọc thư mục và ẩn các nút chỉ có ý nghĩa trong desktop như Mods/Exit. Không mở trực tiếp `index.html` bằng file path; phải chạy qua HTTP server để asset và storage hoạt động ổn định.
+
+Tùy chọn `--quick-test` mở phiên debug tại `http://127.0.0.1:4180/` theo mặc định và đọc trực tiếp mã nguồn QuickTest trong `game/mods/techtycoon-quickTest/`. Xem [cách sử dụng và chỉnh QuickTest](QUICK_TEST.md#mod-quicktest).
 
 ## Khi Thêm Hoặc Sửa Giao Diện TAG
 

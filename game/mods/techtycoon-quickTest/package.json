@@ -3,7 +3,7 @@
   "name": "Dev Mod (Core)",
   "version": "1.0.0",
   "author": "tech-industry-tycoon-core",
-  "description": "Công cụ phát triển core: thêm mục Dev Mod vào action menu để mở khóa nội dung, lab và tạo engine đầy đủ. Không tự cấp tiền hoặc đổi tốc độ game.",
+  "description": "Công cụ phát triển core. Mở Dev Mod trong menu thao tác để vào nhanh các màn game và chuẩn bị dữ liệu thử.",
   "main": "./main.js",
   "dependencies": {
     "techtycoon-modAPI": "0.1.2"

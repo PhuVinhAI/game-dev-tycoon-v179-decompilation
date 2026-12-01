@@ -51,5 +51,5 @@ git diff --check
 
 - `src/` chứa logic core và UI runtime. `build/parts.json` xác định thứ tự ghép `game/compressed/codeNw.js`.
 - `game/tag-ui/` chứa thành phần giao diện TAG, CSS và SVG. `game/i18n/languages/` chứa source bản dịch.
-- `dev-mods/` chứa mã nguồn QuickTest. `game/mods/` chứa các mod chạy cùng game.
+- `game/mods/` chứa các mod chạy cùng game. Sửa QuickTest trực tiếp trong `game/mods/techtycoon-quickTest/` và dùng `npm run web -- --quick-test` để [mở nhanh các màn trên web](docs/QUICK_TEST.md#mod-quicktest).
 - `android/` chứa dự án Capacitor. `tests/` chứa test Vitest cho hành vi core và runtime.

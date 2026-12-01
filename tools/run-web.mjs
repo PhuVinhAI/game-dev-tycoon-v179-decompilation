@@ -5,8 +5,9 @@
  *   npm run web
  *   npm run web -- --port 4200
  *   npm run web -- --no-build --port 4179
+ *   npm run web -- --quick-test
  */
-import { createReadStream, existsSync, statSync } from 'fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'fs';
 import { createServer } from 'http';
 import { extname, join, resolve, sep } from 'path';
 import { spawnSync } from 'child_process';
@@ -15,13 +16,20 @@ import { fileURLToPath } from 'url';
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const webRoot = resolve(repoRoot, 'build', 'web');
+const quickTestFile = join(repoRoot, 'game', 'mods', 'techtycoon-quickTest', 'main.js');
+const quickTestRoute = '/__quicktest/main.js';
+const webEntries = [join(webRoot, 'index.html'), join(webRoot, 'defaultBrowser.html')];
 const args = parseArgs(process.argv.slice(2));
 
 const host = args.host || process.env.HOST || '127.0.0.1';
-const port = Number(args.port || process.env.PORT || 4179);
+const port = Number(args.port || process.env.PORT || (args.quickTest ? 4180 : 4179));
 
 if (!Number.isInteger(port) || port <= 0 || port > 65535) {
   throw new Error(`Port không hợp lệ: ${args.port}`);
+}
+
+if (args.quickTest && !['127.0.0.1', 'localhost', '::1'].includes(host)) {
+  throw new Error('QuickTest dùng địa chỉ cục bộ như 127.0.0.1.');
 }
 
 if (!args.noBuild) {
@@ -40,7 +48,9 @@ if (!existsSync(join(webRoot, 'index.html'))) {
 
 const server = createServer((request, response) => {
   try {
-    const filePath = resolveRequestPath(request.url || '/');
+    const requestUrl = new URL(request.url || '/', 'http://localhost');
+    const serveQuickTest = args.quickTest && requestUrl.pathname === quickTestRoute;
+    const filePath = serveQuickTest ? quickTestFile : resolveRequestPath(requestUrl);
     if (!filePath) {
       response.writeHead(403);
       response.end('Forbidden');
@@ -53,10 +63,20 @@ const server = createServer((request, response) => {
       return;
     }
 
-    response.writeHead(200, {
+    const serveQuickTestHtml = args.quickTest && webEntries.includes(filePath);
+    const headers = {
       'Content-Type': getContentType(filePath),
-      'Cache-Control': isHtml(filePath) ? 'no-store' : 'public, max-age=3600',
-    });
+      'Cache-Control': serveQuickTest || isHtml(filePath) ? 'no-store' : 'public, max-age=3600',
+    };
+    if (serveQuickTest || serveQuickTestHtml) {
+      const content = readFileSync(filePath, 'utf8');
+      response.writeHead(200, headers);
+      response.end(serveQuickTestHtml
+        ? content.replace('</body>', `<script defer src="${quickTestRoute}"></script>\n</body>`)
+        : content);
+      return;
+    }
+    response.writeHead(200, headers);
     createReadStream(filePath).pipe(response);
   } catch (error) {
     response.writeHead(500);
@@ -66,23 +86,27 @@ const server = createServer((request, response) => {
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`Cổng ${port} đang bận. Thử: npm run web -- --port ${port + 1}`);
+    console.error(`Cổng ${port} đang bận. Thử npm run web -- ${args.quickTest ? '--quick-test ' : ''}--port ${port + 1}`);
     process.exit(1);
   }
   throw error;
 });
 
 server.listen(port, host, () => {
-  console.log(`[web] running: http://${host}:${port}/`);
+  const displayHost = host.includes(':') ? `[${host}]` : host;
+  console.log(`[web] running: http://${displayHost}:${port}/`);
+  if (args.quickTest) console.log('[web] QuickTest bật cho phiên này.');
   console.log('[web] nhấn Ctrl+C để dừng server.');
 });
 
 function parseArgs(argv) {
-  const parsed = { noBuild: false };
+  const parsed = { noBuild: false, quickTest: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--no-build') {
       parsed.noBuild = true;
+    } else if (arg === '--quick-test') {
+      parsed.quickTest = true;
     } else if (arg === '--port' || arg === '-p') {
       parsed.port = argv[++i];
     } else if (arg.startsWith('--port=')) {
@@ -99,7 +123,7 @@ function parseArgs(argv) {
 function resolveRequestPath(url) {
   const root = resolve(webRoot);
   const rootComparable = root.toLowerCase();
-  const pathname = decodeURIComponent(new URL(url, 'http://localhost').pathname);
+  const pathname = decodeURIComponent(url.pathname);
   const relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   let filePath = resolve(root, relativePath);
 
