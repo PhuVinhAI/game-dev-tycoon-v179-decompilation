@@ -232,7 +232,7 @@ var ReleasePlanning = {};
       var currentWeek = GameManager && GameManager.company ? Math.floor(GameManager.company.currentWeek) : 0;
       var weeksUntilRelease = ReleasePlanning.getWeeksUntilRelease(GameManager && GameManager.company ? GameManager.company : null, plan);
       var scheduledWeek = plan.scheduledWeek ? parseInt(plan.scheduledWeek, 10) : currentWeek + weeksUntilRelease;
-      if (!weeksUntilRelease || weeksUntilRelease < 1 || weeksUntilRelease > 24 || !scheduledWeek || scheduledWeek <= currentWeek || scheduledWeek > currentWeek + 24) errors.push("Select a valid release time".localize())
+      if (!weeksUntilRelease || weeksUntilRelease < 1 || weeksUntilRelease > 24 || !scheduledWeek || scheduledWeek <= currentWeek || scheduledWeek > currentWeek + 24) errors.push("Select a valid release week".localize())
     }
     if (game && game.platforms) {
       for (var i = 0; i < game.platforms.length; i++) {

@@ -120467,7 +120467,7 @@ Languages["vi"] = {
     },
     {
       "value": "Select a valid release week",
-      "translation": "Chọn tuần phát hành hợp lệ"
+      "translation": "Chọn một tuần phát hành hợp lệ"
     },
     {
       "value": "Select a storefront for {0}",

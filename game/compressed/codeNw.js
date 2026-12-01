@@ -5990,7 +5990,6 @@ var LOGWEEKSALES = !1,
   // Mỗi tuần: nếu có game đang đợi phát hành đến hạn thì chốt release.
   General.checkAndReleaseScheduledGame = function(company, week) {
     if (company.currentGame && company.currentGame.releasePlan && "scheduled" === company.currentGame.releasePlan.releaseMode && Math.floor(week) >= company.currentGame.releasePlan.scheduledWeek) {
-      company.currentGame.releasePlan.releaseMode = "now";
       General.releaseGame(company)
     }
   };
@@ -8461,7 +8460,7 @@ var ReleasePlanning = {};
       var currentWeek = GameManager && GameManager.company ? Math.floor(GameManager.company.currentWeek) : 0;
       var weeksUntilRelease = ReleasePlanning.getWeeksUntilRelease(GameManager && GameManager.company ? GameManager.company : null, plan);
       var scheduledWeek = plan.scheduledWeek ? parseInt(plan.scheduledWeek, 10) : currentWeek + weeksUntilRelease;
-      if (!weeksUntilRelease || weeksUntilRelease < 1 || weeksUntilRelease > 24 || !scheduledWeek || scheduledWeek <= currentWeek || scheduledWeek > currentWeek + 24) errors.push("Select a valid release time".localize())
+      if (!weeksUntilRelease || weeksUntilRelease < 1 || weeksUntilRelease > 24 || !scheduledWeek || scheduledWeek <= currentWeek || scheduledWeek > currentWeek + 24) errors.push("Select a valid release week".localize())
     }
     if (game && game.platforms) {
       for (var i = 0; i < game.platforms.length; i++) {
